@@ -3,7 +3,7 @@
   "appName": "Widget Works",
   "webDir": "www",
   "server": {
-    "url": "https://YOUR-GITHUB-NAME.github.io/widget-works/",
+    "url": "https://nornomega.github.io/widget-works/",
     "cleartext": false
   },
   "ios": { "contentInset": "always" },
