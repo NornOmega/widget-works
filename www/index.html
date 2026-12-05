@@ -281,6 +281,20 @@ html,body{height:100%;overflow:hidden}
 .hbtns{display:flex;gap:6px;align-items:center}
 .chip{min-height:44px;min-width:44px;border:0;border-radius:99px;background:#ffffff22;color:var(--yel);padding:0 12px;cursor:pointer}
 .chip .rk{font-size:15px}
+.dayb{position:relative;display:inline-flex;align-items:center;gap:5px;color:#fff;font:700 13px Rubik,sans-serif;padding:0 10px}
+.dayb i{position:absolute;top:4px;right:4px;width:11px;height:11px;border-radius:50%;background:var(--tom);box-shadow:0 0 0 2px var(--cob);animation:glowU .8s infinite alternate}
+.dayb.has{animation:wig 1.8s ease-in-out infinite}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:8px 0 4px}
+.days span{background:var(--soft);border-radius:10px;padding:5px 0 4px;font-size:10px;color:var(--mute);text-align:center;line-height:1.2}
+.days span b{display:block;font-size:15px}
+.days span.done{background:#e3f8ee;color:#1f9a6b}.days span.now{background:var(--yel);color:#1b1f4b;box-shadow:0 0 0 2px #c58f00;animation:glowU .8s infinite alternate}
+.qs{display:grid;gap:6px;margin:6px 0 10px;text-align:left}
+.q{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;align-items:center;background:var(--soft);border-radius:12px;padding:7px 10px;font-size:13px}
+.q small{color:var(--mute)}.q .bar{grid-column:1/-1;height:7px;background:var(--line)}.q .bar i{background:var(--cob)}
+.q.ok{box-shadow:inset 0 0 0 2px #2bb59a}.q.got{opacity:.55}
+.q .b{min-height:32px;padding:1px 12px;font-size:12px}
+.qchest{background:var(--goldbg);border-radius:12px;padding:8px 10px;font-size:13px;text-align:left}
+.qchest .bar{height:8px;margin-top:4px}
 .wheelb{min-height:44px;padding:4px 12px 4px 10px;gap:6px;font-size:14px;box-shadow:0 4px 0 #c58f00}
 .wheelb.none{padding:4px 10px}
 .wheelb span:empty{display:none}
@@ -376,6 +390,7 @@ h3.sec{font-size:15px;margin-bottom:6px}
     </div>
     <div class="hbtns">
       <button type="button" id="rkb" class="chip" hidden aria-label="League rank"><span class="rk" id="rk">#–</span></button>
+      <button type="button" id="dayb" class="chip dayb" hidden aria-label="Today: daily gift and quests"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3" fill="#fff"/><rect x="3" y="5" width="18" height="5" rx="2" fill="#ff5a3c"/><rect x="7" y="2.5" width="2.6" height="5" rx="1.3" fill="#1b1f4b"/><rect x="14.4" y="2.5" width="2.6" height="5" rx="1.3" fill="#1b1f4b"/><path d="M8 15l3 3 5-6" stroke="#2bb59a" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="dayq"></span><i id="daydot" hidden></i></button>
       <button type="button" id="wheelb" class="wheelb" aria-label="Prize wheel"><svg viewBox="-12 -12 24 24" width="24" height="24" aria-hidden="true"><circle r="11" fill="#1b1f4b"/><path d="M0 0L0-10A10 10 0 0 1 8.7-5Z" fill="#ff5a3c"/><path d="M0 0L8.7-5A10 10 0 0 1 8.7 5Z" fill="#fff"/><path d="M0 0L8.7 5A10 10 0 0 1 0 10Z" fill="#3cc9f0"/><path d="M0 0L0 10A10 10 0 0 1-8.7 5Z" fill="#ff6fb5"/><path d="M0 0L-8.7 5A10 10 0 0 1-8.7-5Z" fill="#fff"/><path d="M0 0L-8.7-5A10 10 0 0 1 0-10Z" fill="#b38cff"/><circle r="3" fill="#1b1f4b"/></svg><span id="spinsl"></span></button>
       <button type="button" id="snd" class="sndb" aria-label="Sound" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#fff"/><path id="sndw" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button>
     </div>
@@ -611,7 +626,7 @@ const LKD={feed:(l)=>P[l[1]][0]+' +'+l[3]+'% for every '+P[l[0]][0],stamp:l=>'St
   res:l=>'Research '+l[3]+'% faster',order:l=>'Order rewards +'+l[3]+'%',cheap:l=>P[l[0]][0]+' and '+P[l[1]][0]+' cost '+l[3]+'% less',spin:l=>'Free spins come '+l[3]+'% sooner',all:l=>'Every machine +'+l[3]+'%'};
 
 /* ---------- state ---------- */
-const def=()=>({c:15,life:15,own:P.map((_,i)=>i?0:1),rar:P.map(()=>[0,0,0,0,0,0,0]),up:[],pat:0,t:Date.now(),boost:0,frenzy:0,bpat:0,lvl:0,spins:0,freeAt:Date.now()+7200000,born:Date.now(),passed:0,rushBest:0,rushAt:0,ach:[],st:{clk:0,crit:0,crate:0,gold:0,ret:0,ord:0,oc:0,asc:0},gems:[],shards:0,seen:[],lv2:1,rs:{done:[],cur:'',end:0},ord:null,ordNext:Date.now()+15000,links:[],disc:1,econ:2});
+const def=()=>({c:15,life:15,own:P.map((_,i)=>i?0:1),rar:P.map(()=>[0,0,0,0,0,0,0]),up:[],pat:0,t:Date.now(),boost:0,frenzy:0,bpat:0,lvl:0,spins:0,freeAt:Date.now()+7200000,born:Date.now(),passed:0,rushBest:0,rushAt:0,ach:[],st:{clk:0,crit:0,crate:0,gold:0,ret:0,ord:0,oc:0,asc:0,buy:0,spin:0},gems:[],shards:0,seen:[],lv2:1,rs:{done:[],cur:'',end:0},ord:null,ordNext:Date.now()+15000,links:[],disc:1,econ:2,daily:{last:'',n:0},quests:null});
 let combo=0,lastClick=0,rush={phase:'idle',n:0,end:0};
 let S=def(),mode='1',tab='m',heat=0,crate=null,nextCrate=Date.now()+15000,spinning=false,wheelRot=0,beltX=0,retoolArm=0,lastBuy=-1,keys={};
 const has=id=>S.up.includes(id);
@@ -687,6 +702,7 @@ const UNL=[
  {id:'rar',req:o=>o.lvl>=6,t:'Rarities',x:'Every machine you buy now rolls for a rarity, from Uncommon up to one-of-a-kind Unique.',tab:'a'},
  {id:'rush',req:o=>o.lvl>=7,t:'Stamp Rush',x:'Tap as fast as you can for 10 seconds. Beat your best for a bigger payout.',el:'rushb'},
  {id:'lg',req:o=>o.lvl>=8,t:'Rival league',x:'Race computer-run factories and your friends. Every rival you pass pays out.',tab:'l'},
+ {id:'daily',req:o=>o.lvl>=3,t:'Daily gifts and quests',x:'Every day you get a gift that grows the more days you visit, plus three quests with rewards. Tap the calendar up top. Miss a day? No problem: your progress just waits for you.',el:'dayb'},
  {id:'syn',req:o=>o.lvl>=9,t:'Synergy',x:'Machines now work together. Wire links between machines in your limited slots, and own 10, 25, 50 and 100 of every machine in a family for big bonuses.',tab:'s'},
  {id:'col',req:o=>o.gems.length>0||o.lvl>=10,t:'Collection',x:'See every machine\'s stats and your one-of-a-kind special machines. They make Shards to gamble on Reforge and Overcharge.',tab:'c'}];
 const isU=id=>S.seen.includes(id);
@@ -938,7 +954,7 @@ function nextTip(){
 $('tipok').onclick=()=>nextTip();
 $('tipgo').onclick=()=>{const u=tipOn;if(u&&u.tab)document.querySelector('.tabs [data-t='+u.tab+']').click();if(u&&(u.tab||u.el)){const el=u.tab?$('t'+u.tab):$(u.el);el.scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'})}nextTip()};
 function gates(){
-  $('wheelb').hidden=!isU('wheel');$('rushb').hidden=!isU('rush');$('rkb').hidden=!isU('lg');
+  $('wheelb').hidden=!isU('wheel');$('dayb').hidden=!isU('daily');$('rushb').hidden=!isU('rush');$('rkb').hidden=!isU('lg');
   [['r','res'],['l','lg'],['c','col'],['s','syn']].forEach(([t,id])=>{const b=document.querySelector('.tabs [data-t='+t+']');b.hidden=!isU(id);if(!isU(id)&&tab==t)document.querySelector('.tabs [data-t=m]').click()});
   const nx=UNL.find(u=>!isU(u.id)&&u.id!='col');
   $('nextu').textContent=nx?'Next: '+nx.t:'';
@@ -1020,7 +1036,7 @@ let ocBusy=false;const mlock=()=>spinning||ocBusy||!!$('wcol')||!!$('rfk');
 function closeModal(){if(mlock())return;$('mbox').classList.remove('wide');$('modal').hidden=true}
 const payout=sec=>Math.max(cps()/(boosted()?5:1)*sec,baseClick()*8,20);
 function spin(){
-  if(spinning||S.spins<1)return;spinning=true;S.spins--;save();
+  if(spinning||S.spins<1)return;spinning=true;S.spins--;S.st.spin=(S.st.spin||0)+1;save();
   let r=Math.random()*WT,k=0;while(r>=WH[k][1]){r-=WH[k][1];k++}
   let a0=0;for(let j=0;j<k;j++)a0+=360*WH[j][1]/WT;const span=360*WH[k][1]/WT,mid=a0+span/2+(Math.random()-.5)*span*.6;
   const cur=((wheelRot%360)+360)%360,target=wheelRot+(360-cur)+360*5+(360-mid);
@@ -1049,9 +1065,10 @@ function prize(k){
   burst($('wres'),n=='Jackpot'||n=='Free patent'?70:35,n=='Jackpot'?GOLDC:CONF,1.2);refresh();
 }
 function welcome(g,dt){
-  $('mbox').innerHTML=`<h2>Welcome back</h2><p>You were away for ${fmtT(dt)}. Your machines kept stamping:</p><div class="big" id="wbig">0</div><p>widgets</p><div class="btns"><button type="button" class="b fill" id="wcol">Collect</button></div>`;
+  $('mbox').innerHTML=`<h2>Welcome back</h2><p>You were away for ${fmtT(dt)}. Your machines kept stamping:</p><div class="big" id="wbig">0</div><p>widgets</p><div class="btns" style="justify-content:center"><button type="button" class="b fill" id="wcol">Collect</button>${S.spins>0&&isU('wheel')?'<button type="button" class="b" id="wdbl">Double it · use 1 spin</button>':''}</div>`;
   $('modal').hidden=false;
   const t0=performance.now();const step=t=>{const f=Math.min(1,(t-t0)/1200),e=1-(1-f)**3;if($('wbig'))$('wbig').textContent=fmt(g*e);if(f<1&&!reduce)requestAnimationFrame(step);else if($('wbig'))$('wbig').textContent=fmt(g)};requestAnimationFrame(step);
+  if($('wdbl'))$('wdbl').onclick=()=>{if(S.spins<1)return;S.spins--;g*=2;$('wbig').textContent=fmt(g);sfx.gold();$('wcol').click()};
   $('wcol').onclick=()=>{earn(g);sfx.cash();flyFrom($('wcol'),40);burst($('wcol'),50,CONF,1.2);bump();$('modal').hidden=true;refresh()};
 }
 $('wheelb').addEventListener('click',()=>{openWheel();sfx.tick()});
@@ -1847,7 +1864,8 @@ const scene=(()=>{
     if(next){g.fillStyle='#ffffff'+(Math.round(20+18*Math.sin(t*3))).toString(16).padStart(2,'0');rr(-w/2,-h,w,h,24);g.fill()}
     rr(-w/2,-h,w,h,24);g.stroke();g.setLineDash([]);
     g.fillStyle=next?'#fff':'#ffffff66';g.font='400 30px Bungee,Impact';g.textAlign='center';g.fillText('?',0,-h/2+11);
-    if(next){g.font='800 13px Rubik,sans-serif';g.fillStyle='#ffc83d';g.fillText('NEXT',0,-h-10)}
+    if(next){const pc=Math.min(1,S.c/costN(i,1));g.save();rr(-w/2,-h,w,h,24);g.clip();const lv=-h*pc;g.fillStyle=pc>=1?'#ffc83d88':'#ffc83d44';g.beginPath();g.moveTo(-w/2,0);for(let x=-w/2;x<=w/2;x+=6)g.lineTo(x,lv+Math.sin(x*.12+t*3)*2.5*(pc<1?1:0));g.lineTo(w/2,0);g.closePath();g.fill();g.restore();
+      g.font='800 13px Rubik,sans-serif';g.fillStyle='#ffc83d';const rd=pc>=1;g.fillText(rd?'READY!':'NEXT',0,-h-10-(rd?Math.abs(Math.sin(t*4))*4:0));g.font='800 12px Rubik,sans-serif';g.fillStyle='#fff';g.fillText(Math.floor(pc*100)+'%',0,-h/2+30)}
     g.restore();
   }
   function crate(r){
@@ -1971,7 +1989,7 @@ $('shop').addEventListener('click',e=>{
   const r=e.target.closest('.row');if(!r||r.disabled)return;
   const i=+r.dataset.i,n=buyN(i),c=costN(i,n);
   if(S.c<c||n<1)return;
-  S.c-=c;const first=S.own[i]==0,before=S.own[i];S.own[i]+=n;S.disc=Math.max(S.disc,i+1);lastBuy=i;keys.own='';sfx.buy();scene.happy(i);
+  S.c-=c;const first=S.own[i]==0,before=S.own[i];S.own[i]+=n;S.st.buy=(S.st.buy||0)+n;S.disc=Math.max(S.disc,i+1);lastBuy=i;keys.own='';sfx.buy();scene.happy(i);
   const hit=MS.filter(m=>before<m&&S.own[i]>=m);flyFrom(r,4);if(hit.length){shake(4);flash('#fff',.35);const x=2**hit.length;toast(P[i][0]+' reached '+hit[hit.length-1]+'. Speed ×'+x+'!','Milestone');setTimeout(sfx.level,120);burst(r,40,GOLDC,1.2)}
   burst(r,first?40:14,[P[i][3],'#ffcf1f','#fff']);
   if(first)toast(P[i][0]+' installed. New machine on the floor!');
@@ -2042,6 +2060,77 @@ $('wipe').addEventListener('click',()=>{
   $('wipeno').onclick=()=>{$('modal').hidden=true};
   $('wipeyes').onclick=()=>{S=def();_SY=null;_D=null;keys={};save();location.reload()};
 });
+/* ---------- daily gift and quests: reasons to come back, never a penalty for missing a day ---------- */
+const dkey=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+const today=()=>dkey(new Date());
+const GIFTS=[['Widgets','20 minutes of output'],['Spin','1 prize wheel spin'],['Widgets','40 minutes of output'],['Spins','2 prize wheel spins'],['Shards','3 Shards'],['Overdrive','2 minutes of Overdrive ×5'],['Lucky roll','A guaranteed Rare-or-better machine']];
+const giftReady=()=>isU('daily')&&S.daily.last!==today();
+function claimGift(){
+  if(!giftReady())return;const k=S.daily.n%7,now=Date.now();let msg='';
+  S.daily.n++;S.daily.last=today();
+  if(k==0||k==2){const v=payout(k?2400:1200);earn(v);msg='+'+fmt(v)+' widgets'}
+  if(k==1||k==3){S.spins+=k==1?1:2;msg='+'+(k==1?1:2)+' spin'+(k==1?'':'s')}
+  if(k==4){if(S.gems.length){S.shards+=3;msg='+3 Shards'}else{const v=payout(3600);earn(v);msg='+'+fmt(v)+' widgets'}}
+  if(k==5){S.boost=Math.max(S.boost,now)+120000;msg='Overdrive ×5 for 2 minutes!'}
+  if(k==6){const own=P.map((_,i)=>i).filter(i=>S.own[i]>0);if(isU('rar')&&own.length)rollRar(own[Math.random()*own.length|0],'Day 7 gift',10,1,1);else S.spins+=3;msg=isU('rar')?'A lucky machine!':'+3 spins'}
+  sfx.gold();bump();toast(msg,'Day '+S.daily.n+' gift');save();
+}
+const QP=[
+ ['clk','Stamp {g} times',()=>120+S.lvl*6,'stamp'],
+ ['buy','Buy {g} machines',()=>15+Math.floor(S.lvl/2),'buy'],
+ ['crate','Open {g} bonus crates',()=>3,'crate'],
+ ['ord','Complete {g} orders',()=>2,'ord'],
+ ['spin','Spin the prize wheel {g} times',()=>2,'spin'],
+ ['earn','Make {g} widgets while you play',()=>Math.max(500,Math.round(cps()/(boosted()?5:1)*900)),'earn'],
+ ['crit','Land {g} critical stamps',()=>6,'crit']];
+const qv=k=>k=='earn'?(S.st.made||0):(S.st[k]||0);
+function mkQuest(not){const ok=QP.filter(q=>!not.includes(q[0])&&(q[0]!='crate'||isU('crate'))&&(q[0]!='ord'||isU('ord')));const q=ok[Math.random()*ok.length|0];
+  // Endowed progress: each quest starts a little way along, which makes finishing feel close.
+  const goal=q[2]();return {k:q[0],goal,base:qv(q[0])-Math.floor(goal*.1),claimed:false,rew:Math.random()*3|0}}
+function genQuests(){const l=[];for(let j=0;j<3;j++)l.push(mkQuest(l.map(q=>q.k)));S.quests={day:today(),list:l,re:1,chest:false}}
+const qProg=q=>Math.min(q.goal,qv(q.k)-q.base);
+const qDone=q=>qProg(q)>=q.goal;
+const QREW=['1 spin','15 minutes of output','2 Shards'];
+function payQuest(q){if(q.rew==0)S.spins++;else if(q.rew==2&&S.gems.length)S.shards+=2;else earn(payout(900))}
+function checkDaily(){
+  if(!isU('daily'))return;
+  if(!S.quests||S.quests.day!==today())genQuests();
+  const claim=giftReady()||S.quests.list.some(q=>qDone(q)&&!q.claimed)||(!S.quests.chest&&S.quests.list.every(q=>q.claimed));
+  $('daydot').hidden=!claim;$('dayb').classList.toggle('has',claim);
+  $('dayq').textContent=S.quests.list.filter(q=>q.claimed).length+'/3';
+  if(giftReady()&&$('modal').hidden&&!tipOn&&!spinning&&!S.daily.shown){S.daily.shown=today();openToday()}
+  if(S.daily.shown&&S.daily.shown!==today())S.daily.shown='';
+  if($('tday'))drawToday();
+}
+function untilMidnight(){const d=new Date(),m=new Date(d);m.setHours(24,0,0,0);return (m-d)/1000}
+let dayKey='';
+function openToday(){dayKey='';$('mbox').innerHTML='<div id="tday"></div>';$('modal').hidden=false;drawToday()}
+function drawToday(){
+  const Q=S.quests;if(!Q)return;const gr=giftReady(),k=S.daily.n%7;
+  const key=[gr,S.daily.n,Q.re,Q.chest,Q.list.map(q=>q.k+qProg(q)+q.claimed).join(),Math.floor(untilMidnight()/60)].join('|');if(key===dayKey)return;dayKey=key;
+  const all=Q.list.every(q=>q.claimed);
+  $('tday').innerHTML=`<h2>Today</h2>
+  <p>${gr?'Your daily gift is ready!':'Come back tomorrow for gift '+(S.daily.n%7+1)+': '+GIFTS[S.daily.n%7][1].toLowerCase()+'.'}${S.daily.n?' You\'ve visited '+S.daily.n+' day'+(S.daily.n>1?'s':'')+'.':''}</p>
+  <div class="days">${GIFTS.map((g,j)=>{const c=gr?k:S.daily.n?(S.daily.n-1)%7+1:0,dn=j<c;return `<span class="${dn?'done':''}${gr&&j==k?' now':''}"><b>${dn?'✓':j+1}</b>${g[0]}</span>`}).join('')}</div>
+  ${gr?`<div class="btns" style="justify-content:center;margin-bottom:10px"><button type="button" class="b fill" id="gclaim">Claim: ${GIFTS[k][1]}</button></div>`:''}
+  <h3 class="sec" style="margin-top:6px">Quests <small style="font:500 12px Rubik;color:var(--mute)">· new ones in ${fmtT(untilMidnight())}</small></h3>
+  <div class="qs">${Q.list.map((q,j)=>{const pr=qProg(q),d=qDone(q),nm=QP.find(x=>x[0]==q.k)[1].replace('{g}',q.k=='earn'?fmt(q.goal):q.goal);
+    return `<div class="q${d?' ok':''}${q.claimed?' got':''}"><span><b>${nm}</b><br><small>${q.claimed?'Claimed':'Reward: '+QREW[q.rew]}</small></span>${q.claimed?'<span>✓</span>':d?`<button type="button" class="b fill" data-qc="${j}">Claim</button>`:Q.re>0?`<button type="button" class="b" data-qr="${j}" aria-label="Swap this quest">↻ Swap</button>`:'<span></span>'}<span class="bar"><i style="width:${100*Math.max(0,pr)/q.goal}%"></i></span></div>`}).join('')}</div>
+  <div class="qchest"><b>Daily chest</b> · finish all 3 quests: 2 spins and a lucky roll${Q.chest?' <b>· opened ✓</b>':''}
+  <div class="bar"><i style="width:${100*Q.list.filter(q=>q.claimed).length/3}%"></i></div>${all&&!Q.chest?'<div class="btns" style="margin-top:6px"><button type="button" class="b fill" id="qchest">Open the chest</button></div>':''}</div>
+  <div class="btns" style="justify-content:center;margin-top:10px"><button type="button" class="b" id="tclose">Close</button></div>`;
+}
+$('dayb').addEventListener('click',()=>{sfx.tick();openToday()});
+$('modal').addEventListener('click',e=>{
+  if(!$('tday'))return;const t=e.target;
+  if(t.id=='tclose'){$('modal').hidden=true;return}
+  if(t.id=='gclaim'){claimGift();burst(t,50,GOLDC,1.3);flyFrom(t,25)}
+  const qc=t.closest('[data-qc]');if(qc){const q=S.quests.list[+qc.dataset.qc];if(q&&qDone(q)&&!q.claimed){q.claimed=true;payQuest(q);sfx.cash();burst(qc,30,CONF,1.1);flyFrom(qc,15);toast(QREW[q.rew]+'.','Quest complete!')}}
+  const qr=t.closest('[data-qr]');if(qr&&S.quests.re>0){const j=+qr.dataset.qr;S.quests.re--;S.quests.list[j]=mkQuest(S.quests.list.map(q=>q.k));sfx.tick()}
+  if(t.id=='qchest'&&!S.quests.chest&&S.quests.list.every(q=>q.claimed)){S.quests.chest=true;S.spins+=2;const own=P.map((_,i)=>i).filter(i=>S.own[i]>0);if(isU('rar')&&own.length)rollRar(own[Math.random()*own.length|0],'Daily chest',20,1,0);sfx.gold();shake(5);burst(t,70,GOLDC,1.4);toast('+2 spins and a lucky roll.','Daily chest opened!')}
+  dayKey='';drawToday();save();refresh();
+});
+
 /* ---------- bonus crate ---------- */
 const crateGap=()=>(90000+Math.random()*120000)/(rd('radar')?2:1)/(1+(D().crate+SY().crate)/100)/(famOn(2)?1.5:1);
 function spawnCrate(){
@@ -2062,13 +2151,13 @@ function spawnCrate(){
 /* ---------- loop & save ---------- */
 function save(){S.t=Date.now();try{localStorage.setItem('widgetworks',JSON.stringify(S))}catch(e){}}
 function ok(d){return d&&typeof d.c=='number'&&Array.isArray(d.own)&&d.own.length<=P.length&&Array.isArray(d.up)}
-function fix(d){const b=def();const o={...b,...d,st:{...b.st,...(d.st||{})},rs:{...b.rs,...(d.rs||{})}};o.own=o.own.slice();while(o.own.length<P.length)o.own.push(0);if(!Array.isArray(d.rar)){const gl=Array.isArray(d.gold)?d.gold:[];o.rar=P.map((_,i)=>[0,0,gl[i]||0,0,0,0,0])}while(o.rar.length<P.length)o.rar.push([0,0,0,0,0,0,0]);delete o.gold;if(!Array.isArray(d.gems)){o.gems=[];o.rar.forEach((r,i)=>{for(let k=2;k<7;k++)for(let n=0;n<r[k];n++)o.gems.push(mkGem(i,k))})}o.gems=o.gems.filter(g=>g&&g.i<P.length&&g.k>=2&&g.k<=6);if(typeof o.shards!='number')o.shards=0;syncRar(o);if(!Array.isArray(o.ach))o.ach=[];if(d.lvl==null||!d.lv2){o.lvl=lvOf(o.life);o.lv2=1}if(!Array.isArray(d.seen))o.seen=UNL.filter(u=>u.req(o)).map(u=>u.id);if(d.spins==null)o.spins=1;if(d.born==null){o.born=Date.now();}if(d.passed==null)o.passed=-1;if(d.econ!==2){o.pat=Math.min(o.pat,Math.floor((o.life/1e8)**.25));o.econ=2}if(!Array.isArray(o.links))o.links=[];o.links=o.links.filter(x=>Number.isInteger(x)&&LK[x]);if(!(o.disc>0)){let n=1;o.own.forEach((v,i)=>{if(v>0)n=i+1});o.disc=n}if(o.ordNext<Date.now()&&!o.ord)o.ordNext=Date.now()+30000;return o}
+function fix(d){const b=def();const o={...b,...d,st:{...b.st,...(d.st||{})},rs:{...b.rs,...(d.rs||{})}};o.own=o.own.slice();while(o.own.length<P.length)o.own.push(0);if(!Array.isArray(d.rar)){const gl=Array.isArray(d.gold)?d.gold:[];o.rar=P.map((_,i)=>[0,0,gl[i]||0,0,0,0,0])}while(o.rar.length<P.length)o.rar.push([0,0,0,0,0,0,0]);delete o.gold;if(!Array.isArray(d.gems)){o.gems=[];o.rar.forEach((r,i)=>{for(let k=2;k<7;k++)for(let n=0;n<r[k];n++)o.gems.push(mkGem(i,k))})}o.gems=o.gems.filter(g=>g&&g.i<P.length&&g.k>=2&&g.k<=6);if(typeof o.shards!='number')o.shards=0;syncRar(o);if(!Array.isArray(o.ach))o.ach=[];if(d.lvl==null||!d.lv2){o.lvl=lvOf(o.life);o.lv2=1}if(!Array.isArray(d.seen))o.seen=UNL.filter(u=>u.req(o)).map(u=>u.id);if(d.spins==null)o.spins=1;if(d.born==null){o.born=Date.now();}if(d.passed==null)o.passed=-1;if(d.econ!==2){o.pat=Math.min(o.pat,Math.floor((o.life/1e8)**.25));o.econ=2}if(!o.daily)o.daily={last:'',n:0};if(!Array.isArray(o.links))o.links=[];o.links=o.links.filter(x=>Number.isInteger(x)&&LK[x]);if(!(o.disc>0)){let n=1;o.own.forEach((v,i)=>{if(v>0)n=i+1});o.disc=n}if(o.ordNext<Date.now()&&!o.ord)o.ordNext=Date.now()+30000;return o}
 function load(){try{const d=JSON.parse(localStorage.getItem('widgetworks'));return ok(d)?fix(d):null}catch(e){return null}}
 let uiT=0,chkT=0,lastF=performance.now();
 function tick(){
   const now=Date.now(),dt=(now-S.t)/1000;S.t=now;
   if(dt>5){const g=cps()/(boosted()?5:1)*Math.min(dt,awayCap())*(rd('night')?1:.5)*(1+(D().away+SY().away)/100+(famOn(5)?.5:0));S.shards+=shardRate()*Math.min(dt,awayCap());if(g>0){if(dt>120&&$('modal').hidden)welcome(g,dt);else{earn(g);toast('Your machines made '+fmt(g)+' widgets.','While you were away')}}}
-  else if(dt>0){earn(cps()*dt);S.shards+=shardRate()*dt;if(rd('auto'))earn(baseClick()*3*dt)}
+  else if(dt>0){const v0=cps()*dt;earn(v0);S.st.made=(S.st.made||0)+v0;S.shards+=shardRate()*dt;if(rd('auto'))earn(baseClick()*3*dt)}
   if(!crate&&now>nextCrate&&isU('crate'))spawnCrate();
 }
 function frame(t){
@@ -2084,7 +2173,7 @@ function frame(t){
     if(parts.length)drawFx(fdt);else if(parts.drawn){cx.clearRect(0,0,innerWidth,innerHeight)}
     parts.drawn=parts.length>0;
   }
-  if(t-chkT>500){chkT=t;checkUnlocks();checkLab();checkOrder();checkAch();checkLevel();checkLeague()}
+  if(t-chkT>500){chkT=t;checkUnlocks();checkLab();checkOrder();checkAch();checkLevel();checkLeague();checkDaily()}
   if(t-uiT>120){uiT=t;refresh()}
   requestAnimationFrame(frame);
 }
@@ -2097,7 +2186,7 @@ function start(data){
   window.claude?.hot?.snapshot?.(()=>S);
 }
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
-const BUILD='20261205215520';
+const BUILD='20261205220752';
 if(!window.claude&&'serviceWorker' in navigator&&location.protocol=='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{}));
 // Installed copies check for a newer build when opened or brought back, and reload themselves.
 if(!window.claude&&location.protocol=='https:'){
