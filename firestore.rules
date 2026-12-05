@@ -1,0 +1,18 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // One score card per player. Anyone can read the board;
+    // each player can only write their own card.
+    match /players/{uid} {
+      allow read: if true;
+      allow write: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['life', 'lvl', 'rush', 'name'])
+        && request.resource.data.life is number
+        && request.resource.data.lvl is number
+        && request.resource.data.rush is number
+        && request.resource.data.name is string
+        && request.resource.data.name.size() <= 24;
+    }
+  }
+}
