@@ -21,7 +21,7 @@
    PICTURE the living factory canvas: machines wind up, slam, squash and pop widgets out; crates fill and ship
    COLOUR cobalt sky band, lavender-white floor, coral for the one main action, sunflower for rewards
    TYPE Bungee for signage and numbers + Rubik
-   LAYOUT HUD and diorama in the cobalt band; below, stamp and order left, one tabbed panel right; phone stacks */
+   LAYOUT one screen, no page scroll: slim money bar, swipeable factory strip, stamp bar, then a panel that scrolls inside itself; phone tabs sit at the bottom, desktop puts the panel on the right */
 :root{color-scheme:light dark;--bg:light-dark(#f5f3ff,#0d1030);--card:light-dark(#ffffff,#171c47);--ink:light-dark(#1b1f4b,#eef0ff);--mute:light-dark(#5a5f8f,#a9afdc);--line:light-dark(#e4e1fb,#2a3070);--soft:light-dark(#efedff,#1e2456);--cob:#3a55e6;--deep:#2438b8;--yel:#ffc83d;--tom:#ff5a3c;--gold:#e0a400;--goldbg:light-dark(#fff6d9,#2e2814)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -256,56 +256,128 @@ h3.sec{font:400 17px Bungee,Impact,sans-serif;margin:0 0 10px}
 .nmrow label{grid-column:1/3;font-size:13px;color:var(--mute)}
 .nmrow input{min-height:44px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;padding:6px 12px}
 .note{color:var(--mute);font-size:13px;margin:16px 0 0}
-@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}.makew{grid-template-columns:auto minmax(0,1fr);gap:4px 16px;align-items:center;justify-items:start}#make{width:132px;height:132px;font-size:19px;grid-row:span 3}.heat{margin-top:0}.makew p{margin:0;text-align:left}.rushb{margin-top:4px}}
-@media(max-width:600px){.hud{grid-template-columns:1fr auto;grid-template-areas:"t r" "m m"}.hud h1{grid-area:t}.right{grid-area:r}.mid{grid-area:m}.top{border-radius:0 0 26px 26px}.stage{border-radius:20px}#toasts{top:auto;bottom:16px;left:16px;right:16px;width:auto}.panel{padding:6px 12px 14px}}
+/* ---------- app shell: one screen, only the panel scrolls ---------- */
+html,body{height:100%;overflow:hidden}
+.app{height:100vh;height:100dvh;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr)}
+.hud{background:radial-gradient(120% 140% at 50% 0%,#5873ff,var(--cob) 60%,var(--deep));color:#fff;padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;margin:0}
+.money{min-width:0}
+.coins{font:400 clamp(28px,8vw,42px)/1 Bungee,Impact,sans-serif;gap:8px;text-shadow:0 3px 0 #1a2a9a}
+.rate{font-size:13px;margin-top:3px}
+.boost,.fz{font-size:12px;padding:0 8px;margin-left:6px}
+.hbtns{display:flex;gap:6px;align-items:center}
+.chip{min-height:44px;min-width:44px;border:0;border-radius:99px;background:#ffffff22;color:var(--yel);padding:0 12px;cursor:pointer}
+.chip .rk{font-size:15px}
+.wheelb{min-height:44px;padding:4px 12px 4px 10px;gap:6px;font-size:14px;box-shadow:0 4px 0 #c58f00}
+.wheelb.none{padding:4px 10px}
+.wheelb span:empty{display:none}
+.sndb{width:44px;height:44px}
+.lv{grid-column:1/-1;display:flex;align-items:center;justify-content:flex-start;gap:8px;font-size:12px;margin:0;color:#dfe5ff;white-space:nowrap}
+.lv .bar{flex:1 1 60px;width:auto;height:6px}
+#nextu{overflow:hidden;text-overflow:ellipsis;max-width:55%}
+.stage{position:relative;background:#4b63e6;border-radius:0;box-shadow:none;overflow:hidden}
+.fig{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain}
+.fig::-webkit-scrollbar{display:none}
+#scv{height:190px;width:auto}
+.ctrl{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;padding:12px 16px;background:var(--card);box-shadow:0 1px 0 var(--line);z-index:2}
+#make{width:92px;height:92px;font-size:15px;box-shadow:0 7px 0 #a82a12,inset 0 -6px 0 #0002}
+#make:active{transform:translateY(5px);box-shadow:0 2px 0 #a82a12,inset 0 -6px 0 #0002}
+#make small{font-size:12px;margin-top:3px}
+.side{display:grid;gap:8px;min-width:0}
+.ord,.goal{display:block;background:var(--soft);color:var(--ink);border-radius:14px;padding:7px 12px;font-size:13px;line-height:1.35}
+.goal b{color:var(--cob)}
+.goal .gt{display:flex;align-items:center;gap:8px;margin-top:4px}
+.goal .bar{flex:1;width:auto;height:6px;background:var(--line)}
+.goal .bar i{background:var(--yel)}
+.goal small{color:var(--mute);white-space:nowrap}
+.goal.ready{box-shadow:inset 0 0 0 2px var(--yel)}
+.ord b{color:var(--tom)}
+.ord .or{display:flex;align-items:center;gap:8px;margin-top:4px}
+.ord .or span{flex:1;color:var(--mute)}
+.ord .b{min-height:40px;padding:2px 14px;font-size:13px}
+.ord .bar{height:6px;margin:5px 0 2px;background:var(--line)}
+.ord .tl{font-size:12px}
+.mini{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mute)}
+.mini .bar{flex:1;height:6px;min-width:40px}
+.mini b{color:var(--ink);font-size:12px}
+.rushb{width:auto;margin:0 0 0 auto;min-height:36px;padding:2px 12px;font-size:12px;white-space:nowrap}
+#combo{right:12px;top:8px;font-size:18px}
+.panel{display:flex;flex-direction:column;min-height:0;background:var(--card);padding:0;border-radius:0;box-shadow:none}
+.pbody{flex:1;min-height:0;overflow-y:auto;padding:14px 16px 24px;overscroll-behavior:contain}
+.tabs{order:2;display:flex;margin:0;padding:4px 6px calc(env(safe-area-inset-bottom) + 4px);gap:2px;border-top:1px solid var(--line);background:var(--card);overflow:visible}
+.tabs button{position:relative;flex:1 1 0;display:grid;justify-items:center;gap:1px;padding:6px 2px;min-height:52px;border-radius:14px;font:700 11px Rubik,sans-serif;color:var(--mute)}
+.tabs button svg{width:22px;height:22px;fill:currentColor}
+.tabs button.on{background:var(--soft);color:var(--cob)}
+.tabs em{position:absolute;top:2px;left:calc(50% + 6px);margin:0;padding:0 5px;font-size:10px;line-height:16px}
+.shophead{margin-bottom:10px}
+#ups{flex-wrap:nowrap;overflow-x:auto;margin:0 -16px 12px;padding:2px 16px;scrollbar-width:none}
+#ups::-webkit-scrollbar{display:none}
+.up{flex:0 0 auto;max-width:220px;padding:6px 12px}
+.row{grid-template-columns:44px minmax(0,1fr) auto;gap:12px;min-height:60px;padding:8px 14px 8px 8px;border-radius:16px}
+.sw{width:44px;height:44px;border-radius:14px;font-size:17px}
+.nm{font-size:15px}
+.ds{font-size:13px}
+.cost{font-size:14px}
+.own{font-size:20px}
+.mb{margin-top:3px;font-size:12px}
+.mb .bar{width:64px;height:6px}
+.race{display:flex;align-items:center;gap:10px;background:var(--cob);color:#fff;border-radius:16px;padding:10px 14px;margin-bottom:12px;font-size:14px}
+.race .track i{border-color:var(--cob)}
+.race b{color:var(--yel)}
+.lead{font-size:13px}
+#toasts{right:12px;top:auto;bottom:calc(env(safe-area-inset-bottom) + 76px);left:auto}
+.crate{width:56px;height:52px}
+@media(min-width:900px){
+  .app{grid-template-columns:minmax(0,1fr) minmax(360px,420px);grid-template-rows:auto minmax(0,1fr) auto}
+  .hud{grid-column:1;grid-row:1;padding:14px 22px}
+  .stage{grid-column:1;grid-row:2;display:flex;flex-direction:column}
+  .fig{flex:1;min-height:0;position:relative;overflow:hidden}
+  #scv{position:absolute;inset:0;width:100%;height:100%}
+  .ctrl{grid-column:1;grid-row:3;padding:14px 22px}
+  #make{width:104px;height:104px;font-size:17px}
+  .panel{grid-column:2;grid-row:1/4;border-left:1px solid var(--line)}
+  .tabs{order:0;border-top:0;border-bottom:1px solid var(--line);padding:6px}
+  #toasts{bottom:auto;top:16px;right:440px}
+}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<section class="band top">
-  <div class="wrap">
-    <div class="hud">
-      <h1>Widget Works</h1>
-      <div class="mid">
-        <div class="coins" id="coins">0</div>
-        <div class="rate"><b id="cps">0</b> widgets a second<span id="boost"></span></div>
-        <div class="lv"><span><span id="lvl">Factory level 1</span><span id="nextu"></span></span><div class="bar"><i id="lvb"></i></div></div>
-      </div>
-      <div class="right">
-        <button type="button" id="wheelb" class="wheelb"><svg viewBox="-12 -12 24 24" width="26" height="26" aria-hidden="true"><circle r="11" fill="#1b1f4b"/><path d="M0 0L0-10A10 10 0 0 1 8.7-5Z" fill="#ff5a3c"/><path d="M0 0L8.7-5A10 10 0 0 1 8.7 5Z" fill="#fff"/><path d="M0 0L8.7 5A10 10 0 0 1 0 10Z" fill="#3cc9f0"/><path d="M0 0L0 10A10 10 0 0 1-8.7 5Z" fill="#ff6fb5"/><path d="M0 0L-8.7 5A10 10 0 0 1-8.7-5Z" fill="#fff"/><path d="M0 0L-8.7-5A10 10 0 0 1 0-10Z" fill="#b38cff"/><circle r="3" fill="#1b1f4b"/></svg><span id="spinsl">Spin</span></button>
-        <button type="button" id="snd" class="sndb" aria-label="Sound" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#fff"/><path id="sndw" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button>
-      </div>
+<div class="app">
+  <header class="hud">
+    <div class="money">
+      <div class="coins" id="coins">0</div>
+      <div class="rate"><b id="cps">0</b> a second<span id="boost"></span></div>
     </div>
-    <div class="stage">
-      <div class="fig" id="fig"><canvas id="scv" role="img" aria-label="Your factory: machines with faces stamp widgets onto conveyor belts that fill shipping crates. Tap a machine for a bonus widget."></canvas></div>
-      <div class="strips"><div class="race" id="race"><span class="rk" id="rk">#–</span><div class="track"><i class="me" id="rme"></i><i class="op"></i></div><span id="rtx"></span></div><div class="goal" id="goal"></div></div>
+    <div class="hbtns">
+      <button type="button" id="rkb" class="chip" hidden aria-label="League rank"><span class="rk" id="rk">#–</span></button>
+      <button type="button" id="wheelb" class="wheelb" aria-label="Prize wheel"><svg viewBox="-12 -12 24 24" width="24" height="24" aria-hidden="true"><circle r="11" fill="#1b1f4b"/><path d="M0 0L0-10A10 10 0 0 1 8.7-5Z" fill="#ff5a3c"/><path d="M0 0L8.7-5A10 10 0 0 1 8.7 5Z" fill="#fff"/><path d="M0 0L8.7 5A10 10 0 0 1 0 10Z" fill="#3cc9f0"/><path d="M0 0L0 10A10 10 0 0 1-8.7 5Z" fill="#ff6fb5"/><path d="M0 0L-8.7 5A10 10 0 0 1-8.7-5Z" fill="#fff"/><path d="M0 0L-8.7-5A10 10 0 0 1 0-10Z" fill="#b38cff"/><circle r="3" fill="#1b1f4b"/></svg><span id="spinsl"></span></button>
+      <button type="button" id="snd" class="sndb" aria-label="Sound" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#fff"/><path id="sndw" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button>
     </div>
-  </div>
-</section>
-<main class="band">
-  <div class="wrap cols">
-    <div class="left">
-      <div class="card makew" id="makew">
-        <button id="make" type="button">Stamp<small id="perclick">+1</small></button>
-        <div class="heat"><span>Heat</span><div class="bar"><i id="heatbar"></i></div><span id="heatx">×1.0</span></div>
-        <p>Tap fast to heat up, up to ×3. Some stamps crit for ×10.</p>
-        <div id="combo"></div>
-        <button type="button" class="b rushb" id="rushb">Stamp Rush</button>
-      </div>
-      <div class="card ord" id="order"></div>
+    <div class="lv"><span id="lvl">Level 1</span><div class="bar"><i id="lvb"></i></div><span id="nextu"></span></div>
+  </header>
+  <section class="stage" id="stage"><div class="fig" id="fig"><canvas id="scv" role="img" aria-label="Your factory: machines with faces stamp widgets onto a conveyor belt that fills shipping crates. Tap a machine for a bonus widget."></canvas></div></section>
+  <section class="ctrl" id="makew">
+    <button id="make" type="button">Stamp<small id="perclick">+1</small></button>
+    <div class="side">
+      <div class="ord" id="order" hidden></div>
+      <div class="goal" id="goal"></div>
+      <div class="mini"><span class="heatl">Heat</span><div class="bar"><i id="heatbar"></i></div><b id="heatx">×1.0</b><button type="button" class="b rushb" id="rushb">Rush</button></div>
     </div>
-    <div class="card panel">
-      <div class="tabs" role="tablist">
-        <button type="button" data-t="m" class="on">Shop</button>
-        <button type="button" data-t="r">Research<em id="rdot" hidden>!</em></button>
-        <button type="button" data-t="c">Collection <em id="shc">0</em></button>
-        <button type="button" data-t="l">League</button>
-        <button type="button" data-t="a">Trophies <em id="acount">0</em></button>
-      </div>
+    <div id="combo"></div>
+  </section>
+  <section class="panel">
+    <nav class="tabs" role="tablist">
+      <button type="button" data-t="m" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10l2-5h14l2 5v1a2.5 2.5 0 0 1-4.5 1.5A2.5 2.5 0 0 1 12 12a2.5 2.5 0 0 1-4.5.5A2.5 2.5 0 0 1 3 11z"/><path d="M5 14v6h14v-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg><span>Shop</span></button>
+      <button type="button" data-t="r"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6v2h-1v4.5l5.2 8.6A2 2 0 0 1 17.5 21h-11a2 2 0 0 1-1.7-2.9L10 9.5V5H9z"/></svg><span>Lab</span><em id="rdot" hidden>!</em></button>
+      <button type="button" data-t="c"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10l4 6-9 12L3 9z"/></svg><span>Items</span><em id="shc">0</em></button>
+      <button type="button" data-t="l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v3h3v2a5 5 0 0 1-4.3 5A5 5 0 0 1 13 15.9V18h3v3H8v-3h3v-2.1A5 5 0 0 1 8.3 13 5 5 0 0 1 4 8V6h3z"/></svg><span>League</span></button>
+      <button type="button" data-t="a"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17l-6.1 3.4 1.5-6.8L2.2 9l6.9-.7z"/></svg><span>Trophies</span><em id="acount">0</em></button>
+    </nav>
+    <div class="pbody" id="pbody">
       <section id="tm">
         <div id="ups"></div>
         <div class="shophead">
-          <p class="lead" style="margin:0" id="rarlead">Every purchase rolls for a rarity, from Uncommon up to one-of-a-kind Unique. Odds are in Trophies.</p>
+          <h3 class="sec" style="margin:0">Machines</h3><span id="rarlead" hidden></span>
           <div class="seg" role="group" aria-label="Buy amount">
             <button type="button" data-m="1" class="on">×1</button>
             <button type="button" data-m="10">×10</button>
@@ -319,7 +391,8 @@ h3.sec{font:400 17px Bungee,Impact,sans-serif;margin:0 0 10px}
         <div id="lab"></div>
       </section>
       <section id="tl" hidden>
-        <p class="lead">Climb past rival factories to win payouts. Rivals are computer-run and keep growing; friends who play this page join the same race.</p>
+        <div class="race" id="race"><div class="track"><i class="me" id="rme"></i><i class="op"></i></div><span id="rtx"></span></div>
+        <p class="lead">Pass rival factories to win payouts. Rivals keep growing, and friends who play join the same race.</p>
         <h3 class="sec">Rival league</h3>
         <div class="lad" id="ladder"></div>
         <h3 class="sec">Friends board</h3>
@@ -353,8 +426,8 @@ h3.sec{font:400 17px Bungee,Impact,sans-serif;margin:0 0 10px}
         <p class="note">Progress saves in this browser. Retool resets machines, upgrades and widgets for patents (+10% output each); golden machines, research and trophies stay.</p>
       </section>
     </div>
-  </div>
-</main>
+  </section>
+</div>
 <canvas id="fx"></canvas>
 <div id="modal" hidden><div class="mbox" id="mbox" role="dialog" aria-modal="true"></div></div>
 <div id="toasts" role="status"></div>
@@ -413,7 +486,7 @@ const R=[
 ];
 
 /* ---------- state ---------- */
-const def=()=>({c:15,life:15,own:P.map((_,i)=>i?0:1),rar:P.map(()=>[0,0,0,0,0,0,0]),up:[],pat:0,t:Date.now(),boost:0,frenzy:0,bpat:0,lvl:0,spins:1,freeAt:Date.now()+7200000,born:Date.now(),passed:0,rushBest:0,rushAt:0,ach:[],st:{clk:0,crit:0,crate:0,gold:0,ret:0,ord:0,oc:0,asc:0},gems:[],shards:0,seen:[],lv2:1,rs:{done:[],cur:'',end:0},ord:null,ordNext:Date.now()+15000});
+const def=()=>({c:15,life:15,own:P.map((_,i)=>i?0:1),rar:P.map(()=>[0,0,0,0,0,0,0]),up:[],pat:0,t:Date.now(),boost:0,frenzy:0,bpat:0,lvl:0,spins:0,freeAt:Date.now()+7200000,born:Date.now(),passed:0,rushBest:0,rushAt:0,ach:[],st:{clk:0,crit:0,crate:0,gold:0,ret:0,ord:0,oc:0,asc:0},gems:[],shards:0,seen:[],lv2:1,rs:{done:[],cur:'',end:0},ord:null,ordNext:Date.now()+15000});
 let combo=0,lastClick=0,rush={phase:'idle',n:0,end:0};
 let S=def(),mode='1',tab='m',heat=0,crate=null,nextCrate=Date.now()+15000,spinning=false,wheelRot=0,beltX=0,retoolArm=0,lastBuy=-1,keys={};
 const has=id=>S.up.includes(id);
@@ -548,7 +621,7 @@ function flyCoins(x,y,n,quiet){if(reduce)return;n=Math.min(n,40);for(let k=0;k<n
 function flyFrom(el,n,quiet){const r=el.getBoundingClientRect();flyCoins(r.left+r.width/2,r.top+r.height/2,n,quiet)}
 function arrive(quiet){const now=performance.now();if(now-lastPunch>70){lastPunch=now;$('coins').animate([{transform:'scale(1.09)'},{transform:'scale(1)'}],{duration:150,easing:'ease-out'})}
   if(quiet||now-lastPing<40)return;pings=now-lastArr<350?pings+1:0;lastArr=now;lastPing=now;tone(988*2**(Math.min(pings,14)/12),.08,'triangle',.045)}
-function shake(px){if(reduce||!px)return;const kf=[];for(let k=0;k<9;k++){const f=px*(1-k/9);kf.push({transform:`translate(${((Math.random()*2-1)*f).toFixed(1)}px,${((Math.random()*2-1)*f).toFixed(1)}px)`})}kf.push({transform:'none'});document.querySelector('.top .wrap').animate(kf,{duration:400})}
+function shake(px){if(reduce||!px)return;const kf=[];for(let k=0;k<9;k++){const f=px*(1-k/9);kf.push({transform:`translate(${((Math.random()*2-1)*f).toFixed(1)}px,${((Math.random()*2-1)*f).toFixed(1)}px)`})}kf.push({transform:'none'});document.querySelector('.app').animate(kf,{duration:400})}
 function flash(c,o){if(!reduce)scene.flash(c,o)}
 const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
 function drawFx(fdt){cx.clearRect(0,0,innerWidth,innerHeight);parts=parts.filter(p=>p.life>0);
@@ -572,7 +645,7 @@ function refreshShop(){
     $('sw'+i).style.background=gd?RSW[tier]:p[3];
     $('rn'+i).textContent=p[0];
     $('rg'+i).textContent=gd?S.rar[i].map((x,k)=>x?x+' '+RAR[k].n:'').filter(Boolean).reverse().join(' · '):'';$('rg'+i).style.color=gd?(tier==1?'#7f8aa6':tier==6?'#7a5ad0':RAR[tier].c):'';
-    $('rd'+i).textContent=fmt(rate(i))+'/s each · '+p[4];
+    $('rd'+i).textContent=fmt(rate(i))+'/s each';r.title=p[4];
     $('rc'+i).textContent=(n>1?'Buy '+n+' for ':'')+fmt(c)+' widgets';
     const nm=nextMs(i),pm=[0,...MS].filter(m=>m<=S.own[i]).pop();$('mbw'+i).hidden=!nm;
     if(nm){$('mb'+i).style.width=100*(S.own[i]-pm)/(nm-pm)+'%';$('mt'+i).textContent=S.own[i]+'/'+nm+' for ×2 speed'}
@@ -724,7 +797,7 @@ function overcharge(id){
 let tipQ=[],tipOn=null;
 function checkUnlocks(){
   let any=false;
-  for(const u of UNL)if(!isU(u.id)&&u.req(S)){S.seen.push(u.id);tipQ.push(u);any=true}
+  for(const u of UNL)if(!isU(u.id)&&u.req(S)){S.seen.push(u.id);tipQ.push(u);any=true;if(u.id=='wheel'){S.spins=Math.max(S.spins,1);S.freeAt=Date.now()+7200000}}
   if(any){gates();if(!tipOn)nextTip()}
 }
 function nextTip(){
@@ -738,10 +811,10 @@ function nextTip(){
 $('tipok').onclick=()=>nextTip();
 $('tipgo').onclick=()=>{const u=tipOn;if(u&&u.tab)document.querySelector('.tabs [data-t='+u.tab+']').click();if(u&&(u.tab||u.el)){const el=u.tab?$('t'+u.tab):$(u.el);el.scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'})}nextTip()};
 function gates(){
-  $('order').hidden=!isU('ord');$('wheelb').hidden=!isU('wheel');$('rushb').hidden=!isU('rush');$('race').hidden=!isU('lg');$('rarlead').hidden=!isU('rar');
+  $('wheelb').hidden=!isU('wheel');$('rushb').hidden=!isU('rush');$('rkb').hidden=!isU('lg');
   [['r','res'],['l','lg'],['c','col']].forEach(([t,id])=>{const b=document.querySelector('.tabs [data-t='+t+']');b.hidden=!isU(id);if(!isU(id)&&tab==t)document.querySelector('.tabs [data-t=m]').click()});
   const nx=UNL.find(u=>!isU(u.id)&&u.id!='col');
-  $('nextu').textContent=nx?' · Next unlock: '+nx.t:'';
+  $('nextu').textContent=nx?'Next: '+nx.t:'';
 }
 
 /* ---------- orders ---------- */
@@ -751,8 +824,8 @@ function newOrder(){
   let j=-1;for(let i=P.length-1;i>=0;i--)if(S.own[i]>0&&costN(i,5)<=S.c+c*90){j=i;break}
   if(j>=0)ks.push('buy','buy');
   const k=ks[Math.random()*ks.length|0];
-  const o={k,on:false,j,rew:Math.max(c*60,150)*R0,gold:.3};
-  if(k=='make'){o.goal=Math.ceil(c*60*1.15+150);o.time=60;o.txt='Make '+fmt(o.goal)+' widgets in 60 seconds'}
+  const o={k,on:false,j,rew:Math.max(c*60,30)*R0,gold:.3};
+  if(k=='make'){o.goal=Math.ceil(c*60*1.15+60);o.time=60;o.txt='Make '+fmt(o.goal)+' widgets in 60 seconds'}
   if(k=='stamp'){o.goal=50;o.time=20;o.txt='Stamp 50 times in 20 seconds'}
   if(k=='buy'){o.goal=5;o.time=90;o.txt='Add 5 '+pl(P[j][0])+' in 90 seconds'}
   S.ord=o;
@@ -762,12 +835,12 @@ function drawOrder(){
   const o=S.ord,now=Date.now();
   const key=!o?'none':o.on?'on'+o.end:'offer'+o.txt;
   if(key!=keys.ord){keys.ord=key;
-    $('order').innerHTML=!o?`<h3>Orders</h3><p class="rw" id="onext">A new order is on its way.</p>`:
-    o.on?`<h3>Order in progress</h3><p>${o.txt}</p><div class="bar"><i id="obar"></i></div><div class="tl"><span id="oprog"></span><span id="otime"></span></div>`:
-    `<h3>New order</h3><p>${o.txt}</p><p class="rw">Reward: ${fmt(o.rew)} widgets, plus a ${o.gold*100}% chance of a lucky rarity roll</p><div class="btns"><button class="b fill" type="button" id="oacc">Accept</button><button class="b" type="button" id="oskip">Skip</button></div>`;
+    $('order').innerHTML=!o?'':
+    o.on?`<b>Order</b> · ${o.txt}<div class="bar"><i id="obar"></i></div><div class="tl"><span id="oprog"></span><span id="otime"></span></div>`:
+    `<b>New order</b> · ${o.txt}<div class="or"><span>+${fmt(o.rew)}</span><button class="b fill" type="button" id="oacc">Accept</button><button class="b" type="button" id="oskip" aria-label="Skip order">Skip</button></div>`;
   }
-  if(!o)$('onext').textContent='Next order in '+fmtT((S.ordNext-now)/1000)+'.';
-  else if(o.on){const p=ordProg();$('obar').style.width=Math.min(100,100*p/o.goal)+'%';$('oprog').textContent=fmt(Math.min(p,o.goal))+' / '+fmt(o.goal);$('otime').textContent=fmtT((o.end-now)/1000)+' left'}
+  const showO=!!o&&isU('ord');$('order').hidden=!showO;$('goal').hidden=showO;
+  if(o&&o.on){const p=ordProg();$('obar').style.width=Math.min(100,100*p/o.goal)+'%';$('oprog').textContent=fmt(Math.min(p,o.goal))+' / '+fmt(o.goal);$('otime').textContent=fmtT((o.end-now)/1000)+' left'}
 }
 function checkOrder(){
   if(!isU('ord'))return;
@@ -787,21 +860,21 @@ $('order').addEventListener('click',e=>{
 /* ---------- level, goal, wheel ---------- */
 function checkLevel(){
   const now=Date.now(),L=lvOf(S.life);
-  if(L>S.lvl){const g=L-S.lvl;S.lvl=L;S.spins+=g;const b=document.createElement('span');b.textContent='Factory level '+(L+1)+'!';banner(b,'+'+g+' prize wheel spin'+(g>1?'s':''));sfx.level();burst($('wheelb'),40,CONF,1.2);shake(5);flash('#fff',.45)}
-  if(now>=S.freeAt){S.spins++;S.freeAt=now+7200000;toast('Your free spin is ready.','Prize wheel')}
+  if(L>S.lvl){const g=L-S.lvl;S.lvl=L;const ws=isU('wheel');if(ws)S.spins+=g;const b=document.createElement('span');b.textContent='Level '+(L+1)+'!';banner(b,ws?'+'+g+' prize wheel spin'+(g>1?'s':''):'Your factory is growing');sfx.level();burst($('wheelb'),40,CONF,1.2);shake(5);flash('#fff',.45)}
+  if(now>=S.freeAt&&isU('wheel')){S.spins++;S.freeAt=now+7200000;toast('Your free spin is ready.','Prize wheel')}
 }
 function refreshHead(now){
   const x=2*Math.log10(Math.max(S.life,1)/10)-S.lvl;
-  $('lvl').textContent='Factory level '+(S.lvl+1);$('lvb').style.width=Math.max(0,Math.min(1,x))*100+'%';
+  $('lvl').textContent='Level '+(S.lvl+1);$('lvb').style.width=Math.max(0,Math.min(1,x))*100+'%';
   const wb=$('wheelb');wb.classList.toggle('has',S.spins>0);wb.classList.toggle('none',S.spins<1);
-  $('spinsl').textContent=S.spins>0?'Spin ×'+S.spins:'Free spin in '+fmtT((S.freeAt-now)/1000);
+  $('spinsl').textContent=S.spins>0?'×'+S.spins:'';wb.title=S.spins>0?S.spins+' spins ready':'Free spin in '+fmtT((S.freeAt-now)/1000);
   let best=null;
   P.forEach((p,i)=>{if(!visible(i))return;const nm=nextMs(i);if(!nm)return;const need=nm-S.own[i],c=costN(i,need);if(!best||c<best.c)best={c,t:need+' more '+(need>1?pl(p[0]):p[0])+' for <b>×2 '+p[0]+' speed</b>'}});
   const pc=best?Math.min(1,S.c/best.c):0;
   $('goal').classList.toggle('ready',pc>=1);
-  $('goal').innerHTML=best?`<span>Next goal: ${best.t}</span><span class="bar"><i style="width:${pc*100}%"></i></span><span>${pc>=1?'Ready!':fmt(best.c)+' widgets'}</span>`:'';
+  $('goal').innerHTML=best?`<span>Goal: ${best.t}</span><span class="gt"><span class="bar"><i style="width:${pc*100}%"></i></span><small>${pc>=1?'Ready!':fmt(best.c)}</small></span>`:'<span>All machine goals done!</span>';
 }
-const WH=[['Small payout',26,'#36c5f0'],['Overdrive',18,'#ff4a2e'],['Big payout',14,'#ffcf1f'],['Rarity roll',7,'url(#gold2)'],['Stamp frenzy',14,'#ff5fa2'],['Jackpot',8,'#ff9f1c'],['Research rush',10,'#c9b6ff'],['Free patent',3,'#11163a']];
+const WH=[['Small payout',26,'#36c5f0'],['Overdrive',18,'#ff4a2e'],['Big payout',14,'#ffcf1f'],['Rarity roll',7,'url(#gold2)'],['Stamp frenzy',14,'#ff5fa2'],['Jackpot',8,'#ff9f1c'],['Lab boost',10,'#c9b6ff'],['Free patent',3,'#11163a']];
 const WT=WH.reduce((a,w)=>a+w[1],0);
 function wheelSVG(){
   let a0=0,g='';
@@ -818,7 +891,7 @@ function openWheel(){
 function wheelUI(){if(!$('wspin'))return;$('wspin').disabled=spinning||S.spins<1;$('wspin').textContent=S.spins>0?'Spin ('+S.spins+' left)':'No spins left';$('wsub').textContent='You earn a spin every factory level, plus a free one every 2 hours. Next free spin in '+fmtT((S.freeAt-Date.now())/1000)+'.'}
 let ocBusy=false;const mlock=()=>spinning||ocBusy||!!$('wcol')||!!$('rfk');
 function closeModal(){if(mlock())return;$('mbox').classList.remove('wide');$('modal').hidden=true}
-const payout=sec=>Math.max(cps()/(boosted()?5:1)*sec,baseClick()*30,100);
+const payout=sec=>Math.max(cps()/(boosted()?5:1)*sec,baseClick()*8,20);
 function spin(){
   if(spinning||S.spins<1)return;spinning=true;S.spins--;save();
   let r=Math.random()*WT,k=0;while(r>=WH[k][1]){r-=WH[k][1];k++}
@@ -832,14 +905,14 @@ function spin(){
 }
 function prize(k){
   const n=WH[k][0],now=Date.now();let msg='';
-  if(n=='Small payout'){const v=payout(120);earn(v);msg='+'+fmt(v)+' widgets'}
-  if(n=='Big payout'){const v=payout(480);earn(v);msg='+'+fmt(v)+' widgets'}
-  if(n=='Jackpot'){const v=payout(1800);earn(v);msg='Jackpot! +'+fmt(v)}
+  if(n=='Small payout'){const v=payout(60);earn(v);msg='+'+fmt(v)+' widgets'}
+  if(n=='Big payout'){const v=payout(240);earn(v);msg='+'+fmt(v)+' widgets'}
+  if(n=='Jackpot'){const v=payout(900);earn(v);msg='Jackpot! +'+fmt(v)}
   if(n=='Overdrive'){S.boost=now+60000*odMul()+D().od*1000;msg='Overdrive ×5 for 60s'}
   if(n=='Stamp frenzy'){S.frenzy=now+30000;msg='Stamps ×10 for 30s'}
-  if(n=='Research rush'){if(S.rs.cur){S.rs.end=now;msg='Research finished!'}else{const v=payout(600);earn(v);msg='No research running: +'+fmt(v)}}
-  if(n=='Rarity roll'){const own=P.map((_,i)=>i).filter(i=>S.own[i]>0);rollRar(own[Math.random()*own.length|0],'Prize wheel',40,1,1);msg='Rarity roll!'}
-  if(n=='Free patent'){S.bpat++;msg='Free patent: +10% forever'}
+  if(n=='Lab boost'){if(S.rs.cur){S.rs.end=Math.max(now,S.rs.end-30*60000);msg='Research: 30 minutes skipped!'}else{const v=payout(240);earn(v);msg='No research running: +'+fmt(v)}}
+  if(n=='Rarity roll'){const own=P.map((_,i)=>i).filter(i=>S.own[i]>0);if(!rollRar(own[Math.random()*own.length|0],'Prize wheel',30,1,0)){const v=payout(240);earn(v);msg='+'+fmt(v)+' widgets'}else msg='Rarity roll!'}
+  if(n=='Free patent'){if(S.st.ret>0){S.bpat++;msg='Free patent: +10% forever'}else{const v=payout(480);earn(v);msg='+'+fmt(v)+' widgets (patents come after your first retool)'}}
   $('wres').textContent=msg;bump();flyFrom($('wres'),n.includes('payout')||n=='Jackpot'?35:12);shake(n=='Jackpot'?10:4);
   if(n!='Rarity roll')(n=='Jackpot'||n=='Free patent'?sfx.gold:sfx.cash)();
   burst($('wres'),n=='Jackpot'||n=='Free patent'?70:35,n=='Jackpot'?GOLDC:CONF,1.2);refresh();
@@ -851,6 +924,7 @@ function welcome(g,dt){
   $('wcol').onclick=()=>{earn(g);sfx.cash();flyFrom($('wcol'),40);burst($('wcol'),50,CONF,1.2);bump();$('modal').hidden=true;refresh()};
 }
 $('wheelb').addEventListener('click',()=>{openWheel();sfx.tick()});
+$('rkb').addEventListener('click',()=>document.querySelector('.tabs [data-t=l]').click());
 $('modal').addEventListener('click',e=>{if(e.target.id=='wspin')spin();if(e.target.id=='wclose'||e.target.id=='modal')closeModal()});
 addEventListener('keydown',e=>{if(e.key=='Escape'&&!$('modal').hidden&&!mlock())closeModal()});
 $('snd').addEventListener('click',()=>{muted=!muted;try{localStorage.setItem('ww-mute',muted?'1':'0')}catch(e){}$('snd').classList.toggle('off',muted);$('sndw').style.display=muted?'none':'';$('snd').setAttribute('aria-pressed',String(muted));if(!muted)sfx.buy()});
@@ -943,15 +1017,15 @@ $('rushb').addEventListener('click',()=>{
 });
 function rushTick(){
   const b=$('rushb'),now=Date.now();
-  if(rush.phase=='go'){b.className='b rushb go';b.textContent=((rush.end-now)/1000).toFixed(1)+'s · '+rush.n+' stamps';if(now>=rush.end)endRush();return}
+  if(rush.phase=='go'){b.className='b rushb go';b.textContent=((rush.end-now)/1000).toFixed(1)+'s · '+rush.n;if(now>=rush.end)endRush();return}
   b.className='b rushb';
-  if(rush.phase=='count'){b.textContent='Get ready…';b.disabled=true;return}
-  const w=S.rushAt-now;b.disabled=w>0;b.textContent=w>0?'Stamp Rush in '+fmtT(w/1000):'Stamp Rush: tap fast for 10s'+(S.rushBest?' · best '+S.rushBest:'');
+  if(rush.phase=='count'){b.textContent='Ready…';b.disabled=true;return}
+  const w=S.rushAt-now;b.disabled=w>0;b.textContent=w>0?'Rush in '+fmtT(w/1000):'Stamp Rush';b.title=S.rushBest?'Best: '+S.rushBest+' stamps':'Tap as fast as you can for 10 seconds';
 }
 function endRush(){
   const n=rush.n;rush={phase:'idle',n:0,end:0};S.rushAt=Date.now()+180000;
   const best=n>S.rushBest,old=S.rushBest;if(best)S.rushBest=n;
-  const v=Math.max(baseClick()*n*5,cps()/(boosted()?5:1)*n*2,n*10);earn(v);const shg=S.gems.length?Math.floor(n/20):0;S.shards+=shg;
+  const v=Math.max(baseClick()*n*2,cps()/(boosted()?5:1)*n,n*3);earn(v);const shg=S.gems.length?Math.floor(n/20):0;S.shards+=shg;
   const fb=fbState=='live'?friends.filter(f=>f.id!==myId&&f.rush>0).sort((a,b)=>b.rush-a.rush)[0]:null;
   $('mbox').innerHTML=`<h2>Stamp Rush</h2><div class="big">${n} stamps</div><p>${best?(old?'New personal best! Old best: '+old:'First record set!'):'Personal best: '+S.rushBest}</p>${fb?`<p>Top friend: ${esc(names[fb.id]||'A friend')} with ${fb.rush}</p>`:''}<p>Reward: <b>+${fmt(v)} widgets</b>${shg?' and <b>'+shg+' Shards</b>':''}</p><div class="btns"><button type="button" class="b fill" id="rclose">Collect</button></div>`;
   $('modal').hidden=false;
@@ -971,17 +1045,19 @@ const scene=(()=>{
   const hexRGB=h=>[1,3,5].map(k=>parseInt(h.slice(k,k+2),16));
   const mix=(h,t,a)=>{const c=hexRGB(h),d=t=='w'?[255,255,255]:[20,22,60];return `rgb(${c.map((v,k)=>Math.round(v+(d[k]-v)*a)).join(',')})`};
   const countShown=()=>{let n=1;for(let i=0;i<P.length;i++)if(S.own[i]>0||visible(i))n=i+1;return n};
+  let horiz=false;
   function layout(){
-    const w=cv.parentNode.clientWidth||800;shown=countShown();
-    const maxC=w>=980?10:w>=700?8:4;cols=Math.min(maxC,Math.max(shown,Math.min(4,maxC)));rows=Math.ceil(shown/cols);
-    LW=cols*BW+130;LH=rows*RH+TOP-14;sc=Math.min(w/LW,1.15);
-    const h=Math.round(LH*sc),d=Math.min(2,devicePixelRatio||1);
-    cv.style.height=h+'px';cv.width=Math.round(w*d);cv.height=Math.round(h*d);
-    const ox=(w/sc-LW)/2;g.setTransform(sc*d,0,0,sc*d,ox*sc*d,0);offX=ox;
+    const w=cv.parentNode.clientWidth||800;shown=countShown();horiz=innerWidth<900;
+    let cw=w,h;
+    if(horiz){cols=shown;rows=1;LW=cols*BW+130;LH=RH+TOP-14;sc=190/LH;cw=Math.max(w,Math.ceil(LW*sc));h=190;cv.style.width=cw+'px';cv.style.height=h+'px'}
+    else{const fh=cv.parentNode.clientHeight||500;let bs=0;for(let c=Math.min(shown,3);c<=Math.min(10,Math.max(shown,3));c++){const rw=Math.ceil(shown/c),q=Math.min(w/(c*BW+130),fh/(rw*RH+TOP+24),1.6);if(q>bs+.001){bs=q;cols=c}}rows=Math.ceil(shown/cols);LW=cols*BW+130;LH=rows*RH+TOP+24;sc=bs;h=fh;cv.style.width='';cv.style.height=''}
+    const d=Math.min(2,devicePixelRatio||1);
+    cv.width=Math.round(cw*d);cv.height=Math.round(h*d);
+    const ox=(cw/sc-LW)/2,oy=Math.max(0,(h/sc-LH)/2);g.setTransform(sc*d,0,0,sc*d,ox*sc*d,oy*sc*d);offX=ox;offY=oy;
     while(crates.length<rows)crates.push({n:0,ship:0,drop:0});crates.length=rows;
     items=items.filter(it=>it.row<rows);
   }
-  let offX=0;
+  let offX=0,offY=0;
   const ro=new ResizeObserver(()=>{layout();draw()});ro.observe(cv.parentNode);
   const pos=i=>{const r=Math.floor(i/cols),c=i%cols;return {r,x:16+c*BW+BW/2,y:TOP+r*RH+150}};
   const crateX=()=>16+cols*BW+52;
@@ -991,7 +1067,8 @@ const scene=(()=>{
     const p=pos(i),t=best(i),gd=t>=0&&Math.random()<.4;
     items.push({x:p.x+MW/2-6,y:p.y-HT[i]*.35,vx:70+Math.random()*60,vy:-230-Math.random()*90-(extra?120:0),row:p.r,st:'air',c:gd?RARC(t,clock):P[i][3],gd,rot:0,b:0});
   }
-  function sync(){if(countShown()!=shown)layout();if(lastBuy>=0){M[lastBuy].pop=0;M[lastBuy].happy=1.6}lastBuy=-1}
+  function sync(){if(countShown()!=shown)layout();if(lastBuy>=0){M[lastBuy].pop=0;M[lastBuy].happy=1.6;reveal(lastBuy)}lastBuy=-1}
+  function reveal(i){if(!horiz)return;const f=cv.parentNode,x=(pos(i).x+offX)*sc;if(x<f.scrollLeft+40||x>f.scrollLeft+f.clientWidth-40)f.scrollTo({left:x-f.clientWidth/2,behavior:reduce?'auto':'smooth'})}
   function happy(i){M[i].happy=1.6}
   function flash(c,o){flashC=c||'#fff';flashA=o||.6}
   const elastic=t=>t>=1?1:1-Math.exp(-6*t)*Math.cos(13*t);
@@ -1095,7 +1172,7 @@ const scene=(()=>{
   }
   const bs=()=>(70+Math.log10(cps()+1)*16)*(boosted()?1.7:1);
   function shipped(r){
-    const rc=cv.getBoundingClientRect(),x=rc.left+(crateX()+offX)*sc,y=rc.top+(TOP+r*RH+130)*sc;
+    const rc=cv.getBoundingClientRect(),x=rc.left+(crateX()+offX)*sc,y=rc.top+(TOP+r*RH+130+offY)*sc;
     if(rc.bottom>0&&rc.top<innerHeight)flyCoins(x,y,6);
     [523,784,1047].forEach((f,k)=>tone(f,.12,'triangle',.05,k*.05));
   }
@@ -1266,7 +1343,7 @@ const scene=(()=>{
   function draw(){
     const t=clock;
     g.save();g.setTransform(1,0,0,1,0,0);g.fillStyle='#4b63e6';g.fillRect(0,0,cv.width,cv.height);g.restore();
-    const sky=g.createLinearGradient(0,0,0,LH);sky.addColorStop(0,'#7b93ff');sky.addColorStop(1,'#4b63e6');g.fillStyle=sky;g.fillRect(-offX,0,LW+offX*2,LH);
+    const sky=g.createLinearGradient(0,-offY,0,LH+offY);sky.addColorStop(0,'#7b93ff');sky.addColorStop(1,'#4b63e6');g.fillStyle=sky;g.fillRect(-offX,-offY,LW+offX*2,LH+offY*2);
     for(let r=0;r<rows;r++){
       const top=TOP+r*RH,fy=top+150;
       g.fillStyle='#ffffff14';for(let k=0;k<cols+1;k++){rr(30+k*BW,top-4,BW-40,58,[30,30,8,8]);g.fill()}
@@ -1287,14 +1364,14 @@ const scene=(()=>{
     g.globalAlpha=1;
     if(flashA>0){g.globalAlpha=flashA;g.fillStyle=flashC;g.fillRect(-offX,0,LW+offX*2,LH);g.globalAlpha=1}
   }
-  function hit(e){const r=cv.getBoundingClientRect();return [(e.clientX-r.left)/sc-offX,(e.clientY-r.top)/sc]}
+  function hit(e){const r=cv.getBoundingClientRect();return [(e.clientX-r.left)/sc-offX,(e.clientY-r.top)/sc-offY]}
   cv.addEventListener('pointermove',e=>{mouse=hit(e)});
   cv.addEventListener('pointerleave',()=>{mouse=null});
   cv.addEventListener('click',e=>{
     const [x,y]=hit(e);
     for(let i=0;i<shown;i++){const p=pos(i);if(Math.abs(x-p.x)<MW/2+6&&y<p.y+20&&y>p.y-HT[i]-40){
       if(S.own[i]){const m=M[i];m.boing=1;m.happy=.5;emit(i,1);const v=baseClick();earn(v);sfx.click();
-        const r=cv.getBoundingClientRect();flyCoins(r.left+(p.x+offX)*sc,r.top+(p.y-HT[i]/2)*sc,2)}
+        const r=cv.getBoundingClientRect();flyCoins(r.left+(p.x+offX)*sc,r.top+(p.y-HT[i]/2+offY)*sc,2)}
       else if(visible(i)){document.querySelector('.tabs [data-t=m]').click();const row=$('r'+i);row.scrollIntoView({behavior:'smooth',block:'center'})}
       return}}
   });
@@ -1336,9 +1413,9 @@ $('make').addEventListener('click',()=>{
   flyFrom(mk,crit?10:2);
   if(crit){shake(4);flash('#ffcf1f',.3);buzz(20)}
   if(combo>=5){$('combo').innerHTML=`×${combo}<small>combo</small>`;if(!reduce)$('combo').animate([{transform:'scale(1.5)'},{transform:'scale(1)'}],{duration:180,easing:'cubic-bezier(.3,1.6,.5,1)'});$('combo').style.fontSize=Math.min(40,18+combo/3)+'px'}
-  if([25,50,100,200,400].includes(combo)){const f2=document.createElement('div');f2.className='fl crit';f2.style.fontSize='34px';f2.textContent='COMBO '+combo+'!';f2.style.left='15%';f2.style.top='20%';$('makew').appendChild(f2);setTimeout(()=>f2.remove(),900);sfx.level();shake(3);burst(mk,30,GOLDC,1.2)}
+  if([25,50,100,200,400].includes(combo)){const f2=document.createElement('div');f2.className='fl crit';f2.style.fontSize='26px';f2.textContent='COMBO '+combo+'!';f2.style.left='4%';f2.style.top='0%';$('makew').appendChild(f2);setTimeout(()=>f2.remove(),900);sfx.level();shake(3);burst(mk,30,GOLDC,1.2)}
   const f=document.createElement('div');f.className='fl'+(crit?' crit':'');f.textContent=(crit?'CRIT +':'+')+fmt(v);
-  f.style.left=(20+Math.random()*45)+'%';f.style.top='38%';$('makew').appendChild(f);setTimeout(()=>f.remove(),900);
+  f.style.left=(2+Math.random()*14)+'%';f.style.top='10%';$('makew').appendChild(f);setTimeout(()=>f.remove(),900);
   burst($('make'),crit?26:6,crit?GOLDC:['#ffcf1f','#ff4a2e','#fff'],crit?1.3:.7);
   if(crit)bump();
   refresh();
@@ -1372,7 +1449,7 @@ document.querySelector('.seg').addEventListener('click',e=>{
 document.querySelector('.tabs').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;tab=b.dataset.t;
   document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x==b));
-  ['m','r','a','l','c'].forEach(k=>$('t'+k).hidden=tab!=k);refresh();
+  ['m','r','a','l','c'].forEach(k=>$('t'+k).hidden=tab!=k);$('pbody').scrollTop=0;refresh();
 });
 $('retool').addEventListener('click',()=>{
   const g=potential()-S.pat;if(g<1)return;
@@ -1388,16 +1465,16 @@ $('retool').addEventListener('click',()=>{
 const crateGap=()=>(40000+Math.random()*70000)/(rd('radar')?2:1)/(1+D().crate/100);
 function spawnCrate(){
   const b=document.createElement('button');b.type='button';b.className='crate';b.setAttribute('aria-label','Bonus crate');b.innerHTML='<span>BONUS</span>';
-  b.style.left=(6+Math.random()*80)+'%';b.style.top=(10+Math.random()*30)+'%';
+  b.style.left=(6+Math.random()*76)+'%';b.style.top=(8+Math.random()*24)+'%';
   b.onclick=()=>{
     const r=Math.random();S.st.crate++;if(S.gems.length&&Math.random()<.25){const n=1+(Math.random()*3|0);S.shards+=n;toast('+'+n+' Shard'+(n>1?'s':'')+' tumbled out too.','Shards')}sfx.crate();setTimeout(sfx.cash,150);flyFrom(b,20);shake(4);flash('#fff',.4);burst(b,40,CONF,1.2);
     const own=P.map((_,i)=>i).filter(i=>S.own[i]>0);
     if(r<.08&&own.length)rollRar(own[Math.random()*own.length|0],'Found in a crate',25,1,0);
     else if(r<.5){S.boost=Date.now()+(rd('coil')?40000:20000)*odMul()+D().od*1000;toast('Everything runs ×5. Go go go!','Overdrive!')}
-    else{const v=Math.max(cps()*60,baseClick()*30,50);earn(v);bump();toast('+'+fmt(v)+' widgets from spare parts.','Bonus crate')}
+    else{const v=Math.max(cps()*60,baseClick()*10,20);earn(v);bump();toast('+'+fmt(v)+' widgets from spare parts.','Bonus crate')}
     b.remove();crate=null;nextCrate=Date.now()+crateGap();refresh();
   };
-  $('fig').appendChild(b);crate=b;
+  $('stage').appendChild(b);crate=b;
   setTimeout(()=>{if(crate==b){b.remove();crate=null;nextCrate=Date.now()+crateGap()}},13000);
 }
 
