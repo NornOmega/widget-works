@@ -251,7 +251,7 @@ h3.sec{font:400 17px Bungee,Impact,sans-serif;margin:0 0 10px}
 @keyframes tipin{from{transform:translate(-50%,40px);opacity:0}}
 .glow{animation:glow 1.6s ease-in-out 4}
 @keyframes glow{50%{box-shadow:0 0 0 4px var(--yel),0 0 24px var(--yel)}}
-@media(max-width:600px){.tipc{bottom:auto;top:12px}}
+@media(max-width:899px){.tipc{bottom:calc(env(safe-area-inset-bottom) + 72px)}}
 .nmrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 8px;align-items:center;margin-bottom:12px}
 .nmrow label{grid-column:1/3;font-size:13px;color:var(--mute)}
 .nmin{display:block;width:100%;margin:12px 0 4px;min-height:44px;border-radius:14px;border:2px solid var(--line);background:var(--soft);color:var(--ink);font:inherit;padding:6px 12px;text-align:center}
@@ -276,9 +276,9 @@ html,body{height:100%;overflow:hidden}
 .lv .bar{flex:1 1 60px;width:auto;height:6px}
 #nextu{overflow:hidden;text-overflow:ellipsis;max-width:55%}
 .stage{position:relative;background:#4b63e6;border-radius:0;box-shadow:none;overflow:hidden}
-.fig{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain}
+.fig{overflow:hidden}
 .fig::-webkit-scrollbar{display:none}
-#scv{height:190px;width:auto}
+#scv{width:100%}
 .ctrl{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;padding:12px 16px;background:var(--card);box-shadow:0 1px 0 var(--line);z-index:2}
 #make{width:92px;height:92px;font-size:15px;box-shadow:0 7px 0 #a82a12,inset 0 -6px 0 #0002}
 #make:active{transform:translateY(5px);box-shadow:0 2px 0 #a82a12,inset 0 -6px 0 #0002}
@@ -329,16 +329,6 @@ html,body{height:100%;overflow:hidden}
 .lead{font-size:13px}
 #toasts{right:12px;top:auto;bottom:calc(env(safe-area-inset-bottom) + 76px);left:auto}
 .crate{width:56px;height:52px}
-#shop{grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:6px}
-.row{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center;gap:1px;min-height:0;padding:7px 3px 6px;border-radius:14px}
-.row .sw{width:38px;height:38px;border-radius:12px}
-.row .own{font:400 15px Bungee,Impact,sans-serif;color:#1b1f4b;text-align:center}
-.row.lock .sw{background:var(--line)}
-.row .nm{font-size:11px;line-height:1.15;min-height:2.3em;display:flex;align-items:center;justify-content:center;margin-top:3px}
-.row .cost{font-size:11px}
-.row .mb{width:78%;margin:3px 0 0}
-.row .mb .bar{width:100%;height:4px}
-.row:hover:not(.no):not(.lock){transform:scale(1.04)}
 @media(min-width:900px){
   .app{grid-template-columns:minmax(0,1fr) minmax(360px,420px);grid-template-rows:auto minmax(0,1fr) auto}
   .hud{grid-column:1;grid-row:1;padding:14px 22px}
@@ -647,21 +637,21 @@ function drawFx(fdt){cx.clearRect(0,0,innerWidth,innerHeight);parts=parts.filter
 const CONF=['#ffcf1f','#ff4a2e','#36c5f0','#ffffff','#ff5fa2'],GOLDC=['#fff3b0','#ffcf1f','#e0a400','#ffffff'];
 
 /* ---------- shop ---------- */
-$('shop').innerHTML=P.map((p,i)=>`<button type="button" class="row" id="r${i}" data-i="${i}"><span class="sw" id="sw${i}" style="background:${p[3]}"><span class="own" id="ro${i}"></span></span><span class="nm" id="rn${i}"></span><span class="cost" id="rc${i}"></span><span class="mb" id="mbw${i}"><span class="bar"><i id="mb${i}"></i></span></span></button>`).join('');
+$('shop').innerHTML=P.map((p,i)=>`<button type="button" class="row" id="r${i}" data-i="${i}"><span class="sw" id="sw${i}" style="background:${p[3]}">${i+1}</span><span><span class="nm" id="rn${i}"></span><span class="gs" id="rg${i}"></span><br><span class="ds" id="rd${i}"></span><br><span class="cost" id="rc${i}"></span><span class="mb" id="mbw${i}"><span class="bar"><i id="mb${i}"></i></span><span id="mt${i}"></span></span></span><span class="own" id="ro${i}"></span></button>`).join('');
 function refreshShop(){
   P.forEach((p,i)=>{
     const r=$('r'+i),show=visible(i),tease=!show&&visible(i-1);
     r.hidden=!show&&!tease;
-    if(!show){r.className='row lock';r.disabled=true;$('rn'+i).textContent='???';$('rc'+i).textContent='Locked';$('ro'+i).textContent='?';$('sw'+i).style.background='';$('mbw'+i).hidden=true;r.title='Own one '+P[i-1][0]+' to discover it';return}
+    if(!show){r.className='row lock';r.disabled=true;$('rn'+i).textContent='Locked machine';$('rg'+i).textContent='';$('rd'+i).textContent='Own one '+P[i-1][0]+' to discover it';$('rc'+i).textContent='';$('ro'+i).textContent='';$('mbw'+i).hidden=true;return}
     const n=buyN(i),c=costN(i,n),ok=S.c>=c,tier=best(i),gd=tier>=0;
     r.disabled=false;r.className='row'+(ok?' can':' no')+(gd?' gold':'');
     $('sw'+i).style.background=gd?RSW[tier]:p[3];
     $('rn'+i).textContent=p[0];
-    const rtxt=gd?S.rar[i].map((x,k)=>x?x+' '+RAR[k].n:'').filter(Boolean).reverse().join(', '):'';
-    $('rc'+i).textContent=fmt(c)+(n>1?' ×'+n:'');
+    $('rg'+i).textContent=gd?S.rar[i].map((x,k)=>x?x+' '+RAR[k].n:'').filter(Boolean).reverse().join(' · '):'';$('rg'+i).style.color=gd?(tier==1?'#7f8aa6':tier==6?'#7a5ad0':RAR[tier].c):'';
+    $('rd'+i).textContent=fmt(rate(i))+'/s each';r.title=p[4];
+    $('rc'+i).textContent=(n>1?'Buy '+n+' for ':'')+fmt(c)+' widgets';
     const nm=nextMs(i),pm=[0,...MS].filter(m=>m<=S.own[i]).pop();$('mbw'+i).hidden=!nm;
-    if(nm)$('mb'+i).style.width=100*(S.own[i]-pm)/(nm-pm)+'%';
-    r.title=p[0]+': '+p[4]+'. '+fmt(rate(i))+'/s each.'+(nm?' '+S.own[i]+'/'+nm+' for ×2 speed.':'')+(rtxt?' '+rtxt+'.':'');
+    if(nm){$('mb'+i).style.width=100*(S.own[i]-pm)/(nm-pm)+'%';$('mt'+i).textContent=S.own[i]+'/'+nm+' for ×2 speed'}
     $('ro'+i).textContent=S.own[i];
   });
 }
@@ -1068,8 +1058,11 @@ const scene=(()=>{
   function layout(){
     const w=cv.parentNode.clientWidth||800;shown=countShown();horiz=innerWidth<900;
     let cw=w,h;
-    if(horiz){cols=shown;rows=1;LW=cols*BW+130;LH=RH+TOP-14;sc=190/LH;cw=Math.max(w,Math.ceil(LW*sc));h=190;cv.style.width=cw+'px';cv.style.height=h+'px'}
-    else{const fh=cv.parentNode.clientHeight||500;let bs=0;for(let c=Math.min(shown,3);c<=Math.min(10,Math.max(shown,3));c++){const rw=Math.ceil(shown/c),q=Math.min(w/(c*BW+130),fh/(rw*RH+TOP+24),1.6);if(q>bs+.001){bs=q;cols=c}}rows=Math.ceil(shown/cols);LW=cols*BW+130;LH=rows*RH+TOP+24;sc=bs;h=fh;cv.style.width='';cv.style.height=''}
+    // Every machine always fits: try each column count and keep the one that shows the machines biggest.
+    const fh=horiz?Math.max(170,Math.min(360,innerHeight*.4)):(cv.parentNode.clientHeight||500),cap=horiz?1:1.6;
+    let bs=0;for(let c=Math.min(shown,3);c<=Math.min(10,Math.max(shown,3));c++){const rw=Math.ceil(shown/c),q=Math.min(w/(c*BW+130),fh/(rw*RH+TOP+24),cap);if(q>bs+.001){bs=q;cols=c}}
+    rows=Math.ceil(shown/cols);LW=cols*BW+130;LH=rows*RH+TOP+24;sc=bs;
+    if(horiz){h=Math.round(LH*sc);cv.style.width=w+'px';cv.style.height=h+'px'}else{h=fh;cv.style.width='';cv.style.height=''}
     const d=Math.min(2,devicePixelRatio||1);
     cv.width=Math.round(cw*d);cv.height=Math.round(h*d);
     const ox=(cw/sc-LW)/2,oy=Math.max(0,(h/sc-LH)/2);g.setTransform(sc*d,0,0,sc*d,ox*sc*d,oy*sc*d);offX=ox;offY=oy;
