@@ -652,6 +652,7 @@ button,canvas,.row{touch-action:manipulation}
 .rdst b{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--line);font:400 14px Bungee,Impact,sans-serif;color:var(--mute)}
 .rdst small{display:block;font:700 11px Rubik,sans-serif;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
 .rdst.done b{background:#16a37a;color:#fff}.rdst.nx{box-shadow:inset 0 0 0 2px var(--yel)}.rdst.nx b{background:var(--yel);color:#3b2a00}
+.anews{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:4px 0 12px}.anews span{background:var(--soft);border-radius:99px;padding:4px 10px;font-size:12.5px;font-weight:700;box-shadow:inset 0 0 0 1px var(--line);animation:bpin .4s cubic-bezier(.3,1.5,.5,1) backwards}.anews span:nth-child(2){animation-delay:.1s}.anews span:nth-child(3){animation-delay:.2s}.anews span:nth-child(4){animation-delay:.3s}
 </style>
 </head>
 <body>
@@ -1148,7 +1149,9 @@ const ROAD=[[1,'🤖 Auto-buy',['fac','stk','syn']],[2,'',['trade','ops','buy']]
 function roadHTML(){const r=S.st.ret||0;return '<h3 class="sec" style="margin-top:14px">The road ahead</h3><p class="lead">Every retool opens a new part of the game.</p><div class="road">'+ROAD.map(([k,extra,ids])=>{const names=(extra?[extra]:[]).concat(ids.map(id=>UNL.find(u=>u.id==id).t));const done=r>=k;return `<div class="rdst${done?' done':r+1==k?' nx':''}"><b>${done?'✓':k}</b><span><small>${k==1?'First retool':'Retool '+k}</small>${names.join(' · ')}</span></div>`}).join('')+'</div>'}
 const roadNext=()=>{const r=S.st.ret||0,st=ROAD.find(x=>x[0]==r+1);return st?(st[1]?[st[1]]:[]).concat(st[2].map(id=>UNL.find(u=>u.id==id).t)).join(', '):''};
 const isU=id=>S.seen.includes(id);
-const PEXP=.22;const potential=()=>Math.floor((S.life/1e8)**PEXP);
+const PEXP=.22,FIRSTR=2e7;
+// the first retool is a guaranteed 'grand reopening' (5 patents = ×1.5) so every player learns it in their first session
+const potential=()=>Math.max(Math.floor((S.life/1e8)**PEXP),!(S.st.ret>0)&&S.life>=FIRSTR?5:0);
 const visible=i=>i==0||S.own[i]>0||S.rar[i].some(x=>x>0)||(tierOf(i)==0?S.own[i-1]>0:tierSum(tierOf(i)-1)>=TGATE);
 
 /* ---------- achievements ---------- */
@@ -1579,7 +1582,7 @@ function overcharge(id){
 let tipQ=[],tipOn=null;
 const nextU=()=>UNL.find(u=>!isU(u.id));
 function checkUnlocks(){
-  const u=nextU();if(!u||!u.req(S)||tipOn)return;
+  const u=nextU();if(!u||!u.req(S)||tipOn||!$('modal').hidden)return;
   if(S.unlAt==null)S.unlAt=S.st.play||0;
   if((S.st.play||0)-S.unlAt<u.gap*60)return;
   S.seen.push(u.id);S.unlAt=S.st.play||0;tipQ.push(u);if(u.id=='stk')setTimeout(()=>stkGive(stkPick(true),'A gift to start your album'),400);if(u.id=='wheel'){S.spins=Math.max(S.spins,1);S.freeAt=Date.now()+7200000}
@@ -1891,10 +1894,18 @@ const AD=(()=>{
   return {init,show,can,wait,get on(){return ready},portal};
 })();
 let lateAway=null;
+// a short report of good news waiting after time away
+function awayNews(){const n=[];
+  if(ROLEI.O&&ROLEI.O.some(i=>S.own[i]>0))n.push('🌙 Your Night owls worked 6× harder');
+  if(S.rs&&S.rs.cur&&Date.now()>=S.rs.end)n.push('🧪 Research finished');
+  if(isU('wheel')&&S.spins>0)n.push('🎡 '+S.spins+' free spin'+(S.spins>1?'s':'')+' waiting');
+  if(isU('daily')&&typeof giftReady=='function'&&giftReady())n.push('📅 Daily gift ready');
+  if(potential()-S.pat>=1)n.push('⟳ Retool ready');
+  return n.length?'<div class="anews">'+n.map(x=>`<span>${x}</span>`).join('')+'</div>':''}
 function welcome(g,dt){
-  $('mbox').innerHTML=`<h2>Welcome back</h2><p>You were away for ${fmtT(dt)}. Your machines kept stamping:</p><div class="big" id="wbig">0</div><p>widgets</p><div class="btns" style="justify-content:center"><button type="button" class="b fill" id="wcol">Collect</button>${S.spins>0&&isU('wheel')?'<button type="button" class="b" id="wdbl">Double it · use 1 spin</button>':''}${AD.can('away')&&dt>300?'<button type="button" class="b ad" id="wad">▶ Watch an ad: ×3</button>':''}</div>`;
+  $('mbox').innerHTML=`<h2>Welcome back</h2><p>You were away for ${fmtT(dt)}. Your machines kept stamping:</p><div class="big" id="wbig">0</div><p>widgets</p>${awayNews()}<div class="btns" style="justify-content:center"><button type="button" class="b fill" id="wcol">Collect</button>${S.spins>0&&isU('wheel')?'<button type="button" class="b" id="wdbl">Double it · use 1 spin</button>':''}${AD.can('away')&&dt>300?'<button type="button" class="b ad" id="wad">▶ Watch an ad: ×3</button>':''}</div>`;
   $('modal').hidden=false;
-  const t0=performance.now();const step=t=>{const f=Math.min(1,(t-t0)/1200),e=1-(1-f)**3;if($('wbig'))$('wbig').textContent=fmt(g*e);if(f<1&&!reduce)requestAnimationFrame(step);else if($('wbig'))$('wbig').textContent=fmt(g)};requestAnimationFrame(step);
+  const t0=performance.now();let tk=0;const step=t=>{const f=Math.min(1,(t-t0)/1200),e=1-(1-f)**3;if($('wbig'))$('wbig').textContent=fmt(g*e);if(t-tk>70&&f<1){tk=t;tone(600+900*e,.03,'square',.025)}if(f>=1&&$('wbig')){sfx.cash();$('wbig').animate([{transform:'scale(1.25)'},{transform:'scale(1)'}],{duration:300,easing:'cubic-bezier(.3,1.6,.5,1)'})}if(f<1&&!reduce)requestAnimationFrame(step);else if($('wbig'))$('wbig').textContent=fmt(g)};requestAnimationFrame(step);
   if($('wdbl'))$('wdbl').onclick=()=>{if(S.spins<1)return;S.spins--;g*=2;$('wbig').textContent=fmt(g);sfx.gold();$('wcol').click()};
   lateAway=()=>{if(dt<=300||!AD.can('away')||$('wad'))return;const b=document.createElement('button');b.type='button';b.className='b ad';b.id='wad';b.textContent='▶ Watch an ad: ×3';$('wcol').parentNode.appendChild(b);b.onclick=()=>AD.show('away',()=>{g*=3;if($('wbig'))$('wbig').textContent=fmt(g);sfx.gold();$('wcol').click()})};
   if($('wad'))$('wad').onclick=()=>AD.show('away',()=>{g*=3;if($('wbig'))$('wbig').textContent=fmt(g);sfx.gold();$('wcol').click()});
@@ -3198,10 +3209,10 @@ function refresh(){
   $('abonus').textContent='+'+S.ach.length+'%';
   $('pat').textContent=S.pat+' (+'+S.pat*10+'%)';
   const g=potential()-S.pat,rb=$('retool');
-  {const f=(1+.1*(S.pat+Math.max(0,g)))/(1+.1*S.pat),show=g>=1&&f>=(S.st.ret?2:1.5),t='⟳ Retool: ×'+f.toFixed(1)+' output';const e=$('retb');e.hidden=!show;if(show&&e.textContent!==t)e.textContent=t;
-   const x=g>=1?`Retooling now gives <b>+${fmt(g)} patents</b>: your whole factory runs <b>×${f.toFixed(2)}</b> forever. ${f>=(S.st.ret?2:1.5)?'<b>Good time to retool!</b> You will rebuild much faster than before.':'Waiting longer gives more patents. Most players retool once this reaches ×2.'} You keep levels, rarities, trophies, stickers and Auto-buy. Machines, upgrades, research and widgets start over.`+(roadNext()?` <b>This retool unlocks: ${roadNext()}.</b>`:''):`Retool resets your machines for <b>patents</b>: each one is +10% output forever.`;if($('rtx').innerHTML!==x)$('rtx').innerHTML=x;if(tab=='a'){const h=roadHTML();if(keys.road!==h){keys.road=h;$('road').innerHTML=h}}}
+  {const f=(1+.1*(S.pat+Math.max(0,g)))/(1+.1*S.pat),show=g>=1&&f>=(S.st.ret?2:1.5),t='⟳ Retool: ×'+f.toFixed(1)+' output';const e=$('retb');e.hidden=!show;if(show&&!S.st.retHint&&$('modal').hidden&&!tipOn){S.st.retHint=1;setTimeout(()=>{if(tipOn||!$('modal').hidden){S.st.retHint=0;return}const b=document.createElement('span');b.textContent=S.st.ret?'Retool ready!':'Grand reopening!';banner(b,S.st.ret?'Your factory can now retool for ×'+f.toFixed(1)+' output':'Retool now for ×1.5 output forever, plus Auto-buy and new features. Tap the green button up top.',true);sfx.gold();e.classList.remove('glow');void e.offsetWidth;e.classList.add('glow')},400)}if(!show&&S.st.retHint&&g<1)S.st.retHint=0;if(show&&e.textContent!==t)e.textContent=t;
+   const x=g>=1?`Retooling now gives <b>+${fmt(g)} patents</b>: your whole factory runs <b>×${f.toFixed(2)}</b> forever. ${f>=(S.st.ret?2:1.5)?'<b>Good time to retool!</b> You will rebuild much faster than before.':'Waiting longer gives more patents. Most players retool once this reaches ×2.'} You keep levels, rarities, trophies, stickers and Auto-buy. Machines, upgrades, research and widgets start over.`+(roadNext()?` <b>This retool unlocks: ${roadNext()}.</b>`:''):(!(S.st.ret>0)?`Your first retool is a <b>Grand reopening</b>: once you've made ${fmt(FIRSTR)} widgets, it gives 5 patents (×1.5 output forever) and opens Auto-buy and new features. `:'')+`Retool resets your machines for <b>patents</b>: each one is +10% output forever.`;if($('rtx').innerHTML!==x)$('rtx').innerHTML=x;if(tab=='a'){const h=roadHTML();if(keys.road!==h){keys.road=h;$('road').innerHTML=h}}}
   rb.disabled=g<1;
-  if(now>retoolArm){rb.classList.remove('warn');rb.textContent=g<1?'Retool unlocks at '+fmt((S.pat+1)**(1/PEXP)*1e8)+' widgets made':'Retool for +'+fmt(g)+' patent'+(g>1?'s':'')}
+  if(now>retoolArm){rb.classList.remove('warn');rb.textContent=g<1?'Retool unlocks at '+fmt(!(S.st.ret>0)?FIRSTR:(S.pat+1)**(1/PEXP)*1e8)+' widgets made':'Retool for +'+fmt(g)+' patent'+(g>1?'s':'')}
   const key=S.own.join()+S.rar.map(x=>x.join('')).join('|');if(key!=keys.own){keys.own=key;scene.sync()}
   if(reduce)scene.draw();
   refreshShop();refreshUps();drawOrder();drawAch();refreshLab();refreshColl(now);refreshSyn();refreshTrade();
@@ -3760,7 +3771,7 @@ function start(data){
   window.claude?.hot?.snapshot?.(()=>S);
 }
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
-const BUILD='20261206160047';
+const BUILD='20261206161033';
 if(!window.claude&&'serviceWorker' in navigator&&location.protocol=='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{}));
 // Installed copies check for a newer build when opened or brought back, and reload themselves.
 if(!window.claude&&location.protocol=='https:'){
