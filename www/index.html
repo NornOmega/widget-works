@@ -467,7 +467,7 @@ h3.sec{font-size:15px;margin-bottom:6px}
   .coins{font-size:clamp(22px,7.2vw,40px)}
   .rate{font-size:12px}
   .tabs em{left:auto;right:1px;max-width:34px;overflow:hidden;text-overflow:clip;padding:0 4px}
-  #toasts{top:calc(env(safe-area-inset-top) + 96px)}
+  #toasts{top:auto;bottom:calc(env(safe-area-inset-bottom) + 64px)}
   .tst{padding:8px 12px;font-size:13px}
   .pexp{order:-1;display:flex;align-items:center;justify-content:center;gap:6px;width:100%;border:0;background:var(--card);color:var(--mute);font:700 11px Rubik,sans-serif;padding:3px 0 2px;cursor:pointer;border-bottom:1px solid var(--line)}
   .pexp i{width:34px;height:4px;border-radius:9px;background:var(--line)}
@@ -658,6 +658,13 @@ button,canvas,.row{touch-action:manipulation}
 .wcard .wc{text-align:right}.wcard .wc b{font-size:14px}
 .wcard.can{animation:glowU 1s infinite alternate;box-shadow:inset 0 0 0 2px #e0a400,0 0 22px #ffcf1f88}
 #wonders{margin-top:18px}
+
+@media(max-width:480px){.row .ds{font-size:13.5px}.nm{font-size:15px!important}.row .cost b{font-size:16px}.row .cost em{font-size:12.5px}.row .mb{font-size:12px}.row .sw .own{font-size:18px}.fsum span{font-size:13px}#goal .mt{font-size:14.5px}}
+.mstk{font-style:normal;font:800 11px Rubik,sans-serif;color:#d9480f;margin-left:6px;letter-spacing:0}
+.mswap{float:right;border:0;background:var(--card);color:var(--cob);font:800 11px Rubik,sans-serif;border-radius:99px;padding:2px 9px;cursor:pointer;box-shadow:inset 0 0 0 1px var(--line);letter-spacing:0}
+#goal:not(.ready){cursor:pointer}
+.claim:disabled{animation:none;transform:scale(1.08)}
+.bkta{width:100%;min-height:110px;border-radius:12px;border:1.5px solid var(--line);background:var(--soft);color:var(--ink);font:12px ui-monospace,monospace;padding:8px;word-break:break-all;resize:vertical}
 </style>
 </head>
 <body>
@@ -755,6 +762,7 @@ button,canvas,.row{touch-action:manipulation}
           <div>Patents<b id="pat">0 (+0%)</b></div>
         </div>
         <p class="rtx" id="rtx"></p><div id="road"></div><button id="retool" class="b" type="button" disabled>Retool</button>
+        <h3 class="sec" style="margin-top:16px">Backup</h3><p class="lead">Your factory is saved in this browser. Copy a backup code and keep it somewhere safe (notes, email). Paste it on any device to carry on.</p><div class="btns" style="margin-bottom:14px"><button type="button" class="b fill" id="bkcopy">Copy backup code</button><button type="button" class="b" id="bkload">Load a backup</button></div>
         <button id="wipe" class="b danger" type="button">Start over from scratch</button>
         <h3 class="sec">Rarity collection</h3>
         <p class="lead">Every machine you buy rolls for a rarity. Rarities never go away, even when you retool. Golden and up roll their own stats: see them in Collection.</p>
@@ -1227,7 +1235,11 @@ const music=(()=>{let on=true;try{on=localStorage.getItem('ww-music')!=='0'}catc
   return {kick:()=>{if(timer||!on||muted)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state=='suspended')ac.resume()}catch(e){}setTimeout(start,60)},stop,get on(){return on},set(v){on=v;try{localStorage.setItem('ww-music',v?'1':'0')}catch(e){}v?start():stop()}}})();
 
 /* ---------- effects: toasts, banner, particles ---------- */
-function toast(m,title){const t=document.createElement('div');t.className='tst'+(title?' a':'');if(title){const b=document.createElement('b');b.textContent=title;t.appendChild(b)}t.appendChild(document.createTextNode(m));$('toasts').prepend(t);while($('toasts').children.length>3)$('toasts').lastChild.remove();setTimeout(()=>{t.classList.add('out');setTimeout(()=>t.remove(),300)},title?4200:3200)}
+// messages queue up and show one at a time, so each one gets noticed
+let tq=[],tBusy=0;
+function toast(m,title){if(tq.some(x=>x[0]==m&&x[1]==title))return;tq.push([m,title]);if(tq.length>4)tq.splice(0,tq.length-4);if(!tBusy)nextT()}
+function nextT(){const it=tq.shift();if(!it){tBusy=0;return}tBusy=1;const [m,title]=it,t=document.createElement('div');t.className='tst'+(title?' a':'');if(title){const b=document.createElement('b');b.textContent=title;t.appendChild(b)}t.appendChild(document.createTextNode(m));$('toasts').prepend(t);
+  const d=(title?3600:2600)*(tq.length>1?.65:1);setTimeout(()=>{t.classList.add('out');setTimeout(()=>{t.remove();nextT()},260)},d)}
 let bq=[],bBusy=0;
 function banner(big,small,top){top?bq.unshift([big,small]):bq.push([big,small]);if(bq.length>4)bq.length=4;if(!bBusy)nextB()}
 function nextB(){const it=bq.shift();if(!it){bBusy=0;return}bBusy=1;const b=$('banner');b.innerHTML='';b.append(it[0]);const s=document.createElement('small');s.textContent=it[1];b.append(s);b.classList.remove('on');void b.offsetWidth;b.classList.add('on');setTimeout(nextB,bq.length?1700:2500)}
@@ -1464,6 +1476,7 @@ const bpRow=i=>(S.bp||[]).filter(x=>x.startsWith('row:')&&+x.slice(4)==tierOf(i)
 const BPROLE={mk3:'M',bst2:'B',bat15:'T',owl:'O',stmp:'S',luck12:'L'};
 const bpOk=id=>{if(BPROLE[id])return (ROLEI[BPROLE[id]]||[]).some(i=>visible(i));if(id=='zing')return isU('zing');if(id=='fev')return isU('fever');return true};
 function bpPool(skip){const have=S.bp||[];return BPS.filter(b=>(b[0]=='row'||!have.includes(b[0]))&&bpOk(b[0])&&!(skip||[]).includes(b[0]))}
+function bpQueue(T){if(!(S.st.ret>0)&&(S.st.play||0)<600){S.bpWait=T;return}bpDeal(T)}
 function bpDeal(T){const pool=bpPool(),pick=[];
   const w=b=>[6,3,1][b[1]];while(pick.length<3&&pool.length){const t=pool.reduce((a,b)=>a+w(b),0);let r=Math.random()*t,k=0;for(;k<pool.length;k++)if((r-=w(pool[k]))<0)break;pick.push(pool.splice(Math.min(k,pool.length-1),1)[0])}
   S.bpo={T,ids:pick.map(b=>b[0])};S.bpAt=Date.now()+3200;save();setTimeout(openBp,3300)}
@@ -1627,6 +1640,7 @@ function overcharge(id){
 let tipQ=[],tipOn=null;
 const nextU=()=>UNL.find(u=>!isU(u.id));
 function checkUnlocks(){
+  if(S.bpWait!=null&&!S.bpo&&(S.st.play||0)>=600){const T=S.bpWait;S.bpWait=null;bpDeal(T)}
   const u=nextU();if(!u||!u.req(S)||tipOn||!$('modal').hidden)return;
   if(S.unlAt==null)S.unlAt=S.st.play||0;
   if((S.st.play||0)-S.unlAt<u.gap*60)return;
@@ -1815,7 +1829,7 @@ function misMake(k){const c=cps();
   if(k=='up'){if(!U.some(u=>!has(u.id)&&u.req()&&u.cost<=S.c+Math.max(c,1)*90))return null;return {k,base:S.up.length,goal:1,t:'Buy an upgrade (cards above the machines)'}}
   if(k=='mo'){if(S.lvl<3||!S.own.some(x=>x>0))return null;return {k,base:S.st.mo||0,goal:1,t:'Catch a machine moment: tap a machine with a ! over it'}}
   return null}
-function misNew(){const n=(S.st.mis||0)+1;let m=null;for(let k=0;k<MROT.length&&!m;k++)m=misMake(MROT[(n+k)%MROT.length]);if(!m)m={k:'stamp',base:S.st.clk,goal:40,t:'Tap STAMP 40 times'};m.n=n;m.v=1;S.mis=m;keys.mis=''}
+function misNew(skip){const n=(S.st.mis||0)+1;let m=null;for(let k=skip?1:0;k<MROT.length+1&&!m;k++){const ty=MROT[(n+k)%MROT.length];if(skip&&ty==skip)continue;m=misMake(ty)}if(!m)m={k:'stamp',base:S.st.clk,goal:40,t:'Tap STAMP 40 times'};m.n=n;m.v=1;m.at=Date.now();S.mis=m;keys.mis=''}
 function misProg(m){return m.k=='ms'||m.k=='new'?S.own[m.j]:m.k=='stamp'?S.st.clk-m.base:m.k=='cps'?cps():m.k=='up'?S.up.length-m.base:m.k=='mo'?(S.st.mo||0)-m.base:0}
 const misBig=m=>m.n%5==0;
 const misRew=m=>payout(misBig(m)?900:240+Math.min(m.n,20)*12);
@@ -1823,18 +1837,32 @@ function drawMis(){
   if(!S.mis||S.mis.v!==1||S.mis.n!==(S.st.mis||0)+1)misNew();
   const m=S.mis,p=misProg(m),pc=Math.min(1,p/m.goal),ready=!!m.ready||pc>=1,g=$('goal');
   if(ready&&!m.ready){m.ready=1;sfx.ach();burst(g,24,GOLDC,.8)}
-  const key=m.n+'|'+(ready?1:0);
+  if(!m.at)m.at=Date.now();const stale=!ready&&Date.now()-m.at>120000,stk=misStk();
+  const key=m.n+'|'+(ready?1:0)+'|'+m.k+'|'+stale+'|'+stk;
   if(key!==keys.mis){keys.mis=key;g.classList.toggle('ready',ready);g.classList.toggle('big',misBig(m));
-    g.innerHTML=`<span class="mn">${misBig(m)?'★ Big mission':'Mission'} ${m.n}</span><span class="mt">${esc(m.t)}</span>`+(ready?`<button type="button" class="claim" id="mclaim">Claim <b id="mrw"></b>${misBig(m)&&isU('wheel')?' + spin':''}</button>`:`<span class="gt"><span class="bar"><i id="mbar"></i></span><small id="mpr"></small></span><small class="mr">Reward: <b id="mrw"></b>${misBig(m)&&isU('wheel')?' + spin':''}</small>`)}
-  const rw=fmt(misRew(m));if($('mrw').textContent!==rw)$('mrw').textContent=rw;
+    g.innerHTML=`<span class="mn">${misBig(m)?'★ Big mission':'Mission'} ${m.n}${stk>1?` <i class="mstk">🔥 ${stk} in a row · ×${(1+.1*Math.min(stk-1,10)).toFixed(1)}</i>`:''}${stale?'<button type="button" class="mswap" id="mswap">↻ Swap</button>':''}</span><span class="mt">${esc(m.t)}</span>`+(ready?`<button type="button" class="claim" id="mclaim">Claim <b id="mrw"></b>${misBig(m)&&isU('wheel')?' + spin':''}</button>`:`<span class="gt"><span class="bar"><i id="mbar"></i></span><small id="mpr"></small></span><small class="mr">Reward: <b id="mrw"></b>${misBig(m)&&isU('wheel')?' + spin':''}</small>`)}
+  const rw=fmt(misRew(m)),re=$('mrw');if(re&&re.textContent!==rw)re.textContent=rw;
   if(!ready){$('mbar').style.width=pc*100+'%';const t=m.k=='cps'?fmt(p)+'/s':fmt(Math.max(0,m.k=='ms'?p:p))+' / '+fmt(m.goal);if($('mpr').textContent!==t)$('mpr').textContent=t}
 }
-$('goal').addEventListener('click',e=>{const b=e.target.closest('#mclaim');if(!b)return;const m=S.mis;if(!m||!m.ready&&misProg(m)<m.goal)return;
-  const v=misRew(m),big=misBig(m);earn(v);S.st.mis=(S.st.mis||0)+1;
+// a hot streak: missions claimed within 4 minutes of each other build a bonus
+const misStk=()=>Date.now()-(S.st.mLast||0)<240000?(S.st.mStk||0)+1:1;
+// tapping the mission shows you where to do it
+function misGo(m){const fl=el=>{if(!el)return;el.scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'});el.classList.remove('glow');void el.offsetWidth;el.classList.add('glow');setTimeout(()=>el.classList.remove('glow'),4000)};
+  if(m.k=='ms'||m.k=='new'){goTab('m');fl($('r'+m.j))}else if(m.k=='up'){goTab('m');fl(document.querySelector('#ups .up')||$('ups'))}else if(m.k=='stamp')fl($('make'));
+  else if(m.k=='cps'){goTab('m');fl(document.querySelector('.row.can .bv')?.closest('.row')||document.querySelector('.row.can'))}else if(m.k=='mo')toast('Watch the factory: when a machine shows a ! bubble, tap it quickly.','Machine moments')}
+let misBusy=false;
+$('goal').addEventListener('click',e=>{if(e.target.closest('#mswap')){const m=S.mis;if(m){misNew(m.k);S.mis.n=m.n;sfx.tick();refresh()}return}
+  const b=e.target.closest('#mclaim');if(!b){if(S.mis&&!e.target.closest('button'))misGo(S.mis);return}const m=S.mis;if(misBusy||!m||!m.ready&&misProg(m)<m.goal)return;
+  // the payout rolls: usually ×1, sometimes double, rarely ×5 or a ×10 jackpot
+  misBusy=true;const r=Math.random(),X=r<.01?10:r<.06?5:r<.26?2:1,stk=misStk(),sb=1+.1*Math.min(stk-1,10);b.disabled=true;
+  const seq=[1,2,5,10,2,1,5,2,10,1,2,5];let k=0;const spin=()=>{if(k<seq.length&&!reduce){b.innerHTML='<b>×'+seq[k]+'</b>';tone(500+k*60,.04,'square',.03);k++;setTimeout(spin,55+k*6)}else land()};spin();
+  function land(){misBusy=false;b.innerHTML='<b>×'+X+'</b>';
+  const v=misRew(m)*X*sb,big=misBig(m);earn(v);S.st.mis=(S.st.mis||0)+1;S.st.mStk=stk;S.st.mLast=Date.now();
+  if(X>=5){const s1=document.createElement('span');s1.textContent=X==10?'JACKPOT ×10!':'×5 MISSION!';banner(s1,'+'+fmt(v)+' widgets',true);sfx.gold();flash('#ffcf1f',.5);shake(8)}else if(X==2){sfx.crit()}
   flyFrom(b,big?40:24);burst(b,big?70:40,GOLDC,big?1.5:1.1);sfx.cash();setTimeout(sfx.level,140);shake(big?6:3);bump();buzz(25);
-  const f=document.createElement('div');f.className='gainp';f.textContent='+'+fmt(v);const rc=b.getBoundingClientRect();f.style.left=rc.left+'px';f.style.top=(rc.top-10)+'px';document.body.appendChild(f);setTimeout(()=>f.remove(),1200);
+  const f=document.createElement('div');f.className='gainp';f.textContent=(X>1?'×'+X+' ':'')+'+'+fmt(v);const rc=b.getBoundingClientRect();f.style.left=rc.left+'px';f.style.top=(rc.top-10)+'px';document.body.appendChild(f);setTimeout(()=>f.remove(),1200);
   if(big){if(isU('wheel'))S.spins++;const s0=document.createElement('span');s0.textContent='Mission '+m.n+'!';banner(s0,'+'+fmt(v)+' widgets'+(isU('wheel')?' and a free spin':''),true);flash('#ffcf1f',.35)}
-  misNew();refresh()});
+  misNew();refresh()}});
 
 /* ---------- level, goal, wheel ---------- */
 function checkLevel(){
@@ -3317,7 +3345,7 @@ $('shop').addEventListener('click',e=>{
   const i=+r.dataset.i,n=buyN(i),c=costN(i,n);
   if(S.c<c||n<1)return;
   scene.spotlight(i,1600);const cp0=cps();S.c-=c;const first=S.own[i]==0,before=S.own[i],ts0=tierSum(tierOf(i));S.own[i]+=n;feverAdd(5);
-  {const T=tierOf(i);if(T<9&&ts0<TGATE&&tierSum(T)>=TGATE){bpDeal(T+1)}if(T<9&&ts0<TGATE&&tierSum(T)>=TGATE)setTimeout(()=>{const b=document.createElement('span');b.textContent='Tier '+(T+2)+' is open!';banner(b,'Machines #'+((T+1)*5+1)+'–'+((T+1)*5+5)+' are here, each with its own role. Pick your path.',true);sfx.level();setTimeout(sfx.gold,200)},400)}
+  {const T=tierOf(i);if(T<9&&ts0<TGATE&&tierSum(T)>=TGATE){bpQueue(T+1)}if(T<9&&ts0<TGATE&&tierSum(T)>=TGATE)setTimeout(()=>{const b=document.createElement('span');b.textContent='Tier '+(T+2)+' is open!';banner(b,'Machines #'+((T+1)*5+1)+'–'+((T+1)*5+5)+' are here, each with its own role. Pick your path.',true);sfx.level();setTimeout(sfx.gold,200)},400)}
   if(first){S.st.roles=S.st.roles||'';const r=ROLE[i];if(!S.st.roles.includes(r)){S.st.roles+=r;const ri=RINFO[r];setTimeout(()=>toast(ri[2],'New role: '+ri[0]+' '+ri[1]),1200)}}
   if(!first&&Math.random()<.04){const ex=Math.max(1,Math.round(n*(.2+Math.random()*.4)));S.own[i]+=ex;S.st.lucky=(S.st.lucky||0)+1;stkDrop(.4,'lucky build');setTimeout(()=>{toast('+'+ex+' free '+(ex==1?P[i][0]:pl(P[i][0]))+'!','Lucky build!');burst(r,50,GOLDC,1.3);sfx.gold()},150)}S.st.buy=(S.st.buy||0)+n;S.disc=Math.max(S.disc,i+1);lastBuy=i;keys.own='';if(!autoQuiet)sfx.buy();scene.happy(i);
   {const sb=before>=200?3:before>=100?2:before>=25?1:0,sa=scene.stg(i);if(sa>sb){scene.evolve(i);setTimeout(()=>{const b=document.createElement('span');b.textContent='★'.repeat(sa);banner(b,P[i][0]+' evolved! '+['','It grew a second gadget.','It glows now.','It is fully maxed out!'][sa],true);sfx.level()},250)}}
@@ -3418,6 +3446,16 @@ $('links').addEventListener('click',e=>{
   keys.syn='';_SY=null;keys.own='';save();refresh();
 });
 
+const bkCode=()=>{save();return 'WW1.'+btoa(unescape(encodeURIComponent(localStorage.getItem('widgetworks')||'')))};
+function bkRead(c){try{c=(c||'').trim();if(!c.startsWith('WW1.'))return null;const d=JSON.parse(decodeURIComponent(escape(atob(c.slice(4)))));return d&&Array.isArray(d.own)?d:null}catch(e){return null}}
+$('bkcopy').addEventListener('click',async()=>{const c=bkCode();let ok=false;try{await navigator.clipboard.writeText(c);ok=true}catch(e){}
+  if(ok){toast('Paste it somewhere safe. It holds your whole factory.','Backup code copied');sfx.buy();S.st.bk=Date.now();return}
+  $('mbox').innerHTML=`<div id="tbk"><h2>Your backup code</h2><p>Copy all of this and keep it somewhere safe.</p><textarea class="bkta" readonly>${c}</textarea><div class="btns" style="justify-content:center"><button type="button" class="b fill" id="bkok">Done</button></div></div>`;$('modal').hidden=false;const ta=document.querySelector('.bkta');ta.focus();ta.select();$('bkok').onclick=()=>{S.st.bk=Date.now();closeModal()}});
+$('bkload').addEventListener('click',()=>{$('mbox').innerHTML=`<div id="tbk"><h2>Load a backup</h2><p>Paste a backup code. This <b>replaces</b> the factory in this browser.</p><textarea class="bkta" id="bkin" placeholder="WW1.…"></textarea><p id="bkmsg" class="msl"></p><div class="btns" style="justify-content:center"><button type="button" class="b" id="bkno">Cancel</button><button type="button" class="b fill" id="bkgo">Load it</button></div></div>`;$('modal').hidden=false;
+  $('bkno').onclick=()=>closeModal();let arm=false;
+  $('bkgo').onclick=()=>{const d=bkRead($('bkin').value);if(!d){$('bkmsg').textContent='That code doesn\'t look right. Copy the whole thing, starting with WW1.';return}
+    if(!arm){arm=true;$('bkmsg').innerHTML=`Found a factory with <b>${fmt(d.life||0)}</b> widgets made. Tap <b>Load it</b> again to replace this one.`;return}
+    saveLock=true;localStorage.setItem('widgetworks',JSON.stringify(d));location.reload()}});
 $('wipe').addEventListener('click',()=>{
   $('mbox').innerHTML=`<h2>Start over?</h2><p>This wipes <b>everything</b>: widgets, machines, upgrades, research, patents and retools, rarities, special machines, Shards, links and trophies. You'll start a brand-new factory from level 1.</p><p>This can't be undone.</p><div class="btns"><button type="button" class="b" id="wipeno">Keep my factory</button><button type="button" class="b danger fill" id="wipeyes" style="margin-top:0">Yes, wipe everything</button></div>`;
   $('modal').hidden=false;
@@ -3800,7 +3838,8 @@ function spawnCrate(){
 }
 
 /* ---------- loop & save ---------- */
-function save(){S.t=Date.now();try{localStorage.setItem('widgetworks',JSON.stringify(S))}catch(e){}}
+let saveLock=false;
+function save(){if(saveLock)return;S.t=Date.now();try{localStorage.setItem('widgetworks',JSON.stringify(S))}catch(e){}}
 function ok(d){return d&&typeof d.c=='number'&&Array.isArray(d.own)&&d.own.length<=P.length&&Array.isArray(d.up)}
 function fix(d){const b=def();const o={...b,...d,st:{...b.st,...(d.st||{})},rs:{...b.rs,...(d.rs||{})}};o.own=o.own.slice();while(o.own.length<P.length)o.own.push(0);if(!Array.isArray(d.rar)){const gl=Array.isArray(d.gold)?d.gold:[];o.rar=P.map((_,i)=>[0,0,gl[i]||0,0,0,0,0])}while(o.rar.length<P.length)o.rar.push([0,0,0,0,0,0,0]);delete o.gold;if(!Array.isArray(d.gems)){o.gems=[];o.rar.forEach((r,i)=>{for(let k=2;k<7;k++)for(let n=0;n<r[k];n++)o.gems.push(mkGem(i,k))})}o.gems=o.gems.filter(g=>g&&g.i<P.length&&g.k>=2&&g.k<=6);if(!o.econ4){o.life=Math.min(o.life||0,1e15);o.pat=Math.min(o.pat||0,Math.floor((o.life/1e8)**.22));o.econ4=1;o.rebal=1}if(!o.econ3){const bestG={};let extra=0;for(const g of o.gems){const b=bestG[g.i];if(!b||g.k>b.k||(g.k==b.k&&g.q>b.q)){if(b)extra++;bestG[g.i]=g}else extra++}o.gems=Object.values(bestG);o.rar.forEach((r,i)=>{const lv=bestG[i]?-1:r[1]>0?1:r[0]>0?0:-1;r[0]=lv==0?1:0;r[1]=lv==1?1:0});o.shards=Math.min(300,(o.shards||0)+extra);o.econ3=1}if(typeof o.shards!='number')o.shards=0;syncRar(o);if(!Array.isArray(o.ach))o.ach=[];if(d.lvl==null||!d.lv2){o.lvl=lvOf(o.life);o.lv2=1}if(!Array.isArray(d.seen))o.seen=UNL.filter(u=>u.req(o)).map(u=>u.id);if(d.spins==null)o.spins=1;if(d.born==null){o.born=Date.now();}if(d.passed==null)o.passed=-1;if(d.econ!==2){o.pat=Math.min(o.pat,Math.floor((o.life/1e8)**.25));o.econ=2}if(!o.daily)o.daily={last:'',n:0};o.tr={...b.tr,...(d.tr||{})};o.zg={...b.zg,...(d.zg||{})};o.ops={...b.ops,...(d.ops||{})};if(!Array.isArray(o.links))o.links=[];o.links=o.links.filter(x=>Number.isInteger(x)&&LK[x]);if(!(o.disc>0)){let n=1;o.own.forEach((v,i)=>{if(v>0)n=i+1});o.disc=n}if(o.ordNext<Date.now()&&!o.ord)o.ordNext=Date.now()+30000;return o}
 function load(){try{const d=JSON.parse(localStorage.getItem('widgetworks'));return ok(d)?fix(d):null}catch(e){return null}}
@@ -3843,7 +3882,7 @@ function start(data){
   window.claude?.hot?.snapshot?.(()=>S);
 }
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
-const BUILD='20261206163840';
+const BUILD='20261206165626';
 if(!window.claude&&'serviceWorker' in navigator&&location.protocol=='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{}));
 // Installed copies check for a newer build when opened or brought back, and reload themselves.
 if(!window.claude&&location.protocol=='https:'){
