@@ -636,6 +636,17 @@ h3.sec,.sec{letter-spacing:.02em}
 .zbig{display:block;width:100%;margin-top:8px;border:0;border-radius:14px;min-height:44px;font:800 14px Rubik,sans-serif;color:#064e3b;background:linear-gradient(#7affc8,#3ad69a);box-shadow:0 3px 0 #0e7a5a;cursor:pointer}
 .zbig.on{background:#3aff8a;animation:almost .6s ease-in-out infinite alternate}
 .rlist{display:grid;gap:0;text-align:left}.rlist .rbox{margin:6px 0}
+
+/* no blue tap boxes or accidental text selection; keyboard focus rings stay */
+*{-webkit-tap-highlight-color:transparent}
+:focus:not(:focus-visible){outline:none}
+button,.row,.tabs,.subnav,#makew,.stage,.hud,canvas{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button,canvas,.row{touch-action:manipulation}
+/* retool advisor + auto-buy */
+.retb{border:0;border-radius:99px;padding:2px 10px;min-height:26px;font:800 12px Rubik,sans-serif;color:#1b1f4b;background:linear-gradient(#9effc8,#3ad69a);box-shadow:0 2px 0 #0e7a5a;cursor:pointer;animation:glowU 1s infinite alternate;flex:none}
+.autob{border:0;border-radius:99px;padding:6px 12px;min-height:34px;font:700 12px Rubik,sans-serif;cursor:pointer;background:var(--soft);color:var(--mute);box-shadow:inset 0 0 0 1px var(--line)}
+.autob.on{background:#16a37a;color:#fff;box-shadow:none}
+.rtx{font-size:13px;color:var(--mute);margin:6px 0 10px}.rtx b{color:var(--ink)}
 </style>
 </head>
 <body>
@@ -653,7 +664,7 @@ h3.sec,.sec{letter-spacing:.02em}
       <button type="button" id="wheelb" class="wheelb legacy" aria-label="Prize wheel"><svg viewBox="-12 -12 24 24" width="24" height="24" aria-hidden="true"><circle r="11" fill="#1b1f4b"/><path d="M0 0L0-10A10 10 0 0 1 8.7-5Z" fill="#ff5a3c"/><path d="M0 0L8.7-5A10 10 0 0 1 8.7 5Z" fill="#fff"/><path d="M0 0L8.7 5A10 10 0 0 1 0 10Z" fill="#3cc9f0"/><path d="M0 0L0 10A10 10 0 0 1-8.7 5Z" fill="#ff6fb5"/><path d="M0 0L-8.7 5A10 10 0 0 1-8.7-5Z" fill="#fff"/><path d="M0 0L-8.7-5A10 10 0 0 1 0-10Z" fill="#b38cff"/><circle r="3" fill="#1b1f4b"/></svg><span id="spinsl"></span></button>
       <button type="button" id="snd" class="sndb" aria-label="Sound" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#fff"/><path id="sndw" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button>
     </div>
-    <div class="lv"><button type="button" id="facb" class="facb" hidden aria-label="Your faction"></button><span id="lvl">Level 1</span><div class="bar"><i id="lvb"></i></div><span id="nextu"></span><button type="button" id="helpb" class="helpb" aria-label="How everything works">?</button></div>
+    <div class="lv"><button type="button" id="facb" class="facb" hidden aria-label="Your faction"></button><span id="lvl">Level 1</span><div class="bar"><i id="lvb"></i></div><span id="nextu"></span><button type="button" id="retb" class="retb" hidden></button><button type="button" id="helpb" class="helpb" aria-label="How everything works">?</button></div>
   </header>
   <section class="stage" id="stage"><div class="fig" id="fig"><button type="button" id="zoomb" hidden aria-label="Show the factory bigger" aria-pressed="false">⤢</button><canvas id="scv" role="img" aria-label="Your factory: machines with faces stamp widgets onto a conveyor belt that fills shipping crates. Tap a machine for a bonus widget."></canvas></div></section>
   <section class="ctrl" id="makew">
@@ -673,7 +684,7 @@ h3.sec,.sec{letter-spacing:.02em}
       <section id="tm">
         <div id="ups"></div>
         <div class="shophead">
-          <h3 class="sec" style="margin:0">Machines</h3><button type="button" class="rolesb" id="rolesb">⚙✋⚡ Roles?</button><span id="rarlead" hidden></span>
+          <h3 class="sec" style="margin:0">Machines</h3><button type="button" class="autob" id="autob" hidden aria-pressed="false">🤖 Auto-buy</button><button type="button" class="rolesb" id="rolesb">⚙✋⚡ Roles?</button><span id="rarlead" hidden></span>
           <div class="seg" role="group" aria-label="Buy amount">
             <button type="button" data-m="1" class="on">×1</button>
             <button type="button" data-m="10">×10</button>
@@ -730,7 +741,7 @@ h3.sec,.sec{letter-spacing:.02em}
           <div>Trophy bonus<b id="abonus">+0%</b></div>
           <div>Patents<b id="pat">0 (+0%)</b></div>
         </div>
-        <button id="retool" class="b" type="button" disabled>Retool</button>
+        <p class="rtx" id="rtx"></p><button id="retool" class="b" type="button" disabled>Retool</button>
         <button id="wipe" class="b danger" type="button">Start over from scratch</button>
         <h3 class="sec">Rarity collection</h3>
         <p class="lead">Every machine you buy rolls for a rarity. Rarities never go away, even when you retool. Golden and up roll their own stats: see them in Collection.</p>
@@ -1210,6 +1221,7 @@ function roleNote(i){if(!S.own[i]||inBack(i))return '';const r=ROLE[i];
   return ''}
 function tierHeads(){for(let T=0;T<10;T++){const h=$('th'+T);if(!h)continue;let any=false;for(let k=T*5;k<T*5+5;k++)if(!$('r'+k).hidden)any=true;h.hidden=!any;if(!any)continue;
   const open=T==0||tierSum(T-1)>=TGATE,txt=`Tier ${T+1}<span>${open?(T<9?(tierSum(T)>=TGATE?'Tier '+(T+2)+' unlocked':'Own '+TGATE+' here to open Tier '+(T+2)+' · '+tierSum(T)+'/'+TGATE):'Top tier'):'Locked'}</span>`;if(h.innerHTML!==txt)h.innerHTML=txt}}
+let bestV=-1,autoQuiet=false;
 function refreshShop(){
   const cp=cps();let bv=-1,bp=1/0;P.forEach((p,i)=>{if(S.own[i]>0&&visible(i)&&!inBack(i)){const pb=costN(i,1)/Math.max(1e-9,gainOf(i,1,cp));if(pb<bp){bp=pb;bv=i}}});
   {const top=P.map((_,i)=>[S.own[i]*rate(i),i]).sort((a,b)=>b[0]-a[0])[0],nx=P.findIndex((_,i)=>visible(i)&&!S.own[i]);
@@ -1235,7 +1247,8 @@ function refreshShop(){
     {const zc=isU('zing')&&S.own[i]&&!inBack(i)&&(zinged(i)||S.zg.n>=ZPOW&&i==zTop);const zb=$('rz'+i);if(zb){zb.hidden=!zc;if(zc){const on=zinged(i),ok2=S.zg.n>=ZPOW&&!on;zb.className='zgo'+(on?' on':ok2?'':' off');zb.textContent=on?'🧪 ZINGED':'🧪 Zing ×10 · '+ZPOW}}}
     if(machI==i&&$('tmach'))drawMach();
   });
-  tierHeads();
+  tierHeads();bestV=bv;
+  {const a=$('autob'),on=(S.st.ret||0)>=1;a.hidden=!on;if(on){a.classList.toggle('on',!!S.auto);a.setAttribute('aria-pressed',String(!!S.auto));const t=S.auto?'🤖 Auto-buy on':'🤖 Auto-buy off';if(a.textContent!==t)a.textContent=t}}
 }
 function refreshUps(){
   const a=U.filter(u=>!has(u.id)&&u.req()).slice(0,3),key=a.map(u=>u.id).join();
@@ -1275,6 +1288,11 @@ $('modal').addEventListener('click',e=>{if(!$('tmach'))return;const i=machI,b=e.
 function openRoles(){const h=`<h2>Machine roles</h2><p>Every machine has a role. Mixing roles is how you build a strong factory.</p><div class="rlist">${Object.keys(RINFO).map(r=>{const ri=RINFO[r],ms=(ROLEI[r]||[]).filter(i=>visible(i));return `<div class="rbox r${r}"><b>${ri[0]} ${ri[1]}</b><p>${ri[2]}</p><small>${ms.length?'Yours: '+ms.map(i=>esc(P[i][0])).join(', '):'You haven\'t found one yet.'}</small></div>`}).join('')}</div><p class="msl">Tip: tap any machine's icon or role tag for its full card.</p><div class="btns" style="justify-content:center"><button type="button" class="b fill" id="rlclose">Got it</button></div>`;
   $('mbox').innerHTML='<div id="troles">'+h+'</div>';$('modal').hidden=false;sfx.tick()}
 $('rolesb').addEventListener('click',openRoles);
+$('autob').addEventListener('click',()=>{S.auto=!S.auto;if(S.auto&&!S.st.autoT){S.st.autoT=1;toast('Your foreman buys a new machine type as soon as you can afford it, then keeps buying the best-value machine. Tap again to stop.','Auto-buy on')}sfx.tick();refresh()});
+// foreman: buys a new machine type first, else the best-value one, one at a time
+setInterval(()=>{if(!S.auto||(S.st.ret||0)<1||document.hidden||!$('modal').hidden||tipOn)return;
+  let i=P.findIndex((_,k)=>visible(k)&&!S.own[k]&&!inBack(k)&&S.c>=costN(k,1));if(i<0)i=bestV;if(i<0||inBack(i)||S.c<costN(i,1))return;
+  const m0=mode;mode='1';autoQuiet=true;try{$('r'+i).click()}finally{autoQuiet=false;mode=m0}},900);
 $('modal').addEventListener('click',e=>{if($('troles')&&(e.target.id=='rlclose'||e.target.id=='modal'))closeModal()});
 
 /* ---------- research ---------- */
@@ -1873,6 +1891,7 @@ function welcome(g,dt){
 $('wheelb').addEventListener('click',()=>{openWheel();sfx.tick()});
 $('boost').addEventListener('click',e=>{if(e.target.id=='adod')AD.show('od',()=>{S.boost=Date.now()+odDur(120000);toast('Everything runs ×5 for 2 minutes!','Overdrive!');sfx.level();burst($('make'),50,['#ff5a3c','#ffcf1f','#fff'],1.2)})});
 addEventListener('load',()=>AD.init());
+$('retb').addEventListener('click',()=>{goTab('a');setTimeout(()=>$('retool').scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'}),60)});
 $('rkb').addEventListener('click',()=>goTab('l'));
 $('modal').addEventListener('click',e=>{if(e.target.id=='wspin')spinning?skipSpin():spin();if(spinning&&e.target.closest('.wwrap'))skipSpin();if(e.target.id=='wclose'||e.target.id=='modal')closeModal()});
 addEventListener('keydown',e=>{if(e.key=='Escape'&&!$('modal').hidden&&!mlock())closeModal()});
@@ -3167,6 +3186,8 @@ function refresh(){
   $('abonus').textContent='+'+S.ach.length+'%';
   $('pat').textContent=S.pat+' (+'+S.pat*10+'%)';
   const g=potential()-S.pat,rb=$('retool');
+  {const f=(1+.1*(S.pat+Math.max(0,g)))/(1+.1*S.pat),show=g>=1&&f>=(S.st.ret?2:1.5),t='⟳ Retool: ×'+f.toFixed(1)+' output';const e=$('retb');e.hidden=!show;if(show&&e.textContent!==t)e.textContent=t;
+   const x=g>=1?`Retooling now gives <b>+${fmt(g)} patents</b>: your whole factory runs <b>×${f.toFixed(2)}</b> forever. ${f>=2?'<b>Good time to retool!</b> You will rebuild much faster than before.':'Waiting longer gives more patents. Most players retool once this reaches ×2.'} You keep levels, rarities, trophies, stickers and Auto-buy. Machines, upgrades, research and widgets start over.`:`Retool resets your machines for <b>patents</b>: each one is +10% output forever.`;if($('rtx').innerHTML!==x)$('rtx').innerHTML=x}
   rb.disabled=g<1;
   if(now>retoolArm){rb.classList.remove('warn');rb.textContent=g<1?'Retool unlocks at '+fmt((S.pat+1)**(1/PEXP)*1e8)+' widgets made':'Retool for +'+fmt(g)+' patent'+(g>1?'s':'')}
   const key=S.own.join()+S.rar.map(x=>x.join('')).join('|');if(key!=keys.own){keys.own=key;scene.sync()}
@@ -3203,7 +3224,7 @@ $('shop').addEventListener('click',e=>{
   scene.spotlight(i,1600);const cp0=cps();S.c-=c;const first=S.own[i]==0,before=S.own[i],ts0=tierSum(tierOf(i));S.own[i]+=n;feverAdd(5);
   {const T=tierOf(i);if(T<9&&ts0<TGATE&&tierSum(T)>=TGATE){bpDeal(T+1)}if(T<9&&ts0<TGATE&&tierSum(T)>=TGATE)setTimeout(()=>{const b=document.createElement('span');b.textContent='Tier '+(T+2)+' is open!';banner(b,'Machines #'+((T+1)*5+1)+'–'+((T+1)*5+5)+' are here, each with its own role. Pick your path.',true);sfx.level();setTimeout(sfx.gold,200)},400)}
   if(first){S.st.roles=S.st.roles||'';const r=ROLE[i];if(!S.st.roles.includes(r)){S.st.roles+=r;const ri=RINFO[r];setTimeout(()=>toast(ri[2],'New role: '+ri[0]+' '+ri[1]),1200)}}
-  if(!first&&Math.random()<.04){const ex=Math.max(1,Math.round(n*(.2+Math.random()*.4)));S.own[i]+=ex;S.st.lucky=(S.st.lucky||0)+1;stkDrop(.4,'lucky build');setTimeout(()=>{toast('+'+ex+' free '+(ex==1?P[i][0]:pl(P[i][0]))+'!','Lucky build!');burst(r,50,GOLDC,1.3);sfx.gold()},150)}S.st.buy=(S.st.buy||0)+n;S.disc=Math.max(S.disc,i+1);lastBuy=i;keys.own='';sfx.buy();scene.happy(i);
+  if(!first&&Math.random()<.04){const ex=Math.max(1,Math.round(n*(.2+Math.random()*.4)));S.own[i]+=ex;S.st.lucky=(S.st.lucky||0)+1;stkDrop(.4,'lucky build');setTimeout(()=>{toast('+'+ex+' free '+(ex==1?P[i][0]:pl(P[i][0]))+'!','Lucky build!');burst(r,50,GOLDC,1.3);sfx.gold()},150)}S.st.buy=(S.st.buy||0)+n;S.disc=Math.max(S.disc,i+1);lastBuy=i;keys.own='';if(!autoQuiet)sfx.buy();scene.happy(i);
   {const sb=before>=200?3:before>=100?2:before>=25?1:0,sa=scene.stg(i);if(sa>sb){scene.evolve(i);setTimeout(()=>{const b=document.createElement('span');b.textContent='★'.repeat(sa);banner(b,P[i][0]+' evolved! '+['','It grew a second gadget.','It glows now.','It is fully maxed out!'][sa],true);sfx.level()},250)}}
   const hit=MS.filter(m=>before<m&&S.own[i]>=m);flyFrom(r,4);if(hit.length){shake(4);flash('#fff',.35);const x=2**hit.length;toast(P[i][0]+' reached '+hit[hit.length-1]+'. Speed ×'+x+'!','Milestone');setTimeout(sfx.level,120);burst(r,40,GOLDC,1.2)}
   burst(r,first?40:14,[mc(i),'#ffcf1f','#fff']);
@@ -3248,7 +3269,7 @@ $('retool').addEventListener('click',()=>{
   const rb=$('retool');
   if(Date.now()>retoolArm){retoolArm=Date.now()+4000;rb.classList.add('warn');rb.textContent='Tap again to retool for +'+g+' patents';return}
   retoolArm=0;
-  const keep={born:S.born,passed:S.passed,rushBest:S.rushBest,rushAt:S.rushAt,pat:S.pat+g,bpat:S.bpat,lvl:S.lvl,spins:S.spins,freeAt:S.freeAt,life:S.life,rar:S.rar,gems:S.gems,shards:S.shards,seen:S.seen,lv2:1,ach:S.ach,st:{...S.st,ret:S.st.ret+1},links:S.links,cpow:0,disc:S.disc,daily:S.daily,quests:S.quests,fac:S.fac,facN:S.facN,facAt:S.facAt,facSw:S.facSw,fv:S.fv,stk:S.stk,idea:S.idea,ch:S.ch,ib:S.ib,facU:S.facU,tr:S.tr,zg:S.zg,ops:S.ops,unlAt:S.unlAt};
+  const keep={born:S.born,passed:S.passed,rushBest:S.rushBest,rushAt:S.rushAt,pat:S.pat+g,auto:S.auto,bpat:S.bpat,lvl:S.lvl,spins:S.spins,freeAt:S.freeAt,life:S.life,rar:S.rar,gems:S.gems,shards:S.shards,seen:S.seen,lv2:1,ach:S.ach,st:{...S.st,ret:S.st.ret+1},links:S.links,cpow:0,disc:S.disc,daily:S.daily,quests:S.quests,fac:S.fac,facN:S.facN,facAt:S.facAt,facSw:S.facSw,fv:S.fv,stk:S.stk,idea:S.idea,ch:S.ch,ib:S.ib,facU:S.facU,tr:S.tr,zg:S.zg,ops:S.ops,unlAt:S.unlAt};
   S={...def(),...keep,c:15,own:P.map(()=>0)};
   keys={};gates();const b=document.createElement('span');b.textContent='Factory retooled';banner(b,'Output +'+S.pat*10+'% forever');burst($('coins'),60,CONF,1.3);save();refresh();
 });
@@ -3727,7 +3748,7 @@ function start(data){
   window.claude?.hot?.snapshot?.(()=>S);
 }
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
-const BUILD='20261206152640';
+const BUILD='20261206153725';
 if(!window.claude&&'serviceWorker' in navigator&&location.protocol=='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{}));
 // Installed copies check for a newer build when opened or brought back, and reload themselves.
 if(!window.claude&&location.protocol=='https:'){
