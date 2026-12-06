@@ -542,6 +542,100 @@ h3.sec{font-size:15px;margin-bottom:6px}
 h3.sec,.sec{letter-spacing:.02em}
 :focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ===== layout overhaul: 4 tabs, compact rows, missions, rewards ===== */
+.legacy{display:none!important}
+.subnav{display:flex;gap:6px;margin:0 0 10px;padding:3px;background:var(--soft);border-radius:99px;box-shadow:inset 0 0 0 1px var(--line)}
+.subnav[hidden]{display:none}
+.subnav button{flex:1 1 0;border:0;background:transparent;border-radius:99px;min-height:36px;font:700 13px Rubik,sans-serif;color:var(--mute);cursor:pointer;position:relative;white-space:nowrap}
+.subnav button:not(.ing){display:none}
+.subnav [data-t=l]{order:-1}
+.subnav button.on{background:var(--card);color:var(--cob);box-shadow:var(--sh1)}
+.subnav em{font:700 11px Rubik,sans-serif;font-style:normal;background:var(--tom);color:#fff;border-radius:99px;padding:0 6px;margin-left:5px;vertical-align:1px}
+.tabs .gdot{animation:glowU .8s infinite alternate}
+.rewb{position:relative;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:3px 14px 3px 8px;border:0;border-radius:99px;background:var(--yel);color:#1b1f4b;font:400 14px Bungee,Impact,sans-serif;cursor:pointer;box-shadow:0 4px 0 #c58f00}
+.rewb:active{transform:translateY(2px);box-shadow:0 2px 0 #c58f00}
+.rewb.has{animation:wig 1.8s ease-in-out infinite}
+.rewb em{position:absolute;top:-5px;right:-5px;min-width:20px;height:20px;border-radius:99px;background:var(--tom);color:#fff;font:800 12px/20px Rubik,sans-serif;font-style:normal;text-align:center;padding:0 5px;box-shadow:0 0 0 2px var(--cob)}
+@media(max-width:480px){.rewb span{display:none}.rewb{padding:3px 9px}}
+.rwl{display:grid;gap:8px;margin-top:10px}
+.rwc{display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:12px;text-align:left;border:0;border-radius:16px;background:var(--soft);padding:10px 14px;cursor:pointer;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.rwc .ri{font-size:30px;text-align:center}.rwc b{display:block;font:400 15px Bungee,Impact,sans-serif}.rwc small{color:var(--mute);font-size:13px}
+.rwc .rgo{font:800 13px Rubik,sans-serif;color:var(--mute)}
+.rwc.on{background:linear-gradient(100deg,#fff6cf,var(--card));box-shadow:inset 0 0 0 2px var(--yel),0 4px 14px #ffcf1f44;animation:glowU 1.2s infinite alternate}
+.rwc.on .rgo{background:var(--cob);color:#fff;border-radius:99px;padding:6px 14px}
+.rwc.on small{color:#b35c00;font-weight:700}
+/* missions */
+#goal{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 10px;padding:7px 12px;border-radius:14px}
+#goal .mn{grid-column:1/-1;font:400 11px Bungee,Impact,sans-serif;color:var(--cob);letter-spacing:.04em}
+#goal .mt{grid-column:1/-1;font-weight:700;font-size:13.5px;line-height:1.25}
+#goal .gt{display:flex;align-items:center;gap:8px;margin:0}
+#goal .mr{font-size:12px;color:var(--mute);white-space:nowrap}#goal .mr b{color:#1f9a5a}
+#goal.big{background:linear-gradient(100deg,#fff2c2,var(--soft))}
+#goal.ready{grid-template-columns:1fr auto;background:linear-gradient(100deg,#fff6cf,#ffe9a8);box-shadow:inset 0 0 0 2px var(--yel),0 0 18px #ffcf1f66}
+#goal.ready .mt{grid-column:1}
+.claim{grid-row:2;grid-column:2;border:0;border-radius:99px;background:linear-gradient(#3ee08f,#16a36a);color:#fff;font:400 15px Bungee,Impact,sans-serif;padding:8px 16px;min-height:42px;cursor:pointer;box-shadow:0 4px 0 #0c7a4c,0 0 0 0 #3ee08f88;animation:claimP 1s ease-in-out infinite;white-space:nowrap}
+.claim b{color:#fff}
+.claim:active{transform:translateY(3px);box-shadow:0 1px 0 #0c7a4c}
+@keyframes claimP{0%,100%{transform:scale(1);box-shadow:0 4px 0 #0c7a4c,0 0 0 0 #3ee08f88}50%{transform:scale(1.07);box-shadow:0 4px 0 #0c7a4c,0 0 0 9px #3ee08f00}}
+@media(prefers-reduced-motion:reduce){.claim,.rwc.on,.rewb.has{animation:none}}
+/* compact shop rows */
+.fsum{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 8px}
+.fsum span{background:var(--soft);border-radius:99px;padding:3px 10px;font-size:12px;box-shadow:inset 0 0 0 1px var(--line)}
+.fsum i{font-style:normal;display:inline-grid;place-items:center;width:15px;height:15px;border-radius:50%;background:var(--line);color:var(--mute);font-size:10px;margin-left:4px;cursor:help}
+.fsum em{font-style:normal;font-weight:800;color:#1f9a5a}
+.rolesb{border:0;background:var(--soft);border-radius:99px;padding:6px 12px;min-height:34px;font:700 12px Rubik,sans-serif;color:var(--cob);cursor:pointer;box-shadow:inset 0 0 0 1px var(--line);margin-right:auto}
+.row{grid-template-columns:48px minmax(0,1fr) auto;gap:10px;padding:7px 8px 7px 7px;min-height:64px;border-radius:16px;line-height:1.2}
+.row .sw{width:48px;height:48px;border-radius:14px;display:grid;grid-template-rows:auto 1fr;place-items:center;padding:3px 0;cursor:help}
+.row .sw small{font:700 10px Rubik,sans-serif;opacity:.65;line-height:1}
+.row .sw .own{font:400 17px/1 Bungee,Impact,sans-serif;color:#1b1f4b;opacity:1}
+.row.lock .sw .own{font-size:15px}
+.rm{display:grid;gap:2px;min-width:0}
+.l1{display:flex;align-items:center;gap:0;min-width:0;white-space:nowrap}
+.nm{display:flex;align-items:center;min-width:0;font-size:15px}
+.nmt{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.row .role{cursor:help;flex:none}
+.role i{font:800 9px/11px Rubik,sans-serif;font-style:normal;display:inline-block;width:11px;height:11px;border-radius:50%;border:1.5px solid currentColor;margin-left:4px;vertical-align:0;text-align:center}
+.row .ds{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mute)}
+.row .mb{margin:1px 0 0;font-size:11px;gap:6px}.row .mb .bar{width:70px;height:5px}
+.row .zgo{grid-column:auto;margin-top:2px;font-size:11px;padding:1px 9px}
+.row .cost{display:grid;justify-items:center;align-content:center;min-width:84px;padding:5px 10px;border-radius:14px;background:var(--line);color:var(--mute);line-height:1.1;white-space:nowrap;font-weight:700}
+.row .cost small{font:700 10.5px Rubik,sans-serif;opacity:.85}
+.row .cost b{font:400 15px Bungee,Impact,sans-serif}
+.row .cost em{font:800 11.5px Rubik,sans-serif;font-style:normal;opacity:.9}
+.row.can .cost{background:linear-gradient(#ffe066,#ffc21f);color:#3b2a00;box-shadow:0 3px 0 #c58f00}
+.row.can .cost em{color:#0d7a45}
+.row.can:active .cost{transform:translateY(2px);box-shadow:0 1px 0 #c58f00}
+.row.can:has(.bv) .cost{background:linear-gradient(#5ff0a8,#1fbf78);color:#06331f;box-shadow:0 3px 0 #0c7a4c}
+.row.can:has(.bv) .cost em{color:#06331f}
+.row.lock .cost{display:none}
+@media(max-width:480px){.row .role>span{display:none}.row{gap:8px}.row .cost{min-width:76px;padding:5px 7px}.nm{font-size:14px}.bv{font-size:9px;padding:2px 5px}}
+/* machine card */
+#tmach .mh{display:flex;gap:14px;align-items:flex-start;text-align:left}
+#tmach .mh .sw{flex:none;width:72px;height:72px;border-radius:20px;display:grid;place-items:center;grid-template-rows:auto 1fr;padding:6px 0;font:400 26px Bungee,Impact,sans-serif;color:#1b1f4b}
+#tmach .mh .sw small{font:700 11px Rubik,sans-serif;opacity:.65}
+#tmach h2{margin:0 0 4px}
+#tmach .role{margin-left:0}
+.flav{margin:6px 0 0;font-size:13px;color:var(--mute);font-style:italic}
+.rbox{color:var(--ink);text-align:left;border-radius:14px;padding:10px 14px;margin:12px 0;background:var(--soft);box-shadow:inset 4px 0 0 var(--mute)}
+.rbox b{font:400 14px Bungee,Impact,sans-serif}.rbox p{margin:4px 0 0;font-size:14px;line-height:1.45}.rbox p b{font:inherit;font-weight:800}.rbox small{display:block;margin-top:4px;color:var(--mute);font-size:12px}
+.rbox.rM{box-shadow:inset 4px 0 0 #8a93b8;background:color-mix(in srgb,#8a93b8 11%,var(--card))}.rbox.rS{box-shadow:inset 4px 0 0 #f97316;background:color-mix(in srgb,#f97316 11%,var(--card))}.rbox.rB{box-shadow:inset 4px 0 0 #8b5cf6;background:color-mix(in srgb,#8b5cf6 11%,var(--card))}.rbox.rT{box-shadow:inset 4px 0 0 #eab308;background:color-mix(in srgb,#eab308 11%,var(--card))}.rbox.rO{box-shadow:inset 4px 0 0 #4f46e5;background:color-mix(in srgb,#4f46e5 11%,var(--card))}.rbox.rL{box-shadow:inset 4px 0 0 #10b981;background:color-mix(in srgb,#10b981 11%,var(--card))}
+.mstat{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0}
+.mstat div{background:var(--soft);border-radius:12px;padding:8px 4px;font-size:11px;color:var(--mute);text-align:center}
+.mstat b{display:block;font:400 15px Bungee,Impact,sans-serif;color:var(--ink)}
+.msr{display:flex;gap:4px;justify-content:center;flex-wrap:wrap}
+.msr span{display:grid;place-items:center;min-width:40px;padding:4px 6px;border-radius:10px;background:var(--soft);font-size:10px;color:var(--mute);box-shadow:inset 0 0 0 1px var(--line)}
+.msr span b{font:400 13px Bungee,Impact,sans-serif;color:var(--mute)}
+.msr .got{background:#ffcf1f;color:#5c4200;box-shadow:none}.msr .got b{color:#3b2a00}
+.msr .nx{box-shadow:inset 0 0 0 2px var(--cob);color:var(--cob)}.msr .nx b{color:var(--cob)}
+.msl{font-size:13px;color:var(--mute);margin:8px 0}
+.mbuy{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
+.mbuy .b{display:grid;justify-items:center;padding:6px 4px;border-radius:16px;line-height:1.15;min-height:58px}
+.mbuy .b small{font-size:11px;opacity:.85}.mbuy .b b{font:400 14px Bungee,Impact,sans-serif}.mbuy .b em{font-style:normal;font-size:11px;font-weight:800;color:#7dffb8}
+.mbuy .b:disabled{opacity:.5;cursor:default}
+.zbig{display:block;width:100%;margin-top:8px;border:0;border-radius:14px;min-height:44px;font:800 14px Rubik,sans-serif;color:#064e3b;background:linear-gradient(#7affc8,#3ad69a);box-shadow:0 3px 0 #0e7a5a;cursor:pointer}
+.zbig.on{background:#3aff8a;animation:almost .6s ease-in-out infinite alternate}
+.rlist{display:grid;gap:0;text-align:left}.rlist .rbox{margin:6px 0}
 </style>
 </head>
 <body>
@@ -553,9 +647,10 @@ h3.sec,.sec{letter-spacing:.02em}
     </div>
     <div class="hbtns">
       <button type="button" id="rkb" class="chip" hidden aria-label="League rank"><span class="rk" id="rk">#–</span></button>
-      <button type="button" id="ideab" class="chip ideab" hidden aria-label="Bright ideas"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 2.5a6.5 6.5 0 0 0-3.8 11.8c.6.5.8 1 .8 1.7V17h6v-1c0-.7.3-1.2.8-1.7A6.5 6.5 0 0 0 12 2.5z" fill="#ffe36a"/><rect x="9" y="18" width="6" height="2" rx="1" fill="#fff"/><rect x="10" y="20.6" width="4" height="1.6" rx=".8" fill="#fff"/><path d="M10 9.5l2 2 2-2" stroke="#c98a00" stroke-width="1.4" fill="none" stroke-linecap="round"/></svg><span id="ideat"></span><i id="ideadot" hidden></i></button>
-      <button type="button" id="dayb" class="chip dayb" hidden aria-label="Today: daily gift and quests"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3" fill="#fff"/><rect x="3" y="5" width="18" height="5" rx="2" fill="#ff5a3c"/><rect x="7" y="2.5" width="2.6" height="5" rx="1.3" fill="#1b1f4b"/><rect x="14.4" y="2.5" width="2.6" height="5" rx="1.3" fill="#1b1f4b"/><path d="M8 15l3 3 5-6" stroke="#2bb59a" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="dayq"></span><i id="daydot" hidden></i></button>
-      <button type="button" id="wheelb" class="wheelb" aria-label="Prize wheel"><svg viewBox="-12 -12 24 24" width="24" height="24" aria-hidden="true"><circle r="11" fill="#1b1f4b"/><path d="M0 0L0-10A10 10 0 0 1 8.7-5Z" fill="#ff5a3c"/><path d="M0 0L8.7-5A10 10 0 0 1 8.7 5Z" fill="#fff"/><path d="M0 0L8.7 5A10 10 0 0 1 0 10Z" fill="#3cc9f0"/><path d="M0 0L0 10A10 10 0 0 1-8.7 5Z" fill="#ff6fb5"/><path d="M0 0L-8.7 5A10 10 0 0 1-8.7-5Z" fill="#fff"/><path d="M0 0L-8.7-5A10 10 0 0 1 0-10Z" fill="#b38cff"/><circle r="3" fill="#1b1f4b"/></svg><span id="spinsl"></span></button>
+      <button type="button" id="rewb" class="rewb" hidden aria-label="Rewards"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="3" y="9" width="18" height="12" rx="2.5" fill="#ff5a3c"/><rect x="2" y="7" width="20" height="5" rx="2" fill="#ff7a5c"/><rect x="10.5" y="7" width="3" height="14" fill="#ffcf1f"/><path d="M12 7C9 2 5 4 7.5 7zM12 7c3-5 7-3 4.5 0z" fill="#ffcf1f"/></svg><span>Rewards</span><em id="rewn" hidden>0</em></button>
+      <button type="button" id="ideab" class="chip ideab legacy" hidden aria-label="Bright ideas"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 2.5a6.5 6.5 0 0 0-3.8 11.8c.6.5.8 1 .8 1.7V17h6v-1c0-.7.3-1.2.8-1.7A6.5 6.5 0 0 0 12 2.5z" fill="#ffe36a"/><rect x="9" y="18" width="6" height="2" rx="1" fill="#fff"/><rect x="10" y="20.6" width="4" height="1.6" rx=".8" fill="#fff"/><path d="M10 9.5l2 2 2-2" stroke="#c98a00" stroke-width="1.4" fill="none" stroke-linecap="round"/></svg><span id="ideat"></span><i id="ideadot" hidden></i></button>
+      <button type="button" id="dayb" class="chip dayb legacy" hidden aria-label="Today: daily gift and quests"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3" fill="#fff"/><rect x="3" y="5" width="18" height="5" rx="2" fill="#ff5a3c"/><rect x="7" y="2.5" width="2.6" height="5" rx="1.3" fill="#1b1f4b"/><rect x="14.4" y="2.5" width="2.6" height="5" rx="1.3" fill="#1b1f4b"/><path d="M8 15l3 3 5-6" stroke="#2bb59a" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="dayq"></span><i id="daydot" hidden></i></button>
+      <button type="button" id="wheelb" class="wheelb legacy" aria-label="Prize wheel"><svg viewBox="-12 -12 24 24" width="24" height="24" aria-hidden="true"><circle r="11" fill="#1b1f4b"/><path d="M0 0L0-10A10 10 0 0 1 8.7-5Z" fill="#ff5a3c"/><path d="M0 0L8.7-5A10 10 0 0 1 8.7 5Z" fill="#fff"/><path d="M0 0L8.7 5A10 10 0 0 1 0 10Z" fill="#3cc9f0"/><path d="M0 0L0 10A10 10 0 0 1-8.7 5Z" fill="#ff6fb5"/><path d="M0 0L-8.7 5A10 10 0 0 1-8.7-5Z" fill="#fff"/><path d="M0 0L-8.7-5A10 10 0 0 1 0-10Z" fill="#b38cff"/><circle r="3" fill="#1b1f4b"/></svg><span id="spinsl"></span></button>
       <button type="button" id="snd" class="sndb" aria-label="Sound" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#fff"/><path id="sndw" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button>
     </div>
     <div class="lv"><button type="button" id="facb" class="facb" hidden aria-label="Your faction"></button><span id="lvl">Level 1</span><div class="bar"><i id="lvb"></i></div><span id="nextu"></span><button type="button" id="helpb" class="helpb" aria-label="How everything works">?</button></div>
@@ -572,20 +667,13 @@ h3.sec,.sec{letter-spacing:.02em}
   </section>
   <section class="panel">
     <button type="button" class="pexp" id="pexp" aria-pressed="false"><i></i><span>More room</span></button>
-    <nav class="tabs" role="tablist">
-      <button type="button" data-t="m" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10l2-5h14l2 5v1a2.5 2.5 0 0 1-4.5 1.5A2.5 2.5 0 0 1 12 12a2.5 2.5 0 0 1-4.5.5A2.5 2.5 0 0 1 3 11z"/><path d="M5 14v6h14v-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg><span>Shop</span></button>
-      <button type="button" data-t="r"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6v2h-1v4.5l5.2 8.6A2 2 0 0 1 17.5 21h-11a2 2 0 0 1-1.7-2.9L10 9.5V5H9z"/></svg><span>Lab</span><em id="rdot" hidden>!</em></button>
-      <button type="button" data-t="c"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10l4 6-9 12L3 9z"/></svg><span>Items</span><em id="shc">0</em></button>
-      <button type="button" data-t="s" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="7" r="3.2"/><circle cx="18" cy="7" r="3.2"/><circle cx="12" cy="18" r="3.2"/><path d="M6 7L18 7M6 7L12 18M18 7L12 18" stroke="currentColor" stroke-width="2.2" fill="none"/></svg><span>Synergy</span><em id="sdot" hidden>!</em></button>
-      <button type="button" data-t="t" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm6.9 6h-2.9a15.7 15.7 0 0 0-1.4-3.6A8 8 0 0 1 18.9 8zM12 4c.8 1.2 1.5 2.5 1.9 4h-3.8c.4-1.5 1.1-2.8 1.9-4zM4.3 14a8.2 8.2 0 0 1 0-4h3.4a16.5 16.5 0 0 0 0 4zm.8 2h2.9c.3 1.3.8 2.5 1.4 3.6A8 8 0 0 1 5.1 16zM8 8H5.1a8 8 0 0 1 4.3-3.6C8.8 5.5 8.4 6.7 8 8zm4 12c-.8-1.2-1.5-2.5-1.9-4h3.8c-.4 1.5-1.1 2.8-1.9 4zm2.3-6H9.7a14.7 14.7 0 0 1 0-4h4.6a14.7 14.7 0 0 1 0 4zm.3 5.6c.6-1.1 1.1-2.3 1.4-3.6h2.9a8 8 0 0 1-4.3 3.6zm1.7-5.6a16.5 16.5 0 0 0 0-4h3.4a8.2 8.2 0 0 1 0 4z"/></svg><span>Trade</span><em id="tdot" hidden>!</em></button>
-      <button type="button" data-t="l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v3h3v2a5 5 0 0 1-4.3 5A5 5 0 0 1 13 15.9V18h3v3H8v-3h3v-2.1A5 5 0 0 1 8.3 13 5 5 0 0 1 4 8V6h3z"/></svg><span>League</span></button>
-      <button type="button" data-t="a"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17l-6.1 3.4 1.5-6.8L2.2 9l6.9-.7z"/></svg><span>Trophies</span><em id="acount">0</em></button>
-    </nav>
+    <nav class="tabs" role="tablist"><button type="button" data-g="m" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10l2-5h14l2 5v1a2.5 2.5 0 0 1-4.5 1.5A2.5 2.5 0 0 1 12 12a2.5 2.5 0 0 1-4.5.5A2.5 2.5 0 0 1 3 11z"/><path d="M5 14v6h14v-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg><span>Build</span><em class="gdot" hidden>!</em></button><button type="button" data-g="u"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6v2h-1v4.5l5.2 8.6A2 2 0 0 1 17.5 21h-11a2 2 0 0 1-1.7-2.9L10 9.5V5H9z"/></svg><span>Boost</span><em class="gdot" hidden>!</em></button><button type="button" data-g="w"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v3h3v2a5 5 0 0 1-4.3 5A5 5 0 0 1 13 15.9V18h3v3H8v-3h3v-2.1A5 5 0 0 1 8.3 13 5 5 0 0 1 4 8V6h3z"/></svg><span>Rivals</span><em class="gdot" hidden>!</em></button><button type="button" data-g="c"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10l4 6-9 12L3 9z"/></svg><span>Collection</span><em class="gdot" hidden>!</em></button></nav>
+    <div class="subnav" id="subnav" hidden><button type="button" data-t="m" class="on"><span>Machines</span></button><button type="button" data-t="r"><span>Lab</span><em id="rdot" hidden>!</em></button><button type="button" data-t="c"><span>Items</span><em id="shc">0</em></button><button type="button" data-t="s" hidden><span>Links</span><em id="sdot" hidden>!</em></button><button type="button" data-t="t" hidden><span>Trade</span><em id="tdot" hidden>!</em></button><button type="button" data-t="l"><span>League</span></button><button type="button" data-t="a"><span>Retool &amp; trophies</span><em id="acount">0</em></button></div>
     <div class="pbody" id="pbody">
       <section id="tm">
         <div id="ups"></div>
         <div class="shophead">
-          <h3 class="sec" style="margin:0">Machines</h3><span id="rarlead" hidden></span>
+          <h3 class="sec" style="margin:0">Machines</h3><button type="button" class="rolesb" id="rolesb">⚙✋⚡ Roles?</button><span id="rarlead" hidden></span>
           <div class="seg" role="group" aria-label="Buy amount">
             <button type="button" data-m="1" class="on">×1</button>
             <button type="button" data-m="10">×10</button>
@@ -726,8 +814,8 @@ const nice=x=>{if(x<100)return Math.round(x);const e=10**(Math.floor(Math.log10(
 // and carried-over bonuses can't skip the game. Inside a tier each machine costs ×2.2 and makes ×1.85.
 P.forEach((p,k)=>{const T=k/5|0,j=k%5;p[1]=nice(15*20000**T*2.2**j);p[2]=+(0.3*480**T*1.85**j).toPrecision(3)});
 const ROLE='MSBMTTOMSLLMOBSTBMOSTOBSMMLOBTTSBOMMSLOBLTMBOSTLBM'.split('');
-const RINFO={M:['⚙','Maker','Steady output, no tricks.'],S:['✋','Stamper','Every Stamp tap also pays out half a second of its output.'],B:['⚡','Booster','Each one gives +1% to every machine after it in the list.'],
- T:['📦','Batcher','Drops a big batch every 30 seconds. A batch that lands during Overdrive, Fever or any boost gets the boost.'],O:['🌙','Night owl','Dozes while you watch (half speed), then works 6× harder while you\'re away.'],L:['🎲','Lucky','Its output re-rolls every 8 seconds, anywhere from ×0.5 to ×6.']};
+const RINFO={M:['⚙','Maker','Steady output, all the time. The backbone of every factory.'],S:['✋','Stamper','Every Stamp tap also pays out half a second of its output.'],B:['⚡','Booster','Each one gives +1% to every machine after it in the list. Makes later machines stronger.'],
+ T:['📦','Batcher','Drops a big batch every 30 seconds. A batch that lands during Overdrive, Fever or any boost gets the boost.'],O:['🌙','Night owl','Half speed while you watch, then 6× that while you\'re away. Great for idle time.'],L:['🎲','Lucky','Its speed re-rolls every 8 seconds, from ×0.5 up to ×6. Zing it for the top roll.']};
 const ROLEI={};ROLE.forEach((r,i)=>(ROLEI[r]=ROLEI[r]||[]).push(i));
 const tierOf=i=>i/5|0;
 const tierSum=T=>{let s=0;for(let k=T*5;k<T*5+5;k++)s+=S.own[k];return s};
@@ -1021,18 +1109,18 @@ const UNL=[
  {id:'fac',lv:3,gap:4,t:'Factions',x:'Pick a side for your factory. Each faction has its own look, one strength and one weakness.',el:'facb',s:[['It changes who you face','Rivals on your flag are friendly. Rivals whose faction feuds with yours fight harder. Every real player on your flag gives you +5% output.',null,'facb'],['You can change your mind','Switching scraps some of your machines and then you wait 2 minutes before switching again.',null,'facb']]},
  {id:'crate',lv:4,gap:5,t:'Bonus crates',x:'Crates sometimes drop into your factory. Tap one before it disappears.'},
  {id:'stk',lv:4,gap:3,t:'Sticker album',x:'Stickers drop from crates, orders, Fever, challenges and more. Finish a set of 4 for +10% output for good.',tab:'c',s:[['Here\'s one to start','Your first sticker is on the house. Empty slots show what\'s left to find.','c']]},
- {id:'wheel',lv:5,gap:6,t:'Prize wheel',x:'Free spin every level and every 2 hours. Tap the wheel up top.',el:'wheelb'},
- {id:'daily',lv:5,gap:8,t:'Daily gifts',x:'Tap the calendar once a day for a gift and three small quests. Missing a day never resets anything.',el:'dayb'},
- {id:'idea',lv:5,gap:7,t:'Bright ideas',x:'Every few minutes of play your engineers have an idea. Tap the light bulb and pick one of three boosts.',el:'ideab',s:[['Pick what helps you now','Cards can be common, rare or epic. Don\'t like your hand? You can shuffle once.',null,'ideab']]},
- {id:'res',lv:6,gap:10,t:'Research',x:'Start a project in the Lab. It finishes on its own, even while you\'re away, and boosts your whole factory.',tab:'r'},
+ {id:'wheel',lv:5,gap:6,t:'Prize wheel',x:'Free spin every level and every 2 hours. Open Rewards up top to spin it.',el:'rewb'},
+ {id:'daily',lv:5,gap:8,t:'Daily gifts',x:'Open Rewards up top once a day for a gift and three small quests. Missing a day never resets anything.',el:'rewb'},
+ {id:'idea',lv:5,gap:7,t:'Bright ideas',x:'Every few minutes of play your engineers have an idea. Open Rewards up top and pick one of three boosts.',el:'rewb',s:[['Pick what helps you now','Cards can be common, rare or epic. Don\'t like your hand? You can shuffle once.',null,'rewb']]},
+ {id:'res',lv:6,gap:10,t:'Research',x:'Start a project in the Lab (Boost tab). It finishes on its own, even while you\'re away, and boosts your whole factory.',tab:'r'},
  {id:'rar',lv:7,gap:12,t:'Rarities',x:'New machines can now roll a rarity. Rarer machines work faster.',tab:'a'},
  {id:'rush',lv:8,gap:15,t:'Stamp Rush',x:'Tap Stamp as fast as you can for 10 seconds. Beat your best score for a bigger prize.',el:'rushb'},
  {id:'lg',lv:9,gap:20,t:'Rival league',x:'Race other factories. Every time you pass one, you get a prize.',tab:'l'},
  {id:'chal',lv:9,gap:8,t:'Rival challenges',x:'Rivals will dare you to make lots of widgets fast. Accept, then stamp, buy and boost to beat the target.',s:[['Nothing to lose','Win for a big prize and to knock them back in the league. Lose or say no and you lose nothing. Enemies dare you more often, and pay more.']]},
- {id:'syn',lv:10,gap:25,t:'Synergy',x:'Link two machines so they help each other. Owning lots of one machine family gives a bonus too.',tab:'s',s:[['Choose your links','You only get a few link slots, so the pairs you pick decide which machines grow fastest.','s']]},
+ {id:'syn',lv:10,gap:25,t:'Links',x:'Link two machines so they help each other. Owning lots of one machine family gives a bonus too. Find it under Boost → Links.',tab:'s',s:[['Choose your links','You only get a few link slots, so the pairs you pick decide which machines grow fastest.','s']]},
  {id:'col',lv:11,gap:25,t:'Collection',x:'See all your machines and your one-of-a-kind specials here.',tab:'c'},
- {id:'trade',lv:13,gap:40,t:'Trade',x:'Ship widgets to other nations. Sell the most in a nation and you get its bonus.',tab:'t',s:[['Pick your nations','You only get a few routes. Each nation wants different machines and gives a different bonus.','t'],['Markets power your factory','Every nation you lead adds +10% to all output. Keep the lead and it grows to +20% after 30 minutes and +35% after 2 hours of play.','t'],['No losses while away','You can only lose a #1 spot while you\'re playing. Nothing turns against you while you\'re gone.','t']]},
- {id:'ops',lv:16,gap:60,t:'Rivals fight back',x:'Rivals now try to steal your markets. If you see a spy in your factory, tap it!',tab:'t',s:[['Rivals remember','Sabotage a rival or catch their spy and they drop in the league for good, but they become your enemy. Sign a pact and they become friendly.','t'],['See your impact','The League tab lists your friends, enemies and the rivals you\'ve knocked back.','l']]},
+ {id:'trade',lv:13,gap:40,t:'Trade',x:'Ship widgets to other nations. Sell the most in a nation and you get its bonus. Find it under Rivals → Trade.',tab:'t',s:[['Pick your nations','You only get a few routes. Each nation wants different machines and gives a different bonus.','t'],['Markets power your factory','Every nation you lead adds +10% to all output. Keep the lead and it grows to +20% after 30 minutes and +35% after 2 hours of play.','t'],['No losses while away','You can only lose a #1 spot while you\'re playing. Nothing turns against you while you\'re gone.','t']]},
+ {id:'ops',lv:16,gap:60,t:'Rivals fight back',x:'Rivals now try to steal your markets. If you see a spy in your factory, tap it!',tab:'t',s:[['Rivals remember','Sabotage a rival or catch their spy and they drop in the league for good, but they become your enemy. Sign a pact and they become friendly.','t'],['See your impact','Rivals → League lists your friends, enemies and the rivals you\'ve knocked back.','l']]},
  {id:'buy',lv:17,gap:30,t:'Takeovers',x:'Rivals behind you in the league can now be bought out. Each one you own gives +5% output for good.',tab:'t',s:[['They work for you now','Companies you own stop competing with you and sell for you in their home nations.','t']]},
  {id:'zing',lv:19,gap:60,t:'The back room',x:'Send machines to the back room to brew Zing, a banned tonic. Smuggle it for big rewards, but don\'t get caught.',tab:'t',s:[['Dirty tricks','Spend Zing to bribe the police or spike a rival\'s workers so their sales crash.','t'],['Watch suspicion','Each smuggle raises suspicion, and high suspicion means a bigger chance of a raid. A raid only takes that shipment.','t']]}];
 UNL.forEach(u=>u.req=o=>(o.lvl||0)>=u.lv||(u.id=='col'&&o.gems&&o.gems.length>0));
@@ -1107,43 +1195,45 @@ function drawFx(fdt){cx.clearRect(0,0,innerWidth,innerHeight);parts=parts.filter
 const CONF=['#ffcf1f','#ff4a2e','#36c5f0','#ffffff','#ff5fa2'],GOLDC=['#fff3b0','#ffcf1f','#e0a400','#ffffff'];
 
 /* ---------- shop ---------- */
-$('shop').innerHTML=P.map((p,i)=>(i%5==0?`<h4 class="tierh" id="th${i/5}"></h4>`:'')+`<button type="button" class="row" id="r${i}" data-i="${i}"><span class="sw" id="sw${i}" style="background:${p[3]}">${i+1}</span><span><span class="nm" id="rn${i}"></span><span class="gs" id="rg${i}"></span><br><span class="ds" id="rd${i}"></span><br><span class="cost" id="rc${i}"></span><span class="mb" id="mbw${i}"><span class="bar"><i id="mb${i}"></i></span><span id="mt${i}"></span></span></span><span class="own" id="ro${i}"></span><span class="zgo" id="rz${i}" data-z="${i}" role="button" hidden></span></button>`).join('');
+$('shop').innerHTML=P.map((p,i)=>(i%5==0?`<h4 class="tierh" id="th${i/5}"></h4>`:'')+`<button type="button" class="row" id="r${i}" data-i="${i}"><span class="sw" id="sw${i}" style="background:${p[3]}" title="About this machine"><small>#${i+1}</small><b class="own" id="ro${i}"></b></span><span class="rm"><span class="l1"><span class="nm" id="rn${i}"></span><span class="gs" id="rg${i}"></span></span><span class="ds" id="rd${i}"></span><span class="mb" id="mbw${i}"><span class="bar"><i id="mb${i}"></i></span><span id="mt${i}"></span></span><span class="zgo" id="rz${i}" data-z="${i}" role="button" hidden></span></span><span class="cost" id="rc${i}"></span></button>`).join('');
 const pctOf=(v,t)=>{const q=100*v/(t||1);return (q<1&&q>0?'<1':Math.round(q))+'%'};
 const pctUp=(v,t)=>{const x=pctOf(v,t);return x[0]=='<'?'under 1%':'+'+x};
 // exactly what buying n of machine i would add, counting boosters, families, links and the variety bonus
 function gainOf(i,n,c0){S.own[i]+=n;_SY=null;_bbK=-1;const c1=cps();S.own[i]-=n;_SY=null;_bbK=-1;return Math.max(0,c1-c0)}
 function roleNote(i){if(!S.own[i]||inBack(i))return '';const r=ROLE[i];
-  if(zinged(i))return ' · ZINGED ×10 for '+Math.ceil((S.zg.zt[i]-Date.now())/1000)+'s';
-  if(r=='T')return ' · next batch in '+Math.ceil((30-((S.bt||{})[i]||0))*(bpHas('bat15')?.5:1))+'s';
+  if(zinged(i))return ' · ZINGED ×10 · '+Math.ceil((S.zg.zt[i]-Date.now())/1000)+'s';
+  if(r=='T')return ' · batch in '+Math.ceil((30-((S.bt||{})[i]||0))*(bpHas('bat15')?.5:1))+'s';
   if(r=='L')return ' · rolling ×'+LX[i];
-  if(r=='O')return ' · ×6 while you\'re away';
+  if(r=='O')return ' · dozing · ×6 when away';
   if(r=='S')return ' · +'+fmt(S.own[i]*rate(i)*.5)+' per Stamp';
-  if(r=='B'){const k=P.length-1-i;return k>0?' · +'+S.own[i]+'% to '+k+' later machines':''}
+  if(r=='B'){const k=P.length-1-i;return k>0?' · +'+S.own[i]*(bpHas('bst2')?2:1)+'% to #'+(i+2)+'–#50':''}
   return ''}
 function tierHeads(){for(let T=0;T<10;T++){const h=$('th'+T);if(!h)continue;let any=false;for(let k=T*5;k<T*5+5;k++)if(!$('r'+k).hidden)any=true;h.hidden=!any;if(!any)continue;
   const open=T==0||tierSum(T-1)>=TGATE,txt=`Tier ${T+1}<span>${open?(T<9?(tierSum(T)>=TGATE?'Tier '+(T+2)+' unlocked':'Own '+TGATE+' here to open Tier '+(T+2)+' · '+tierSum(T)+'/'+TGATE):'Top tier'):'Locked'}</span>`;if(h.innerHTML!==txt)h.innerHTML=txt}}
 function refreshShop(){
   const cp=cps();let bv=-1,bp=1/0;P.forEach((p,i)=>{if(S.own[i]>0&&visible(i)&&!inBack(i)){const pb=costN(i,1)/Math.max(1e-9,gainOf(i,1,cp));if(pb<bp){bp=pb;bv=i}}});
   {const top=P.map((_,i)=>[S.own[i]*rate(i),i]).sort((a,b)=>b[0]-a[0])[0],nx=P.findIndex((_,i)=>visible(i)&&!S.own[i]);
-   const t2=`You make <b>${fmt(cp)}</b> widgets a second.`+(varN()?` Variety bonus: <b>+${varN()*4}%</b> (${varN()} machine types with 25+).`:` Own 25 of a machine type for a +4% variety bonus to everything.`)+(top&&top[0]>0?` Your best machine is <b>${esc(P[top[1]][0])}</b> (${pctOf(top[0],cp)}).`:'')+(nx>=0?` Next new machine: <b>${esc(P[nx][0])}</b>${S.c>=costN(nx,1)?' — you can buy it now!':cp>0?' in '+fmtT((costN(nx,1)-S.c)/cp).replace(/ \d+s$/,''):''}.`:'');
+   const vb=(bpHas('var')?8:4)*varN(),t2=`<span>Variety <b>+${vb}%</b><i title="Every machine type you own 25+ of adds +${bpHas('var')?8:4}% to everything">?</i></span>`+(top&&top[0]>0?`<span>Top: <b>${esc(P[top[1]][0])}</b> ${pctOf(top[0],cp)}</span>`:'')+(nx>=0?`<span>Next: <b>${esc(P[nx][0])}</b> ${S.c>=costN(nx,1)?'<em>ready!</em>':cp>0?'in '+fmtT((costN(nx,1)-S.c)/cp).replace(/ \d+s$/,''):''}</span>`:'');
    if(t2!==keys.fsum){keys.fsum=t2;$('fsum').innerHTML=t2}}
+  let zTop=-1,zv=0;P.forEach((p,i)=>{if(S.own[i]&&!inBack(i)&&!zinged(i)){const v=S.own[i]*rate(i);if(v>zv){zv=v;zTop=i}}});
   P.forEach((p,i)=>{
     const r=$('r'+i),show=visible(i),T=tierOf(i),tease=!show&&(T==0?visible(i-1):visible((T-1)*5));
     r.hidden=!show&&!tease;
-    if(!show){r.className='row lock';r.disabled=true;$('rn'+i).textContent='Locked machine';$('rg'+i).textContent='';$('rd'+i).textContent=T==0?'Own one '+P[i-1][0]+' to discover it':'Own '+TGATE+' Tier '+T+' machines to open Tier '+(T+1)+' ('+Math.min(TGATE,tierSum(T-1))+'/'+TGATE+')';$('rc'+i).textContent='';$('ro'+i).textContent='';$('mbw'+i).hidden=true;return}
+    if(!show){r.className='row lock';r.disabled=true;$('rn'+i).textContent='???';$('rg'+i).textContent='';$('rd'+i).textContent=T==0?'Own one '+P[i-1][0]+' to discover it':'Own '+TGATE+' Tier '+T+' machines to open Tier '+(T+1)+' ('+Math.min(TGATE,tierSum(T-1))+'/'+TGATE+')';$('rc'+i).textContent='';$('ro'+i).textContent='🔒';$('mbw'+i).hidden=true;return}
     const n=buyN(i),c=costN(i,n),ok=S.c>=c,tier=best(i),gd=tier>=0;
     r.disabled=false;r.className='row'+(ok?' can':' no')+(gd?' gold':'')+(!ok&&cp>0&&(c-S.c)/cp<12?' almost':'');
-    $('sw'+i).style.background=mc(i);$('sw'+i).title='Show it in the factory';
-    {const ri=RINFO[ROLE[i]];$('rn'+i).innerHTML=esc(p[0])+`<span class="role r${ROLE[i]}" title="${esc(ri[2])}">${ri[0]} ${ri[1]}</span>`+(i==bv&&S.lvl>=2?'<span class="bv">Best value</span>':'')}
+    $('sw'+i).style.background=mc(i);
+    {const ri=RINFO[ROLE[i]],h=`<span class="nmt">${esc(p[0])}</span><span class="role r${ROLE[i]}" data-inf="${i}" role="button" title="What does a ${ri[1]} do?">${ri[0]}<span> ${ri[1]}</span><i>i</i></span>`+(i==bv&&S.lvl>=2?'<span class="bv">Best value</span>':'');if(keys['rn'+i]!==h){keys['rn'+i]=h;$('rn'+i).innerHTML=h}}
     $('rg'+i).textContent=gd?'★ '+RAR[tier].n:'';$('rg'+i).style.color=gd?(tier==1?'#7f8aa6':tier==6?'#7a5ad0':RAR[tier].c):'';
-    $('rd'+i).textContent=inBack(i)?'In the back room making Zing':(S.own[i]?'Makes '+fmt(S.own[i]*rate(i))+'/s ('+fmt(rate(i))+'/s each) · '+pctOf(S.own[i]*rate(i),cp)+' of your factory':'Each one makes '+fmt(rate(i))+'/s')+roleNote(i);r.title=p[4];
+    {const t=inBack(i)?'In the back room making Zing':(S.own[i]?fmt(S.own[i]*rate(i))+'/s · '+pctOf(S.own[i]*rate(i),cp):'Makes '+fmt(rate(i))+'/s each')+roleNote(i);if($('rd'+i).textContent!==t)$('rd'+i).textContent=t}r.title=p[4];
     // what this purchase adds: new machines, plus any ×2 milestone it reaches for the ones you already have
     const o=S.own[i],k2=2**(MS.filter(m=>o+n>=m).length-MS.filter(m=>o>=m).length),gain=gainOf(i,n,cp);
-    $('rc'+i).innerHTML=(mode=='max'?'Buy max ('+n+'): ':'Buy '+n+': ')+fmt(c)+' → <b class="gn">'+(inBack(i)?'more Zing':'+'+fmt(gain)+'/s')+'</b>'+(k2>1&&!inBack(i)?' (hits ×2 speed)':'')+(ok?'':cp>0?' · in '+fmtT((c-S.c)/cp).replace(/ \d+s$/,''):'');
+    {const h=`<small>${k2>1&&!inBack(i)?'×2 speed!':'Buy '+n}</small><b>${fmt(c)}</b><em>${ok?(inBack(i)?'+Zing':'+'+fmt(gain)+'/s'):cp>0?((c-S.c)/cp>172800?Math.round((c-S.c)/cp/86400)+' days':fmtT((c-S.c)/cp).replace(/ \d+s$/,'')):'—'}</em>`;if(keys['rc'+i]!==h){keys['rc'+i]=h;$('rc'+i).innerHTML=h}}
     const nm=nextMs(i),pm=[0,...MS].filter(m=>m<=S.own[i]).pop();$('mbw'+i).hidden=!nm;
-    if(nm){$('mb'+i).style.width=100*(S.own[i]-pm)/(nm-pm)+'%';$('mt'+i).textContent=(nm-S.own[i])+' more for ×2 speed'}
-    $('ro'+i).textContent=S.own[i];
-    {const zc=isU('zing')&&S.own[i]&&!inBack(i)&&(zinged(i)||S.zg.n>=ZPOW);const zb=$('rz'+i);if(zb){zb.hidden=!zc;if(zc){const on=zinged(i),ok2=S.zg.n>=ZPOW&&!on;zb.className='zgo'+(on?' on':ok2?'':' off');zb.textContent=on?'🧪 ZINGED':'🧪 Zing ×10 · '+ZPOW}}}
+    if(nm){$('mb'+i).style.width=100*(S.own[i]-pm)/(nm-pm)+'%';const t=(nm-S.own[i])+' to ×2';if($('mt'+i).textContent!==t)$('mt'+i).textContent=t}
+    {const t=S.own[i]?String(S.own[i]):'NEW';if($('ro'+i).textContent!==t)$('ro'+i).textContent=t}
+    {const zc=isU('zing')&&S.own[i]&&!inBack(i)&&(zinged(i)||S.zg.n>=ZPOW&&i==zTop);const zb=$('rz'+i);if(zb){zb.hidden=!zc;if(zc){const on=zinged(i),ok2=S.zg.n>=ZPOW&&!on;zb.className='zgo'+(on?' on':ok2?'':' off');zb.textContent=on?'🧪 ZINGED':'🧪 Zing ×10 · '+ZPOW}}}
+    if(machI==i&&$('tmach'))drawMach();
   });
   tierHeads();
 }
@@ -1152,6 +1242,40 @@ function refreshUps(){
   if(key!=keys.up){keys.up=key;$('ups').innerHTML=a.map(u=>`<button type="button" class="up${u.syn?' syn':''}" data-u="${u.id}"><b>${u.name}</b><span>${u.desc} · ${fmt(u.cost)}</span></button>`).join('')}
   $('ups').querySelectorAll('.up').forEach(b=>{const u=U.find(x=>x.id==b.dataset.u);b.classList.toggle('no',S.c<u.cost)});
 }
+
+/* ---------- machine card: what it does, in plain words ---------- */
+const RLONG={
+ M:i=>`Makers simply make widgets, all the time. No timing, no tricks: the more you own, the more you make. Every 25, 50, 100… you own doubles their speed.`,
+ S:i=>`Every time you tap <b>STAMP</b>, each ${esc(P[i][0])} also pays out half a second of its own output.${S.own[i]?` Right now that's <b>+${fmt(S.own[i]*rate(i)*.5*(bpHas('stmp')?4:1))}</b> per tap.`:''} Great if you like tapping.`,
+ B:i=>`Boosters make <b>other</b> machines better. Each ${esc(P[i][0])} gives <b>+${bpHas('bst2')?2:1}%</b> to every machine after it in the list (#${i+2}–#50).${S.own[i]?` You own ${S.own[i]}, so those all run <b>+${S.own[i]*(bpHas('bst2')?2:1)}%</b>.`:''} The earlier the booster, the more it lifts.`,
+ T:i=>`Works in batches: it saves up for 30 seconds, then drops 30 seconds of output at once. A batch that lands during Overdrive, Fever or any boost gets boosted, so time your boosts!`,
+ O:i=>`Night owls doze while you watch (half speed), then work <b>6× harder while you're away</b>. Perfect if you check in a few times a day.`,
+ L:i=>`Its speed re-rolls every 8 seconds, anywhere from ×0.5 to ×${bpHas('luck12')?12:6}.${S.own[i]?` Current roll: <b>×${LX[i]}</b>.`:''} Zing it to lock in the top roll for 3 minutes.`};
+let machI=-1,machKey='';
+function openMach(i){machI=i;machKey='';$('mbox').innerHTML='<div id="tmach"></div>';$('modal').hidden=false;drawMach();sfx.tick()}
+function drawMach(){const i=machI,el=$('tmach');if(!el||i<0)return;const p=P[i],o=S.own[i],r=ROLE[i],ri=RINFO[r],nm=nextMs(i),cp=cps(),tier=best(i),zu=isU('zing')&&o&&!inBack(i);
+  const key=[i,o,tier,zinged(i),r=='L'?LX[i]:0,bpHas('bst2'),zu].join('|');
+  if(key!==machKey){machKey=key;
+  el.innerHTML=`<div class="mh"><span class="sw" style="background:${mc(i)}"><small>#${i+1}</small><b>${o||'NEW'}</b></span><div><h2>${esc(p[0])}</h2><span class="role r${r}">${ri[0]} ${ri[1]}</span>${tier>=0?`<span class="gs" style="margin-left:6px">★ ${RAR[tier].n}</span>`:''}<p class="flav">${esc(p[4])}</p></div></div>
+  <div class="rbox r${r}"><b>${ri[0]} What a ${ri[1]} does</b><p>${RLONG[r](i)}</p></div>
+  <div class="mstat"><div><b id="ms1">${o}</b>owned</div><div><b id="ms2"></b>each</div><div><b id="ms3"></b>total</div><div><b id="ms4"></b>of factory</div></div>
+  <div class="msr">${MS.map(m=>`<span class="${o>=m?'got':m==nm?'nx':''}"><b>${m}</b>×2</span>`).join('')}</div>
+  <p class="msl">${nm?`<b>${nm-o} more</b> to double its speed.`:'Every speed milestone reached!'} ${tier<0&&isU('rar')?'Each purchase rolls a small chance of a rare version.':''}</p>
+  <div class="mbuy">${['1','10','max'].map(k=>`<button type="button" class="b" data-mb="${k}" id="mbb${k}"></button>`).join('')}</div>
+  ${zu?`<button type="button" class="zbig${zinged(i)?' on':''}" id="mzing">${zinged(i)?'🧪 ZINGED · ×10 for '+Math.ceil((S.zg.zt[i]-Date.now())/1000)+'s':'🧪 Zing it: ×10 for 3 minutes · '+ZPOW+' Zing (you have '+Math.floor(S.zg.n)+')'}</button>`:''}
+  <div class="btns" style="justify-content:center;margin-top:10px"><button type="button" class="b" id="mshow">Show in factory</button><button type="button" class="b fill" id="mclose">Done</button></div>`}
+  const each=inBack(i)?0:rate(i),t=[fmt(each)+'/s',fmt(o*each)+'/s',pctOf(o*each,cp)];['ms2','ms3','ms4'].forEach((id,k)=>{if($(id).textContent!==t[k])$(id).textContent=t[k]});
+  const m0=mode;['1','10','max'].forEach(k=>{mode=k;const n=buyN(i),c=costN(i,n),b=$('mbb'+k),ok=S.c>=c&&n>0,h=`<small>Buy ${k=='max'?'max ('+n+')':n}</small><b>${fmt(c)}</b>${ok&&!inBack(i)?`<em>+${fmt(gainOf(i,n,cp))}/s</em>`:''}`;if(b.innerHTML!==h)b.innerHTML=h;b.disabled=!ok;b.classList.toggle('fill',ok)});mode=m0;
+}
+$('modal').addEventListener('click',e=>{if(!$('tmach'))return;const i=machI,b=e.target.closest('[data-mb]');
+  if(b){if(b.disabled)return;const m0=mode;mode=b.dataset.mb;$('r'+i).click();mode=m0;burst(b,24,[mc(i),'#ffcf1f','#fff']);machKey='';drawMach();refresh();return}
+  if(e.target.id=='mzing'){if(!zinged(i)){if(S.zg.n<ZPOW){toast('You need '+ZPOW+' Zing. Send machines to the back room (Rivals → Trade) to brew it.','Not enough Zing');return}zingIt(i);machKey='';drawMach()}return}
+  if(e.target.id=='mshow'){closeModal();scene.spotlight(i,2600);$('stage').scrollIntoView({behavior:reduce?'auto':'smooth',block:'nearest'});return}
+  if(e.target.id=='mclose'||e.target.id=='modal')closeModal()});
+function openRoles(){const h=`<h2>Machine roles</h2><p>Every machine has a role. Mixing roles is how you build a strong factory.</p><div class="rlist">${Object.keys(RINFO).map(r=>{const ri=RINFO[r],ms=(ROLEI[r]||[]).filter(i=>visible(i));return `<div class="rbox r${r}"><b>${ri[0]} ${ri[1]}</b><p>${ri[2]}</p><small>${ms.length?'Yours: '+ms.map(i=>esc(P[i][0])).join(', '):'You haven\'t found one yet.'}</small></div>`}).join('')}</div><p class="msl">Tip: tap any machine's icon or role tag for its full card.</p><div class="btns" style="justify-content:center"><button type="button" class="b fill" id="rlclose">Got it</button></div>`;
+  $('mbox').innerHTML='<div id="troles">'+h+'</div>';$('modal').hidden=false;sfx.tick()}
+$('rolesb').addEventListener('click',openRoles);
+$('modal').addEventListener('click',e=>{if($('troles')&&(e.target.id=='rlclose'||e.target.id=='modal'))closeModal()});
 
 /* ---------- research ---------- */
 $('lab').innerHTML=R.map(([id,n,c,t,d],k)=>`<div class="rs" id="rs${k}"><div><h3>${n}</h3><div class="ds">${d} · <b>${fmt(c)} widgets</b> · <b>${fmtT(t)}</b></div></div><button type="button" class="b" data-r="${k}" id="rb${k}">Start</button><div class="bar" id="rbar${k}" hidden><i id="rbi${k}"></i></div></div>`).join('');
@@ -1182,7 +1306,7 @@ function drawAch(){
   $('achs').innerHTML=A.map(a=>{const on=S.ach.includes(a.id);return `<div class="at${on?' on':''}"><span class="md">${on?'★':'?'}</span><span><b>${a.name}</b>${a.desc}</span></div>`}).join('');
   $('acount').textContent=S.ach.length;$('acount').title=S.ach.length+' of '+A.length+' trophies';
 }
-function checkAch(){const got=A.filter(a=>!S.ach.includes(a.id)&&a.test());if(!got.length)return;got.forEach(a=>S.ach.push(a.id));sfx.ach();if(got.length<3)got.forEach(a=>toast(a.desc+'. +1% output.','★ '+a.name));else toast('See them all in Trophies. +'+got.length+'% output.','★ '+got.length+' achievements unlocked');burst($('coins'),30,GOLDC)}
+function checkAch(){const got=A.filter(a=>!S.ach.includes(a.id)&&a.test());if(!got.length)return;got.forEach(a=>S.ach.push(a.id));sfx.ach();if(got.length<3)got.forEach(a=>toast(a.desc+'. +1% output.','★ '+a.name));else toast('See them all in Collection → Trophies. +'+got.length+'% output.','★ '+got.length+' achievements unlocked');burst($('coins'),30,GOLDC)}
 
 /* ---------- golden ---------- */
 function rollRar(i,src,luck,rolls,floor){
@@ -1446,15 +1570,17 @@ function tipShow(){
   $('tipt').textContent=t;$('tipx').textContent=x;$('tipok').textContent=last?(u.id=='start'?'Start playing':'Got it'):'Next';
   $('tipgo').hidden=u.id=='start'||!(tb||el);$('tipsk').hidden=last;
   $('tip').querySelector('.tipc').style.animation='none';void $('tip').offsetWidth;$('tip').querySelector('.tipc').style.animation='';
-  const tgt=tb?document.querySelector('.tabs [data-t='+tb+']'):el?$(el):null;
+  const tgt=tb?tabEl(tb):el?$(el):null;
   if(tgt&&!tgt.hidden){tgt.classList.remove('glow');void tgt.offsetWidth;tgt.classList.add('glow');setTimeout(()=>tgt.classList.remove('glow'),6500)}
 }
 $('tipok').onclick=()=>nextTip();
 $('tipsk').onclick=()=>{tipK=1e9;nextTip()};
-$('tipgo').onclick=()=>{const u=tipOn;if(!u)return;const [,,tb,el]=tipSteps(u)[tipK];if(tb)document.querySelector('.tabs [data-t='+tb+']').click();if(tb||el){const e=tb?$('t'+tb):$(el);if(e)e.scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'})}nextTip()};
+$('tipgo').onclick=()=>{const u=tipOn;if(!u)return;const [,,tb,el]=tipSteps(u)[tipK];if(tb)goTab(tb);if(tb||el){const e=tb?$('t'+tb):$(el);if(e)e.scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'})}nextTip()};
 function gates(){
   $('wheelb').hidden=!isU('wheel');$('ideab').hidden=!isU('idea');$('facb').hidden=!isU('fac');$('dayb').hidden=!isU('daily');$('rushb').hidden=!isU('rush');$('rkb').hidden=!isU('lg');
-  [['r','res'],['l','lg'],['c','col'],['s','syn'],['t','trade']].forEach(([t,id])=>{const b=document.querySelector('.tabs [data-t='+t+']'),u=isU(id)||(t=='c'&&isU('stk'));b.hidden=!u;if(!u&&tab==t)document.querySelector('.tabs [data-t=m]').click()});
+  [['r','res'],['l','lg'],['c','col'],['s','syn'],['t','trade']].forEach(([t,id])=>{const b=subB(t),u=isU(id)||(t=='c'&&isU('stk'));b.hidden=!u;if(!u&&tab==t)goTab('m')});
+  subVis();
+  $('rewb').hidden=!(isU('wheel')||isU('daily')||isU('idea'));
   const nx=nextU();
   $('nextu').textContent=nx?'Next: '+nx.t+(nx.req(S)?' soon':' at level '+(nx.lv+1)):'';
 }
@@ -1473,7 +1599,7 @@ function ideaPool(){
    ['od',2,()=>true,k=>[`Overdrive`,`Everything runs ×5 for ${[30,60,120][k]} seconds.`],k=>{S.boost=Math.max(S.boost,now)+[3e4,6e4,12e4][k];return 'Overdrive on!'}],
    ['crate',1,()=>isU('crate'),k=>[`Crate storm`,`Bonus crates drop 4× as often for ${[3,5,8][k]} minutes.`],k=>{S.ib.crate=now+[18e4,3e5,48e4][k];nextCrate=Math.min(nextCrate,now+4000);return 'Watch the sky!'}],
    ['rar',2,()=>isU('rar')&&top.length>0,k=>[`Lucky build`,k==2?`A guaranteed Golden-or-better roll on one of your best machines.`:`${[3,6][k]} lucky rarity rolls on one of your best machines.`],k=>{const i=top[Math.random()*top.length|0];const ok=rollRar(i,'Bright idea',[3,6,10][k],[3,6,10][k],k==2?2:null);return ok?'':'No luck this time. Your machines are fine.'}],
-   ['spin',1,()=>isU('wheel'),k=>[`Free spins`,`+${k+1} prize wheel spin${k?'s':''}.`],k=>{S.spins+=k+1;return 'Spin the wheel up top!'}],
+   ['spin',1,()=>isU('wheel'),k=>[`Free spins`,`+${k+1} prize wheel spin${k?'s':''}.`],k=>{S.spins+=k+1;return 'Spin it from Rewards up top!'}],
    ['lab',2,()=>isU('res')&&!!S.rs.cur,k=>[`Eureka`,`Your current research finishes ${[25,50,100][k]}% sooner.`],k=>{S.rs.end-=(S.rs.end-now)*[.25,.5,1][k];return 'The lab cheers.'}],
    ['leak',1,()=>nx!=null,k=>[`Leak their plans`,`${esc(RIV[nx])} (just ahead of you) loses ${[3,6,10][k]}% of their league score for good.`],k=>{dentAdd(nx,1-[.03,.06,.1][k]);return RIV[nx]+' slipped back!'}],
    ['zing',1,()=>isU('zing'),k=>[`Secret recipe`,`+${[10,25,50][k]} Zing for your back room.`],k=>{S.zg.n=Math.min(ZCAP,S.zg.n+[10,25,50][k]);return 'The back room bubbles.'}],
@@ -1487,7 +1613,7 @@ function dealIdeas(){
 function checkIdea(){
   if(!isU('idea'))return;S.ib=S.ib||{};S.idea=S.idea||{};const I=S.idea,pl0=S.st.play||0;
   if(I.at==null)I.at=pl0+90;
-  if(!I.hand&&pl0>=I.at){I.hand=dealIdeas();I.rr=0;sfx.ach();const b=$('ideab');b.classList.remove('glow');void b.offsetWidth;b.classList.add('glow');toast('Tap the light bulb to pick a boost.','Your engineers have an idea!')}
+  if(!I.hand&&pl0>=I.at){I.hand=dealIdeas();I.rr=0;sfx.ach();const b=$('ideab');b.classList.remove('glow');void b.offsetWidth;b.classList.add('glow');toast('Open Rewards up top to pick a boost.','Your engineers have an idea!');const rw=$('rewb');rw.classList.remove('glow');void rw.offsetWidth;rw.classList.add('glow')}
   const on=!!I.hand,mn=Math.max(1,Math.ceil((I.at-pl0)/60)),t=on?'Idea!':mn>60?'':mn+'m';
   if(t!==keys.idea){keys.idea=t;$('ideat').textContent=t;$('ideab').classList.toggle('on',on);$('ideadot').hidden=!on}
 }
@@ -1503,7 +1629,7 @@ function openGuide(){const us=UNL.filter(u=>isU(u.id));
   $('mbox').innerHTML=`<div id="tguide"><h2>How it all works</h2><p>Everything you've unlocked, in one line each.</p><div class="guide">${us.map(u=>`<div><span><b>${esc(u.t)}</b><br>${esc(u.x)}</span>${u.tab||u.el?`<button type="button" class="b" data-gu="${u.id}">Show me</button>`:''}</div>`).join('')}</div>${nextU()?`<p class="small">Next to unlock: <b>${esc(nextU().t)}</b>.</p>`:''}<div class="btns"><button type="button" class="b fill" id="guok">Got it</button></div></div>`;
   $('modal').hidden=false}
 $('helpb').addEventListener('click',openGuide);
-$('modal').addEventListener('click',e=>{if(!$('tguide'))return;if(e.target.id=='guok'){$('modal').hidden=true;return}const b=e.target.closest('[data-gu]');if(!b)return;const u=UNL.find(x=>x.id==b.dataset.gu);$('modal').hidden=true;if(u.tab)document.querySelector('.tabs [data-t='+u.tab+']').click();const el=u.tab?$('t'+u.tab):$(u.el);if(el){el.scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'});el.classList.remove('glow');void el.offsetWidth;el.classList.add('glow')}});
+$('modal').addEventListener('click',e=>{if(!$('tguide'))return;if(e.target.id=='guok'){$('modal').hidden=true;return}const b=e.target.closest('[data-gu]');if(!b)return;const u=UNL.find(x=>x.id==b.dataset.gu);$('modal').hidden=true;if(u.tab)goTab(u.tab);const el=u.tab?$('t'+u.tab):$(u.el);if(el){el.scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'});el.classList.remove('glow');void el.offsetWidth;el.classList.add('glow')}});
 {const pf=v=>{document.body.classList.toggle('pfull',v);$('pexp').setAttribute('aria-pressed',String(v));$('pexp').querySelector('span').textContent=v?'Show factory':'More room';try{localStorage.setItem('ww-pfull',v?'1':'')}catch(e){}};let v0=false;try{v0=localStorage.getItem('ww-pfull')=='1'}catch(e){}pf(v0);$('pexp').addEventListener('click',()=>pf(!document.body.classList.contains('pfull')))}
 $('modal').addEventListener('click',e=>{
   if(!$('tidea'))return;const I=S.idea;
@@ -1569,7 +1695,7 @@ function drawOrder(){
     o.on?`<b>Order</b> · ${o.txt}<div class="bar"><i id="obar"></i></div><div class="tl"><span id="oprog"></span><span id="otime"></span></div>`:
     `<b>New order</b> · ${o.txt}<div class="or"><span>+${fmt(o.rew)}</span><button class="b fill" type="button" id="oacc">Accept</button><button class="b" type="button" id="oskip" aria-label="Skip order">Skip</button></div>`;
   }
-  const showO=!!o&&isU('ord');$('order').hidden=!showO;$('goal').hidden=showO;
+  const showO=!!o&&isU('ord')&&(o.on||!(S.mis&&S.mis.ready));$('order').hidden=!showO;$('goal').hidden=showO;
   if(o&&o.on){const p=ordProg();$('obar').style.width=Math.min(100,100*p/o.goal)+'%';$('oprog').textContent=fmt(Math.min(p,o.goal))+' / '+fmt(o.goal);$('otime').textContent=fmtT((o.end-now)/1000)+' left'}
 }
 function checkOrder(){
@@ -1587,10 +1713,55 @@ $('order').addEventListener('click',e=>{
   if(e.target.id=='oskip'){S.ord=null;S.ordNext=Date.now()+45000;refresh()}
 });
 
+/* ---------- rewards hub: wheel, daily gift and ideas behind one button ---------- */
+function rewState(now){const I=S.idea||{},id=isU('idea')&&$('ideab').classList.contains('on'),dy=isU('daily')&&!$('daydot').hidden,sp=isU('wheel')?S.spins:0;return {sp,dy,id,n:sp+(dy?1:0)+(id?1:0)}}
+let rewKey='';
+function openRew(){rewKey='';$('mbox').innerHTML='<div id="trew"></div>';$('modal').hidden=false;drawRew()}
+function drawRew(){const now=Date.now(),r=rewState(now),cards=[];
+  if(isU('wheel'))cards.push(['wheel','🎡','Prize wheel',r.sp?r.sp+' spin'+(r.sp>1?'s':'')+' ready!':'Free spin in '+fmtT((S.freeAt-now)/1000),r.sp>0]);
+  if(isU('daily'))cards.push(['day','📅','Today',r.dy?'Something to claim!':'Daily gift and 3 quests · '+(S.quests?S.quests.list.filter(q=>q.claimed).length:0)+'/3 done',r.dy]);
+  if(isU('idea'))cards.push(['idea','💡','Bright idea',r.id?'Pick a boost now!':'Your engineers are thinking…',r.id]);
+  const h='<h2>Rewards</h2><p>Free stuff, every visit. Lit cards are ready.</p><div class="rwl">'+cards.map(([k,ic,t,x,on])=>`<button type="button" class="rwc${on?' on':''}" data-rw="${k}"><span class="ri">${ic}</span><span><b>${t}</b><small>${x}</small></span><span class="rgo">${on?'Open':'›'}</span></button>`).join('')+'</div><div class="btns" style="justify-content:center;margin-top:12px"><button type="button" class="b" id="rwclose">Close</button></div>';
+  if(h!==rewKey){rewKey=h;$('trew').innerHTML=h}}
+$('rewb').addEventListener('click',()=>{sfx.tick();openRew()});
+$('modal').addEventListener('click',e=>{if(!$('trew'))return;const b=e.target.closest('[data-rw]');if(b){$(b.dataset.rw+'b').click();return}if(e.target.id=='rwclose')closeModal()});
+
+/* ---------- missions: always one clear thing to do, with a reward to claim ---------- */
+const MROT=['ms','new','stamp','ms','cps','up','ms','mo','new','cps'];
+function msBest(){let b=null;P.forEach((p,i)=>{if(!visible(i)||inBack(i))return;const nm=nextMs(i);if(!nm)return;const need=nm-S.own[i],c=costN(i,need);if(!b||c<b.c)b={c,j:i,nm,need}});return b}
+function misMake(k){const c=cps();
+  if(k=='ms'){const b=msBest();if(!b)return null;return {k,j:b.j,goal:b.nm,t:`Get ${b.need} more ${b.need>1?pl(P[b.j][0]):P[b.j][0]} (×2 speed)`}}
+  if(k=='new'){const nx=P.findIndex((_,i)=>visible(i)&&!S.own[i]);if(nx<0)return null;return {k,j:nx,goal:1,t:`Build your first ${P[nx][0]}`}}
+  if(k=='stamp')return {k,base:S.st.clk,goal:40,t:'Tap STAMP 40 times'};
+  if(k=='cps'){if(c<=0)return null;const g=nice(c*2.5);return {k,goal:g,t:`Reach ${fmt(g)} widgets a second`}}
+  if(k=='up'){if(!U.some(u=>!has(u.id)&&u.req()))return null;return {k,base:S.up.length,goal:1,t:'Buy an upgrade (cards above the machines)'}}
+  if(k=='mo'){if(S.lvl<3||!S.own.some(x=>x>0))return null;return {k,base:S.st.mo||0,goal:1,t:'Catch a machine moment: tap a machine with a ! over it'}}
+  return null}
+function misNew(){const n=(S.st.mis||0)+1;let m=null;for(let k=0;k<MROT.length&&!m;k++)m=misMake(MROT[(n+k)%MROT.length]);if(!m)m={k:'stamp',base:S.st.clk,goal:40,t:'Tap STAMP 40 times'};m.n=n;m.v=1;S.mis=m;keys.mis=''}
+function misProg(m){return m.k=='ms'||m.k=='new'?S.own[m.j]:m.k=='stamp'?S.st.clk-m.base:m.k=='cps'?cps():m.k=='up'?S.up.length-m.base:m.k=='mo'?(S.st.mo||0)-m.base:0}
+const misBig=m=>m.n%5==0;
+const misRew=m=>payout(misBig(m)?900:240+Math.min(m.n,20)*12);
+function drawMis(){
+  if(!S.mis||S.mis.v!==1||S.mis.n!==(S.st.mis||0)+1)misNew();
+  const m=S.mis,p=misProg(m),pc=Math.min(1,p/m.goal),ready=!!m.ready||pc>=1,g=$('goal');
+  if(ready&&!m.ready){m.ready=1;sfx.ach();burst(g,24,GOLDC,.8)}
+  const key=m.n+'|'+(ready?1:0);
+  if(key!==keys.mis){keys.mis=key;g.classList.toggle('ready',ready);g.classList.toggle('big',misBig(m));
+    g.innerHTML=`<span class="mn">${misBig(m)?'★ Big mission':'Mission'} ${m.n}</span><span class="mt">${esc(m.t)}</span>`+(ready?`<button type="button" class="claim" id="mclaim">Claim <b id="mrw"></b>${misBig(m)&&isU('wheel')?' + spin':''}</button>`:`<span class="gt"><span class="bar"><i id="mbar"></i></span><small id="mpr"></small></span><small class="mr">Reward: <b id="mrw"></b>${misBig(m)&&isU('wheel')?' + spin':''}</small>`)}
+  const rw=fmt(misRew(m));if($('mrw').textContent!==rw)$('mrw').textContent=rw;
+  if(!ready){$('mbar').style.width=pc*100+'%';const t=m.k=='cps'?fmt(p)+'/s':fmt(Math.max(0,m.k=='ms'?p:p))+' / '+fmt(m.goal);if($('mpr').textContent!==t)$('mpr').textContent=t}
+}
+$('goal').addEventListener('click',e=>{const b=e.target.closest('#mclaim');if(!b)return;const m=S.mis;if(!m||!m.ready&&misProg(m)<m.goal)return;
+  const v=misRew(m),big=misBig(m);earn(v);S.st.mis=(S.st.mis||0)+1;
+  flyFrom(b,big?40:24);burst(b,big?70:40,GOLDC,big?1.5:1.1);sfx.cash();setTimeout(sfx.level,140);shake(big?6:3);bump();buzz(25);
+  const f=document.createElement('div');f.className='gainp';f.textContent='+'+fmt(v);const rc=b.getBoundingClientRect();f.style.left=rc.left+'px';f.style.top=(rc.top-10)+'px';document.body.appendChild(f);setTimeout(()=>f.remove(),1200);
+  if(big){if(isU('wheel'))S.spins++;const s0=document.createElement('span');s0.textContent='Mission '+m.n+'!';banner(s0,'+'+fmt(v)+' widgets'+(isU('wheel')?' and a free spin':''),true);flash('#ffcf1f',.35)}
+  misNew();refresh()});
+
 /* ---------- level, goal, wheel ---------- */
 function checkLevel(){
   const now=Date.now(),L=lvOf(S.life);
-  if(L>S.lvl){const g=L-S.lvl;S.lvl=L;const ws=isU('wheel');if(ws)S.spins+=g;const b=document.createElement('span');b.textContent='Level '+(L+1)+'!';banner(b,ws?'+'+g+' prize wheel spin'+(g>1?'s':''):'Your factory is growing');sfx.level();burst($('wheelb'),40,CONF,1.2);shake(5);flash('#fff',.45)}
+  if(L>S.lvl){const g=L-S.lvl;S.lvl=L;const ws=isU('wheel');if(ws)S.spins+=g;const b=document.createElement('span');b.textContent='Level '+(L+1)+'!';banner(b,ws?'+'+g+' prize wheel spin'+(g>1?'s':''):'Your factory is growing');sfx.level();burst($('rewb'),40,CONF,1.2);shake(5);flash('#fff',.45)}
   if(now>=S.freeAt&&isU('wheel')){S.spins++;S.freeAt=now+spinGap();toast('Your free spin is ready.','Prize wheel')}
 }
 function refreshHead(now){
@@ -1598,11 +1769,9 @@ function refreshHead(now){
   $('lvl').textContent='Level '+(S.lvl+1);$('lvb').style.width=Math.max(0,Math.min(1,x))*100+'%';
   const wb=$('wheelb');wb.classList.toggle('has',S.spins>0);wb.classList.toggle('none',S.spins<1);
   $('spinsl').textContent=S.spins>0?'×'+S.spins:'';wb.title=S.spins>0?S.spins+' spins ready':'Free spin in '+fmtT((S.freeAt-now)/1000);
-  let best=null;
-  P.forEach((p,i)=>{if(!visible(i))return;const nm=nextMs(i);if(!nm)return;const need=nm-S.own[i],c=costN(i,need);if(!best||c<best.c)best={c,t:need+' more '+(need>1?pl(p[0]):p[0])+' for <b>×2 '+p[0]+' speed</b>'}});
-  const pc=best?Math.min(1,S.c/best.c):0;
-  $('goal').classList.toggle('ready',pc>=1);
-  $('goal').innerHTML=best?`<span>Goal: ${best.t}</span><span class="gt"><span class="bar"><i style="width:${pc*100}%"></i></span><small>${pc>=1?'Ready!':fmt(best.c)}</small></span>`:'<span>All machine goals done!</span>';
+  drawMis();
+  {const r=rewState(now),e=$('rewn'),t=String(r.n);if(e.textContent!==t)e.textContent=t;e.hidden=!r.n;$('rewb').classList.toggle('has',r.n>0);if($('trew'))drawRew()}
+  gDots();
 }
 const WH=[['Small payout',26,'#36c5f0'],['Overdrive',18,'#ff4a2e'],['Big payout',14,'#ffcf1f'],['Rarity roll',7,'url(#gold2)'],['Stamp frenzy',14,'#ff5fa2'],['Jackpot',8,'#ff9f1c'],['Lab boost',10,'#c9b6ff'],['Free patent',3,'#11163a']];
 const WT=WH.reduce((a,w)=>a+w[1],0);
@@ -1704,7 +1873,7 @@ function welcome(g,dt){
 $('wheelb').addEventListener('click',()=>{openWheel();sfx.tick()});
 $('boost').addEventListener('click',e=>{if(e.target.id=='adod')AD.show('od',()=>{S.boost=Date.now()+odDur(120000);toast('Everything runs ×5 for 2 minutes!','Overdrive!');sfx.level();burst($('make'),50,['#ff5a3c','#ffcf1f','#fff'],1.2)})});
 addEventListener('load',()=>AD.init());
-$('rkb').addEventListener('click',()=>document.querySelector('.tabs [data-t=l]').click());
+$('rkb').addEventListener('click',()=>goTab('l'));
 $('modal').addEventListener('click',e=>{if(e.target.id=='wspin')spinning?skipSpin():spin();if(spinning&&e.target.closest('.wwrap'))skipSpin();if(e.target.id=='wclose'||e.target.id=='modal')closeModal()});
 addEventListener('keydown',e=>{if(e.key=='Escape'&&!$('modal').hidden&&!mlock())closeModal()});
 $('snd').addEventListener('click',()=>{muted=!muted;try{localStorage.setItem('ww-mute',muted?'1':'0')}catch(e){}$('snd').classList.toggle('off',muted);$('sndw').style.display=muted?'none':'';$('snd').setAttribute('aria-pressed',String(muted));if(!muted)sfx.buy()});
@@ -2959,7 +3128,7 @@ const scene=(()=>{
       if(M[i].mo>clock&&S.own[i]){M[i].mo=0;catchMo(i);return}
       if(S.own[i]){spotlight(i,1400);const row=$('r'+i);if(row){row.classList.remove('flashrow');void row.offsetWidth;row.classList.add('flashrow')}const m=M[i];m.boing=1;m.happy=.5;if(!m.say||m.say.t>1)say(i,Math.random()<.4?['Hey!','Hee hee','That tickles!','Boop!'][Math.random()*4|0]:null);emit(i,1);const v=baseClick();earn(v);sfx.click();
         const r=cv.getBoundingClientRect();flyCoins(r.left+(p.x+offX)*sc,r.top+(p.y-HT[i]/2+offY)*sc,2)}
-      else if(visible(i)){document.querySelector('.tabs [data-t=m]').click();const row=$('r'+i);row.scrollIntoView({behavior:'smooth',block:'center'})}
+      else if(visible(i)){goTab('m');openMach(i)}
       return}}
   });
   // a caught moment: a random surprise, mostly a short speed burst for that one machine
@@ -3026,8 +3195,8 @@ $('make').addEventListener('click',()=>{
 $('shop').addEventListener('pointerover',e=>{const r=e.target.closest('.row');if(r&&e.pointerType=='mouse'&&!r.classList.contains('lock'))scene.spotlight(+r.dataset.i,1600)});
 $('shop').addEventListener('click',e=>{
   const r=e.target.closest('.row');if(!r)return;
-  {const z=e.target.closest('.zgo');if(z){e.stopPropagation();const i=+z.dataset.z;if(zinged(i))return;if(S.zg.n<ZPOW){toast('You need '+ZPOW+' Zing. Send machines to the back room (Trade tab) to brew it.','Not enough Zing');return}zingIt(i);return}}
-  if(e.target.closest('.sw')&&(S.own[+r.dataset.i]||visible(+r.dataset.i))){scene.spotlight(+r.dataset.i,2600);return}
+  {const z=e.target.closest('.zgo');if(z){e.stopPropagation();const i=+z.dataset.z;if(zinged(i))return;if(S.zg.n<ZPOW){toast('You need '+ZPOW+' Zing. Send machines to the back room (Rivals → Trade) to brew it.','Not enough Zing');return}zingIt(i);return}}
+  if(e.target.closest('.sw,[data-inf]')&&visible(+r.dataset.i)){openMach(+r.dataset.i);return}
   if(r.disabled)return;
   const i=+r.dataset.i,n=buyN(i),c=costN(i,n);
   if(S.c<c||n<1)return;
@@ -3058,11 +3227,22 @@ document.querySelector('.seg').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;mode=b.dataset.m;
   document.querySelectorAll('.seg button').forEach(x=>x.classList.toggle('on',x==b));refresh();
 });
+const GRP={m:['m'],u:['r','s'],w:['l','t'],c:['c','a']},lastSub={};
+const grpOf=t=>Object.keys(GRP).find(g=>GRP[g].includes(t));
+const subB=t=>document.querySelector('.subnav [data-t='+t+']');
+const tabEl=t=>{const g=grpOf(t);return g==grpOf(tab)&&!$('subnav').hidden?subB(t):document.querySelector('.tabs [data-g='+g+']')};
+function subVis(){const g=grpOf(tab);document.querySelectorAll('.subnav [data-t]').forEach(x=>{x.classList.toggle('on',x.dataset.t==tab);x.classList.toggle('ing',GRP[g].includes(x.dataset.t))});
+  $('subnav').hidden=GRP[g].filter(k=>!subB(k).hidden).length<2;
+  document.querySelectorAll('.tabs [data-g]').forEach(x=>{x.hidden=GRP[x.dataset.g].every(k=>subB(k).hidden);x.classList.toggle('on',x.dataset.g==g)})}
+function goTab(t){if(!t||!$('t'+t))return;tab=t;lastSub[grpOf(t)]=t;subVis();
+  ['m','r','a','l','c','s','t'].forEach(k=>$('t'+k).hidden=tab!=k);$('pbody').scrollTop=0;refresh()}
 document.querySelector('.tabs').addEventListener('click',e=>{
-  const b=e.target.closest('button');if(!b)return;tab=b.dataset.t;
-  document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x==b));
-  ['m','r','a','l','c','s','t'].forEach(k=>$('t'+k).hidden=tab!=k);$('pbody').scrollTop=0;refresh();
+  const b=e.target.closest('[data-g]');if(!b)return;const g=b.dataset.g,vis=GRP[g].filter(k=>!subB(k).hidden);
+  goTab(vis.includes(lastSub[g])?lastSub[g]:vis[0]);sfx.tick();
 });
+$('subnav').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b)goTab(b.dataset.t)});
+// a red dot on a group when something inside it wants attention
+function gDots(){document.querySelectorAll('.tabs [data-g]').forEach(x=>{const on=x.dataset.g!=grpOf(tab)&&GRP[x.dataset.g].some(k=>{const e=subB(k).querySelector('em');return e&&!e.hidden&&e.textContent=='!'});const d=x.querySelector('.gdot');if(d.hidden==on)d.hidden=!on})}
 $('retool').addEventListener('click',()=>{
   const g=potential()-S.pat;if(g<1)return;
   const rb=$('retool');
@@ -3547,7 +3727,7 @@ function start(data){
   window.claude?.hot?.snapshot?.(()=>S);
 }
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
-const BUILD='20261206150449';
+const BUILD='20261206152640';
 if(!window.claude&&'serviceWorker' in navigator&&location.protocol=='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{}));
 // Installed copies check for a newer build when opened or brought back, and reload themselves.
 if(!window.claude&&location.protocol=='https:'){
