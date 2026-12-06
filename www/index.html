@@ -670,7 +670,7 @@ button,canvas,.row{touch-action:manipulation}
 .volp label{display:grid;grid-template-columns:58px 1fr 34px;align-items:center;gap:8px;font-size:13px;font-weight:700;margin:6px 0}
 .volp input{width:100%;accent-color:#3a55e6;height:28px}
 .volp output{text-align:right;font-variant-numeric:tabular-nums;font-size:12px;opacity:.8}
-.volp p{margin:6px 0 0;font-size:12px;opacity:.75}
+.volp p{margin:6px 0 0;font-size:12px;opacity:.75}.volp .volcr{font-size:11px}.volp a{color:inherit}
 .sndb{-webkit-tap-highlight-color:transparent}
 </style>
 </head>
@@ -697,7 +697,7 @@ button,canvas,.row{touch-action:manipulation}
     <label><span>Master</span><input type="range" min="0" max="100" data-v="ma" aria-label="Master volume"><output></output></label>
     <label><span>Music</span><input type="range" min="0" max="100" data-v="mu" aria-label="Music volume"><output></output></label>
     <label><span>Sounds</span><input type="range" min="0" max="100" data-v="sf" aria-label="Sound effects volume"><output></output></label>
-    <p id="volsong"></p></div>
+    <p id="volsong"></p><p class="volcr">Music by Kevin MacLeod (<a href="https://incompetech.com" target="_blank" rel="noopener">incompetech.com</a>), licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.</p></div>
   <section class="stage" id="stage"><div class="fig" id="fig"><button type="button" id="zoomb" hidden aria-label="Show the factory bigger" aria-pressed="false">⤢</button><canvas id="scv" role="img" aria-label="Your factory: machines with faces stamp widgets onto a conveyor belt that fills shipping crates. Tap a machine for a bonus widget."></canvas></div></section>
   <section class="ctrl" id="makew">
     <button id="make" type="button">Stamp<small id="perclick">+1</small></button>
@@ -1227,225 +1227,28 @@ const sfx={
  crate:()=>tone(180,.25,'sawtooth',.05,0,3)
 };
 document.addEventListener('pointerdown',()=>{if(ac&&ac.state=='suspended')ac.resume();music.kick()});
-/* ---------- music: a song per faction, played on recorded instruments, that grows with how you play ---------- */
-// Instrument samples are recorded from the FluidR3 GM soundfont (MIT licence, see snd/LICENSE.txt), one file per instrument in snd/.
+/* ---------- music: a real recorded track per faction (Kevin MacLeod, incompetech.com, CC BY 4.0), that reacts to how you play ---------- */
 const music=(()=>{let on=true;try{on=localStorage.getItem('ww-music')!=='0'}catch(e){}
-  const DK=[36,37,38,39,40,42,44,46,49,51,52,53,54,55,56,57,60,61,62,63,64,65,66,69,70,75,76,77,81,41,43,45,47,48,50,35];
-  // per instrument: [lowest note, step, count, slot seconds]; drum kits list their notes
-  const SM={piano:[36,4,16,3],epiano:[40,4,13,3],hpsi:[43,4,13,2],celesta:[60,4,10,2.5],glock:[67,4,10,2],musicbox:[60,4,10,2.5],vibes:[48,4,11,3],marimba:[48,4,11,1.5],organ:[36,4,13,2.5],accordion:[48,4,10,2.5],harmonica:[55,4,8,2.5],nylon:[40,4,12,2.5],steelgtr:[40,4,12,2.5],jazzgtr:[40,4,12,2.5],cleangtr:[40,4,12,2.5],mutegtr:[40,4,10,1],odgtr:[40,4,10,2.5],distgtr:[40,4,10,2.5],upright:[28,4,9,2],fingerbass:[28,4,9,2],pickbass:[28,4,9,2],slapbass:[28,4,9,1.5],synthbass:[28,4,9,1.5],violin:[55,4,11,3],cello:[36,4,10,3],strings:[36,4,16,3.5],slowstr:[36,4,16,3.5],pizz:[36,4,13,1.5],harp:[36,4,16,3],timpani:[36,4,7,2.5],choir:[48,4,10,3.5],oohs:[48,4,10,3.5],trumpet:[52,4,10,2.5],trombone:[40,4,10,2.5],tuba:[28,4,9,2],mutetpt:[52,4,10,2.5],horn:[40,4,11,3],brass:[40,4,12,2.5],synbrass:[40,4,12,2.5],altosax:[48,4,10,2.5],tenorsax:[40,4,10,2.5],clarinet:[48,4,11,2.5],flute:[60,4,10,2.5],panflute:[55,4,10,2.5],whistle:[64,4,9,2.5],ocarina:[60,4,8,2.5],sqlead:[48,4,11,2],sawlead:[48,4,11,2],warmpad:[36,4,13,4],polysynth:[36,4,13,3],synstr:[36,4,13,3.5],sitar:[48,4,10,2.5],banjo:[48,4,10,2],kalimba:[55,4,10,2],steeldrum:[55,4,10,2],taiko:[36,12,3,2.5],kit:['d',1.5],brushkit:['d',1.5],roomkit:['d',1.5],kit808:['d',1.5]};
-  // release time after a note is let go, and how loud each sounds next to the others
-  const IV={piano:[.5,1],epiano:[.5,1],hpsi:[.3,.8],celesta:[.6,.9],glock:[.8,.7],musicbox:[.8,.9],vibes:[.8,.9],marimba:[.4,1],organ:[.1,.55],accordion:[.12,.6],harmonica:[.12,.6],nylon:[.5,1],steelgtr:[.5,.9],jazzgtr:[.4,1],cleangtr:[.4,.9],mutegtr:[.1,.9],odgtr:[.2,.6],distgtr:[.15,.55],upright:[.2,1],fingerbass:[.15,1],pickbass:[.12,.95],slapbass:[.1,.9],synthbass:[.1,.85],violin:[.25,.6],cello:[.25,.7],strings:[.4,.55],slowstr:[.6,.55],pizz:[.3,1],harp:[.8,1],timpani:[.8,1],choir:[.5,.55],oohs:[.5,.6],trumpet:[.12,.55],trombone:[.12,.6],tuba:[.1,.85],mutetpt:[.12,.65],horn:[.2,.6],brass:[.15,.5],synbrass:[.15,.5],altosax:[.12,.55],tenorsax:[.12,.6],clarinet:[.12,.65],flute:[.15,.7],panflute:[.2,.7],whistle:[.15,.6],ocarina:[.15,.7],sqlead:[.08,.4],sawlead:[.1,.4],warmpad:[.8,.5],polysynth:[.3,.6],synstr:[.6,.5],sitar:[.6,.9],banjo:[.3,.9],kalimba:[.6,1],steeldrum:[.4,.9],taiko:[.8,1]};
-  const DN={kick:[36,1],kick2:[35,.9],rim:[37,.45],snare:[38,.62],clap:[39,.5],snap:[39,.3],snare2:[40,.6],hat:[42,.26],ped:[44,.22],ohat:[46,.24],crash:[49,.32],ride:[51,.28],china:[52,.3],bell:[53,.3],anvil:[53,.3],tamb:[54,.28],splash:[55,.28],cowbell:[56,.22],bongo:[60,.42],bongol:[61,.42],congm:[62,.45],conga:[63,.45],congl:[64,.5],cabasa:[69,.25],shake:[70,.22],clave:[75,.3],block:[76,.35],blockl:[77,.35],tri:[81,.22],tomf:[41,.55],toml:[43,.55],tomlm:[45,.55],tomm:[47,.55],tomhm:[48,.55],tomh:[50,.55]};
-  const SC={maj:[0,2,4,5,7,9,11],min:[0,2,3,5,7,8,10],lyd:[0,2,4,6,7,9,11],hmin:[0,2,3,5,7,8,11],dor:[0,2,3,5,7,9,10],mix:[0,2,4,5,7,9,10],phd:[0,1,4,5,7,8,10]};
-  // Each song: key (bass note), scale, verse and chorus chord progressions (scale degrees), 7th chords?, tempo, swing, drum kit.
-  // 16-step lines (x hit, X accent, g ghost): k kick, s snare (sv), c clap, h hats (hv), o open hat, sh shaker, t tom fill, p hand percussion (digit = pv[n]).
-  // b bass (digit = chord tone, o = octave, n = walk up to the next chord), ch chords (cv voice, cd length, pw power chords), st stabs, a arpeggio (av, ao octave).
-  // A/B: a two-part melody (32 steps: digit = chord tone up the ladder, - hold, . rest), lv voice, lo octave. pad: a held chord bed.
-  const ST={
-   brass:{vol:1,name:'Clockwork Swing',key:38,sc:'maj',pr:[0,5,1,4],pr2:[3,4,2,5],sev:0,bpm:116,sw:.22,kit:'roomkit',
-    k:'x.......x.......',s:'....x..g....x.g.',h:'x...x.x.x...x.x.',hv:'ride',p:'..........1.....',pv:['block'],
-    b:'0...2...0...2.n.',bv:'tuba',ch:'....x.......x...',cv:'piano',cd:2,a:'3.4.5.4.3.4.5.6.',av:'musicbox',ao:24,
-    A:'3.2.3.4.5---4.3.2---1.2.3.------',B:'5.4.3.2.3---2.1.0.1.2-.4-.3-----',lv:'mutetpt',lo:24,pad:'',rv:.22,dl:.1},
-   neon:{vol:0.76,name:'Neon Nights',key:45,sc:'min',pr:[0,5,2,6],pr2:[5,6,2,4],sev:0,bpm:118,sw:0,kit:'kit',
-    k:'x...x...x...x...',s:'....X.......X...',h:'x.x.x.x.x.x.x.x.',o:'..............x.',
-    b:'0.0.o.0.0.0.o.0n',bv:'synthbass',a:'0123210301232103',av:'polysynth',ao:24,
-    A:'3---2-1-2---.4--3---2-1-0-------',B:'5---4-3-4---.5--6---5-4-3-------',lv:'sawlead',lo:12,pad:'warmpad',rv:.35,dl:.3},
-   grove:{vol:0.86,name:'Forest Folk',key:43,sc:'maj',pr:[0,4,5,3],pr2:[3,4,0,5],sev:0,bpm:100,sw:.15,kit:'roomkit',
-    k:'x.......x.x.....',s:'....x.......x...',sv:'rim',sh:'xgxgxgxgxgxgxgxg',p:'1..2..1...1.2...',pv:['conga','bongo'],
-    b:'0...2...0...2.n.',bv:'upright',ch:'x..x..x...x.x...',cv:'steelgtr',cd:2,a:'0.12.0.12.0.12..',av:'harp',ao:24,
-    A:'2-3-4---3-2-1---2---3-4-5-------',B:'5-4-3---2-3-4---3-2-1---0-------',lv:'flute',lo:24,pad:'',rv:.3,dl:.15},
-   frost:{vol:1.19,name:'Aurora',key:40,sc:'lyd',pr:[0,1,5,4],pr2:[5,3,0,1],sev:1,bpm:88,sw:0,kit:'roomkit',
-    k:'x.........x.....',s:'........X.......',h:'..g...g...g...g.',sh:'g.g.g.g.g.g.g.g.',p:'..........1.....',pv:['tri'],
-    b:'0.......0...2...',bv:'fingerbass',a:'0.2.4.2.1.3.5.3.',av:'celesta',ao:24,
-    A:'4-----3-2-----1-2---3---4-------',B:'6-----5-4-----3-4---2---1-------',lv:'vibes',lo:24,pad:'slowstr',rv:.5,dl:.35},
-   ember:{vol:1,name:'Inferno Drive',key:40,sc:'hmin',pr:[0,5,3,4],pr2:[5,3,0,4],sev:0,bpm:136,sw:0,kit:'kit',
-    k:'X...x...x.x.x...',s:'....X.......X...',h:'x.x.x.x.x.x.x.x.',t:'............xxxx',p:'....1.......1...',pv:['bell'],
-    b:'0.00.00.0.00.0n.',bv:'pickbass',ch:'x.....x.....x...',cv:'distgtr',cd:3,pw:1,a:'0.1.2.1.0.1.2.3.',av:'strings',ao:24,
-    A:'0-1-2---3-2-1---0-1-2-3-4---3---',B:'5---4-3-2---1-2-3---2-1-0-------',lv:'brass',lo:24,pad:'choir',rv:.25,dl:.12},
-   tide:{vol:1.08,name:'Island Breeze',key:41,sc:'maj',pr:[5,3,0,4],pr2:[3,4,0,0],sev:0,bpm:106,sw:.1,kit:'kit',
-    k:'x.......x.......',s:'...x..x....x..x.',sv:'rim',h:'..x...x...x...x.',sh:'x.gxx.gxx.gxx.gx',p:'1..2..1.1..2..1.',pv:['conga','bongo'],
-    b:'0..0..2.0..0..n.',bv:'fingerbass',ch:'..x...x...x...x.',cv:'cleangtr',cd:1,a:'0.2.1.3.2.4.3.5.',av:'marimba',ao:24,
-    A:'4-3-2-.3-4---.2-3-2-1-.2-0-----.',B:'5-5-4-.3-4---.5-6-5-4-.3-2-----.',lv:'steeldrum',lo:24,pad:'',rv:.28,dl:.22},
-   void:{vol:0.75,name:'Event Horizon',key:36,sc:'hmin',pr:[0,5,3,4],pr2:[0,3,5,4],sev:0,bpm:124,sw:0,kit:'kit808',
-    k:'x...x...x...x...',h:'..x...x...x...x.',hv:'ohat',c:'....x.......x...',sh:'.g.g.g.g.g.g.g.g',p:'...1.......1..1.',pv:['rim'],
-    b:'.000.000.000.00n',bv:'synthbass',a:'0...4...2...5...',av:'celesta',ao:24,
-    A:'4-------3-------2-------1-------',B:'5-------6-------4-------3---2---',lv:'choir',lo:24,pad:'warmpad',rv:.55,dl:.4},
-   aurum:{vol:1.12,name:'Golden Disco',key:34,sc:'maj',pr:[0,5,1,4],pr2:[3,2,1,4],sev:1,bpm:120,sw:0,kit:'kit',
-    k:'x...x...x...x...',s:'....x.......x...',c:'....x.......x...',h:'xgxgxgxgxgxgxgxg',o:'..x...x...x...x.',p:'1..1..1...1..1..',pv:['conga'],
-    b:'0o0o0o0o0o0o0o0n',bv:'slapbass',ch:'..x..x.x..x...x.',cv:'mutegtr',cd:1,st:'x......x..x.....',stv:'brass',
-    A:'4-4-3-4---5---.4-3-2-3---.......',B:'5-5-4-5---6---.5-4-3-2-1-0-----.',lv:'strings',lo:24,pad:'',rv:.3,dl:.15},
-   hazard:{vol:0.97,name:'Hard Hat Stomp',key:40,sc:'min',pr:[0,5,2,6],pr2:[5,6,0,0],sev:0,bpm:140,sw:0,kit:'roomkit',
-    k:'x.....x.x.....x.',s:'....X.......X...',h:'x.x.x.x.x.x.x.x.',t:'..........x.xxxx',p:'1.......1.......',pv:['bell'],
-    b:'0.0.0.0.0.0.0.0.',bv:'pickbass',ch:'x.....x.....x...',cv:'distgtr',cd:3,pw:1,
-    A:'0-0-2---3-2-0---0-0-2---3---4---',B:'4---3-2-3---2-0-2---3---0-------',lv:'odgtr',lo:24,pad:'',rv:.2,dl:.1},
-   scrap:{vol:1.03,name:'Junkyard Jive',key:38,sc:'dor',pr:[0,3,4,3],pr2:[3,4,0,0],sev:1,bpm:96,sw:.22,kit:'roomkit',
-    k:'x.....x...x.....',s:'....X..g....X.g.',h:'x.x.x.x.x.x.x.x.',p:'1...2...1...2.3.',pv:['block','cowbell','tamb'],
-    b:'0..0..2.o..0.2n.',bv:'fingerbass',ch:'..x...x...x..x..',cv:'cleangtr',cd:1,
-    A:'3-3-2-0---2-3---.2-0-----------.',B:'4-3-2-3---2-0---.2-3-4---3-2---.',lv:'harmonica',lo:24,pad:'',rv:.2,dl:.12},
-   candy:{vol:0.82,name:'Sugar Rush',key:48,sc:'maj',pr:[0,4,5,3],pr2:[3,0,4,5],sev:0,bpm:128,sw:0,kit:'kit',
-    k:'x...x...x...x...',c:'....x.......x...',h:'x.x.x.x.x.x.x.x.',o:'..x...x...x...x.',p:'...1...1...1.1.1',pv:['tamb'],
-    b:'0.0.2.0.0.0.2.n.',bv:'fingerbass',ch:'..x...x...x...x.',cv:'epiano',cd:2,a:'0.2.4.2.1.3.5.3.',av:'glock',ao:24,
-    A:'2-3-4-.4-5-4-3---2-3-4-.4-3-2---',B:'4-4-5-4-3-2-3---2-2-1-2-0-------',lv:'whistle',lo:12,pad:'',rv:.25,dl:.18},
-   bit:{vol:0.73,name:'Byte Rush',key:45,sc:'min',pr:[0,5,2,6],pr2:[5,6,2,4],sev:0,bpm:140,sw:0,kit:'kit808',
-    k:'x...x...x...x...',s:'....X.......X...',h:'x.x.x.x.x.x.x.x.',
-    b:'0o0o0o0o0o0o0o0n',bv:'synthbass',a:'0123012301230123',av:'polysynth',ao:24,
-    A:'3-2-3-4-5---4-3-2-3-2-0---------',B:'5-5-4-3-4---2-3-4-3-2-1-0-------',lv:'sqlead',lo:12,pad:'',rv:.15,dl:.2},
-   reef:{vol:0.77,name:'Coral Drift',key:41,sc:'maj',pr:[1,4,0,5],pr2:[3,2,1,4],sev:1,bpm:84,sw:.14,kit:'roomkit',
-    k:'x.......x.x.....',s:'....x.......x...',h:'x.g.x.g.x.g.x.g.',p:'..1.......1.....',pv:['cabasa'],
-    b:'0.....2.0...1.n.',bv:'upright',ch:'x.......x..x....',cv:'epiano',cd:6,
-    A:'4---3-2-------.3-4-5-4-3-------.',B:'2-3-4---3-2-1---0-1-2-----------',lv:'altosax',lo:24,pad:'',rv:.35,dl:.25},
-   smug:{vol:1.08,name:"Smuggler's Shanty",key:38,sc:'min',pr:[0,6,5,4],pr2:[2,6,0,4],sev:0,bpm:112,sw:.25,kit:'roomkit',
-    k:'x.......x.......',c:'....x.......x...',p:'..1...1...1...1.',pv:['tamb'],
-    b:'0...2...0...2...',bv:'tuba',ch:'....x.......x...',cv:'accordion',cd:3,
-    A:'0-2-3-4---3-2-0-2-3-4-5---------',B:'5-4-3-4-2-3-1-2-0-0-0-----------',lv:'violin',lo:24,pad:'',rv:.28,dl:.1},
-   porc:{vol:0.89,name:'Porcelain Minuet',key:43,sc:'maj',pr:[0,3,4,0],pr2:[5,1,4,0],sev:0,bpm:108,sw:0,kit:'roomkit',
-    s:'....g.......g...',sv:'rim',p:'1.......1.......',pv:['timp'],
-    b:'0...2...1...2...',bv:'pizz',a:'0.1.2.3.2.1.2.1.',av:'hpsi',ao:24,
-    A:'2-3-4-3-2---1---2-3-4-5-4-------',B:'5-4-3-2-3---1---2-1-0-1-0-------',lv:'flute',lo:24,pad:'strings',rv:.38,dl:.08},
-   storm:{vol:0.91,name:'Thunderhead',key:38,sc:'min',pr:[0,5,2,6],pr2:[5,2,6,4],sev:0,bpm:128,sw:0,kit:'kit',
-    k:'x.....x.x.......',s:'....X.......X...',h:'x.x.x.x.x.x.x.x.',t:'........x.x.xxxx',p:'1.......1.....1.',pv:['boom'],
-    b:'0.0.0.0.0.0.0.0.',bv:'cello',a:'0.0.1.0.2.0.1.0.',av:'strings',ao:24,
-    A:'0---2---3---4-3-2-------0-1-2---',B:'4---5---6-5-4-3-2---3---4-------',lv:'horn',lo:24,pad:'choir',rv:.4,dl:.12},
-   dune:{vol:1.27,name:'Caravan',key:38,sc:'phd',pr:[0,1,0,6],pr2:[3,1,0,0],sev:0,bpm:100,sw:0,kit:'kit',
-    k:'x.........x.....',sh:'x.g.x.g.x.g.x.g.',p:'1.32..2.1.32..2.',pv:['congl','bongo','rim'],
-    b:'0.......0.......',bv:'cello',a:'0.1.2.1.0.1.2.3.',av:'sitar',ao:24,
-    A:'0-1-2---1-0---.2-3-4-3-2-1-0----',B:'4-3-2-1-2---3---2-1-0-1-0-------',lv:'clarinet',lo:24,pad:'',rv:.4,dl:.22},
-   crys:{vol:0.86,name:'Prism',key:40,sc:'lyd',pr:[0,1,5,3],pr2:[3,4,5,1],sev:1,bpm:112,sw:0,kit:'kit808',
-    k:'x.......x.x.....',s:'....x.......x...',h:'..x...x.x.x...x.',p:'.......1......1.',pv:['tri'],
-    b:'0.....0...2...n.',bv:'synthbass',a:'0.2.4.5.4.2.1.3.',av:'kalimba',ao:24,
-    A:'4-----3-4-5-----3-2-1---2-------',B:'5---6---5-4-3---2-3-4-----------',lv:'panflute',lo:24,pad:'choir',rv:.45,dl:.32},
-   paper:{vol:0.87,name:'Paper Trail',key:41,sc:'maj',pr:[0,1,4,5],pr2:[3,2,1,4],sev:1,bpm:118,sw:0,kit:'brushkit',
-    k:'x..x....x..x....',sh:'xgxgxgxgxgxgxgxg',p:'1..1..1...1..1..',pv:['rim'],
-    b:'0..2....0..2..n.',bv:'upright',ch:'x..x..x...x..x..',cv:'nylon',cd:1,
-    A:'2-3-4---.3-2---1-2-3---.2-1-----',B:'4-5-6---.5-4---3-4-3-2-1-0------',lv:'flute',lo:24,pad:'',rv:.3,dl:.12},
-   bloom:{vol:0.9,name:'Petal Parade',key:43,sc:'maj',pr:[0,3,5,4],pr2:[5,3,0,4],sev:0,bpm:112,sw:.1,kit:'kit',
-    k:'x.......x.......',c:'....x.......x...',h:'x.x.x.x.x.x.x.x.',p:'..1...1...1...1.',pv:['tamb'],
-    b:'0...2.0.0...2.n.',bv:'fingerbass',ch:'x.x...x.x.x...x.',cv:'steelgtr',cd:1,a:'3...4...5...4...',av:'glock',ao:24,
-    A:'0-2-4---4-5-4-2-3---2---0-------',B:'4-4-5-4-3-2-3-4-2-------0-------',lv:'ocarina',lo:24,pad:'',rv:.3,dl:.18},
-   iron:{vol:1.07,name:'Bastion March',key:38,sc:'hmin',pr:[0,3,4,0],pr2:[5,3,4,4],sev:0,bpm:112,sw:0,kit:'kit',
-    k:'x.......x.......',s:'....X..gx...X.gx',p:'1.......1.......',pv:['timp'],
-    b:'0...2...0...2...',bv:'tuba',
-    A:'0---0-1-2---0---2---2-3-4-------',B:'4---3-2-3---1---2---1-0-0-------',lv:'trumpet',lo:24,pad:'strings',rv:.35,dl:.08},
-   lux:{vol:0.93,name:'City Lights',key:41,sc:'maj',pr:[5,3,0,4],pr2:[1,4,0,5],sev:1,bpm:122,sw:0,kit:'kit',
-    k:'x...x...x...x...',c:'....x.......x...',h:'x.x.x.x.x.x.x.x.',o:'..x...x...x...x.',sh:'xgxgxgxgxgxgxgxg',
-    b:'..o...o...o...o.',bv:'synthbass',ch:'x..x..x...x..x..',cv:'piano',cd:2,
-    A:'4-3-4-.5-4-3-2---3-2-3-.4-3-2---',B:'4-3-4-.5-6-5-4---3-2-1-2-0------',lv:'polysynth',lo:24,pad:'synstr',rv:.3,dl:.22},
-   cog:{vol:0.75,name:'Precision',key:45,sc:'min',pr:[0,3,5,4],pr2:[5,6,0,4],sev:0,bpm:120,sw:0,kit:'kit808',
-    k:'x...x...x...x...',c:'....x.......x...',h:'.xx..xx..xx..xx.',p:'1.1.1.1.1.1.1.1.',pv:['block'],
-    b:'0.0.0.0.2.2.0.0n',bv:'synthbass',a:'0120012001200121',av:'marimba',ao:24,
-    A:'2-2-1-2-3---2---1-1-0-1-2-------',B:'4-3-2-3-4---5---4-3-2-1-0-------',lv:'celesta',lo:12,pad:'',rv:.25,dl:.28},
-   sky:{vol:0.92,name:'Jet Stream',key:43,sc:'maj',pr:[5,3,0,4],pr2:[3,4,5,5],sev:0,bpm:132,sw:0,kit:'kit',
-    k:'x...x...x...x...',c:'....x.......x...',h:'x.x.x.x.x.x.x.x.',o:'..x...x...x...x.',
-    b:'..0...0...0...0.',bv:'synthbass',a:'0123012301230123',av:'polysynth',ao:24,
-    A:'4---4-3-4---5---6---5---4-------',B:'4---4-3-4---2---3---2---0-------',lv:'sawlead',lo:12,pad:'synstr',rv:.4,dl:.3},
-   mag:{vol:1.05,name:'Forgeborn',key:36,sc:'hmin',pr:[0,5,3,4],pr2:[5,3,4,4],sev:0,bpm:92,sw:0,kit:'kit',
-    k:'x.....x.x.......',s:'....X.......X...',h:'..x...x...x...x.',p:'1...2...1..12...',pv:['boom','anvil'],
-    b:'0.......0..0....',bv:'pickbass',ch:'x.......x.......',cv:'distgtr',cd:6,pw:1,
-    A:'0---1-2-3-------4-3-2---1-------',B:'5---4-3-4-------2-1-0---0-------',lv:'brass',lo:24,pad:'choir',rv:.35,dl:.12},
-   myth:{vol:1,name:'Legends',key:38,sc:'dor',pr:[0,6,3,0],pr2:[5,3,6,0],sev:0,bpm:104,sw:0,kit:'roomkit',
-    k:'x.......x.......',s:'....x.......x...',p:'1.......1.1.....',pv:['boom'],
-    b:'0.......2.......',bv:'cello',a:'0.12.3.21.0.12.3',av:'harp',ao:24,
-    A:'0---2---3-4-3-2-3-------2---1---',B:'4---5---6-5-4-3-4-------3---2---',lv:'strings',lo:24,pad:'choir',rv:.45,dl:.12},
-   mirror:{vol:0.97,name:'Hall of Mirrors',key:40,sc:'hmin',pr:[0,3,0,4],pr2:[5,1,4,0],sev:1,bpm:112,sw:.3,kit:'brushkit',
-    k:'x.......x.......',s:'....x.......x...',h:'x...x.x.x...x.x.',hv:'ride',p:'....1.......1...',pv:['snap'],
-    b:'0...1...2...1...',bv:'upright',ch:'..x.......x.....',cv:'epiano',cd:2,
-    A:'0-1-2-.4---3-.2-1-0---.---------',B:'4-3-4-.5---4-.3-2-1-2-0---------',lv:'tenorsax',lo:24,pad:'',rv:.35,dl:.18},
-   star:{vol:0.74,name:'Starfleet',key:38,sc:'min',pr:[0,5,2,6],pr2:[5,6,0,0],sev:0,bpm:126,sw:0,kit:'kit',
-    k:'x...x...x...x...',c:'....x.......x...',h:'x.x.x.x.x.x.x.x.',o:'..x...x...x...x.',p:'1...............',pv:['boom'],
-    b:'0.0o0.0o0.0o0.0n',bv:'synthbass',a:'0.1.2.3.4.3.2.1.',av:'polysynth',ao:24,
-    A:'0---2---4---3-2-3-------2-1-0---',B:'4---5---6---5-4-5-------4-3-2---',lv:'synbrass',lo:24,pad:'choir',rv:.4,dl:.28},
-   heart:{vol:1.03,name:'Homestead',key:43,sc:'maj',pr:[0,3,0,4],pr2:[3,0,4,0],sev:0,bpm:120,sw:.18,kit:'brushkit',
-    k:'x.......x.......',s:'....x.......x...',p:'..1...1...1...1.',pv:['tamb'],
-    b:'0...2...0...2...',bv:'upright',ch:'....x.......x...',cv:'steelgtr',cd:1,a:'0.1.2.0.1.2.0.1.',av:'banjo',ao:24,
-    A:'0-1-2-2-2---3-2-0-1-2---1-------',B:'2-3-4-4-4---5-4-3-2-1---0-------',lv:'violin',lo:24,pad:'',rv:.25,dl:.08}};
-  // where each kind of part sits: chords and pads around this note
-  const CC={piano:60,epiano:60,steelgtr:60,nylon:58,cleangtr:62,jazzgtr:60,mutegtr:64,accordion:62,organ:60,brass:62,distgtr:47,strings:58,slowstr:58,choir:62,oohs:62,warmpad:57,synstr:58,polysynth:60};
-  let bus=null,flt,mg,rev,dly,revS,dlyS,noise=null,PN={},timer=0,next=0,step=0,cur=null,lastIn=-1e9,forceE=null,VL={};
-  const SB={},LD={};
-  const N=m=>440*2**((m-69)/12),pick=()=>ST[(typeof S!='undefined'&&S&&S.fac&&ST[S.fac])?S.fac:'brass'];
-  const tone=(st,deg,k)=>{const sc=SC[st.sc],n=st.sev?4:3,i=deg+2*(((k%n)+n)%n)+7*Math.floor(k/n);return sc[((i%7)+7)%7]+12*Math.floor(i/7)};
-  // ---- loading recorded instruments ----
-  const need=st=>[...new Set([st.kit,st.bv,st.cv,st.stv,st.av,st.lv,st.pad,...(st.pv||[]).map(p=>p=='boom'?'taiko':p=='timp'?'timpani':'')].filter(Boolean))];
-  function cut(n,buf,ctx){const m=SM[n],dr=m[0]=='d',cnt=dr?DK.length:m[2],slot=dr?m[1]:m[3],sr=buf.sampleRate,d=buf.getChannelData(0),b=[];
-    for(let k=0;k<cnt;k++){let i=Math.floor((k*slot+.12)*sr);const e=Math.min(d.length,Math.floor((k+1)*slot*sr));while(i<e&&Math.abs(d[i])<.004)i++;i=Math.max(0,i-Math.floor(.002*sr));
-      const x=ctx.createBuffer(1,Math.max(1,e-i),sr);x.getChannelData(0).set(d.subarray(i,e));b.push(x)}
-    return dr?{dr:1,b}:{lo:m[0],step:m[1],b}}
-  function load(n,ctx){if(SB[n])return Promise.resolve();if(LD[n])return LD[n];setTimeout(()=>{if(!SB[n])delete LD[n]},15000);
-    return LD[n]=fetch('snd/'+n+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>new Promise((res,rej)=>ctx.decodeAudioData(a,res,rej))).then(buf=>{SB[n]=cut(n,buf,ctx)}).catch(()=>{setTimeout(()=>{delete LD[n]},10000)})}
-  const ready=st=>need(st).every(n=>SB[n]);
-  // play one recorded note: nearest sample, retuned; held for dur then released
-  function pl(n,midi,t,dur,v,dest){const s0=SB[n];if(!s0)return;let b,r=1;
-    if(s0.dr){const k=DK.indexOf(midi);if(k<0)return;b=s0.b[k]}else{const top=s0.lo+(s0.b.length-1)*s0.step;while(midi<s0.lo-3)midi+=12;while(midi>top+3)midi-=12;const k=Math.max(0,Math.min(s0.b.length-1,Math.round((midi-s0.lo)/s0.step)));b=s0.b[k];r=2**((midi-s0.lo-k*s0.step)/12)}
-    const iv=IV[n]||[.3,1],rel=iv[0],g=ac.createGain(),s=ac.createBufferSource();s.buffer=b;s.playbackRate.value=r;const nat=t+b.duration/r,end=s0.dr?nat:Math.min(nat,t+dur+rel);v*=iv[1];
-    g.gain.setValueAtTime(v,t);if(!s0.dr&&t+dur<end){g.gain.setValueAtTime(v,t+dur);g.gain.exponentialRampToValueAtTime(.001,end)}s.connect(g).connect(dest);s.start(t);s.stop(end+.02)}
-  function pan(p,dest){if(!p||!ac.createStereoPanner)return dest;const s=ac.createStereoPanner();s.pan.value=p;s.connect(dest);return s}
-  function graph(dest){bus=ac.createGain();
-    const hs=ac.createBiquadFilter();hs.type='highshelf';hs.frequency.value=6000;hs.gain.value=-2;
-    flt=ac.createBiquadFilter();flt.type='lowpass';flt.frequency.value=18000;flt.Q.value=.5;
-    const comp=ac.createDynamicsCompressor();comp.threshold.value=-16;comp.knee.value=10;comp.ratio.value=3;comp.attack.value=.008;comp.release.value=.25;
-    mg=ac.createGain();mg.gain.value=0;bus.connect(hs).connect(flt).connect(comp).connect(mg).connect(dest);
-    const L=ac.sampleRate*2.4,ir=ac.createBuffer(2,L,ac.sampleRate);for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<L;i++)d[i]=(Math.random()*2-1)*(1-i/L)**3.2}
-    rev=ac.createConvolver();rev.buffer=ir;revS=ac.createGain();const rl=ac.createBiquadFilter();rl.type='lowpass';rl.frequency.value=5000;revS.connect(rev).connect(rl).connect(bus);
-    dly=ac.createDelay(1);const fb=ac.createGain();fb.gain.value=.28;dlyS=ac.createGain();const dlf=ac.createBiquadFilter();dlf.type='lowpass';dlf.frequency.value=2800;
-    dlyS.connect(dly).connect(dlf).connect(fb).connect(dly);dlf.connect(pan(.4,bus));
-    noise=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const nd=noise.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
-    const dw=ac.createGain();dw.gain.value=.12;dw.connect(revS);
-    const dc=p=>{const g=pan(p,bus);return g};PN={c:dc(0),hat:dc(.25),ride:dc(-.22),p1:dc(-.3),p2:dc(.32),dw}}
-  function chan(v,p,wet,dl){const g=ac.createGain();g.gain.value=v;g.connect(pan(p,bus));if(wet){const w=ac.createGain();w.gain.value=wet;g.connect(w).connect(revS)}if(dl){const w=ac.createGain();w.gain.value=dl;g.connect(w).connect(dlyS)}return g}
-  // drums from the faction's kit
-  function dr(st,nm,t,v){if(nm=='boom')return pl('taiko',36,t,1,v*.9,PN.c);if(nm=='timp')return pl('timpani',st.key+12,t,1,v*.8,PN.c);const d=DN[nm];if(!d)return;
-    const dest=/hat|ped/.test(nm)?PN.hat:/ride|bell|anvil/.test(nm)?PN.ride:/kick|snare|clap|snap|crash|tom|rim/.test(nm)?PN.c:(d[0]%2?PN.p1:PN.p2);
-    pl(st.kit,d[0],t,9,v*d[1],dest);if(/snare|clap|snap|tom/.test(nm))pl(st.kit,d[0],t,9,v*d[1],PN.dw)}
-  function riser(t,d,v){const s=ac.createBufferSource();s.buffer=noise;s.loop=true;const b=ac.createBiquadFilter();b.type='bandpass';b.Q.value=2;b.frequency.setValueAtTime(400,t);b.frequency.exponentialRampToValueAtTime(6000,t+d);const g=ac.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v*.12,t+d);g.gain.linearRampToValueAtTime(0,t+d+.02);s.connect(b).connect(g).connect(bus);s.start(t);s.stop(t+d+.05)}
-  // chord voicing that moves as little as possible from the last one (smooth, like a real player)
-  function voice(part,notes,center){let base=notes.map(p=>{let n=p;while(n<center-6)n+=12;while(n>=center+6)n-=12;return n}).sort((a,b)=>a-b);const prev=VL[part];if(!prev||prev.length!=base.length){VL[part]=base;return base}
-    let best=base,bd=1e9;for(let r=-2;r<=2;r++){let c=base.slice();for(let k=0;k<Math.abs(r);k++){if(r>0){c[0]+=12;c.sort((a,b)=>a-b)}else{c[c.length-1]-=12;c.sort((a,b)=>a-b)}}
-      const d=c.reduce((s,x,i)=>s+Math.abs(x-prev[i]),0)+Math.abs(c.reduce((s,x)=>s+x,0)/c.length-center)*1.5;if(d<bd){bd=d;best=c}}
-    VL[part]=best;return best}
-  const hype=()=>{if(forceE!=null)return forceE;try{if(boosted()||fevOn()||frenzied()||(typeof rush!='undefined'&&rush.phase=='go'))return 2}catch(e){}return performance.now()-lastIn<30000?1:0};
-  function bar(st,b,t,spb){const B=b%32,sec=B<8?0:B<16?1:B<24?2:3,P=(sec==1||sec==3)&&st.pr2?st.pr2:st.pr,deg=P[b%4],P2=((B+1)%32>=8&&(B+1)%32<16||(B+1)%32>=24)&&st.pr2?st.pr2:st.pr,nd=P2[(b+1)%4];
-    const E=hype(),lvl=E==2?3:E==0?-1:sec,build=E>0&&B==23,drop=E>0&&(B==24||E==2&&b%8==0),soft=lvl==-1,fill=lvl>=0&&lvl!=2&&B%8==7&&!build,key=st.key;
-    const m=(s,i)=>s&&s[i]&&s[i]!='.',vv=(s,i)=>s[i]=='X'?1.15:s[i]=='g'?.35:1;
-    flt.frequency.cancelScheduledValues(t);if(build){flt.frequency.setValueAtTime(700,t);flt.frequency.exponentialRampToValueAtTime(18000,t+spb*16)}else flt.frequency.setTargetAtTime(soft?2000:18000,t,.4);
-    revS.gain.setTargetAtTime(st.rv,t,.1);dlyS.gain.setTargetAtTime(st.dl,t,.1);dly.delayTime.setValueAtTime(spb*3,t);
-    if(drop)dr(st,'crash',t,1);if(build)riser(t,spb*16,1);
-    const ct=[0,1,2].concat(st.sev?[3]:[]),cn=ct.map(k=>key+tone(st,deg,k)),r0=key+tone(st,deg,0);
-    if(st.pad){const vs=voice('pad',cn,CC[st.pad]||58),g=chan(soft?.35:lvl==3&&E<2?.32:.42,0,.45,0);vs.forEach(n=>pl(st.pad,n,t,spb*16,.7,g))}
-    for(let i=0;i<16;i++){const tt=t+i*spb+(i%2?st.sw*spb:0)+Math.random()*.004,acc=(i%4==0?1:i%2==0?.84:.7)*(.9+Math.random()*.2),drums=lvl==0||lvl==1||lvl==3,fz=fill&&i>=12&&drums;
-      if(drums&&m(st.k,i)&&!(fz&&i>12))dr(st,'kick',tt,vv(st.k,i));
-      if(drums&&!fz&&m(st.s,i))dr(st,st.sv||'snare',tt,.9*acc*vv(st.s,i));
-      if(drums&&!fz&&m(st.c,i))dr(st,'clap',tt,.85*vv(st.c,i));
-      if(fz){const tm=st.t||st.s?['tomh','tomhm','tomm','tomlm']:['snare','snare','snare','snare'];dr(st,st.kit=='kit808'?'clap':tm[i-12],tt,.8+.1*(i-12));if(i>=14)dr(st,'snare',tt+spb/2,.5)}
-      if(m(st.h,i)&&(!soft||i%4==2))dr(st,st.hv||'hat',tt,(soft?.5:acc)*vv(st.h,i));
-      if(m(st.o,i)&&lvl>=0)dr(st,'ohat',tt,acc);
-      if(m(st.sh,i)&&lvl>=1)dr(st,'shake',tt,acc*vv(st.sh,i));
-      if(m(st.p,i)&&!build){const pv=st.pv[+st.p[i]-1];if(pv&&(lvl!=2||pv!='boom'))dr(st,pv,tt,(soft?.5:lvl==2?.7:1)*acc)}
-      if(lvl==3&&m(st.t,i)&&b%4==3&&!fz)dr(st,['tomh','tomhm','tomm','tomlm','toml','tomf'][Math.min(5,i>>2)],tt,.85);
-      if(build&&i>=4)dr(st,'snare',tt,.25+.55*(i/16));if(build&&i>=12)dr(st,'snare',tt+spb/2,.55);
-      if(m(st.b,i)&&!(lvl==2&&i%8)&&!build){const c=st.b[i];let nn;if(c=='n'){const tr=key+tone(st,nd,0),sc=SC[st.sc];nn=tr-1;for(let s=1;s<=3;s++){if(sc.includes(((tr-s-key)%12+12)%12)){nn=tr-s;break}}}else nn=c=='o'?key+12+tone(st,deg,0):key+tone(st,deg,+c);
-        pl(st.bv,nn,tt,spb*(st.b[i+1]=='.'?1.6:.9),(soft?.7:acc),PN.c)}
-      if(st.ch&&m(st.ch,i)&&lvl!=2&&!build){const up=i%4==2,vs=st.pw?[r0,r0+7,r0+12].map(n=>{while(n<40)n+=12;return n}):voice('ch',cn,CC[st.cv]||60),g=chan(soft?.4:.62*acc,i%8<4?-.2:.2,.25,0),strum=/gtr|nylon|banjo|harp|piano/.test(st.cv)?.012:0;
-        (up?vs.slice().reverse():vs).forEach((n,k)=>pl(st.cv,n,tt+k*strum,spb*(st.cd||2),up?.8:1,g))}
-      if(st.st&&m(st.st,i)&&lvl>=0&&!build){const g=chan(.5,.15,.3,.15);voice('st',cn,CC[st.stv]||62).forEach(n=>pl(st.stv,n,tt,spb*1.5,1,g))}
-      if(m(st.a,i)&&(lvl==0||lvl==2||lvl==3)){const g=chan(lvl==3?(E==2?.42:.3):.42,i%2?.35:-.35,.4,.35);pl(st.av,key+st.ao+tone(st,deg,+st.a[i]),tt,spb*1.2,.85*acc,g)}
-      if(lvl==1||lvl==3||lvl==2&&b%2==0){const L=(b%4<2?st.A:st.B),j=(b%2)*16+i,c=L[j];if(c&&c>='0'&&c<='9'){let d=1;while(L[j+d]=='-')d++;const g=chan(lvl==2?.55:.8,.05,.32,.25),nn=key+st.lo+tone(st,deg,+c);pl(st.lv,nn,tt,d*spb,.9+Math.random()*.1,g);
-        if(lvl==3&&E==2&&+c>0)pl(st.lv,key+st.lo+tone(st,deg,+c-1),tt,d*spb,.4,chan(.55,-.3,.3,0))}}}}
-  const MV=()=>.5*VOL.mu;
-  function sched(){if(!ac||!bus)return;const st=pick();if(!ready(st)){need(st).forEach(n=>load(n,ac));next=ac.currentTime+.1;return}
-    if(st!==cur){cur=st;VL={};step=+(new URLSearchParams(location.search).get('mbar')||0);next=ac.currentTime+.1;mg.gain.cancelScheduledValues(ac.currentTime);mg.gain.setTargetAtTime(MV()*st.vol,ac.currentTime,.3)}const spb=60/st.bpm/4;
-    while(next<ac.currentTime+.3){bar(st,step,next,spb);step++;next+=spb*16}}
-  function start(){if(!on||document.hidden||timer)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)()}catch(e){return}if(ac.state!=='running')return;
-    if(!bus)graph(aOut());mg.gain.cancelScheduledValues(ac.currentTime);cur=null;next=ac.currentTime+.15;timer=setInterval(sched,120);sched()}
-  function stop(){clearInterval(timer);timer=0;if(mg&&ac)mg.gain.setTargetAtTime(0,ac.currentTime,.1)}
-  // render a stretch of a faction's song offline (for checking levels and making previews)
-  async function render(id,sec,from,E){if(timer)stop();const st=ST[id],oc=new OfflineAudioContext(2,44100*sec,44100);await Promise.all(need(st).map(n=>load(n,oc)));
-    const keep=[ac,bus,flt,mg,rev,dly,revS,dlyS,noise,PN];ac=oc;graph(oc.destination);mg.gain.value=.5*st.vol;forceE=E;VL={};
-    const spb=60/st.bpm/4;let s=from,t=0;while(t<sec){bar(st,s,t,spb);s++;t+=spb*16}const buf=await oc.startRendering();[ac,bus,flt,mg,rev,dly,revS,dlyS,noise,PN]=keep;forceE=null;VL={};return buf}
-  document.addEventListener('visibilitychange',()=>document.hidden?stop():start());
-  return {kick:()=>{lastIn=performance.now();if(timer||!on)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state=='suspended')ac.resume()}catch(e){}setTimeout(start,60)},
-    stop,get on(){return on},name:()=>pick().name,styles:ST,render,need,
-    preload(){try{if(on&&ac)need(pick()).forEach(n=>load(n,ac))}catch(e){}},
-    vol(){if(mg&&ac&&timer)mg.gain.setTargetAtTime(MV()*pick().vol,ac.currentTime,.05)},
+  const TR={brass:'Hyperfun',neon:'Neon Laser Horizon',grove:'Village Consort',frost:'Frost Waltz',ember:'Exhilarate',tide:'Beachfront Celebration',void:'Floating Cities',aurum:'Disco con Tutti',hazard:'RetroFuture Clean',scrap:'Funkorama',candy:'Carefree',bit:'Itty Bitty 8 Bit',reef:'Cool Vibes',smug:'Bushwick Tarantella',porc:'Divertimento K131',storm:'Hiding Your Reality',dune:'Hidden Wonders',crys:'Cipher',paper:'BossaBossa',bloom:'Rainbows',iron:'At Launch',lux:'Wallpaper',cog:'Goblin Tinker Soldier Spy',sky:'Cloud Dancer',mag:'Mountain Emperor',myth:'Master of the Feast',mirror:'Spy Glass',star:'Destiny Day',heart:'Hillbilly Swing'};
+  let el=null,flt=null,g=null,cur=null,lastIn=-1e9,timer=0,swap=0;
+  const pick=()=>(typeof S!='undefined'&&S&&S.fac&&TR[S.fac])?S.fac:'brass';
+  // how lively the music should be right now: 0 idle, 1 playing, 2 boosted
+  const hype=()=>{try{if(boosted()||fevOn()||frenzied()||(typeof rush!='undefined'&&rush.phase=='go'))return 2}catch(e){}return performance.now()-lastIn<30000?1:0};
+  const MV=()=>.9*VOL.mu;
+  function graph(){if(el)return;el=new Audio();el.loop=true;el.preload='auto';
+    try{const src=ac.createMediaElementSource(el);flt=ac.createBiquadFilter();flt.type='lowpass';flt.frequency.value=20000;flt.Q.value=.5;g=ac.createGain();g.gain.value=0;src.connect(flt).connect(g).connect(aOut())}catch(e){flt=g=null}}
+  function level(E,fast){const v=on?MV()*(E==2?1.12:E==0?.6:1):0;if(g){const t=ac.currentTime;g.gain.setTargetAtTime(v,t,fast?.05:.8);flt.frequency.setTargetAtTime(E==0?1600:20000,t,E==0?2:.4)}else el.volume=Math.min(1,v*VOL.ma)}
+  function tick(){if(!el)return;const id=pick();
+    if(id!==cur&&!swap){if(cur&&!el.paused){swap=1;if(g)g.gain.setTargetAtTime(0,ac.currentTime,.15);setTimeout(()=>{swap=0;load(id)},600)}else load(id);return}
+    if(!swap)level(hype())}
+  function load(id){cur=id;el.src='mus/'+id+'.mp3';el.currentTime=0;if(on&&!document.hidden)el.play().catch(()=>{});level(hype())}
+  function start(){if(!on||document.hidden)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state=='suspended')ac.resume()}catch(e){return}
+    graph();if(cur!==pick())load(pick());else el.play().catch(()=>{});if(!timer)timer=setInterval(tick,500);level(hype())}
+  function stop(){if(el){if(g)g.gain.setTargetAtTime(0,ac.currentTime,.08);setTimeout(()=>{if(!on||document.hidden)el.pause()},250)}clearInterval(timer);timer=0}
+  document.addEventListener('visibilitychange',()=>document.hidden?stop():(el&&on&&start()));
+  return {kick:()=>{lastIn=performance.now();if(!on)return;if(!el||el.paused||!timer)start()},
+    stop,get on(){return on},name:()=>'“'+TR[pick()]+'” by Kevin MacLeod',tracks:TR,
+    vol(){if(el)level(hype(),1)},
     set(v){on=v;try{localStorage.setItem('ww-music',v?'1':'0')}catch(e){}v?(lastIn=performance.now(),start()):stop()}}})();
 window.music=music;
 
@@ -4102,7 +3905,7 @@ function start(data){
   window.claude?.hot?.snapshot?.(()=>S);
 }
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
-const BUILD='20261206184819';
+const BUILD='20261206194705';
 if(!window.claude&&'serviceWorker' in navigator&&location.protocol=='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{}));
 // Installed copies check for a newer build when opened or brought back, and reload themselves.
 if(!window.claude&&location.protocol=='https:'){

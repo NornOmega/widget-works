@@ -1,0 +1,36 @@
+Music in Widget Works
+
+All music by Kevin MacLeod (incompetech.com)
+Licensed under Creative Commons: By Attribution 4.0 License
+http://creativecommons.org/licenses/by/4.0/
+
+Tracks (re-encoded and loudness-levelled for the game):
+  brass.mp3  "Hyperfun" by Kevin MacLeod (incompetech.com), CC BY 4.0 - Brassbound Guild
+  neon.mp3  "Neon Laser Horizon" by Kevin MacLeod (incompetech.com), CC BY 4.0 - Neon Circuit
+  grove.mp3  "Village Consort" by Kevin MacLeod (incompetech.com), CC BY 4.0 - Mossworks Collective
+  frost.mp3  "Frost Waltz" by Kevin MacLeod (incompetech.com), CC BY 4.0 - Frostline Foundry
+  ember.mp3  "Exhilarate" by Kevin MacLeod (incompetech.com), CC BY 4.0 - Ember Dominion
+  tide.mp3  "Beachfront Celebration" by Kevin MacLeod (incompetech.com), CC BY 4.0 - Tidewright Union
+  void.mp3  "Floating Cities" by Kevin MacLeod (incompetech.com), CC BY 4.0 - Void Assembly
+  aurum.mp3  "Disco con Tutti" by Kevin MacLeod (incompetech.com), CC BY 4.0 - Aurum Consortium
+  hazard.mp3  "RetroFuture Clean" by Kevin MacLeod (incompetech.com), CC BY 4.0 - Hazard Heavy Industries
+  scrap.mp3  "Funkorama" by Kevin MacLeod (incompetech.com), CC BY 4.0 - Rustbelt Scrappers
+  candy.mp3  "Carefree" by Kevin MacLeod (incompetech.com), CC BY 4.0 - Sugarworks Confectionery
+  bit.mp3  "Itty Bitty 8 Bit" by Kevin MacLeod (incompetech.com), CC BY 4.0 - Bitforge Digital
+  reef.mp3  "Cool Vibes" by Kevin MacLeod (incompetech.com), CC BY 4.0 - Coral Reef Cooperative
+  smug.mp3  "Bushwick Tarantella" by Kevin MacLeod (incompetech.com), CC BY 4.0 - Saltwater Smugglers
+  porc.mp3  "Divertimento K131" by Kevin MacLeod (incompetech.com), CC BY 4.0 - Royal Porcelain Works
+  storm.mp3  "Hiding Your Reality" by Kevin MacLeod (incompetech.com), CC BY 4.0 - Thunderhead Syndicate
+  dune.mp3  "Hidden Wonders" by Kevin MacLeod (incompetech.com), CC BY 4.0 - Sandstorm Caravan
+  crys.mp3  "Cipher" by Kevin MacLeod (incompetech.com), CC BY 4.0 - Crystalline Concord
+  paper.mp3  "BossaBossa" by Kevin MacLeod (incompetech.com), CC BY 4.0 - Foldwell Paperworks
+  bloom.mp3  "Rainbows" by Kevin MacLeod (incompetech.com), CC BY 4.0 - Petalcraft Gardens
+  iron.mp3  "At Launch" by Kevin MacLeod (incompetech.com), CC BY 4.0 - Iron Bastion
+  lux.mp3  "Wallpaper" by Kevin MacLeod (incompetech.com), CC BY 4.0 - Lumen Collective
+  cog.mp3  "Goblin Tinker Soldier Spy" by Kevin MacLeod (incompetech.com), CC BY 4.0 - Clockwork Covenant
+  sky.mp3  "Cloud Dancer" by Kevin MacLeod (incompetech.com), CC BY 4.0 - Skyward Aeronautics
+  mag.mp3  "Mountain Emperor" by Kevin MacLeod (incompetech.com), CC BY 4.0 - Magma Forgeborn
+  myth.mp3  "Master of the Feast" by Kevin MacLeod (incompetech.com), CC BY 4.0 - Mythic Order
+  mirror.mp3  "Spy Glass" by Kevin MacLeod (incompetech.com), CC BY 4.0 - Mirrorline Syndicate
+  star.mp3  "Destiny Day" by Kevin MacLeod (incompetech.com), CC BY 4.0 - Stellar Dominion
+  heart.mp3  "Hillbilly Swing" by Kevin MacLeod (incompetech.com), CC BY 4.0 - The Widget Heartland
