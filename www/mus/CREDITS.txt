@@ -1,47 +1,43 @@
-Music in Widget Works
+Music: each faction plays a ~10 minute mix of pieces by Kevin MacLeod (incompetech.com),
+licensed under Creative Commons: By Attribution 4.0 License, http://creativecommons.org/licenses/by/4.0/
 
-All music by Kevin MacLeod (incompetech.com)
-Licensed under Creative Commons: By Attribution 4.0 License
-http://creativecommons.org/licenses/by/4.0/
-
-Tracks (re-encoded and loudness-levelled for the game):
-  brass.mp3  "Hyperfun" by Kevin MacLeod (incompetech.com), CC BY 4.0 - Brassbound Guild
-  neon.mp3  "Neon Laser Horizon" by Kevin MacLeod (incompetech.com), CC BY 4.0 - Neon Circuit
-  grove.mp3  "Village Consort" by Kevin MacLeod (incompetech.com), CC BY 4.0 - Mossworks Collective
-  frost.mp3  "Frost Waltz" by Kevin MacLeod (incompetech.com), CC BY 4.0 - Frostline Foundry
-  ember.mp3  "Exhilarate" by Kevin MacLeod (incompetech.com), CC BY 4.0 - Ember Dominion
-  tide.mp3  "Beachfront Celebration" by Kevin MacLeod (incompetech.com), CC BY 4.0 - Tidewright Union
-  void.mp3  "Floating Cities" by Kevin MacLeod (incompetech.com), CC BY 4.0 - Void Assembly
-  aurum.mp3  "Disco con Tutti" by Kevin MacLeod (incompetech.com), CC BY 4.0 - Aurum Consortium
-  hazard.mp3  "RetroFuture Clean" by Kevin MacLeod (incompetech.com), CC BY 4.0 - Hazard Heavy Industries
-  scrap.mp3  "Funkorama" by Kevin MacLeod (incompetech.com), CC BY 4.0 - Rustbelt Scrappers
-  candy.mp3  "Carefree" by Kevin MacLeod (incompetech.com), CC BY 4.0 - Sugarworks Confectionery
-  bit.mp3  "Itty Bitty 8 Bit" by Kevin MacLeod (incompetech.com), CC BY 4.0 - Bitforge Digital
-  reef.mp3  "Cool Vibes" by Kevin MacLeod (incompetech.com), CC BY 4.0 - Coral Reef Cooperative
-  smug.mp3  "Bushwick Tarantella" by Kevin MacLeod (incompetech.com), CC BY 4.0 - Saltwater Smugglers
-  porc.mp3  "Divertimento K131" by Kevin MacLeod (incompetech.com), CC BY 4.0 - Royal Porcelain Works
-  storm.mp3  "Hiding Your Reality" by Kevin MacLeod (incompetech.com), CC BY 4.0 - Thunderhead Syndicate
-  dune.mp3  "Hidden Wonders" by Kevin MacLeod (incompetech.com), CC BY 4.0 - Sandstorm Caravan
-  crys.mp3  "Cipher" by Kevin MacLeod (incompetech.com), CC BY 4.0 - Crystalline Concord
-  paper.mp3  "BossaBossa" by Kevin MacLeod (incompetech.com), CC BY 4.0 - Foldwell Paperworks
-  bloom.mp3  "Rainbows" by Kevin MacLeod (incompetech.com), CC BY 4.0 - Petalcraft Gardens
-  iron.mp3  "At Launch" by Kevin MacLeod (incompetech.com), CC BY 4.0 - Iron Bastion
-  lux.mp3  "Wallpaper" by Kevin MacLeod (incompetech.com), CC BY 4.0 - Lumen Collective
-  cog.mp3  "Goblin Tinker Soldier Spy" by Kevin MacLeod (incompetech.com), CC BY 4.0 - Clockwork Covenant
-  sky.mp3  "Cloud Dancer" by Kevin MacLeod (incompetech.com), CC BY 4.0 - Skyward Aeronautics
-  mag.mp3  "Mountain Emperor" by Kevin MacLeod (incompetech.com), CC BY 4.0 - Magma Forgeborn
-  myth.mp3  "Master of the Feast" by Kevin MacLeod (incompetech.com), CC BY 4.0 - Mythic Order
-  mirror.mp3  "Spy Glass" by Kevin MacLeod (incompetech.com), CC BY 4.0 - Mirrorline Syndicate
-  star.mp3  "Destiny Day" by Kevin MacLeod (incompetech.com), CC BY 4.0 - Stellar Dominion
-  heart.mp3  "Hillbilly Swing" by Kevin MacLeod (incompetech.com), CC BY 4.0 - The Widget Heartland
-  abyss.mp3  "Aquarium" by Kevin MacLeod (incompetech.com), CC BY 4.0 - Abyssal Trench Works
-  sol.mp3  "Adding the Sun" by Kevin MacLeod (incompetech.com), CC BY 4.0 - Solar Ascendancy
-  quant.mp3  "Robobozo" by Kevin MacLeod (incompetech.com), CC BY 4.0 - Quantum Foundry
-  spore.mp3  "Willow and the Light" by Kevin MacLeod (incompetech.com), CC BY 4.0 - Sporeworks
-  jade.mp3  "Shenyang" by Kevin MacLeod (incompetech.com), CC BY 4.0 - Jade Dynasty
-  circus.mp3  "Carnivale Intrigue" by Kevin MacLeod (incompetech.com), CC BY 4.0 - Big Top Amusements
-  alch.mp3  "Magistar" by Kevin MacLeod (incompetech.com), CC BY 4.0 - Alchemist Guild
-  hive.mp3  "March of the Spoons" by Kevin MacLeod (incompetech.com), CC BY 4.0 - Honeycomb Hive
-  ghost.mp3  "Spellbound" by Kevin MacLeod (incompetech.com), CC BY 4.0 - Spectral Works
-  atom.mp3  "Phantom from Space" by Kevin MacLeod (incompetech.com), CC BY 4.0 - Atomic Age Reactor
-  omni.mp3  "Americana" by Kevin MacLeod (incompetech.com), CC BY 4.0 - The Omniforge
+brass.mp3  Brassbound Guild: "Hyperfun", "DarxieLand", "Meatball Parade"
+neon.mp3  Neon Circuit: "Neon Laser Horizon", "Newer Wave", "New Friendly", "Comin Round the Mountain"
+grove.mp3  Mossworks Collective: "Village Consort", "Galway", "Funin and Sunin"
+frost.mp3  Frostline Foundry: "Frost Waltz", "Royal Coupling", "The Snow Queen", "Adventures in Adventureland"
+ember.mp3  Ember Dominion: "Exhilarate", "Trips It", "Welcome to the Show"
+tide.mp3  Tidewright Union: "Beachfront Celebration", "Overcast", "Aurea Carmina"
+void.mp3  Void Assembly: "Floating Cities", "Impact Andante", "Hypnothis"
+aurum.mp3  Aurum Consortium: "Disco con Tutti", "Super Friendly", "Feelin Good"
+hazard.mp3  Hazard Heavy Industries: "RetroFuture Clean", "Aces High", "Whiskey on the Mississippi"
+scrap.mp3  Rustbelt Scrappers: "Funkorama", "Montego", "Funky Chunk"
+candy.mp3  Sugarworks Confectionery: "Carefree", "Carpe Diem", "Life of Riley"
+bit.mp3  Bitforge Digital: "Itty Bitty 8 Bit", "Bit Quest", "Paradise Found"
+reef.mp3  Coral Reef Cooperative: "Cool Vibes", "Easy Lemon", "Summer Day", "Last Kiss Goodnight"
+smug.mp3  Saltwater Smugglers: "Bushwick Tarantella", "Call to Adventure", "Radio Martini"
+porc.mp3  Royal Porcelain Works: "Divertimento K131", "Sheep May Safely Graze - BWV 208", "Vivacity"
+storm.mp3  Thunderhead Syndicate: "Hiding Your Reality", "The Descent", "All This"
+dune.mp3  Sandstorm Caravan: "Hidden Wonders", "Impact Prelude", "Jalandhar"
+crys.mp3  Crystalline Concord: "Cipher", "Who Likes to Party", "Chipper Doodle v2"
+paper.mp3  Foldwell Paperworks: "BossaBossa", "Smooth Lovin", "On My Way"
+bloom.mp3  Petalcraft Gardens: "Rainbows", "Del Rio Bravo", "Island Meet and Greet"
+iron.mp3  Iron Bastion: "At Launch", "Urban Gauntlet", "Procession of the King"
+lux.mp3  Lumen Collective: "Wallpaper", "How it Begins", "Inspired"
+cog.mp3  Clockwork Covenant: "Goblin Tinker Soldier Spy", "Android Sock Hop", "Street Party"
+sky.mp3  Skyward Aeronautics: "Cloud Dancer", "Arroz Con Pollo", "Show Your Moves"
+mag.mp3  Magma Forgeborn: "Mountain Emperor", "Eighties Action", "Long Time Coming"
+myth.mp3  Mythic Order: "Master of the Feast", "Nothing Broken", "Gaslamp Funworks", "Batty McFaddin - Slower"
+mirror.mp3  Mirrorline Syndicate: "Spy Glass", "Dispersion Relation", "Hard Boiled"
+star.mp3  Stellar Dominion: "Destiny Day", "Equatorial Complex", "Nowhere Land", "Disco Medusae"
+heart.mp3  The Widget Heartland: "Hillbilly Swing", "Fiddles McGinty", "Still Pickin"
+abyss.mp3  Abyssal Trench Works: "Aquarium", "Moonlight Hall", "Teddy Bear Waltz", "Enchanted Valley"
+sol.mp3  Solar Ascendancy: "Adding the Sun", "Andreas Theme", "Savannah (Sketch)"
+quant.mp3  Quantum Foundry: "Robobozo", "Danger Storm", "Firmament"
+spore.mp3  Sporeworks: "Willow and the Light", "The Other Side of the Door", "Dhaka"
+jade.mp3  Jade Dynasty: "Shenyang", "Ripples", "Ishikari Lore", "Cattails"
+circus.mp3  Big Top Amusements: "Carnivale Intrigue", "Hep Cats", "Maccary Bay"
+alch.mp3  Alchemist Guild: "Magistar", "Industrial Revolution", "Minima", "The Path of the Goblin King v2"
+hive.mp3  Honeycomb Hive: "March of the Spoons", "Industrious Ferret", "Winner Winner!"
+ghost.mp3  Spectral Works: "Spellbound", "Orion 300XB", "Baba Yaga"
+atom.mp3  Atomic Age Reactor: "Phantom from Space", "Kool Kats", "Groove Grove", "Rising Tide"
+omni.mp3  The Omniforge: "Americana", "Cortosis", "Habanera"

@@ -861,7 +861,7 @@ const nice=x=>{if(x<100)return Math.round(x);const e=10**(Math.floor(Math.log10(
 // and carried-over bonuses can't skip the game. Inside a tier each machine costs ×2.2 and makes ×1.85.
 P.forEach((p,k)=>{const T=k/5|0,j=k%5;p[1]=nice(15*20000**T*2.2**j/(T>=2?10:1));p[2]=+(0.3*480**T*1.85**j).toPrecision(3)});
 const ROLE='MSBMTTOMSLLMOBSTBMOSTOBSMMLOBTTSBOMMSLOBLTMBOSTLBM'.split('');
-const RINFO={M:['⚙','Maker','Steady output, all the time. The backbone of every factory.'],S:['✋','Stamper','Every Stamp tap also pays out half a second of its output.'],B:['⚡','Booster','Each one gives +1% to every machine after it in the list. Makes later machines stronger.'],
+const RINFO={M:['⚙','Maker','Steady output, all the time. The backbone of every factory.'],S:['✋','Stamper','Every Stamp tap also pays out half a second of its output.'],B:['⚡','Booster','Each one gives a % boost to every machine after it in the list: +1% for a row 1 booster, +2% in row 2, up to +10% in row 10.'],
  T:['📦','Batcher','Drops a big batch every 30 seconds. A batch that lands during Overdrive, Fever or any boost gets the boost.'],O:['🌙','Night owl','Half speed while you watch, then 6× that while you\'re away. Great for idle time.'],L:['🎲','Lucky','Its speed re-rolls every 8 seconds, from ×0.5 up to ×6. Zing it for the top roll.']};
 const ROLEI={};ROLE.forEach((r,i)=>(ROLEI[r]=ROLEI[r]||[]).push(i));
 const tierOf=i=>i/5|0;
@@ -874,7 +874,9 @@ let _cm='';
 const roleM=i=>{const z=zinged(i);switch(ROLE[i]){case 'S':return .6;case 'B':return .35;case 'T':return _cm=='live'?0:1.2*(bpHas('bat15')?2:1);case 'O':return _cm=='away'||z?3:bpHas('owl')?1:.5;case 'L':return z?(bpHas('luck12')?12:6):_cm=='away'?(bpHas('luck12')?2.2:1.25):LX[i];default:return bpHas('mk3')?3:1}};
 const zinged=i=>S.zg&&S.zg.zt&&S.zg.zt[i]>Date.now();
 let _bbK=-1,_bb=[];
-const boostOf=i=>{let k=0;for(const b of ROLEI.B)k=k*1009+S.own[b];if(k!==_bbK){_bbK=k;_bb=[];let a=0;for(let j=0;j<P.length;j++){_bb[j]=1+a/100;if(ROLE[j]=='B'&&!inBack(j))a+=S.own[j]*(bpHas('bst2')?2:1)*(zinged(j)?10:1)}}return _bb[i]};
+const boostOf=i=>{let k=bpHas('bst2')?7:0;for(const b of ROLEI.B)k=k*1009+S.own[b]+(zinged(b)?5e5:0);if(k!==_bbK){_bbK=k;_bb=[];let a=0;for(let j=0;j<P.length;j++){_bb[j]=1+a/100;if(ROLE[j]=='B'&&!inBack(j))a+=S.own[j]*bPer(j)*(zinged(j)?10:1)}}return _bb[i]};
+// a booster's strength grows with its row, so a late booster is never weaker than the first one: +1% each in row 1, +2% in row 2 … +10% in row 10
+const bPer=j=>(1+tierOf(j))*(bpHas('bst2')?2:1);
 const varN=()=>S.own.filter(n=>n>=25).length;
 const varMul=()=>1+(bpHas('var')?.08:.04)*varN();
 const U=[];
@@ -1102,16 +1104,16 @@ const TREE={
  porc:[4,35,['paper'],{luck:.5,order:.6,od:-.4},'Rarity luck 50% higher, orders pay 60% more','Overdrive 40% shorter'],
  smug:[4,35,['reef'],{zing:1,sus:-.5,share:.3,order:-.3},'Zing brews twice as fast, suspicion rises half as fast, +30% market share','Orders pay 30% less'],
  sky:[4,45,['frost'],{share:.5,spin:.4,res:.3,stamp:-.2},'+50% market share, free spins 40% sooner, research 30% faster','Stamps 20% weaker'],
- alch:[5,60,['mag','crys'],{luck:1.2,cps:.5,crate:.5,away:-.4},'Rarity luck +120%, +50% output, crates 50% more often','Away earnings 40% lower'],
- void:[5,60,['quant'],{cps:1,res:.5,cap:-4,away:-.25},'Output doubled, research 50% faster','Away time 4 hours shorter, away earnings 25% lower'],
- ghost:[5,65,['mirror'],{away:1.5,cap:8,spy:.6,stamp:-.5},'Away earnings +150%, 8 more hours of away time, rival operations 60% likelier to work','Stamps half as strong'],
- myth:[5,70,['circus'],{luck:2,crate:.6,cps:-.15},'Rarity luck tripled, crates 60% more often','Output 15% lower'],
- jade:[5,65,['porc'],{order:1.5,share:.6,res:.4,od:-.5},'Orders pay 150% more, +60% market share, research 40% faster','Overdrive half as long'],
- abyss:[5,60,['smug'],{zing:2,cps:.4,sus:-.6,cap:-3,order:-.3},'Zing brews 3× as fast, +40% output, suspicion rises 60% slower','Away time 3 hours shorter, orders pay 30% less'],
- sol:[5,70,['sky'],{cps:.8,od:1,spin:.5,away:-.5},'+80% output, Overdrive twice as long, free spins 50% sooner','Away earnings halved'],
- heart:[5,75,['hive','spore'],{cps:1,away:.5,cheap:.2,luck:-.3},'Output doubled, away earnings 50% higher, machines 20% cheaper','Rarity luck 30% lower'],
- star:[6,85,['void','ghost'],{cps:2,share:.8,res:.6,cap:-4,stamp:-.3},'Output tripled, +80% market share, research 60% faster','Away time 4 hours shorter, stamps 30% weaker'],
- omni:[6,99,['alch','jade','sol'],{cps:3,luck:1,stamp:1,cheap:.3,crate:-.5,spy:-1},'Output ×4, rarity luck doubled, stamps twice as strong, machines 30% cheaper','Bonus crates half as often, you can\'t sabotage rivals']};
+ alch:[5,52,['mag','crys'],{luck:1.2,cps:.5,crate:.5,away:-.4},'Rarity luck +120%, +50% output, crates 50% more often','Away earnings 40% lower'],
+ void:[5,52,['quant'],{cps:1,res:.5,cap:-4,away:-.25},'Output doubled, research 50% faster','Away time 4 hours shorter, away earnings 25% lower'],
+ ghost:[5,56,['mirror'],{away:1.5,cap:8,spy:.6,stamp:-.5},'Away earnings +150%, 8 more hours of away time, rival operations 60% likelier to work','Stamps half as strong'],
+ myth:[5,60,['circus'],{luck:2,crate:.6,cps:-.15},'Rarity luck tripled, crates 60% more often','Output 15% lower'],
+ jade:[5,56,['porc'],{order:1.5,share:.6,res:.4,od:-.5},'Orders pay 150% more, +60% market share, research 40% faster','Overdrive half as long'],
+ abyss:[5,52,['smug'],{zing:2,cps:.4,sus:-.6,cap:-3,order:-.3},'Zing brews 3× as fast, +40% output, suspicion rises 60% slower','Away time 3 hours shorter, orders pay 30% less'],
+ sol:[5,60,['sky'],{cps:.8,od:1,spin:.5,away:-.5},'+80% output, Overdrive twice as long, free spins 50% sooner','Away earnings halved'],
+ heart:[5,62,['hive','spore'],{cps:1,away:.5,cheap:.2,luck:-.3},'Output doubled, away earnings 50% higher, machines 20% cheaper','Rarity luck 30% lower'],
+ star:[6,68,['void','ghost'],{cps:2,share:.8,res:.6,cap:-4,stamp:-.3},'Output tripled, +80% market share, research 60% faster','Away time 4 hours shorter, stamps 30% weaker'],
+ omni:[6,75,['alch','jade','sol'],{cps:3,luck:1,stamp:1,cheap:.3,crate:-.5,spy:-1},'Output ×4, rarity luck doubled, stamps twice as strong, machines 30% cheaper','Bonus crates half as often, you can\'t sabotage rivals']};
 FX.forEach(f=>{[f.t,f.lvl,f.par,f.mod,f.up,f.dn]=TREE[f.id]});
 const TN=['','Founders','Specialists','Powers','Titans','Legends','Ascended'],RQ=[0,0,1,2,2,3,3];
 // where old saves had reached, so nobody loses a faction they had already opened
@@ -1259,7 +1261,7 @@ const HALL=['','🎏 Bunting in the hall','🕰 A great clock','🌈 Stained-gla
 function roadHTML(){const r=S.st.ret||0;return '<h3 class="sec" style="margin-top:14px">The road ahead</h3><p class="lead">Every retool opens a new part of the game.</p><div class="road">'+ROAD.map(([k,extra,ids])=>{const names=(extra?[extra]:[]).concat(ids.map(id=>UNL.find(u=>u.id==id).t));const done=r>=k;names.push(HALL[k]);return `<div class="rdst${done?' done':r+1==k?' nx':''}"><b>${done?'✓':k}</b><span><small>${k==1?'First retool':'Retool '+k}</small>${names.join(' · ')}</span></div>`}).join('')+[4,5].map(k=>`<div class="rdst${r>=k?' done':r+1==k?' nx':''}"><b>${r>=k?'✓':k}</b><span><small>Retool ${k}</small>${HALL[k]}</span></div>`).join('')+`<div class="rdst${(S.wd||0)>0?' done':''}"><b>🏛</b><span><small>Build machine #50</small>Clockwork Wonders: endless, ×1.25 each</span></div>`+'</div>'}
 const roadNext=()=>{const r=S.st.ret||0,st=ROAD.find(x=>x[0]==r+1);return st?(st[1]?[st[1]]:[]).concat(st[2].map(id=>UNL.find(u=>u.id==id).t)).join(', '):''};
 const isU=id=>S.seen.includes(id);
-const PEXP=.22,FIRSTR=2e7;
+const PEXP=.2,FIRSTR=2e7;
 // the first retool is a guaranteed 'grand reopening' (5 patents = ×1.5) so every player learns it in their first session
 const potential=()=>Math.max(Math.floor((S.life/1e8)**PEXP),!(S.st.ret>0)&&S.life>=FIRSTR?5:0);
 const visible=i=>i==0||S.own[i]>0||S.rar[i].some(x=>x>0)||(tierOf(i)==0?S.own[i-1]>0:tierSum(tierOf(i)-1)>=TGATE);
@@ -1307,7 +1309,7 @@ const sfx={
 document.addEventListener('pointerdown',()=>{if(ac&&ac.state=='suspended')ac.resume();music.kick()});
 /* ---------- music: a real recorded track per faction (Kevin MacLeod, incompetech.com, CC BY 4.0), that reacts to how you play ---------- */
 const music=(()=>{let on=true;try{on=localStorage.getItem('ww-music')!=='0'}catch(e){}
-  const TR={brass:'Hyperfun',neon:'Neon Laser Horizon',grove:'Village Consort',frost:'Frost Waltz',ember:'Exhilarate',tide:'Beachfront Celebration',void:'Floating Cities',aurum:'Disco con Tutti',hazard:'RetroFuture Clean',scrap:'Funkorama',candy:'Carefree',bit:'Itty Bitty 8 Bit',reef:'Cool Vibes',smug:'Bushwick Tarantella',porc:'Divertimento K131',storm:'Hiding Your Reality',dune:'Hidden Wonders',crys:'Cipher',paper:'BossaBossa',bloom:'Rainbows',iron:'At Launch',lux:'Wallpaper',cog:'Goblin Tinker Soldier Spy',sky:'Cloud Dancer',mag:'Mountain Emperor',myth:'Master of the Feast',mirror:'Spy Glass',star:'Destiny Day',heart:'Hillbilly Swing',abyss:'Aquarium',sol:'Adding the Sun',quant:'Robobozo',spore:'Willow and the Light',jade:'Shenyang',circus:'Carnivale Intrigue',alch:'Magistar',hive:'March of the Spoons',ghost:'Spellbound',atom:'Phantom from Space',omni:'Americana'};
+  const TR={"brass": ["Hyperfun", "DarxieLand", "Meatball Parade"], "neon": ["Neon Laser Horizon", "Newer Wave", "New Friendly", "Comin Round the Mountain"], "grove": ["Village Consort", "Galway", "Funin and Sunin"], "frost": ["Frost Waltz", "Royal Coupling", "The Snow Queen", "Adventures in Adventureland"], "ember": ["Exhilarate", "Trips It", "Welcome to the Show"], "tide": ["Beachfront Celebration", "Overcast", "Aurea Carmina"], "void": ["Floating Cities", "Impact Andante", "Hypnothis"], "aurum": ["Disco con Tutti", "Super Friendly", "Feelin Good"], "hazard": ["RetroFuture Clean", "Aces High", "Whiskey on the Mississippi"], "scrap": ["Funkorama", "Montego", "Funky Chunk"], "candy": ["Carefree", "Carpe Diem", "Life of Riley"], "bit": ["Itty Bitty 8 Bit", "Bit Quest", "Paradise Found"], "reef": ["Cool Vibes", "Easy Lemon", "Summer Day", "Last Kiss Goodnight"], "smug": ["Bushwick Tarantella", "Call to Adventure", "Radio Martini"], "porc": ["Divertimento K131", "Sheep May Safely Graze - BWV 208", "Vivacity"], "storm": ["Hiding Your Reality", "The Descent", "All This"], "dune": ["Hidden Wonders", "Impact Prelude", "Jalandhar"], "crys": ["Cipher", "Who Likes to Party", "Chipper Doodle v2"], "paper": ["BossaBossa", "Smooth Lovin", "On My Way"], "bloom": ["Rainbows", "Del Rio Bravo", "Island Meet and Greet"], "iron": ["At Launch", "Urban Gauntlet", "Procession of the King"], "lux": ["Wallpaper", "How it Begins", "Inspired"], "cog": ["Goblin Tinker Soldier Spy", "Android Sock Hop", "Street Party"], "sky": ["Cloud Dancer", "Arroz Con Pollo", "Show Your Moves"], "mag": ["Mountain Emperor", "Eighties Action", "Long Time Coming"], "myth": ["Master of the Feast", "Nothing Broken", "Gaslamp Funworks", "Batty McFaddin - Slower"], "mirror": ["Spy Glass", "Dispersion Relation", "Hard Boiled"], "star": ["Destiny Day", "Equatorial Complex", "Nowhere Land", "Disco Medusae"], "heart": ["Hillbilly Swing", "Fiddles McGinty", "Still Pickin"], "abyss": ["Aquarium", "Moonlight Hall", "Teddy Bear Waltz", "Enchanted Valley"], "sol": ["Adding the Sun", "Andreas Theme", "Savannah (Sketch)"], "quant": ["Robobozo", "Danger Storm", "Firmament"], "spore": ["Willow and the Light", "The Other Side of the Door", "Dhaka"], "jade": ["Shenyang", "Ripples", "Ishikari Lore", "Cattails"], "circus": ["Carnivale Intrigue", "Hep Cats", "Maccary Bay"], "alch": ["Magistar", "Industrial Revolution", "Minima", "The Path of the Goblin King v2"], "hive": ["March of the Spoons", "Industrious Ferret", "Winner Winner!"], "ghost": ["Spellbound", "Orion 300XB", "Baba Yaga"], "atom": ["Phantom from Space", "Kool Kats", "Groove Grove", "Rising Tide"], "omni": ["Americana", "Cortosis", "Habanera"]};
   let el=null,flt=null,g=null,cur=null,lastIn=-1e9,timer=0,swap=0;
   const pick=()=>(typeof S!='undefined'&&S&&S.fac&&TR[S.fac])?S.fac:'brass';
   // how lively the music should be right now: 0 idle, 1 playing, 2 boosted
@@ -1325,7 +1327,7 @@ const music=(()=>{let on=true;try{on=localStorage.getItem('ww-music')!=='0'}catc
   function stop(){if(el){if(g)g.gain.setTargetAtTime(0,ac.currentTime,.08);setTimeout(()=>{if(!on||document.hidden)el.pause()},250)}clearInterval(timer);timer=0}
   document.addEventListener('visibilitychange',()=>document.hidden?stop():(el&&on&&start()));
   return {kick:()=>{lastIn=performance.now();if(!on)return;if(!el||el.paused||!timer)start()},
-    stop,get on(){return on},name:()=>'“'+TR[pick()]+'” by Kevin MacLeod',tracks:TR,
+    stop,get on(){return on},name:()=>{const t=TR[pick()].map(x=>'“'+x+'”');return t.slice(0,-1).join(', ')+' and '+t[t.length-1]+' by Kevin MacLeod'},tracks:TR,
     vol(){if(el)level(hype(),1)},
     set(v){on=v;try{localStorage.setItem('ww-music',v?'1':'0')}catch(e){}v?(lastIn=performance.now(),start()):stop()}}})();
 window.music=music;
@@ -1375,7 +1377,7 @@ function roleNote(i){if(!S.own[i]||inBack(i))return '';const r=ROLE[i];
   if(r=='L')return ' · rolling ×'+LX[i];
   if(r=='O')return ' · dozing · ×6 when away';
   if(r=='S')return ' · +'+fmt(S.own[i]*rate(i)*.5)+' per Stamp';
-  if(r=='B'){const k=P.length-1-i;return k>0?' · +'+S.own[i]*(bpHas('bst2')?2:1)+'% to #'+(i+2)+'–#50':''}
+  if(r=='B'){const k=P.length-1-i;return k>0?' · +'+S.own[i]*bPer(i)+'% to #'+(i+2)+'–#50':''}
   return ''}
 function tierHeads(){for(let T=0;T<10;T++){const h=$('th'+T);if(!h)continue;let any=false;for(let k=T*5;k<T*5+5;k++)if(!$('r'+k).hidden)any=true;h.hidden=!any;if(!any)continue;
   const open=T==0||tierSum(T-1)>=TGATE,txt=`Tier ${T+1}<span>${open?(T<9?(tierSum(T)>=TGATE?'Tier '+(T+2)+' unlocked':'Own '+TGATE+' here to open Tier '+(T+2)+' · '+tierSum(T)+'/'+TGATE):'Top tier'):'Locked'}</span>`;if(h.innerHTML!==txt)h.innerHTML=txt}}
@@ -1423,7 +1425,7 @@ function refreshUps(){
 const RLONG={
  M:i=>`Makers simply make widgets, all the time. No timing, no tricks: the more you own, the more you make. Every 25, 50, 100… you own doubles their speed.`,
  S:i=>`Every time you tap <b>STAMP</b>, each ${esc(P[i][0])} also pays out half a second of its own output.${S.own[i]?` Right now that's <b>+${fmt(S.own[i]*rate(i)*.5*(bpHas('stmp')?4:1))}</b> per tap.`:''} Great if you like tapping.`,
- B:i=>`Boosters make <b>other</b> machines better. Each ${esc(P[i][0])} gives <b>+${bpHas('bst2')?2:1}%</b> to every machine after it in the list (#${i+2}–#50).${S.own[i]?` You own ${S.own[i]}, so those all run <b>+${S.own[i]*(bpHas('bst2')?2:1)}%</b>.`:''} The earlier the booster, the more it lifts.`,
+ B:i=>`Boosters make <b>other</b> machines better. Each ${esc(P[i][0])} gives <b>+${bPer(i)}%</b> to every machine after it in the list (#${i+2}–#50).${S.own[i]?` You own ${S.own[i]}, so those all run <b>+${S.own[i]*bPer(i)}%</b>.`:''} Boosters further down the list give more per machine: +1% each in row 1, up to +10% each in row 10.`,
  T:i=>`Works in batches: it saves up for 30 seconds, then drops 30 seconds of output at once. A batch that lands during Overdrive, Fever or any boost gets boosted, so time your boosts!`,
  O:i=>`Night owls doze while you watch (half speed), then work <b>6× harder while you're away</b>. Perfect if you check in a few times a day.`,
  L:i=>`Its speed re-rolls every 8 seconds, anywhere from ×0.5 to ×${bpHas('luck12')?12:6}.${S.own[i]?` Current roll: <b>×${LX[i]}</b>.`:''} Zing it to lock in the top roll for 3 minutes.`};
@@ -1552,7 +1554,7 @@ function drawAlbum(){
    so every run can be built differently. ---------- */
 const BPS=[
  ['mk3',0,'Master makers','Every ⚙ Maker makes ×3.'],
- ['bst2',0,'High voltage','⚡ Boosters give +2% each instead of +1%.'],
+ ['bst2',0,'High voltage','⚡ Every booster gives twice its usual boost.'],
  ['bat15',0,'Quick batches','📦 Batchers drop every 15 seconds instead of 30.'],
  ['owl',0,'Coffee for owls','🌙 Night owls work at full speed while you watch.'],
  ['stmp',0,'Heavy hands','✋ Stampers pay 2 seconds of output per tap instead of half a second.'],
@@ -4014,7 +4016,7 @@ function start(data){
   window.claude?.hot?.snapshot?.(()=>S);
 }
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
-const BUILD='20261206204519';
+const BUILD='20261206211302';
 if(!window.claude&&'serviceWorker' in navigator&&location.protocol=='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{}));
 // Installed copies check for a newer build when opened or brought back, and reload themselves.
 if(!window.claude&&location.protocol=='https:'){
