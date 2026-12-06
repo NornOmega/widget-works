@@ -225,6 +225,9 @@ h3.sec{font:400 17px Bungee,Impact,sans-serif;margin:0 0 10px}
 #wres{font:400 22px/1.2 Bungee,Impact,sans-serif;min-height:1.3em;color:var(--ink);margin:8px 0}
 .big{font:400 clamp(32px,9vw,48px)/1.1 Bungee,Impact,sans-serif;color:var(--ink);margin:10px 0;white-space:nowrap}
 .mbox .btns{justify-content:center;margin-top:12px}
+.shh{flex-wrap:wrap}.shh>div{flex:1;min-width:160px}.shh #massb{flex:none;white-space:nowrap}
+.mg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.mg button{text-align:left;border:0;border-radius:16px;padding:12px;background:var(--soft);color:var(--ink);font:inherit;cursor:pointer;box-shadow:inset 0 0 0 2.5px transparent}.mg button.on{box-shadow:inset 0 0 0 2.5px var(--cob);background:color-mix(in srgb,var(--cob) 10%,var(--card))}.mg b{display:block;font-size:15px}.mg span{font-size:12.5px;color:var(--mute)}
+.mgr{margin:10px 0;font-size:14px;line-height:1.5}.mgr li{margin:2px 0}.mgr .up{color:#1f9a5a;font-weight:700}.mgr .dn{color:#d6334a;font-weight:700}
 .shh{display:flex;align-items:center;gap:14px;background:var(--goldbg);border-radius:18px;padding:12px 16px;margin-bottom:14px}
 .shh svg{flex:none}
 .shn{font:400 26px/1.1 Bungee,Impact,sans-serif;color:var(--ink);white-space:nowrap}
@@ -513,7 +516,7 @@ h3.sec{font-size:15px;margin-bottom:6px}
         <div id="fams"></div>
       </section>
       <section id="tc" hidden>
-        <div class="shh"><svg width="40" height="40" viewBox="-20 -20 40 40" aria-hidden="true"><path d="M0-17L14-5L0 17L-14-5Z" fill="#9b5cff"/><path d="M0-17L14-5L0-1L-14-5Z" fill="#c9a6ff"/><path d="M0-17L-6-5L0-1Z" fill="#fff" opacity=".6"/></svg><div><div class="shn" id="shn">0 shards</div><small id="shr">Golden-or-better machines make Shards.</small></div></div>
+        <div class="shh"><svg width="40" height="40" viewBox="-20 -20 40 40" aria-hidden="true"><path d="M0-17L14-5L0 17L-14-5Z" fill="#9b5cff"/><path d="M0-17L14-5L0-1L-14-5Z" fill="#c9a6ff"/><path d="M0-17L-6-5L0-1Z" fill="#fff" opacity=".6"/></svg><div><div class="shn" id="shn">0 shards</div><small id="shr">Golden-or-better machines make Shards.</small></div><button type="button" class="b fill" id="massb" hidden>Mass gamble</button></div>
         <h3 class="sec">Your special machines</h3>
         <p class="lead">Every Golden-or-better machine is one of a kind: its power, bonus traits and flaw are rolled when it's found, and it carries its own serial number. Spend Shards to Reforge its stats or gamble on an Overcharge.</p>
         <div class="gems" id="gems"></div>
@@ -784,7 +787,10 @@ const fac=()=>fxById(S.fac);
 let _MOD={};
 // One place for every bonus that comes from your faction and the nations you lead.
 const fm=k=>_MOD[k]||0;
-function recalcMods(){const m={},add=o=>{for(const k in o)m[k]=(m[k]||0)+o[k]};const f=fac();if(f)add(f.mod);if(S.tr)(S.tr.hold||[]).forEach(k=>NAT[k]&&add(NAT[k][3]));_MOD=m}
+function recalcMods(){const m={},add=(o,x=1)=>{for(const k in o)m[k]=(m[k]||0)+o[k]*x};const f=fac();if(f)add(f.mod);if(S.tr)(S.tr.hold||[]).forEach(k=>{if(!NAT[k])return;const st=natStar(k);add(NAT[k][3],[0,1,1.5,2][st]);add({cps:[0,.1,.2,.35][st]})});if(S.ops&&S.ops.own)add({cps:.05*S.ops.own.length});_MOD=m}
+// how long you've led a nation (in play time) sets its stars: 1 at once, 2 after 30 minutes, 3 after 2 hours
+const natStar=k=>{if(!S.tr||!(S.tr.hold||[]).includes(k))return 0;const t=(S.st.play||0)-((S.tr.hs||{})[k]??(S.st.play||0));return t>=7200?3:t>=1800?2:1};
+const stars=n=>'★'.repeat(n)+'☆'.repeat(3-n);
 const needMet=n=>!n||(n.k=='runs'?(S.zg&&S.zg.runs||0)>=n.n:(S.tr&&S.tr.hold||[]).length>=n.n);
 const facOpen=f=>S.lvl>=f.lvl&&needMet(f.need);
 // Switching scraps a share of every machine type: 15%, plus 10% for each switch in the last hour (at most 50%).
@@ -886,9 +892,10 @@ const UNL=[
  {id:'chal',lv:9,gap:8,t:'Rival challenges',x:'Rivals will dare you to make lots of widgets fast. Accept, then stamp, buy and boost to beat the target.',s:[['Nothing to lose','Win for a big prize and to knock them back in the league. Lose or say no and you lose nothing. Enemies dare you more often, and pay more.']]},
  {id:'syn',lv:10,gap:25,t:'Synergy',x:'Link two machines so they help each other. Owning lots of one machine family gives a bonus too.',tab:'s',s:[['Choose your links','You only get a few link slots, so the pairs you pick decide which machines grow fastest.','s']]},
  {id:'col',lv:11,gap:25,t:'Collection',x:'See all your machines and your one-of-a-kind specials here.',tab:'c'},
- {id:'trade',lv:13,gap:40,t:'Trade',x:'Ship widgets to other nations. Sell the most in a nation and you get its bonus.',tab:'t',s:[['Pick your nations','You only get a few routes. Each nation wants different machines and gives a different bonus.','t'],['No losses while away','You can only lose a #1 spot while you\'re playing. Nothing turns against you while you\'re gone.','t']]},
+ {id:'trade',lv:13,gap:40,t:'Trade',x:'Ship widgets to other nations. Sell the most in a nation and you get its bonus.',tab:'t',s:[['Pick your nations','You only get a few routes. Each nation wants different machines and gives a different bonus.','t'],['Markets power your factory','Every nation you lead adds +10% to all output. Keep the lead and it grows to +20% after 30 minutes and +35% after 2 hours of play.','t'],['No losses while away','You can only lose a #1 spot while you\'re playing. Nothing turns against you while you\'re gone.','t']]},
  {id:'ops',lv:16,gap:60,t:'Rivals fight back',x:'Rivals now try to steal your markets. If you see a spy in your factory, tap it!',tab:'t',s:[['Rivals remember','Sabotage a rival or catch their spy and they drop in the league for good, but they become your enemy. Sign a pact and they become friendly.','t'],['See your impact','The League tab lists your friends, enemies and the rivals you\'ve knocked back.','l']]},
- {id:'zing',lv:19,gap:60,t:'The back room',x:'Send machines to the back room to brew Zing, a banned tonic. Smuggle it for big rewards, but don\'t get caught.',tab:'t',s:[['Watch suspicion','Each smuggle raises suspicion, and high suspicion means a bigger chance of a raid. A raid only takes that shipment.','t']]}];
+ {id:'buy',lv:17,gap:30,t:'Takeovers',x:'Rivals behind you in the league can now be bought out. Each one you own gives +5% output for good.',tab:'t',s:[['They work for you now','Companies you own stop competing with you and sell for you in their home nations.','t']]},
+ {id:'zing',lv:19,gap:60,t:'The back room',x:'Send machines to the back room to brew Zing, a banned tonic. Smuggle it for big rewards, but don\'t get caught.',tab:'t',s:[['Dirty tricks','Spend Zing to bribe the police or spike a rival\'s workers so their sales crash.','t'],['Watch suspicion','Each smuggle raises suspicion, and high suspicion means a bigger chance of a raid. A raid only takes that shipment.','t']]}];
 UNL.forEach(u=>u.req=o=>(o.lvl||0)>=u.lv||(u.id=='col'&&o.gems&&o.gems.length>0));
 const isU=id=>S.seen.includes(id);
 const potential=()=>Math.floor((S.life/1e8)**.25);
@@ -1066,6 +1073,7 @@ function refreshColl(now){
   const key=JSON.stringify(S.gems)+'|'+Math.floor(S.shards);
   if(key!==keys.coll){keys.coll=key;
     const sr=shardRate();
+    $('massb').hidden=!S.gems.length||S.shards<4;
     $('shn').textContent=Math.floor(S.shards)+' Shard'+(Math.floor(S.shards)==1?'':'s');
     $('shr').textContent=sr&&S.gems.length?'+1 every '+fmtT(1/sr)+' from your special machines. Crates and Stamp Rush drop more.':'Find a Golden-or-better machine and it will start making Shards.';
     const gs=S.gems.slice().sort((a,b)=>b.k-a.k||gq(b)-gq(a));
@@ -1077,6 +1085,68 @@ function refreshColl(now){
     const parts=[`Upgrades ×${fmt(up)}`,`Milestones ×${fmt(ms)}`,`Rarity ×${rm>=10?fmt(rm):rm.toFixed(2)}`];if(sy>1)parts.push(`Synergy ×${sy.toFixed(2)}`);parts.push(`Factory-wide ×${glob>=10?fmt(glob):glob.toFixed(2)}`);
     return `<div class="ms"><span class="sw" style="background:${mc(i)}"></span><span><b>${p[0]}</b> × ${S.own[i]}${tier>=0?' · ★ '+RAR[tier].n:''}</span><span class="v">${inBack(i)?'Making Zing':fmt(all)+'/s · '+pctOf(all,tot)}</span><span class="bar"><i style="width:${Math.min(100,100*all/tot)}%"></i></span><details style="grid-column:2/4"><summary>Why this much?</summary>Each one makes ${fmt(each)}/s. Boosts: ${parts.join(' · ')}</details></div>`}).join('');
 }
+
+/* ---------- mass gamble: spend a pile of shards in one go, picking the best move each time ---------- */
+// How much a special machine is worth to you: its power, nudged by how good its traits and flaw are.
+const gVal=g=>pv(g)*(.75+.25*gq(g));
+const avgVal=k=>{let a=0;for(let q=0;q<24;q++)a+=gVal(mkGem(0,k));return a/24};
+let mgMode='safe',mgAll=true;
+function massPlan(g,bold,uniq){
+  // expected gain per shard for a reforge (you always keep the better roll) and, in bold mode, an overcharge
+  // weigh each change by how much of your factory that machine makes, so rolls go where they matter
+  const v=gVal(g),k=g.k,sh=S.own[g.i]*rateW(g.i)/MCP,w=(.02+sh)/v;let rf=0;for(let q=0;q<30;q++)rf+=Math.max(0,gVal(mkGem(g.i,k))-v);rf/=30;
+  const out=[['rf',Math.max(1e-9,rf*w/RF[k]),RF[k]]];
+  if(bold&&k<6){const up=OCU[k-2],cr=.25;const upV=k==5&&uniq?pv({k,q:1})-v:AV[k+1]-v,dnV=k==2?-v:AV[k-1]-v;out.push(['oc',(up*(upV*w-(k+1==4&&!(k==5&&uniq)?.1*(1-sh):0))+cr*dnV*w)/OC[k],OC[k]])}
+  return out;
+}
+let AV=[],MCP=1;
+function massGamble(){
+  AV=[0,0,2,3,4,5,6].map((k,i)=>i>=2?avgVal(i):0);
+  const bold=mgMode=='bold',budget=Math.floor(mgAll?S.shards:S.shards/2),cp0=cps(),before=new Map(S.gems.map(g=>[g.id,{k:g.k,gr:grade(g),pw:pv(g),i:g.i}]));
+  let left=budget,n={rf:0,better:0,oc:0,up:0,fz:0,cr:0};
+  for(let step=0;step<3000;step++){
+    let best=null;const uniq=anyUnique();MCP=cps()||1;
+    for(const g of S.gems)for(const [t,e,c] of massPlan(g,bold,uniq))if(c<=left&&e>0&&(!best||e>best[1]))best=[g,e,c,t];
+    if(!best)break;const [g,,c,t]=best,j=S.gems.indexOf(g);left-=c;
+    if(t=='rf'){n.rf++;const ng=mkGem(g.i,g.k,g.id);if(gVal(ng)>gVal(g)){S.gems[j]=ng;n.better++}}
+    else{n.oc++;S.st.oc++;const k=g.k,r=Math.random(),up=OCU[k-2];
+      if(r<up){n.up++;S.st.asc++;if(k==5&&uniq){g.q=1;g.f=1;g.tr.forEach(x=>x.q=1)}else S.gems[j]=mkGem(g.i,k+1,g.id)}
+      else if(r<up+.25){n.cr++;if(k==2){S.gems.splice(j,1);S.rar[g.i][1]++}else S.gems[j]=mkGem(g.i,k-1,g.id)}
+      else n.fz++}
+    syncRar();
+  }
+  S.shards-=budget-left;_D=null;_SY=null;keys.own='';keys.coll='';
+  const cp1=cps(),lines=[];
+  before.forEach((b,id)=>{const g=S.gems.find(x=>x.id==id),nm=P[b.i][0];
+    if(!g){lines.push(`<li class="dn">${RAR[b.k].n} ${esc(nm)} cracked down to Rare</li>`);return}
+    if(g.k>b.k)lines.push(`<li class="up">${esc(nm)}: ${RAR[b.k].n} → ${RAR[g.k].n} (Grade ${grade(g)})</li>`);
+    else if(g.k<b.k)lines.push(`<li class="dn">${esc(nm)}: ${RAR[b.k].n} → ${RAR[g.k].n} (cracked)</li>`);
+    else if(grade(g)!=b.gr||pv(g)!=b.pw)lines.push(`<li class="${pv(g)>=b.pw?'up':'dn'}">${RAR[g.k].n} ${esc(nm)}: Grade ${b.gr} → ${grade(g)}, ×${b.pw.toFixed(2)} → ×${pv(g).toFixed(2)}</li>`)});
+  const d=cp1-cp0,good=d>=0;
+  $('mbox').innerHTML=`<div id="tmass"><h2>${good?'Nice haul!':'Ouch!'}</h2><p>You spent <b>${budget-left}</b> shards: ${n.rf} reforge${n.rf==1?'':'s'} (${n.better} better roll${n.better==1?'':'s'} kept)${n.oc?`, ${n.oc} overcharge${n.oc==1?'':'s'} (${n.up} up, ${n.fz} fizzled, ${n.cr} cracked)`:''}.</p>
+   <p>Your factory: <b>${fmt(cp0)}/s → ${fmt(cp1)}/s</b> <span class="${good?'up':'dn'}" style="color:${good?'#1f9a5a':'#d6334a'};font-weight:700">(${good?'+':''}${pctOf(Math.abs(d),cp0).replace(/^/,good?'':'−')})</span></p>
+   ${lines.length?`<ul class="mgr">${lines.slice(0,12).join('')}${lines.length>12?`<li>…and ${lines.length-12} more</li>`:''}</ul>`:'<p>No stat changes this time.</p>'}
+   <div class="btns"><button type="button" class="b fill" id="mgok">Done</button></div></div>`;
+  if(good&&d>0){burst($('mbox'),50,GOLDC,1.2);sfx.gold()}else if(!good){shake(6);tone(90,.5,'sawtooth',.08,0,.4)}
+  save();refresh();
+}
+function openMass(){
+  const tot=Math.floor(S.shards),spend=Math.floor(mgAll?tot:tot/2);
+  $('mbox').classList.add('wide');
+  $('mbox').innerHTML=`<div id="tmass"><h2>Mass gamble</h2><p>Spend lots of shards at once. Each roll goes wherever it helps most, picked for you.</p>
+   <div class="mg"><button type="button" data-mg="safe" class="${mgMode=='safe'?'on':''}"><b>Safe</b><span>Reforges only. You always keep the better roll, so nothing gets worse.</span></button><button type="button" data-mg="bold" class="${mgMode=='bold'?'on':''}"><b>Bold</b><span>Also overcharges when the odds are worth it. Machines can climb a rarity, or crack down one.</span></button></div>
+   <div class="mg"><button type="button" data-mga="1" class="${mgAll?'on':''}"><b>All shards</b><span>${tot} shards</span></button><button type="button" data-mga="0" class="${mgAll?'':'on'}"><b>Half</b><span>${Math.floor(tot/2)} shards</span></button></div>
+   <div class="btns"><button type="button" class="b" id="mgno">Cancel</button><button type="button" class="b fill" id="mggo"${spend<2?' disabled':''}>Gamble ${spend} shards</button></div></div>`;
+  $('modal').hidden=false;
+}
+$('massb').addEventListener('click',openMass);
+$('modal').addEventListener('click',e=>{
+  if(!$('tmass'))return;const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.mg){mgMode=b.dataset.mg;openMass();return}
+  if(b.dataset.mga){mgAll=b.dataset.mga=='1';openMass();return}
+  if(b.id=='mggo'){massGamble();return}
+  if(b.id=='mgno'||b.id=='mgok'){$('mbox').classList.remove('wide');$('modal').hidden=true;refresh()}
+});
 let pend=null;
 $('gems').addEventListener('click',e=>{
   const rf=e.target.closest('[data-rf]'),oc=e.target.closest('[data-oc]');
@@ -1231,7 +1301,7 @@ function checkChal(){
   if(C.offer){if(now>C.offer.until){C.offer=null;C.next=pl0+300;chalDraw()}return}
   if(C.next==null)C.next=pl0+120;
   if(pl0<C.next||!active()||!$('modal').hidden||tipOn)return;
-  const st=standing(now),cand=[];for(let k=0;k<RIV.length;k++){const d=Math.abs(rivVal(k,now)-S.life);cand.push([d,k])}
+  const st=standing(now),cand=[];for(let k=0;k<RIV.length;k++){if(typeof owned=='function'&&owned(k))continue;const d=Math.abs(rivVal(k,now)-S.life);cand.push([d,k])}
   cand.sort((a,b)=>a[0]-b[0]);const near3=cand.slice(0,4).map(x=>x[1]);
   const w=near3.map(j=>typeof enemy=='function'&&enemy(j)?3:typeof friendly=='function'&&friendly(j)?.5:1),tot=w.reduce((a,b)=>a+b,0);let x=Math.random()*tot,j=near3[0];for(let q=0;q<near3.length;q++){if((x-=w[q])<0){j=near3[q];break}}
   const dur=[120,180,180,240][Math.random()*4|0],goal=Math.max(500,myRate()*dur*1.35+baseClick()*dur*.9);
@@ -1402,7 +1472,7 @@ function refreshRace(now){
      if(dn.length)li.push('You knocked back '+dn.slice(0,3).map(k=>`<b>${esc(RIV[k])}</b> −${Math.round((1-dentOf(k))*100)}%`).join(', ')+' in the league.');
      if(hd.length)li.push(`You're #1 in ${hd.map(k=>'<b>'+esc(NAT[k][0])+'</b>').join(', ')}: ${hd.map(k=>esc(NAT[k][2])).join(', ')}.`);
      const ih=li.length?`<h4>Your choices so far</h4><ul>${li.map(x=>'<li>'+x+'</li>').join('')}</ul>`:'';if(ih!==keys.imp){keys.imp=ih;$('impact').innerHTML=ih;$('impact').hidden=!ih}}
-    $('ladder').innerHTML=all.slice(lo2,lo2+7).map((x,j)=>`<div class="lr${x.me?' me':x.id?' fr':''}"><span class="n">#${lo2+j+1}</span><span><b>${flagSVG(x.f,18)}${esc(x.n)}</b><small>${x.me?'You · level '+(S.lvl+1):x.id?'Friend'+(x.f&&fac()&&x.f.id==fac().id?' · <span class="rel fr">your flag</span>':''):'Computer rival'+(isU('ops')&&x.k!=null&&(friendly(x.k)||enemy(x.k))?' · '+relTag(x.k):'')+(x.k!=null&&dentOf(x.k)<1?' · knocked back '+Math.round((1-dentOf(x.k))*100)+'%':'')}${x.f?' · '+esc(x.f.n):''}</small></span><span class="v">${fmt(x.v)}</span></div>`).join('');
+    $('ladder').innerHTML=all.slice(lo2,lo2+7).map((x,j)=>`<div class="lr${x.me?' me':x.id?' fr':''}"><span class="n">#${lo2+j+1}</span><span><b>${flagSVG(x.f,18)}${esc(x.n)}</b><small>${x.me?'You · level '+(S.lvl+1):x.id?'Friend'+(x.f&&fac()&&x.f.id==fac().id?' · <span class="rel fr">your flag</span>':''):(x.k!=null&&owned(x.k)?'<span class="rel fr">Owned by you</span>':'Computer rival')+(isU('ops')&&x.k!=null&&(friendly(x.k)||enemy(x.k))?' · '+relTag(x.k):'')+(x.k!=null&&dentOf(x.k)<1?' · knocked back '+Math.round((1-dentOf(x.k))*100)+'%':'')}${x.f?' · '+esc(x.f.n):''}</small></span><span class="v">${fmt(x.v)}</span></div>`).join('');
     const war=FX.map(f=>{const mem=all.filter(x=>x.f&&x.f.id==f.id);return {f,n:mem.length,best:mem.length?Math.max(...mem.map(x=>x.v)):0,me:mem.some(x=>x.me)}}).filter(x=>x.n).sort((a,b)=>b.best-a.best);
     $('fwar').innerHTML=war.map((w,j)=>`<div class="lr${w.me?' me':''}"><span class="n">#${j+1}</span><span><b>${flagSVG(w.f,18)}${esc(w.f.n)}</b><small>${w.n} factor${w.n>1?'ies':'y'}${w.me?' · yours':''}</small></span><span class="v">${fmt(w.best)}</span></div>`).join('')+(fac()?'':'<p class="lead">Pick a faction with the flag button up top to fight for one.</p>');
     const fl=friends.slice().sort((a,b)=>b.life-a.life);
@@ -2633,7 +2703,19 @@ const spec=j=>Math.floor(hsh(j,5,7)*FAM.length);   // the machine family a rival
 function homes(j){const h=[0,1,2,3,4,5,6,7].map(k=>[hsh(j,k,99),k]).sort((x,y)=>x[0]-y[0]).slice(0,3).map(x=>x[1]);const e=S.tr.ent[j];if(e&&e[1]>Date.now()&&!h.includes(e[0]))h.push(e[0]);return h}
 // Your competition: the four rivals just behind you in the league and the one just ahead.
 function near(){const p=Math.max(0,Math.min(RIV.length-1,S.passed|0)),o=[];for(let j=Math.max(0,p-4);j<=p;j++)o.push(j);return o}
-const comps=k=>near().filter(j=>homes(j).includes(k));
+const owned=j=>!!(S.ops&&S.ops.own&&S.ops.own.includes(j));
+const comps=k=>near().filter(j=>homes(j).includes(k)&&!owned(j));
+// rivals you can buy: behind you in the league and not already yours. Friends sell cheaper, enemies dearer.
+const buyOk=j=>isU('buy')&&!owned(j)&&rivVal(j,Date.now())<S.life&&(S.ops.own||[]).length<8;
+const buyCost=j=>rivOut(j)*5400*(friendly(j)?.7:enemy(j)?1.5:1);
+function takeover(j){const c=buyCost(j);if(!buyOk(j)||S.c<c)return;S.c-=c;S.ops.own=(S.ops.own||[]).concat([j]);if(S.ops.pact&&S.ops.pact.j==j)S.ops.pact=null;recalcMods();_SY=null;
+  const b=document.createElement('span');b.textContent=RIV[j]+' is yours!';banner(b,'+5% output for good. They stop competing and sell for you in '+homes(j).map(k=>NAT[k][0]).join(', '));sfx.level();setTimeout(sfx.cash,300);burst($('stage'),60,GOLDC,1.3);save();keys.tr='';refresh()}
+// Zing dirty tricks
+function bribe(){if(S.zg.n<15||S.zg.sus<1)return;S.zg.n-=15;S.zg.sus=Math.max(0,S.zg.sus-30);toast('Suspicion dropped by 30. The police look the other way.','Bribe paid');sfx.cash();save();keys.tr='';refresh()}
+function dose(j){if(S.zg.n<10)return;S.zg.n-=10;S.ops.dosed=S.ops.dosed||{};
+  if(Math.random()<Math.min(.6,S.zg.sus/100)){relAdd(j,-2,'you spiked their workers with Zing');susUp(20);toast(RIV[j]+' caught you spiking their staff room. They\'re your enemy now, and suspicion went up.','Caught!');buzz([60])}
+  else{S.ops.dosed[j]=Date.now()+72e5;susUp(8);toast(poss(RIV[j])+' workers are buzzing on Zing and getting nothing done. Their sales drop 40% for 2 hours.','Spiked!');sfx.cash()}
+  save();keys.tr='';refresh()}
 // How a rival feels about you: their faction sets where they start, your actions move them from there.
 const feud=(a,b)=>!!a&&!!b&&a.id!==b.id&&(FX.indexOf(a)+FX.indexOf(b))%4==1;
 const relFor=(f,j)=>{const r=rivFac(j);return !f?0:r.id==f.id?2:feud(f,r)?-2:0};
@@ -2670,6 +2752,7 @@ function youS(k){
   let v=P.reduce((a,_,i)=>a+S.own[i]*rate(i)*(famOf[i]==f?3:1),0)/(boosted()?5:1)/(spiked()?2:1)/nr;
   v*=.5+.5*Math.min(1,(now-r)/864e5);
   if((S.tr.camp[k]||0)>now)v*=2;if(favOf(k))v*=1.25;const z=S.tr.zb[k];if(z&&z[1]>now)v*=1+z[0];if(pactIn(k))v*=1.1;if(comps(k).some(friendly))v*=1.1;
+  (S.ops.own||[]).forEach(j=>{if(homes(j).includes(k))v+=rivS(j,k)*.5});
   return v*(1+fm('share'));
 }
 // A rival's output follows its league score (a rival level with you makes what you make), split across its nations.
@@ -2677,7 +2760,7 @@ function youS(k){
 function rivOut(j){const f=rivFac(j);return myRate()*Math.pow(rivVal(j,Date.now())/Math.max(1,S.life),.35)*(1+(f.mod.cps||0))}
 function rivS(j,k){
   const now=Date.now(),f=rivFac(j);let v=rivOut(j)/homes(j).length*(spec(j)==natFam(k)?1.6:1)*(1+(f.mod.share||0));
-  const c=S.tr.rc[k];if(c&&c[0]==j&&c[1]>now)v*=1.8;if((S.ops.sab[j]||0)>now)v*=.5;if((S.ops.caught[j]||0)>now)v*=.7;if(enemy(j))v*=1.15;return v;
+  const c=S.tr.rc[k];if(c&&c[0]==j&&c[1]>now)v*=1.8;if((S.ops.sab[j]||0)>now)v*=.5;if((S.ops.caught[j]||0)>now)v*=.7;if(enemy(j))v*=1.15;if(((S.ops.dosed||{})[j]||0)>now)v*=.6;return v;
 }
 
 /* only bother the player when they're actually here */
@@ -2687,7 +2770,7 @@ const active=()=>!document.hidden&&Date.now()-lastIn<9e4;
 // and you get a few calm minutes when you come back. (A raid's lockout still counts down, which helps you.)
 function awayPause(ms){
   const T=S.tr,sh=o=>{for(const k in o){const v=o[k];if(Array.isArray(v))v[1]+=ms;else if(typeof v=='number')o[k]=v+ms;else if(v&&v.end)v.end+=ms}};
-  sh(T.camp);sh(T.rc);sh(T.zb);sh(T.ent);sh(T.ev);sh(S.ops.sab);sh(S.ops.caught);if(S.ops.pact)S.ops.pact.end+=ms;
+  sh(T.camp);sh(T.rc);if(S.ops.dosed)sh(S.ops.dosed);sh(T.zb);sh(T.ent);sh(T.ev);sh(S.ops.sab);sh(S.ops.caught);if(S.ops.pact)S.ops.pact.end+=ms;
   if(S.zg.spike>Date.now()-ms)S.zg.spike+=ms;
   const now=Date.now();T.grace=now+3e5;T.nev=Math.max(T.nev||0,now+3e5);nextSpy=Math.max(nextSpy,now+3e5);
   if(S.ord&&S.ord.on&&S.ord.end)S.ord.end+=ms;
@@ -2699,10 +2782,13 @@ function checkTrade(){
   // markets can be won at any time, but only lost while you're actively playing
   if(!act)held=[...new Set(was.concat(held))].filter(k=>S.tr.r[k]!=null).sort((x,y)=>x-y);
   if(held.join()!=was.join()){
-    held.filter(k=>!was.includes(k)).forEach(k=>{const b=document.createElement('span');b.textContent='#1 in '+NAT[k][0]+'!';banner(b,'You now get: '+NAT[k][2]);sfx.level()});
+    held.filter(k=>!was.includes(k)).forEach(k=>{const b=document.createElement('span');b.textContent='#1 in '+NAT[k][0]+'!';banner(b,'+10% output and '+NAT[k][2]+'. Hold it to grow stars.');sfx.level()});
     was.filter(k=>!held.includes(k)).forEach(k=>{const top=comps(k).sort((x,y)=>rivS(y,k)-rivS(x,k))[0];toast((top!=null?RIV[top]+' now sells more than you in ':'You stopped selling in ')+NAT[k][0]+'. Win it back to get its bonus again.','Lost #1 spot')});
+    S.tr.hs=S.tr.hs||{};held.forEach(k=>{if(!was.includes(k))S.tr.hs[k]=S.st.play||0});was.forEach(k=>{if(!held.includes(k))delete S.tr.hs[k]});
     S.tr.hold=held;recalcMods();_SY=null;
   }
+  S.tr.hs=S.tr.hs||{};(S.tr.hold||[]).forEach(k=>{if(S.tr.hs[k]==null)S.tr.hs[k]=S.st.play||0});
+  {const sig=(S.tr.hold||[]).map(natStar).join();if(sig!==S.tr.ssig){const old=(S.tr.ssig||'').split(',').map(Number);(S.tr.hold||[]).forEach((k,q)=>{const st=natStar(k);if(S.tr.ssig!=null&&st>1&&st>(old[q]||0)){const b=document.createElement('span');b.textContent=NAT[k][0]+' '+stars(st);banner(b,'Loyal market: +'+[0,10,20,35][st]+'% output and a bigger bonus');sfx.level()}});S.tr.ssig=sig;recalcMods();_SY=null}}
   if(act&&isU('ops')&&routes().length){if(!S.tr.nev)S.tr.nev=now+4e5;if(now>S.tr.nev){S.tr.nev=now+(6+Math.random()*6)*6e4;marketEvent()}}
   $('tdot').hidden=tab=='t'||!(routes().length<routeCap()||(isU('zing')&&S.zg.n>=10));
 }
@@ -2788,29 +2874,31 @@ function refreshTrade(){
     const top=rv.slice().sort((a,b)=>b[1]-a[1])[0],pc=v=>Math.round(100*v/tot);
     const bar=`<div class="shb">${on?`<i style="width:${pc(y)}%;background:var(--cob)"></i>`:''}${rv.map(([j,v])=>`<i style="width:${pc(v)}%;background:${rivFac(j).ui[0]};opacity:.55"></i>`).join('')}</div>`;
     const who=`<div class="who">${on?`<span><b>You ${fmt(y)}/s · ${pc(y)}%</b></span>`:''}${rv.map(([j,v])=>`<span>${flagSVG(rivFac(j),14)}${esc(RIV[j])} ${fmt(v)}/s · ${pc(v)}%${(S.tr.rc[k]&&S.tr.rc[k][0]==j&&S.tr.rc[k][1]>now)?' · ads':''}${(S.ops.sab[j]||0)>now?' · sabotaged':''}</span>`).join('')||'<span>No rivals sell here right now</span>'}</div>`;
-    const st=!on?(rv.length?'You don\'t sell here yet.':'Nobody sells here: open a route and it\'s yours.'):lead?`<span class="good">You're #1! You get: ${N[2]}</span>`:top?`${esc(RIV[top[0]])} is #1. Sell ${(top[1]/y).toFixed(1)}× more to beat them.`:'';
+    const ns=natStar(k),st=!on?(rv.length?'You don\'t sell here yet.':'Nobody sells here: open a route and it\'s yours.'):lead?`<span class="good">${stars(ns)} You're #1: +${[0,10,20,35][ns]}% output and ${N[2]}${ns>1?' ×'+[0,1,1.5,2][ns]:''}.${ns<3?' Next star in '+tl(([0,1800,7200][ns]-((S.st.play||0)-((S.tr.hs||{})[k]??(S.st.play||0))))*1000)+' of play.':''}</span>`:top?`${esc(RIV[top[0]])} is #1. Sell ${(top[1]/y).toFixed(1)}× more to beat them.`:'';
     const ev=[evOn('boom',k)?(zon?'Boom: Zing pays double':'Boom: ads half price'):'',evOn('crack',k)?'Crackdown: police twice as strict':''].filter(Boolean).join(' · ');
     const extra=on?[`Route strength ${Math.round(50+50*Math.min(1,(now-S.tr.r[k])/864e5))}%`,(S.tr.camp[k]||0)>now?`Your ads: ${tl(S.tr.camp[k]-now)}`:'',favOf(k)?'Likes your faction (+25%)':'',S.tr.zb[k]&&S.tr.zb[k][1]>now?`Zing buzz +${Math.round(S.tr.zb[k][0]*100)}%`:''].filter(Boolean).join(' · '):'';
     const zl=zon?`<div class="ds">Zing pays <b>${zPrice(k).toFixed(1)}×</b> · police ${polName(police(k))}${on?` · raid chance <b>${Math.round(risk(k)*100)}%</b>`:''}</div>`:'';
     const acts=`<button type="button" class="b${on?'':' fill'}" data-route="${k}"${!on&&rs.length>=cap?' disabled':''}>${on?'Stop selling':'Open route'}</button>`+(on?`<button type="button" class="b" data-camp="${k}"${S.c<adCost(k)||(S.tr.camp[k]||0)>now?' disabled':''}>Ads ×2 sales · ${fmt(adCost(k))}</button>`:'')+(on&&zon?`<button type="button" class="b zb" data-smug="${k}"${S.zg.n<1?' disabled':''}>Smuggle ${Math.floor(Math.min(10,S.zg.n))} Zing</button>`:'');
     return `<div class="nat${lead?' lead':''}" style="--nc:${N[1]}"><h4><span>${esc(N[0])}</span><small>#1 gets: ${N[2]}</small></h4><div class="ds">Wants <b>${FAM[natFam(k)][0]}</b> machines (their widgets count 3×) for ${tl(shiftLeft())}</div>${ev?`<div class="ds evt">${ev}</div>`:''}${zl}${bar}${who}<div class="st">${st}</div>${extra?`<div class="ds">${extra}</div>`:''}<div class="acts">${acts}</div></div>`;
   }).join('');
-  let h=`<h3 class="sec">Nations <span class="slots">${rs.length}/${cap} routes</span></h3><p class="lead">Your widgets are split evenly between your routes. Sell more than everyone else in a nation to win its bonus. You're #1 in <b>${(S.tr.hold||[]).length}</b> of ${NAT.length}. Nothing here changes against you while you're away.</p>${nat}`;
+  const hd=S.tr.hold||[],own=S.ops.own||[],mk=hd.reduce((a,k)=>a+[0,10,20,35][natStar(k)],0);
+  let h=`<div class="imp"><h4>Your empire</h4><ul><li>Nations you lead: <b>${hd.length}</b> of ${NAT.length} → <b>+${mk}%</b> output${hd.length?' ('+hd.map(k=>esc(NAT[k][0])+' '+stars(natStar(k))).join(', ')+')':''}</li>${isU('buy')?`<li>Companies you own: <b>${own.length}</b>/8 → <b>+${own.length*5}%</b> output${own.length?' ('+own.map(j=>esc(RIV[j])).join(', ')+')':''}</li>`:''}${zon?`<li>Zing: <b>${Math.floor(S.zg.n)}</b> · suspicion ${Math.round(S.zg.sus)}/100</li>`:''}</ul></div>`+`<h3 class="sec">Nations <span class="slots">${rs.length}/${cap} routes</span></h3><p class="lead">Your widgets are split evenly between your routes. Sell more than everyone else in a nation to win its bonus. You're #1 in <b>${(S.tr.hold||[]).length}</b> of ${NAT.length}. Nothing here changes against you while you're away.</p>${nat}`;
   if(ops){
     const rivs=[...new Set(rs.flatMap(comps))];const pa=S.ops.pact&&S.ops.pact.end>now?S.ops.pact:null;
     h+=`<h3 class="sec">Rivals</h3><p class="lead">Rivals remember what you do. Sabotage them or catch their spies and they drop in the league for good, but turn into enemies who send more spies and ads. Sign a pact and they turn friendly. Friendly rivals leave you alone and you sell 10% more where you meet. Spies caught: <b>${S.ops.nc}</b>.</p>`+
-      (rivs.length?rivs.map(j=>{const f=rivFac(j),sab=(S.ops.sab[j]||0)>now,me=pa&&pa.j==j,ok=pactOk(j),sc=sabCost(j);return `<div class="lr op"><span>${flagSVG(f,22)}</span><span><b>${esc(RIV[j])}</b><small>${relTag(j)}${relWhy(j)?' ('+esc(relWhy(j))+')':''} · ${esc(f.n)} · ${temperName(j)} · makes ${fmt(rivOut(j))}/s in ${homes(j).length} nations · best at ${FAM[spec(j)][0]}${sab?' · sabotaged for '+tl(S.ops.sab[j]-now):''}${me?' · pact for '+tl(pa.end-now):''}</small></span><span class="acts"><button type="button" class="b" data-sab="${j}"${S.c<sc||me||sab?' disabled':''}>Sabotage ${Math.round(sabChance(j)*100)}% · ${fmt(sc)}</button><button type="button" class="b" data-pact="${j}"${pa||!ok?' disabled':''}>${ok?'Pact':enemy(j)?'Pact (enemy)':'Pact (they refuse)'}</button></span></div>`}).join(''):'<p class="lead">Open a route to meet your rivals.</p>');
+      (own.length?`<h3 class="sec">Your companies</h3>`+own.map(j=>`<div class="lr op"><span>${flagSVG(rivFac(j),22)}</span><span><b>${esc(RIV[j])}</b><small>Owned by you · +5% output · sells for you in ${homes(j).map(k=>esc(NAT[k][0])).join(', ')}</small></span></div>`).join('')+`<h3 class="sec">Competitors</h3>`:'')+
+      (rivs.length?rivs.map(j=>{const f=rivFac(j),sab=(S.ops.sab[j]||0)>now,me=pa&&pa.j==j,ok=pactOk(j),sc=sabCost(j);return `<div class="lr op"><span>${flagSVG(f,22)}</span><span><b>${esc(RIV[j])}</b><small>${relTag(j)}${relWhy(j)?' ('+esc(relWhy(j))+')':''} · ${esc(f.n)} · ${temperName(j)} · makes ${fmt(rivOut(j))}/s in ${homes(j).length} nations · best at ${FAM[spec(j)][0]}${sab?' · sabotaged for '+tl(S.ops.sab[j]-now):''}${me?' · pact for '+tl(pa.end-now):''}</small></span><span class="acts"><button type="button" class="b" data-sab="${j}"${S.c<sc||me||sab?' disabled':''}>Sabotage ${Math.round(sabChance(j)*100)}% · ${fmt(sc)}</button><button type="button" class="b" data-pact="${j}"${pa||!ok?' disabled':''}>${ok?'Pact':enemy(j)?'Pact (enemy)':'Pact (they refuse)'}</button>${zon?`<button type="button" class="b zb" data-dose="${j}"${S.zg.n<10||((S.ops.dosed||{})[j]||0)>now?' disabled':''}>${((S.ops.dosed||{})[j]||0)>now?'Spiked: '+tl(S.ops.dosed[j]-now):'Spike staff · 10 Zing'}</button>`:''}${isU('buy')?`<button type="button" class="b fill" data-buy="${j}"${!buyOk(j)||S.c<buyCost(j)?' disabled':''}>${buyOk(j)?'Buy out · '+fmt(buyCost(j)):rivVal(j,now)>=S.life?'Buy out (pass them first)':'Buy out (8 max)'}</button>`:''}</span></div>`}).join(''):'<p class="lead">Open a route to meet your rivals.</p>');
   }
   if(zon){
     const zr=zRate()*60,rigs=RIGS.filter(i=>visible(i)||S.own[i]),sc=spikeCost();
     h+=`<h3 class="sec">The back room</h3><p class="lead">Machines in the back room make Zing instead of widgets. Each Zing is worth the widgets it replaced (<b>${fmt(zVal())}</b>), and nations pay several times that. Bigger machines brew more valuable Zing. Smuggling raises suspicion, which cools 1 point a minute. A raid takes that shipment, never your widgets.</p>
-      <div class="zs"><div><b>${Math.floor(S.zg.n)}</b>/${ZCAP} Zing<small>${rigOn()?(zr>0?'+'+zr.toFixed(1)+' a minute':'Send a machine below to start'):'Raided! Back room shut for '+tl(S.zg.off-now)}</small></div><div class="susw"><span>Suspicion ${Math.round(S.zg.sus)}/100</span><div class="sus"><i style="width:${Math.round(S.zg.sus)}%"></i></div></div><button type="button" class="b zb" id="spike"${S.zg.n<sc||spiked()?' disabled':''}>${spiked()?'Sped up: '+tl(S.zg.spike-now)+' left':sc>ZCAP?'Speed-up needs stronger Zing: send bigger machines below':'Use '+sc+' Zing: all machines ×2 for 3 min'}</button></div>`+
+      <div class="zs"><div><b>${Math.floor(S.zg.n)}</b>/${ZCAP} Zing<small>${rigOn()?(zr>0?'+'+zr.toFixed(1)+' a minute':'Send a machine below to start'):'Raided! Back room shut for '+tl(S.zg.off-now)}</small></div><div class="susw"><span>Suspicion ${Math.round(S.zg.sus)}/100</span><div class="sus"><i style="width:${Math.round(S.zg.sus)}%"></i></div></div><button type="button" class="b zb" id="bribe"${S.zg.n<15||S.zg.sus<1?' disabled':''}>Bribe police: −30 suspicion · 15 Zing</button><button type="button" class="b zb" id="spike"${S.zg.n<sc||spiked()?' disabled':''}>${spiked()?'Sped up: '+tl(S.zg.spike-now)+' left':sc>ZCAP?'Speed-up needs stronger Zing: send bigger machines below':'Use '+sc+' Zing: all machines ×2 for 3 min'}</button></div>`+
       rigs.map(i=>{const on=S.zg.rig.includes(i);return `<div class="lr op"><span class="sw" style="background:${mc(i)}"></span><span><b>${esc(P[i][0])}</b><small>${on?'In the back room · '+(ZK*S.own[i]*(1+i/12)*(1+fm('zing'))*60).toFixed(1)+' Zing a minute':S.own[i]<10?'Own 10 to use it ('+S.own[i]+' now)':'Making widgets · would give up '+fmt(S.own[i]*rateW(i))+'/s'}</small></span><span class="acts"><button type="button" class="b${on?'':' zb'}" data-rig="${i}"${!on&&S.own[i]<10?' disabled':''}>${on?'Back to making widgets':'Send to back room'}</button></span></div>`}).join('');
   }
   if(h!==keys.tr){keys.tr=h;const sc=$('pbody').scrollTop;$('nats').innerHTML=h;$('pbody').scrollTop=sc}
 }
 $('tt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;
-  if(d.route!=null)toggleRoute(+d.route);else if(d.camp!=null)campaign(+d.camp);else if(d.smug!=null)smuggle(+d.smug);else if(d.sab!=null)sabotage(+d.sab);else if(d.pact!=null)pact(+d.pact);else if(d.rig!=null)rig(+d.rig);else if(b.id=='spike')spike()});
+  if(d.route!=null)toggleRoute(+d.route);else if(d.camp!=null)campaign(+d.camp);else if(d.smug!=null)smuggle(+d.smug);else if(d.sab!=null)sabotage(+d.sab);else if(d.pact!=null)pact(+d.pact);else if(d.rig!=null)rig(+d.rig);else if(b.id=='spike')spike();else if(b.id=='bribe')bribe();else if(d.dose!=null)dose(+d.dose);else if(d.buy!=null)takeover(+d.buy)});
 
 /* ---------- factions screen ---------- */
 let facArm='',facAsked=false;
@@ -2963,7 +3051,7 @@ function start(data){
   window.claude?.hot?.snapshot?.(()=>S);
 }
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
-const BUILD='20261206015406';
+const BUILD='20261206021811';
 if(!window.claude&&'serviceWorker' in navigator&&location.protocol=='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{}));
 // Installed copies check for a newer build when opened or brought back, and reload themselves.
 if(!window.claude&&location.protocol=='https:'){
