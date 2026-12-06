@@ -289,6 +289,10 @@ h3.sec{font:400 17px Bungee,Impact,sans-serif;margin:0 0 10px}
 .tipc b{display:block;font:400 20px/1.2 Bungee,Impact,sans-serif}
 .tipc p{margin:4px 0 10px;color:var(--mute);font-size:14px}
 .tipc .btns{display:flex;gap:8px}
+.tipc .tsk{margin-left:auto;background:none;border:0;color:var(--mute);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer;padding:6px}
+.fimp{display:block;font-size:12px;margin-top:4px;color:var(--mute)}.fimp i{font-style:normal;font-weight:700;color:var(--ink)}
+.rel{font-weight:700}.rel.fr{color:#1f9a5a}.rel.en{color:#d6334a}
+.imp{background:var(--card);border-radius:18px;padding:12px 14px;margin:10px 0;font-size:14px;line-height:1.5}.imp h4{margin:0 0 4px;font:400 15px/1.2 Bungee,Impact,sans-serif}.imp ul{margin:0;padding-left:18px}
 @keyframes tipin{from{transform:translate(-50%,40px);opacity:0}}
 .glow{animation:glow 1.6s ease-in-out 4}
 @keyframes glow{50%{box-shadow:0 0 0 4px var(--yel),0 0 24px var(--yel)}}
@@ -466,6 +470,7 @@ h3.sec{font-size:15px;margin-bottom:6px}
       <section id="tl" hidden>
         <div class="race" id="race"><div class="track"><i class="me" id="rme"></i><i class="op"></i></div><span id="rtx"></span></div>
         <p class="lead">Pass rival factories to win payouts. Rivals keep growing, and friends who play join the same race.</p>
+        <div class="imp" id="impact"></div>
         <h3 class="sec">Rival league</h3>
         <div class="lad" id="ladder"></div>
         <h3 class="sec">Faction war</h3>
@@ -521,7 +526,7 @@ h3.sec{font-size:15px;margin-bottom:6px}
 <div id="modal" hidden><div class="mbox" id="mbox" role="dialog" aria-modal="true"></div></div>
 <div id="toasts" role="status"></div>
 <div id="banner"></div>
-<div id="tip" hidden role="status"><div class="tipc"><span class="tipn">New unlock</span><b id="tipt"></b><p id="tipx"></p><div class="btns"><button type="button" class="b fill" id="tipok">Got it</button><button type="button" class="b" id="tipgo" hidden>Show me</button></div></div></div>
+<div id="tip" hidden role="status"><div class="tipc"><span class="tipn" id="tipn">New unlock</span><b id="tipt"></b><p id="tipx"></p><div class="btns"><button type="button" class="b fill" id="tipok">Got it</button><button type="button" class="b" id="tipgo" hidden>Show me</button><button type="button" class="tsk" id="tipsk" hidden>Skip</button></div></div></div>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -762,7 +767,12 @@ const fm=k=>_MOD[k]||0;
 function recalcMods(){const m={},add=o=>{for(const k in o)m[k]=(m[k]||0)+o[k]};const f=fac();if(f)add(f.mod);if(S.tr)(S.tr.hold||[]).forEach(k=>NAT[k]&&add(NAT[k][3]));_MOD=m}
 const needMet=n=>!n||(n.k=='runs'?(S.zg&&S.zg.runs||0)>=n.n:(S.tr&&S.tr.hold||[]).length>=n.n);
 const facOpen=f=>S.lvl>=f.lvl&&needMet(f.need);
-const switchCost=()=>Math.ceil(S.pat*.2);
+// Switching scraps a share of every machine type: 15%, plus 10% for each switch in the last hour (at most 50%).
+const swRecent=()=>(S.facSw||[]).filter(t=>t>Date.now()-36e5);
+const swPct=()=>Math.min(.5,.15+.1*swRecent().length);
+const swLose=i=>i==0?Math.min(Math.floor(S.own[0]*swPct()),Math.max(0,S.own[0]-1)):Math.floor(S.own[i]*swPct());
+const swLost=()=>P.reduce((a,_,i)=>a+swLose(i)*rate(i),0);
+const swWait=()=>Math.max(0,120e3-(Date.now()-(S.facAt||0)));
 const rivFac=k=>FX[(k*7+3)%FX.length];
 const flagSVG=(f,w)=>f?`<svg class="flag" viewBox="0 0 30 20" width="${w}" height="${Math.round(w*2/3)}" aria-hidden="true">${f.flag}</svg>`:'';
 const hexMix=(a,b,t)=>'#'+[1,3,5].map(k=>Math.round(parseInt(a.slice(k,k+2),16)*(1-t)+parseInt(b.slice(k,k+2),16)*t).toString(16).padStart(2,'0')).join('');
@@ -825,7 +835,7 @@ function D(){
 }
 const shardRate=()=>S.gems.reduce((a,g)=>a+SHR[g.k],0)+SY().shard/3600;
 const rarMul=i=>(1+RAR[0].m*S.rar[i][0]+RAR[1].m*S.rar[i][1])*D().mul[i];
-const gm=()=>(anyUnique()?1.5:1)*(1+.1*(S.pat+S.bpat))*(1+.01*S.ach.length)*(boosted()?5:1)*(1+fm('cps'))*(spiked()?2:1);
+const gm=()=>(anyUnique()?1.5:1)*(1+.1*(S.pat+S.bpat))*(1+.01*S.ach.length)*(boosted()?5:1)*(1+fm('cps'))*(spiked()?2:1)*(1+_ally);
 const rate=i=>inBack(i)?0:rateW(i);
 // what a machine makes when it's on the factory floor
 const rateW=i=>P[i][2]*msMul(i)*2**S.up.filter(id=>id.startsWith('p'+i+'_')).length*rarMul(i)*SY().mul[i]*resMul()*gm();
@@ -841,9 +851,9 @@ const earn=x=>{S.c+=x;S.life+=x};
 // Features arrive one at a time, in this order. Each needs a factory level AND some minutes of
 // play since the last one (gap), so nothing piles up on a new player.
 const UNL=[
- {id:'start',lv:0,gap:0,t:'Welcome to Widget Works',x:'Tap Stamp to make widgets. Spend them on machines in the Shop. Machines keep working even when you leave.'},
+ {id:'start',lv:0,gap:0,t:'Welcome to Widget Works',x:'Tap Stamp to make widgets.',el:'make',s:[['Buy machines','Spend widgets on machines. They make widgets for you, even while you\'re away.',null,'shop'],['Watch it grow','Your widgets are up here. New things unlock one at a time as you level up, and each comes with a quick tip.',null,'coins']]},
  {id:'ord',lv:2,gap:2,t:'Orders',x:'A customer wants something. Finish it before the timer runs out for a big reward.',el:'order'},
- {id:'fac',lv:3,gap:4,t:'Factions',x:'Pick a side for your factory. Each faction has its own colors, its own machine style, one strength and one weakness.',el:'facb'},
+ {id:'fac',lv:3,gap:4,t:'Factions',x:'Pick a side for your factory. Each faction has its own look, one strength and one weakness.',el:'facb',s:[['It changes who you face','Rivals on your flag are friendly. Rivals whose faction feuds with yours fight harder. Every real player on your flag gives you +5% output.',null,'facb'],['You can change your mind','Switching scraps some of your machines and then you wait 2 minutes before switching again.',null,'facb']]},
  {id:'crate',lv:4,gap:5,t:'Bonus crates',x:'Crates sometimes drop into your factory. Tap one before it disappears.'},
  {id:'wheel',lv:5,gap:6,t:'Prize wheel',x:'You get a free spin every level and every 2 hours. Tap the wheel up top to spin.',el:'wheelb'},
  {id:'daily',lv:5,gap:8,t:'Daily gifts',x:'Tap the calendar once a day for a gift and three small quests. Missing a day never resets anything.',el:'dayb'},
@@ -851,11 +861,11 @@ const UNL=[
  {id:'rar',lv:7,gap:12,t:'Rarities',x:'New machines can now roll a rarity. Rarer machines work faster.',tab:'a'},
  {id:'rush',lv:8,gap:15,t:'Stamp Rush',x:'Tap Stamp as fast as you can for 10 seconds. Beat your best score for a bigger prize.',el:'rushb'},
  {id:'lg',lv:9,gap:20,t:'Rival league',x:'Race other factories. Every time you pass one, you get a prize.',tab:'l'},
- {id:'syn',lv:10,gap:25,t:'Synergy',x:'Link two machines so they help each other. Owning lots of one machine family gives a bonus too.',tab:'s'},
+ {id:'syn',lv:10,gap:25,t:'Synergy',x:'Link two machines so they help each other. Owning lots of one machine family gives a bonus too.',tab:'s',s:[['Choose your links','You only get a few link slots, so the pairs you pick decide which machines grow fastest.','s']]},
  {id:'col',lv:11,gap:25,t:'Collection',x:'See all your machines and your one-of-a-kind specials here.',tab:'c'},
- {id:'trade',lv:13,gap:40,t:'Trade',x:'Ship widgets to other nations. Sell the most in a nation and you get its bonus.',tab:'t'},
- {id:'ops',lv:16,gap:60,t:'Rivals fight back',x:'Rivals now try to steal your markets. If you see a spy in your factory, tap it!',tab:'t'},
- {id:'zing',lv:19,gap:60,t:'The back room',x:'Send machines to the back room to brew Zing, a banned tonic. Smuggle it for big rewards, but don\'t get caught.',tab:'t'}];
+ {id:'trade',lv:13,gap:40,t:'Trade',x:'Ship widgets to other nations. Sell the most in a nation and you get its bonus.',tab:'t',s:[['Pick your nations','You only get a few routes. Each nation wants different machines and gives a different bonus.','t'],['No losses while away','You can only lose a #1 spot while you\'re playing. Nothing turns against you while you\'re gone.','t']]},
+ {id:'ops',lv:16,gap:60,t:'Rivals fight back',x:'Rivals now try to steal your markets. If you see a spy in your factory, tap it!',tab:'t',s:[['Rivals remember','Sabotage a rival or catch their spy and they drop in the league for good, but they become your enemy. Sign a pact and they become friendly.','t'],['See your impact','The League tab lists your friends, enemies and the rivals you\'ve knocked back.','l']]},
+ {id:'zing',lv:19,gap:60,t:'The back room',x:'Send machines to the back room to brew Zing, a banned tonic. Smuggle it for big rewards, but don\'t get caught.',tab:'t',s:[['Watch suspicion','Each smuggle raises suspicion, and high suspicion means a bigger chance of a raid. A raid only takes that shipment.','t']]}];
 UNL.forEach(u=>u.req=o=>(o.lvl||0)>=u.lv||(u.id=='col'&&o.gems&&o.gems.length>0));
 const isU=id=>S.seen.includes(id);
 const potential=()=>Math.floor((S.life/1e8)**.25);
@@ -1103,16 +1113,27 @@ function checkUnlocks(){
   S.seen.push(u.id);S.unlAt=S.st.play||0;tipQ.push(u);if(u.id=='wheel'){S.spins=Math.max(S.spins,1);S.freeAt=Date.now()+7200000}
   gates();nextTip();
 }
+// each tip is a short lesson: the unlock itself, then a step or two. Skip ends it.
+let tipK=0;
+const tipSteps=u=>[[u.t,u.x,u.tab,u.el]].concat(u.s||[]);
 function nextTip(){
-  const u=tipQ.shift();tipOn=u||null;$('tip').hidden=!u;if(!u)return;
-  $('tipt').textContent=u.t;$('tipx').textContent=u.x;$('tipgo').hidden=!(u.tab||u.el);
-  $('tip').querySelector('.tipc').style.animation='none';void $('tip').offsetWidth;$('tip').querySelector('.tipc').style.animation='';
+  if(tipOn&&++tipK<tipSteps(tipOn).length){tipShow();return}
+  const u=tipQ.shift();tipOn=u||null;tipK=0;$('tip').hidden=!u;if(!u)return;
   if(u.id!='start'){sfx.ach();burst($('tipt'),24,CONF,.9)}
-  const tgt=u.tab?document.querySelector('.tabs [data-t='+u.tab+']'):u.el?$(u.el):null;
-  if(tgt){tgt.classList.remove('glow');void tgt.offsetWidth;tgt.classList.add('glow');setTimeout(()=>tgt.classList.remove('glow'),6500)}
+  tipShow();
+}
+function tipShow(){
+  const u=tipOn,st=tipSteps(u),[t,x,tb,el]=st[tipK],last=tipK==st.length-1;
+  $('tipn').textContent=(u.id=='start'?'Quick tour':'New unlock')+(st.length>1?' · '+(tipK+1)+' of '+st.length:'');
+  $('tipt').textContent=t;$('tipx').textContent=x;$('tipok').textContent=last?(u.id=='start'?'Start playing':'Got it'):'Next';
+  $('tipgo').hidden=u.id=='start'||!(tb||el);$('tipsk').hidden=last;
+  $('tip').querySelector('.tipc').style.animation='none';void $('tip').offsetWidth;$('tip').querySelector('.tipc').style.animation='';
+  const tgt=tb?document.querySelector('.tabs [data-t='+tb+']'):el?$(el):null;
+  if(tgt&&!tgt.hidden){tgt.classList.remove('glow');void tgt.offsetWidth;tgt.classList.add('glow');setTimeout(()=>tgt.classList.remove('glow'),6500)}
 }
 $('tipok').onclick=()=>nextTip();
-$('tipgo').onclick=()=>{const u=tipOn;if(u&&u.tab)document.querySelector('.tabs [data-t='+u.tab+']').click();if(u&&(u.tab||u.el)){const el=u.tab?$('t'+u.tab):$(u.el);el.scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'})}nextTip()};
+$('tipsk').onclick=()=>{tipK=1e9;nextTip()};
+$('tipgo').onclick=()=>{const u=tipOn;if(!u)return;const [,,tb,el]=tipSteps(u)[tipK];if(tb)document.querySelector('.tabs [data-t='+tb+']').click();if(tb||el){const e=tb?$('t'+tb):$(el);if(e)e.scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'})}nextTip()};
 function gates(){
   $('wheelb').hidden=!isU('wheel');$('facb').hidden=!isU('fac');$('dayb').hidden=!isU('daily');$('rushb').hidden=!isU('rush');$('rkb').hidden=!isU('lg');
   [['r','res'],['l','lg'],['c','col'],['s','syn'],['t','trade']].forEach(([t,id])=>{const b=document.querySelector('.tabs [data-t='+t+']');b.hidden=!isU(id);if(!isU(id)&&tab==t)document.querySelector('.tabs [data-t=m]').click()});
@@ -1241,15 +1262,17 @@ $('snd').classList.toggle('off',muted);$('sndw').style.display=muted?'none':'';
 /* ---------- league ---------- */
 const RIV=['Rusty Rivets Co.','Cogsworth Works','Bolt & Daughters','Sprocket Street','Grindstone Ltd.','Ironclad Assembly','Gizmo Galaxy','Nuts & Bolts Bros.','Lever Logic','Piston Palace','Torque Town','Hammerfall Industries','Chrome Crown','Steamroll Inc.','Titan Tooling','Megaforge','Quantum Cogs','Nova Gearworks','Stellar Stamping','Hyperion Heavy','Omega Machines','Apex Automata','Infinity Works','Cosmic Crankshaft','Singularity Syndicate','Hyperdrive Holdings','Nebula Novelties','Eventide Engines','Paradox Plant','Zenith Assembly','Mythic Machinery','Celestial Cogs','Starlight Stamping','Eternity Works','The Widget Throne'];
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
-let friends=[],names={},myId=null,fbState='off',fbAbove=null;
-const rivVal=(k,now)=>150*10**(.5*k+.034*k*k)*(1+(now-S.born)/(7*864e5));
-function field(now){return RIV.map((n,k)=>({n,v:rivVal(k,now),bot:1,f:rivFac(k)})).concat(friends.filter(f=>f.id!==myId).map(f=>({n:names[f.id]||'A friend',v:f.life,id:f.id,f:fxById(f.fac)})))}
+let friends=[],names={},myId=null,fbState='off',fbAbove=null,_ally=0;
+const allyN=()=>S.fac?friends.filter(f=>f.id!==myId&&f.fac==S.fac).length:0;
+const rivVal=(k,now)=>150*10**(.5*k+.034*k*k)*(1+(now-S.born)/(7*864e5))*dentOf(k);
+function field(now){return RIV.map((n,k)=>({n,v:rivVal(k,now),bot:1,k,f:rivFac(k)})).concat(friends.filter(f=>f.id!==myId).map(f=>({n:names[f.id]||'A friend',v:f.life,id:f.id,f:fxById(f.fac)})))}
 function standing(now){const f=field(now),above=f.filter(x=>x.v>S.life).sort((a,b)=>a.v-b.v),below=f.filter(x=>x.v<=S.life).sort((a,b)=>b.v-a.v);return {rank:above.length+1,of:f.length+1,next:above[0],prev:below[0],f}}
 function checkLeague(){
   const now=Date.now(),bots=RIV.filter((n,k)=>rivVal(k,now)<=S.life).length;
   if(!isU('lg')){S.passed=bots;return}
   if(S.passed<0)S.passed=bots;
-  if(bots>S.passed){const nm=RIV[bots-1];S.passed=bots;overtake(nm)}
+  {const a=Math.min(.25,.05*allyN());if(a!==_ally){if(a>_ally&&isU('fac'))toast('Another player now flies '+fac().n+'. Every player on your flag gives you +5% output.','Your faction grew');_ally=a;_SY=null}}
+  if(bots>S.passed){const ps=RIV.map((n,k)=>[rivVal(k,now),k]).filter(x=>x[0]<=S.life).sort((a,b)=>b[0]-a[0]);const nm=RIV[ps[0][1]];S.passed=bots;overtake(nm)}
   if(fbState=='live'){const ab=new Set(friends.filter(f=>f.id!==myId&&f.life>S.life).map(f=>f.id));if(fbAbove)for(const id of fbAbove)if(!ab.has(id)&&friends.some(f=>f.id==id))overtake(names[id]||'a friend');fbAbove=ab}
 }
 function overtake(nm){
@@ -1266,7 +1289,14 @@ function refreshRace(now){
   if(tab=='l'){
     const all=st.f.map(x=>({...x})).concat([{n:'Your factory',v:S.life,me:1,f:fac()}]).sort((a,b)=>b.v-a.v),mi=all.findIndex(x=>x.me);
     const lo2=Math.max(0,Math.min(mi-3,all.length-7));
-    $('ladder').innerHTML=all.slice(lo2,lo2+7).map((x,j)=>`<div class="lr${x.me?' me':x.id?' fr':''}"><span class="n">#${lo2+j+1}</span><span><b>${flagSVG(x.f,18)}${esc(x.n)}</b><small>${x.me?'You · level '+(S.lvl+1):x.id?'Friend':'Computer rival'}${x.f?' · '+esc(x.f.n):''}</small></span><span class="v">${fmt(x.v)}</span></div>`).join('');
+    {const f=fac(),nr=near(),fr=nr.filter(friendly),en=nr.filter(enemy),dn=Object.keys(S.ops.dent||{}).map(Number).filter(k=>dentOf(k)<1).sort((a,b)=>dentOf(a)-dentOf(b)),hd=(S.tr&&S.tr.hold)||[],li=[];
+     if(f)li.push(`<b>${esc(f.n)}</b>: ${esc(f.up)}, but ${esc(f.dn)}.`);
+     if(_ally)li.push(`<b>${allyN()}</b> other player${allyN()==1?'':'s'} fly your flag: <b>+${Math.round(_ally*100)}%</b> output.`);else if(f&&fbState=='live')li.push('No other players fly your flag yet. Each one who does gives you +5% output.');
+     if(isU('ops')&&(fr.length||en.length))li.push(`Rivals near you: ${fr.length?fr.map(j=>`<span class="rel fr">${esc(RIV[j])}</span>`).join(', ')+' friendly':''}${fr.length&&en.length?'; ':''}${en.length?en.map(j=>`<span class="rel en">${esc(RIV[j])}</span>`).join(', ')+(en.length==1?' is an enemy':' are enemies'):''}.`);
+     if(dn.length)li.push('You knocked back '+dn.slice(0,3).map(k=>`<b>${esc(RIV[k])}</b> −${Math.round((1-dentOf(k))*100)}%`).join(', ')+' in the league.');
+     if(hd.length)li.push(`You're #1 in ${hd.map(k=>'<b>'+esc(NAT[k][0])+'</b>').join(', ')}: ${hd.map(k=>esc(NAT[k][2])).join(', ')}.`);
+     const ih=li.length?`<h4>Your choices so far</h4><ul>${li.map(x=>'<li>'+x+'</li>').join('')}</ul>`:'';if(ih!==keys.imp){keys.imp=ih;$('impact').innerHTML=ih;$('impact').hidden=!ih}}
+    $('ladder').innerHTML=all.slice(lo2,lo2+7).map((x,j)=>`<div class="lr${x.me?' me':x.id?' fr':''}"><span class="n">#${lo2+j+1}</span><span><b>${flagSVG(x.f,18)}${esc(x.n)}</b><small>${x.me?'You · level '+(S.lvl+1):x.id?'Friend'+(x.f&&fac()&&x.f.id==fac().id?' · <span class="rel fr">your flag</span>':''):'Computer rival'+(isU('ops')&&x.k!=null&&(friendly(x.k)||enemy(x.k))?' · '+relTag(x.k):'')+(x.k!=null&&dentOf(x.k)<1?' · knocked back '+Math.round((1-dentOf(x.k))*100)+'%':'')}${x.f?' · '+esc(x.f.n):''}</small></span><span class="v">${fmt(x.v)}</span></div>`).join('');
     const war=FX.map(f=>{const mem=all.filter(x=>x.f&&x.f.id==f.id);return {f,n:mem.length,best:mem.length?Math.max(...mem.map(x=>x.v)):0,me:mem.some(x=>x.me)}}).filter(x=>x.n).sort((a,b)=>b.best-a.best);
     $('fwar').innerHTML=war.map((w,j)=>`<div class="lr${w.me?' me':''}"><span class="n">#${j+1}</span><span><b>${flagSVG(w.f,18)}${esc(w.f.n)}</b><small>${w.n} factor${w.n>1?'ies':'y'}${w.me?' · yours':''}</small></span><span class="v">${fmt(w.best)}</span></div>`).join('')+(fac()?'':'<p class="lead">Pick a faction with the flag button up top to fight for one.</p>');
     const fl=friends.slice().sort((a,b)=>b.life-a.life);
@@ -2396,7 +2426,7 @@ $('retool').addEventListener('click',()=>{
   const rb=$('retool');
   if(Date.now()>retoolArm){retoolArm=Date.now()+4000;rb.classList.add('warn');rb.textContent='Tap again to retool for +'+g+' patents';return}
   retoolArm=0;
-  const keep={born:S.born,passed:S.passed,rushBest:S.rushBest,rushAt:S.rushAt,pat:S.pat+g,bpat:S.bpat,lvl:S.lvl,spins:S.spins,freeAt:S.freeAt,life:S.life,rar:S.rar,gems:S.gems,shards:S.shards,seen:S.seen,lv2:1,ach:S.ach,st:{...S.st,ret:S.st.ret+1},rs:S.rs,links:S.links,disc:S.disc,daily:S.daily,quests:S.quests,fac:S.fac,facN:S.facN,facU:S.facU,tr:S.tr,zg:S.zg,ops:S.ops,unlAt:S.unlAt};
+  const keep={born:S.born,passed:S.passed,rushBest:S.rushBest,rushAt:S.rushAt,pat:S.pat+g,bpat:S.bpat,lvl:S.lvl,spins:S.spins,freeAt:S.freeAt,life:S.life,rar:S.rar,gems:S.gems,shards:S.shards,seen:S.seen,lv2:1,ach:S.ach,st:{...S.st,ret:S.st.ret+1},rs:S.rs,links:S.links,disc:S.disc,daily:S.daily,quests:S.quests,fac:S.fac,facN:S.facN,facAt:S.facAt,facSw:S.facSw,facU:S.facU,tr:S.tr,zg:S.zg,ops:S.ops,unlAt:S.unlAt};
   S={...def(),...keep,c:15,own:P.map(()=>0)};
   keys={};gates();const b=document.createElement('span');b.textContent='Factory retooled';banner(b,'Output +'+S.pat*10+'% forever');burst($('coins'),60,CONF,1.3);save();refresh();
 });
@@ -2497,6 +2527,27 @@ function homes(j){const h=[0,1,2,3,4,5,6,7].map(k=>[hsh(j,k,99),k]).sort((x,y)=>
 // Your competition: the four rivals just behind you in the league and the one just ahead.
 function near(){const p=Math.max(0,Math.min(RIV.length-1,S.passed|0)),o=[];for(let j=Math.max(0,p-4);j<=p;j++)o.push(j);return o}
 const comps=k=>near().filter(j=>homes(j).includes(k));
+// How a rival feels about you: their faction sets where they start, your actions move them from there.
+const feud=(a,b)=>!!a&&!!b&&a.id!==b.id&&(FX.indexOf(a)+FX.indexOf(b))%4==1;
+const relFor=(f,j)=>{const r=rivFac(j);return !f?0:r.id==f.id?2:feud(f,r)?-2:0};
+const relBase=j=>relFor(fac(),j);
+const relMine=j=>(S.ops.rel||{})[j]||0;
+const rel=j=>Math.max(-5,Math.min(5,relBase(j)+relMine(j)));
+const friendly=j=>rel(j)>=2,enemy=j=>rel(j)<=-2;
+function relAdd(j,d,why){S.ops.rel=S.ops.rel||{};S.ops.why=S.ops.why||{};S.ops.rel[j]=Math.max(-6,Math.min(6,relMine(j)+d));S.ops.why[j]=why}
+const relWhy=j=>{const b=relBase(j),m=relMine(j),w=(S.ops.why||{})[j];return m&&w?w:b>=2?'flies your flag':b<=-2?'their faction feuds with yours':''};
+const relTag=j=>friendly(j)?'<span class="rel fr">friendly</span>':enemy(j)?'<span class="rel en">enemy</span>':'neutral';
+// how hard a rival comes at you: aggressive factions more, enemies double, friends never
+const heatOf=j=>friendly(j)?0:temper(j)*(enemy(j)?2:1);
+// knocking a rival back: their league score (and so their sales) shrinks for good
+const dentOf=k=>(typeof S!='undefined'&&S&&S.ops&&S.ops.dent&&S.ops.dent[k])||1;
+function dentAdd(j,x){S.ops.dent=S.ops.dent||{};S.ops.dent[j]=Math.max(.4,dentOf(j)*x)}
+// grudges and friendships fade one step every 2 hours of play
+function relDrift(){const pl=S.st.play||0;if(S.ops.relAt==null)S.ops.relAt=pl;if(pl-S.ops.relAt<7200)return;S.ops.relAt=pl;const r=S.ops.rel||{};for(const j in r){r[j]+=r[j]>0?-1:r[j]<0?1:0;if(!r[j]){delete r[j];if(S.ops.why)delete S.ops.why[j]}}}
+// what a faction would mean for you right now, in plain words
+function facImpact(f){const nr=near(),fr=nr.filter(j=>relFor(f,j)>=2).length,en=nr.filter(j=>relFor(f,j)<=-2).length,pl=friends.filter(x=>x.id!==myId&&x.fac==f.id).length,
+  nat=NAT[FX.indexOf(f)%NAT.length][0];
+  return [isU('lg')?`Rivals near you: <i>${fr}</i> friendly, <i>${en}</i> enem${en==1?'y':'ies'}`:'',pl?`<i>${pl}</i> player${pl==1?'':'s'} fly it (+${Math.min(25,pl*5)}% for you)`:'',isU('trade')?`${esc(nat)} likes it`:''].filter(Boolean).join(' · ')}
 const pactWith=j=>!!(S.ops.pact&&S.ops.pact.j==j&&S.ops.pact.end>Date.now());
 const pactIn=k=>!!(S.ops.pact&&S.ops.pact.end>Date.now()&&comps(k).includes(S.ops.pact.j));
 const favOf=k=>{const f=fac();return !!f&&FX.indexOf(f)%NAT.length==k};
@@ -2511,7 +2562,7 @@ function youS(k){
   const r=S.tr.r[k];if(r==null)return 0;const now=Date.now(),f=natFam(k),nr=routes().length||1;
   let v=P.reduce((a,_,i)=>a+S.own[i]*rate(i)*(famOf[i]==f?3:1),0)/(boosted()?5:1)/(spiked()?2:1)/nr;
   v*=.5+.5*Math.min(1,(now-r)/864e5);
-  if((S.tr.camp[k]||0)>now)v*=2;if(favOf(k))v*=1.25;const z=S.tr.zb[k];if(z&&z[1]>now)v*=1+z[0];if(pactIn(k))v*=1.1;
+  if((S.tr.camp[k]||0)>now)v*=2;if(favOf(k))v*=1.25;const z=S.tr.zb[k];if(z&&z[1]>now)v*=1+z[0];if(pactIn(k))v*=1.1;if(comps(k).some(friendly))v*=1.1;
   return v*(1+fm('share'));
 }
 // A rival's output follows its league score (a rival level with you makes what you make), split across its nations.
@@ -2519,7 +2570,7 @@ function youS(k){
 function rivOut(j){const f=rivFac(j);return myRate()*Math.pow(rivVal(j,Date.now())/Math.max(1,S.life),.35)*(1+(f.mod.cps||0))}
 function rivS(j,k){
   const now=Date.now(),f=rivFac(j);let v=rivOut(j)/homes(j).length*(spec(j)==natFam(k)?1.6:1)*(1+(f.mod.share||0));
-  const c=S.tr.rc[k];if(c&&c[0]==j&&c[1]>now)v*=1.8;if((S.ops.sab[j]||0)>now)v*=.5;if((S.ops.caught[j]||0)>now)v*=.7;return v;
+  const c=S.tr.rc[k];if(c&&c[0]==j&&c[1]>now)v*=1.8;if((S.ops.sab[j]||0)>now)v*=.5;if((S.ops.caught[j]||0)>now)v*=.7;if(enemy(j))v*=1.15;return v;
 }
 
 /* only bother the player when they're actually here */
@@ -2550,13 +2601,13 @@ function checkTrade(){
 }
 // Something happens in the markets. Aggressive rivals cause more trouble; calm ones mostly leave you be.
 function marketEvent(){
-  const now=Date.now(),rs=routes(),zon=isU('zing'),mine=[...new Set(rs.flatMap(comps))].filter(j=>!pactWith(j));
-  const heat=mine.reduce((a,j)=>a+temper(j),0)/Math.max(1,mine.length);
+  const now=Date.now(),rs=routes(),zon=isU('zing'),mine=[...new Set(rs.flatMap(comps))].filter(j=>!pactWith(j)&&heatOf(j)>0);
+  const heat=mine.reduce((a,j)=>a+heatOf(j),0)/Math.max(1,mine.length);
   const opts=[['blitz',mine.length?2*heat:0],['expand',1.2],['boom',1.5],['crack',zon?1:0],['want',1]];
   let r=Math.random()*opts.reduce((a,o)=>a+o[1],0),pick='want';for(const [t,wt] of opts){if((r-=wt)<0){pick=t;break}}
-  if(pick=='blitz'){const w=mine.map(j=>temper(j)),tot=w.reduce((a,b)=>a+b,0);let x=Math.random()*tot,j=mine[0];for(let q=0;q<mine.length;q++){if((x-=w[q])<0){j=mine[q];break}}
-    const ks=rs.filter(k=>comps(k).includes(j)),k=ks[Math.random()*ks.length|0];if(k==null)return;S.tr.rc[k]=[j,now+36e5];toast(RIV[j]+' ('+temperName(j)+') is running ads in '+NAT[k][0]+'. Their sales there are up 80% for an hour.','Rival ad blitz');return}
-  if(pick=='expand'){const cand=near().filter(j=>!pactWith(j)),j=cand[Math.random()*cand.length|0],ks=rs.filter(k=>!homes(j).includes(k)),k=ks[Math.random()*ks.length|0];if(j==null||k==null)return;S.tr.ent[j]=[k,now+108e5];toast(RIV[j]+' started selling in '+NAT[k][0]+' for the next 3 hours.','New competitor');return}
+  if(pick=='blitz'){const w=mine.map(heatOf),tot=w.reduce((a,b)=>a+b,0);let x=Math.random()*tot,j=mine[0];for(let q=0;q<mine.length;q++){if((x-=w[q])<0){j=mine[q];break}}
+    const ks=rs.filter(k=>comps(k).includes(j)),k=ks[Math.random()*ks.length|0];if(k==null)return;S.tr.rc[k]=[j,now+36e5];toast(RIV[j]+' ('+temperName(j)+') is running ads in '+NAT[k][0]+'. Their sales there are up 80% for an hour.'+(enemy(j)?' They\'re your enemy: '+relWhy(j)+'.':''),'Rival ad blitz');return}
+  if(pick=='expand'){const cand=near().filter(j=>!pactWith(j)&&!friendly(j)),j=cand[Math.random()*cand.length|0],ks=rs.filter(k=>!homes(j).includes(k)),k=ks[Math.random()*ks.length|0];if(j==null||k==null)return;S.tr.ent[j]=[k,now+108e5];toast(RIV[j]+' started selling in '+NAT[k][0]+' for the next 3 hours.','New competitor');return}
   const k=Math.random()*NAT.length|0;
   if(pick=='boom'){S.tr.ev.boom={k,end:now+12e5};toast(zon?'Zing sells for double in '+NAT[k][0]+' for 20 minutes.':'Ads cost half in '+NAT[k][0]+' for 20 minutes.','Boom in '+NAT[k][0]);return}
   if(pick=='crack'){S.tr.ev.crack={k,end:now+12e5};toast('Police in '+NAT[k][0]+' are twice as strict for 20 minutes. Smuggle somewhere else.','Crackdown');return}
@@ -2601,26 +2652,26 @@ const SPYSVG='<svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"
 // Spies come from rivals in your markets; aggressive ones send them more often. Only while you're playing.
 function checkOps(){
   if(!isU('ops')||spy||Date.now()<nextSpy||!$('modal').hidden||!active()||tipOn)return;
-  const pool=[...new Set(routes().flatMap(comps))].filter(j=>!pactWith(j));if(!pool.length){nextSpy=Date.now()+3e5;return}
-  const w=pool.map(temper),tot=w.reduce((a,b)=>a+b,0);let x=Math.random()*tot,j=pool[0];for(let q=0;q<pool.length;q++){if((x-=w[q])<0){j=pool[q];break}}
+  relDrift();const pool=[...new Set(routes().flatMap(comps))].filter(j=>!pactWith(j)&&heatOf(j)>0);if(!pool.length){nextSpy=Date.now()+3e5;return}
+  const w=pool.map(heatOf),tot=w.reduce((a,b)=>a+b,0);let x=Math.random()*tot,j=pool[0];for(let q=0;q<pool.length;q++){if((x-=w[q])<0){j=pool[q];break}}
   const b=document.createElement('button');b.type='button';b.className='spy';b.setAttribute('aria-label','Catch the spy from '+RIV[j]);b.innerHTML=SPYSVG+'<span>SPY!</span>';
   b.style.left=(8+Math.random()*70)+'%';b.style.top=(10+Math.random()*30)+'%';
-  b.onclick=()=>{spy=null;b.remove();const v=rivOut(j)*120;earn(v);S.ops.caught[j]=Date.now()+72e5;S.ops.nc++;toast('Caught a spy from '+RIV[j]+'! You took '+fmt(v)+' widgets of their secrets, and their sales drop 30% for 2 hours.','Spy caught!');sfx.crit();burst($('stage'),30,CONF);bump();refresh()};
+  b.onclick=()=>{spy=null;b.remove();const v=rivOut(j)*120;earn(v);S.ops.caught[j]=Date.now()+72e5;S.ops.nc++;dentAdd(j,.95);relAdd(j,-1,'you caught their spy');toast('Caught a spy from '+RIV[j]+'! You took '+fmt(v)+' widgets of their secrets. They lose 5% of their league score for good'+(enemy(j)?', and now see you as an enemy.':'.'),'Spy caught!');sfx.crit();burst($('stage'),30,CONF);bump();refresh()};
   $('stage').appendChild(b);spy=b;
   setTimeout(()=>{if(spy!=b)return;b.remove();spy=null;const ks=routes().filter(k=>comps(k).includes(j));if(ks.length){S.tr.rc[ks[0]]=[j,Date.now()+36e5];toast('The spy got away with your plans. '+poss(RIV[j])+' sales in '+NAT[ks[0]][0]+' are up 80% for an hour.','Spy escaped')}},12000*(1+fm('def')));
-  const avg=pool.reduce((a,j)=>a+temper(j),0)/pool.length;nextSpy=Date.now()+(8+Math.random()*12)*6e4/avg;
+  const avg=pool.reduce((a,j)=>a+heatOf(j),0)/pool.length;nextSpy=Date.now()+(8+Math.random()*12)*6e4/avg;
 }
 const poss=n=>n+(/s$/.test(n)?'\'':'\'s');
 const sabCost=j=>rivOut(j)*600;
 const sabChance=j=>Math.min(.9,.55*(1+fm('spy'))*(1-.3*(rivFac(j).mod.def||0)));
-const pactOk=j=>temper(j)<2||rivVal(j,Date.now())<S.life;
+const pactOk=j=>!enemy(j)&&(friendly(j)||temper(j)<2||rivVal(j,Date.now())<S.life);
 function sabotage(j){
   const c=sabCost(j);if(S.c<c||pactWith(j))return;S.c-=c;
-  if(Math.random()<sabChance(j)){S.ops.sab[j]=Date.now()+108e5;toast(poss(RIV[j])+' sales are cut in half everywhere for 3 hours.','Sabotage worked');sfx.cash()}
-  else{if(isU('zing'))susUp(15);const ks=routes().filter(k=>comps(k).includes(j));if(ks.length)S.tr.rc[ks[0]]=[j,Date.now()+72e5];toast('Your saboteurs were spotted. '+RIV[j]+' hit back with ads in '+(ks.length?NAT[ks[0]][0]:'their markets')+'.','Sabotage failed');buzz([60])}
+  if(Math.random()<sabChance(j)){S.ops.sab[j]=Date.now()+108e5;dentAdd(j,.85);relAdd(j,-2,'you sabotaged them');toast(poss(RIV[j])+' sales are cut in half for 3 hours, and they lose 15% of their league score for good, so you\'ll pass them sooner. They are now your enemy.','Sabotage worked');sfx.cash()}
+  else{if(isU('zing'))susUp(15);relAdd(j,-1,'you tried to sabotage them');const ks=routes().filter(k=>comps(k).includes(j));if(ks.length)S.tr.rc[ks[0]]=[j,Date.now()+72e5];toast('Your saboteurs were spotted. '+RIV[j]+' hit back with ads in '+(ks.length?NAT[ks[0]][0]:'their markets')+'.','Sabotage failed');buzz([60])}
   save();keys.tr='';refresh();
 }
-function pact(j){if((S.ops.pact&&S.ops.pact.end>Date.now())||!pactOk(j))return;S.ops.pact={j,end:Date.now()+864e5};toast(RIV[j]+' won\'t send spies or run ads against you, and you both sell 10% more where you meet. Lasts a day of play.','Pact signed');save();keys.tr='';refresh()}
+function pact(j){if((S.ops.pact&&S.ops.pact.end>Date.now())||!pactOk(j))return;S.ops.pact={j,end:Date.now()+864e5};relAdd(j,2,'you signed a pact');toast(RIV[j]+' won\'t send spies or run ads against you, and you both sell 10% more where you meet. Lasts a day of play, and they stay friendly after.','Pact signed');save();keys.tr='';refresh()}
 
 function refreshTrade(){
   if(tab!='t')return;const now=Date.now(),rs=routes(),cap=routeCap(),zon=isU('zing'),ops=isU('ops');
@@ -2640,8 +2691,8 @@ function refreshTrade(){
   let h=`<h3 class="sec">Nations <span class="slots">${rs.length}/${cap} routes</span></h3><p class="lead">Your widgets are split evenly between your routes. Sell more than everyone else in a nation to win its bonus. You're #1 in <b>${(S.tr.hold||[]).length}</b> of ${NAT.length}. Nothing here changes against you while you're away.</p>${nat}`;
   if(ops){
     const rivs=[...new Set(rs.flatMap(comps))];const pa=S.ops.pact&&S.ops.pact.end>now?S.ops.pact:null;
-    h+=`<h3 class="sec">Rivals</h3><p class="lead">These are the factories in your markets. Their output follows their league score. Aggressive rivals send more spies and ads. Spies caught: <b>${S.ops.nc}</b>.</p>`+
-      (rivs.length?rivs.map(j=>{const f=rivFac(j),sab=(S.ops.sab[j]||0)>now,me=pa&&pa.j==j,ok=pactOk(j),sc=sabCost(j);return `<div class="lr op"><span>${flagSVG(f,22)}</span><span><b>${esc(RIV[j])}</b><small>${esc(f.n)} · ${temperName(j)} · makes ${fmt(rivOut(j))}/s in ${homes(j).length} nations · best at ${FAM[spec(j)][0]}${sab?' · sabotaged for '+tl(S.ops.sab[j]-now):''}${me?' · pact for '+tl(pa.end-now):''}</small></span><span class="acts"><button type="button" class="b" data-sab="${j}"${S.c<sc||me||sab?' disabled':''}>Sabotage ${Math.round(sabChance(j)*100)}% · ${fmt(sc)}</button><button type="button" class="b" data-pact="${j}"${pa||!ok?' disabled':''}>${ok?'Pact':'Pact (they refuse)'}</button></span></div>`}).join(''):'<p class="lead">Open a route to meet your rivals.</p>');
+    h+=`<h3 class="sec">Rivals</h3><p class="lead">Rivals remember what you do. Sabotage them or catch their spies and they drop in the league for good, but turn into enemies who send more spies and ads. Sign a pact and they turn friendly. Friendly rivals leave you alone and you sell 10% more where you meet. Spies caught: <b>${S.ops.nc}</b>.</p>`+
+      (rivs.length?rivs.map(j=>{const f=rivFac(j),sab=(S.ops.sab[j]||0)>now,me=pa&&pa.j==j,ok=pactOk(j),sc=sabCost(j);return `<div class="lr op"><span>${flagSVG(f,22)}</span><span><b>${esc(RIV[j])}</b><small>${relTag(j)}${relWhy(j)?' ('+esc(relWhy(j))+')':''} · ${esc(f.n)} · ${temperName(j)} · makes ${fmt(rivOut(j))}/s in ${homes(j).length} nations · best at ${FAM[spec(j)][0]}${sab?' · sabotaged for '+tl(S.ops.sab[j]-now):''}${me?' · pact for '+tl(pa.end-now):''}</small></span><span class="acts"><button type="button" class="b" data-sab="${j}"${S.c<sc||me||sab?' disabled':''}>Sabotage ${Math.round(sabChance(j)*100)}% · ${fmt(sc)}</button><button type="button" class="b" data-pact="${j}"${pa||!ok?' disabled':''}>${ok?'Pact':enemy(j)?'Pact (enemy)':'Pact (they refuse)'}</button></span></div>`}).join(''):'<p class="lead">Open a route to meet your rivals.</p>');
   }
   if(zon){
     const zr=zRate()*60,rigs=RIGS.filter(i=>visible(i)||S.own[i]),sc=spikeCost();
@@ -2668,26 +2719,28 @@ function applyFac(){
 function openFac(){$('mbox').classList.add('wide');$('modal').hidden=false;drawFac()}
 function facCard(f,cur,first){
   const open=facOpen(f),me=cur&&cur.id==f.id;
-  const act=me?'<em>Yours</em>':!open?`<em>${S.lvl<f.lvl?'Level '+(f.lvl+1):''}${S.lvl<f.lvl&&f.need?' and ':''}${S.lvl>=f.lvl||f.need?esc(f.need?f.need.t:''):''}</em>`:`<button type="button" class="b${first||facArm==f.id?' fill':''}" data-fac="${f.id}">${first?'Pick':facArm==f.id?'Tap again':'Switch'}</button>`;
-  return `<div class="fac${me?' me':''}${open?'':' lock'}" style="--fa:${f.ui[0]}">${flagSVG(f,48)}<div><b>${esc(f.n)}</b><small>${esc(f.m)}</small><span class="fup">+ ${f.up}</span><span class="fdn">− ${f.dn}</span><span class="fsw">${f.pal.map(c=>`<i style="background:${c}"></i>`).join('')}</span></div>${act}</div>`;
+  const wt=!first&&swWait()>0,act=me?'<em>Yours</em>':wt&&open?`<em>Wait ${Math.ceil(swWait()/1000)}s</em>`:!open?`<em>${S.lvl<f.lvl?'Level '+(f.lvl+1):''}${S.lvl<f.lvl&&f.need?' and ':''}${S.lvl>=f.lvl||f.need?esc(f.need?f.need.t:''):''}</em>`:`<button type="button" class="b${first||facArm==f.id?' fill':''}" data-fac="${f.id}">${first?'Pick':facArm==f.id?'Tap again':'Switch'}</button>`;
+  return `<div class="fac${me?' me':''}${open?'':' lock'}" style="--fa:${f.ui[0]}">${flagSVG(f,48)}<div><b>${esc(f.n)}</b><small>${esc(f.m)}</small><span class="fup">+ ${f.up}</span><span class="fdn">− ${f.dn}</span><span class="fsw">${f.pal.map(c=>`<i style="background:${c}"></i>`).join('')}</span>${open||me?`<span class="fimp">${facImpact(f)}</span>`:''}</div>${act}</div>`;
 }
 const facList=()=>{const op=FX.filter(f=>facOpen(f)||(fac()&&fac().id==f.id)),lk=FX.filter(f=>!op.includes(f)).slice(0,3);return op.concat(lk)};
 const facSecret=()=>{const n=FX.length-facList().length;return n>0?`<p class="small">…and <b>${n} more factions</b> to discover as your factory grows.</p>`:''};
 function drawFac(){
-  const cur=fac(),first=!cur,c=switchCost(),more=FX.length-3;
-  const intro=first?`Your faction sets your factory's colors, flag and machine style, and gives you a strength and a weakness. <b>Your first pick is free.</b> Switching later costs a lot.`
-    :`Switching tears your factory down: you lose this run's widgets and machines, like a retool with no new patents${c?`, and it costs <b>${c} patent${c>1?'s':''}</b>`:''}. Rarities, research and trophies stay. ${facArm?'<b>Tap again to confirm.</b>':''}`;
+  const cur=fac(),first=!cur,more=FX.length-3,wt=swWait(),pc=Math.round(swPct()*100);
+  const intro=first?`Your faction sets your factory's look, gives you a strength and a weakness, and decides which rivals are friends or enemies. <b>Your first pick is free.</b>`
+    :`Switching scraps <b>${pc}% of each machine type</b> (you'd make <b>${fmt(swLost())}/s</b> less). Each extra switch within an hour scraps 10% more, up to 50%. Your widgets, patents, rarities, research and trade all stay. ${wt>0?`<b>Next switch in ${Math.ceil(wt/1000)}s.</b>`:facArm?'<b>Tap again to confirm.</b>':''}`;
   $('mbox').innerHTML=`<div id="tfac"><h2>${first?'Choose your faction':'Factions'}</h2><p>${intro}</p><div class="facs">${(first?FX.filter(f=>f.lvl==0):facList()).map(f=>facCard(f,cur,first)).join('')}</div>${first?'':facSecret()}<p class="small">${first?`${more} more factions unlock as your factory levels up. `:''}Computer rivals have factions too, and friends will play for theirs.</p><div class="btns"><button type="button" class="b" id="fclose">${first?'Decide later':'Close'}</button></div></div>`;
 }
 function setFac(f,sw){
   if(sw){
-    const c=switchCost();
-    const keep={born:S.born,passed:S.passed,rushBest:S.rushBest,rushAt:S.rushAt,pat:S.pat-c,bpat:S.bpat,lvl:S.lvl,spins:S.spins,freeAt:S.freeAt,life:S.life,rar:S.rar,gems:S.gems,shards:S.shards,seen:S.seen,lv2:1,ach:S.ach,st:S.st,rs:S.rs,links:S.links,disc:S.disc,daily:S.daily,quests:S.quests,facN:S.facN,facU:S.facU,tr:S.tr,zg:S.zg,ops:S.ops,unlAt:S.unlAt};
-    S={...def(),...keep,c:15,own:P.map(()=>0)};keys={};gates();
+    if(swWait()>0)return;
+    const lost=swLost();let n=0;P.forEach((_,i)=>{const l=swLose(i);S.own[i]-=l;n+=l});
+    S.facSw=swRecent().concat([Date.now()]);keys={};_SY=null;
+    toast(`${n} machine${n==1?'':'s'} scrapped (${fmt(lost)}/s). Everything else came with you.`,'Switched to '+f.n);
   }
+  if(S.fac)S.facAt=Date.now();
   S.fac=f.id;S.facN=(S.facN||0)+1;applyFac();
   $('mbox').classList.remove('wide');$('modal').hidden=true;
-  const b=document.createElement('span');b.textContent=f.n;banner(b,sw?'Factory rebuilt under a new flag':'Your factory flies a new flag');
+  const b=document.createElement('span');b.textContent=f.n;const fr=near().filter(j=>relBase(j)>=2).length,en=near().filter(j=>relBase(j)<=-2).length;banner(b,(fr||en)?`Near you: ${fr} friendly rival${fr==1?'':'s'}, ${en} enem${en==1?'y':'ies'}`:'Your factory flies a new flag');
   burst($('coins'),60,f.pal.concat(['#fff']),1.2);sfx.level();save();refresh();if(typeof writeMe=='function')writeMe(true);
 }
 $('facb').addEventListener('click',()=>{facArm='';openFac()});
@@ -2697,9 +2750,11 @@ $('modal').addEventListener('click',e=>{
   const b=e.target.closest('[data-fac]');if(!b)return;
   const f=fxById(b.dataset.fac);if(!f||!facOpen(f))return;
   if(!S.fac){setFac(f,false);return}
+  if(swWait()>0)return;
   if(facArm!==f.id){facArm=f.id;drawFac();setTimeout(()=>{if(facArm==f.id){facArm='';if($('tfac'))drawFac()}},5000);return}
   facArm='';setFac(f,true);
 });
+setInterval(()=>{const t=$('tfac');if(t&&S.fac&&(swWait()>0||t.dataset.w=='1')){drawFac();$('tfac').dataset.w=swWait()>0?'1':'0'}},1000);
 function checkFac(){
   if(!isU('fac'))return;
   const open=FX.filter(facOpen);
@@ -2801,7 +2856,7 @@ function start(data){
   window.claude?.hot?.snapshot?.(()=>S);
 }
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
-const BUILD='20261206004941';
+const BUILD='20261206010159';
 if(!window.claude&&'serviceWorker' in navigator&&location.protocol=='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{}));
 // Installed copies check for a newer build when opened or brought back, and reload themselves.
 if(!window.claude&&location.protocol=='https:'){
