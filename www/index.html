@@ -182,6 +182,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:3px}
 .row .sw{cursor:zoom-in}
 .role{display:inline-block;font:700 11px/1.5 Rubik,sans-serif;border-radius:99px;padding:0 7px;margin-left:6px;vertical-align:2px;background:var(--soft);color:var(--mute);box-shadow:inset 0 0 0 1px var(--line);white-space:nowrap}
 .role.rS{color:#c2410c;background:#fff1e6}.role.rB{color:#6d28d9;background:#f1eaff}.role.rT{color:#a16207;background:#fff7db}.role.rO{color:#3730a3;background:#e8eaff}.role.rL{color:#047857;background:#e2fbef}
+.tierh{margin:10px 2px 0;font:400 14px Bungee,Impact,sans-serif;color:var(--ink);display:flex;justify-content:space-between;align-items:baseline;gap:8px}.tierh span{font:600 12px Rubik,sans-serif;color:var(--mute)}.tierh:first-child{margin-top:0}
 .zgo{grid-column:2/4;justify-self:start;margin-top:2px;font:800 12px Rubik,sans-serif;color:#064e3b;background:linear-gradient(#7affc8,#3ad69a);border-radius:99px;padding:2px 10px;box-shadow:0 2px 0 #0e7a5a;cursor:pointer}
 .zgo.off{filter:grayscale(.7);opacity:.6}.zgo.on{background:#3aff8a;animation:almost .6s ease-in-out infinite alternate}
 .bpc{position:relative;animation:bpin .5s cubic-bezier(.3,1.5,.5,1) backwards}@keyframes bpin{from{transform:rotateY(90deg) scale(.8);opacity:0}}
@@ -1106,7 +1107,7 @@ function drawFx(fdt){cx.clearRect(0,0,innerWidth,innerHeight);parts=parts.filter
 const CONF=['#ffcf1f','#ff4a2e','#36c5f0','#ffffff','#ff5fa2'],GOLDC=['#fff3b0','#ffcf1f','#e0a400','#ffffff'];
 
 /* ---------- shop ---------- */
-$('shop').innerHTML=P.map((p,i)=>`<button type="button" class="row" id="r${i}" data-i="${i}"><span class="sw" id="sw${i}" style="background:${p[3]}">${i+1}</span><span><span class="nm" id="rn${i}"></span><span class="gs" id="rg${i}"></span><br><span class="ds" id="rd${i}"></span><br><span class="cost" id="rc${i}"></span><span class="mb" id="mbw${i}"><span class="bar"><i id="mb${i}"></i></span><span id="mt${i}"></span></span></span><span class="own" id="ro${i}"></span><span class="zgo" id="rz${i}" data-z="${i}" role="button" hidden></span></button>`).join('');
+$('shop').innerHTML=P.map((p,i)=>(i%5==0?`<h4 class="tierh" id="th${i/5}"></h4>`:'')+`<button type="button" class="row" id="r${i}" data-i="${i}"><span class="sw" id="sw${i}" style="background:${p[3]}">${i+1}</span><span><span class="nm" id="rn${i}"></span><span class="gs" id="rg${i}"></span><br><span class="ds" id="rd${i}"></span><br><span class="cost" id="rc${i}"></span><span class="mb" id="mbw${i}"><span class="bar"><i id="mb${i}"></i></span><span id="mt${i}"></span></span></span><span class="own" id="ro${i}"></span><span class="zgo" id="rz${i}" data-z="${i}" role="button" hidden></span></button>`).join('');
 const pctOf=(v,t)=>{const q=100*v/(t||1);return (q<1&&q>0?'<1':Math.round(q))+'%'};
 const pctUp=(v,t)=>{const x=pctOf(v,t);return x[0]=='<'?'under 1%':'+'+x};
 // exactly what buying n of machine i would add, counting boosters, families, links and the variety bonus
@@ -1119,6 +1120,8 @@ function roleNote(i){if(!S.own[i]||inBack(i))return '';const r=ROLE[i];
   if(r=='S')return ' · +'+fmt(S.own[i]*rate(i)*.5)+' per Stamp';
   if(r=='B'){const k=P.length-1-i;return k>0?' · +'+S.own[i]+'% to '+k+' later machines':''}
   return ''}
+function tierHeads(){for(let T=0;T<10;T++){const h=$('th'+T);if(!h)continue;let any=false;for(let k=T*5;k<T*5+5;k++)if(!$('r'+k).hidden)any=true;h.hidden=!any;if(!any)continue;
+  const open=T==0||tierSum(T-1)>=TGATE,txt=`Tier ${T+1}<span>${open?(T<9?(tierSum(T)>=TGATE?'Tier '+(T+2)+' unlocked':'Own '+TGATE+' here to open Tier '+(T+2)+' · '+tierSum(T)+'/'+TGATE):'Top tier'):'Locked'}</span>`;if(h.innerHTML!==txt)h.innerHTML=txt}}
 function refreshShop(){
   const cp=cps();let bv=-1,bp=1/0;P.forEach((p,i)=>{if(S.own[i]>0&&visible(i)&&!inBack(i)){const pb=costN(i,1)/Math.max(1e-9,gainOf(i,1,cp));if(pb<bp){bp=pb;bv=i}}});
   {const top=P.map((_,i)=>[S.own[i]*rate(i),i]).sort((a,b)=>b[0]-a[0])[0],nx=P.findIndex((_,i)=>visible(i)&&!S.own[i]);
@@ -1127,7 +1130,7 @@ function refreshShop(){
   P.forEach((p,i)=>{
     const r=$('r'+i),show=visible(i),T=tierOf(i),tease=!show&&(T==0?visible(i-1):visible((T-1)*5));
     r.hidden=!show&&!tease;
-    if(!show){r.className='row lock';r.disabled=true;$('rn'+i).textContent='Locked machine';$('rg'+i).textContent='';$('rd'+i).textContent=T==0?'Own one '+P[i-1][0]+' to discover it':'Own '+TGATE+' machines from row '+T+' to open this row ('+Math.min(TGATE,tierSum(T-1))+'/'+TGATE+')';$('rc'+i).textContent='';$('ro'+i).textContent='';$('mbw'+i).hidden=true;return}
+    if(!show){r.className='row lock';r.disabled=true;$('rn'+i).textContent='Locked machine';$('rg'+i).textContent='';$('rd'+i).textContent=T==0?'Own one '+P[i-1][0]+' to discover it':'Own '+TGATE+' Tier '+T+' machines to open Tier '+(T+1)+' ('+Math.min(TGATE,tierSum(T-1))+'/'+TGATE+')';$('rc'+i).textContent='';$('ro'+i).textContent='';$('mbw'+i).hidden=true;return}
     const n=buyN(i),c=costN(i,n),ok=S.c>=c,tier=best(i),gd=tier>=0;
     r.disabled=false;r.className='row'+(ok?' can':' no')+(gd?' gold':'')+(!ok&&cp>0&&(c-S.c)/cp<12?' almost':'');
     $('sw'+i).style.background=mc(i);$('sw'+i).title='Show it in the factory';
@@ -1142,6 +1145,7 @@ function refreshShop(){
     $('ro'+i).textContent=S.own[i];
     {const zc=isU('zing')&&S.own[i]&&!inBack(i)&&(zinged(i)||S.zg.n>=ZPOW);const zb=$('rz'+i);if(zb){zb.hidden=!zc;if(zc){const on=zinged(i),ok2=S.zg.n>=ZPOW&&!on;zb.className='zgo'+(on?' on':ok2?'':' off');zb.textContent=on?'🧪 ZINGED':'🧪 Zing ×10 · '+ZPOW}}}
   });
+  tierHeads();
 }
 function refreshUps(){
   const a=U.filter(u=>!has(u.id)&&u.req()).slice(0,3),key=a.map(u=>u.id).join();
@@ -1254,7 +1258,7 @@ const BPS=[
  ['zing',1,'Moonshine','Zing brews 3× faster.'],
  ['mo',1,'Main character','Machine moments come twice as often and are ×5 instead of ×3.'],
  ['stamp',1,'Golden stamp','Stamps are worth ×10.'],
- ['row',1,'Favorite row','The row that just opened makes ×5.'],
+ ['row',1,'Favorite tier','The tier that just opened makes ×5.'],
  ['ms3',2,'Momentum','Every ×2 speed milestone gives ×3 instead.'],
  ['all',2,'Overtime','Everything makes ×2.5.']];
 const bpHas=id=>(S.bp||[]).some(x=>x==id||x.startsWith(id+':'));
@@ -1266,9 +1270,9 @@ function bpDeal(T){const have=S.bp||[],pool=BPS.filter(b=>b[0]=='row'||!have.inc
 function bpImpact(id,T){const c0=cps('live')+stampRole()*3;S.bp=S.bp||[];S.bp.push(id=='row'?'row:'+T:id);_SY=null;_bbK=-1;const c1=cps('live')+stampRole()*3;S.bp.pop();_SY=null;_bbK=-1;return c0>0?c1/c0-1:0}
 function openBp(){const o=S.bpo;if(!o||!$('modal').hidden||Date.now()<(S.bpAt||0)||bBusy)return;
   const TC=[['Common','#36c5f0'],['Rare','#9b5cff'],['Epic','#ff7a1f']];
-  const cards=o.ids.map((id,n)=>{const b=BPS.find(x=>x[0]==id),im=bpImpact(id,o.T),txt=id=='row'?'Row '+(o.T+1)+' machines make ×5.':b[3];
+  const cards=o.ids.map((id,n)=>{const b=BPS.find(x=>x[0]==id),im=bpImpact(id,o.T),txt=id=='row'?'Tier '+(o.T+1)+' machines (#'+(o.T*5+1)+'–'+(o.T*5+5)+') make ×5.':b[3];
     return `<button type="button" class="card bpc${b[1]==2?' ep':''}" data-bp="${n}" style="--cc:${TC[b[1]][1]};animation-delay:${n*.12}s"><span class="ct">${TC[b[1]][0]}</span><b>${b[2]}</b><span>${txt}</span>${im>.005?`<em class="bpi">+${im>=10?fmt(im*100):Math.round(im*100)}% output now</em>`:''}</button>`}).join('');
-  $('mbox').classList.add('wide');$('mbox').innerHTML=`<div id="tbp"><h2>Blueprint</h2><p>Row ${o.T+1} is open. Pick one perk for this run. Perks stack, and start over when you retool.</p><div class="cards">${cards}</div></div>`;
+  $('mbox').classList.add('wide');$('mbox').innerHTML=`<div id="tbp"><h2>Blueprint</h2><p>Tier ${o.T+1} is open (machines #${o.T*5+1}–${o.T*5+5}). Pick one perk for this run. Perks stack, and start over when you retool.</p><div class="cards">${cards}</div></div>`;
   $('modal').hidden=false;sfx.level()}
 $('modal').addEventListener('click',e=>{if(!$('tbp'))return;const c=e.target.closest('[data-bp]');if(!c||!S.bpo)return;const id=S.bpo.ids[+c.dataset.bp],T=S.bpo.T;S.bp=S.bp||[];S.bp.push(id=='row'?'row:'+T:id);S.bpo=null;_SY=null;_bbK=-1;keys.own='';
   const b=BPS.find(x=>x[0]==id);$('mbox').classList.remove('wide');$('modal').hidden=true;const sp=document.createElement('span');sp.textContent=b[2];banner(sp,'Blueprint added for this run',true);sfx.gold();burst($('coins'),50,CONF,1.3);shake(4);save();refresh()});
@@ -3028,7 +3032,7 @@ $('shop').addEventListener('click',e=>{
   const i=+r.dataset.i,n=buyN(i),c=costN(i,n);
   if(S.c<c||n<1)return;
   scene.spotlight(i,1600);const cp0=cps();S.c-=c;const first=S.own[i]==0,before=S.own[i],ts0=tierSum(tierOf(i));S.own[i]+=n;feverAdd(5);
-  {const T=tierOf(i);if(T<9&&ts0<TGATE&&tierSum(T)>=TGATE){bpDeal(T+1)}if(T<9&&ts0<TGATE&&tierSum(T)>=TGATE)setTimeout(()=>{const b=document.createElement('span');b.textContent='Row '+(T+2)+' is open!';banner(b,'Five new machines, each with its own role. Pick your path.',true);sfx.level();setTimeout(sfx.gold,200)},400)}
+  {const T=tierOf(i);if(T<9&&ts0<TGATE&&tierSum(T)>=TGATE){bpDeal(T+1)}if(T<9&&ts0<TGATE&&tierSum(T)>=TGATE)setTimeout(()=>{const b=document.createElement('span');b.textContent='Tier '+(T+2)+' is open!';banner(b,'Machines #'+((T+1)*5+1)+'–'+((T+1)*5+5)+' are here, each with its own role. Pick your path.',true);sfx.level();setTimeout(sfx.gold,200)},400)}
   if(first){S.st.roles=S.st.roles||'';const r=ROLE[i];if(!S.st.roles.includes(r)){S.st.roles+=r;const ri=RINFO[r];setTimeout(()=>toast(ri[2],'New role: '+ri[0]+' '+ri[1]),1200)}}
   if(!first&&Math.random()<.04){const ex=Math.max(1,Math.round(n*(.2+Math.random()*.4)));S.own[i]+=ex;S.st.lucky=(S.st.lucky||0)+1;stkDrop(.4,'lucky build');setTimeout(()=>{toast('+'+ex+' free '+(ex==1?P[i][0]:pl(P[i][0]))+'!','Lucky build!');burst(r,50,GOLDC,1.3);sfx.gold()},150)}S.st.buy=(S.st.buy||0)+n;S.disc=Math.max(S.disc,i+1);lastBuy=i;keys.own='';sfx.buy();scene.happy(i);
   {const sb=before>=200?3:before>=100?2:before>=25?1:0,sa=scene.stg(i);if(sa>sb){scene.evolve(i);setTimeout(()=>{const b=document.createElement('span');b.textContent='★'.repeat(sa);banner(b,P[i][0]+' evolved! '+['','It grew a second gadget.','It glows now.','It is fully maxed out!'][sa],true);sfx.level()},250)}}
@@ -3536,14 +3540,14 @@ function frame(t){
 function start(data){
   S=ok(data)?fix(data):(load()||def());
   tick();applyFac();gates();refresh();checkUnlocks();requestAnimationFrame(frame);
-  if(S.rebal){S.rebal=0;setTimeout(()=>toast('The economy was rebalanced: steeper rows, machine roles and blueprints. Patents and lifetime totals were adjusted to match.','Factory update'),2500);save()}
+  if(S.rebal){S.rebal=0;setTimeout(()=>toast('The economy was rebalanced: steeper tiers, machine roles and blueprints. Patents and lifetime totals were adjusted to match.','Factory update'),2500);save()}
   setInterval(()=>{tick();save();writeMe()},5000);
   initDb();
   addEventListener('visibilitychange',()=>{if(document.hidden)save();else tick()});
   window.claude?.hot?.snapshot?.(()=>S);
 }
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
-const BUILD='20261206150246';
+const BUILD='20261206150449';
 if(!window.claude&&'serviceWorker' in navigator&&location.protocol=='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{}));
 // Installed copies check for a newer build when opened or brought back, and reload themselves.
 if(!window.claude&&location.protocol=='https:'){
