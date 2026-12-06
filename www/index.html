@@ -998,6 +998,44 @@ html[data-shape=hex] .row::before{display:none}
 html[data-shape=hex] .b,html[data-shape=hex] .row .cost,html[data-shape=hex] .tabs button,html[data-shape=hex] .seg button,html[data-shape=hex] .subnav button,html[data-shape=hex] .claim{border-radius:0;clip-path:polygon(8px 0,calc(100% - 8px) 0,100% 50%,calc(100% - 8px) 100%,8px 100%,0 50%)}
 html[data-shape=hex] .mbox{border-radius:8px}
 html[data-shape=hex] .hud::after,html[data-shape=hex] .stage::before{height:9px;background:radial-gradient(circle at 50% 50%,var(--m2) 3.2px,var(--m4) 3.8px,transparent 4.2px) 0 0/9px 9px repeat-x,linear-gradient(var(--m3),var(--m4))}
+/* ===== PHONE: a slimmer factory view and console so the panel underneath has real room ===== */
+@media(max-width:899px){
+  .hud{padding-top:max(6px,env(safe-area-inset-top));padding-bottom:6px}
+  .ctrl{padding:6px 10px 7px;gap:9px}
+  #make{width:66px;height:66px;font-size:12.5px}
+  #make small{font-size:10px}
+  .ctrl .side{gap:4px}
+  .storyb{padding:6px 26px 7px 10px!important;margin:0!important}
+  .storyb b{font-size:12.5px}
+  .storyb span{display:none}
+  #goal{padding:5px 10px;gap:1px 8px}
+  #goal .mn{display:none}
+  #goal .mt{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mini{gap:6px}
+  .mini .heatl{display:none}
+  .mini .rushb{min-height:28px;padding:2px 10px;font-size:12px}
+  .tabs button{min-height:40px;padding:3px 2px}
+  .pexp{padding:2px 0 1px}
+  /* the build panel: one compact header row, then straight into the machines */
+  #tm .shophead{flex-wrap:nowrap;gap:6px;margin-bottom:2px}
+  #tm .shophead h3.sec{display:none}
+  #tm .shophead .rolesb,#tm .shophead .autob{min-height:30px;padding:4px 10px;font-size:11.5px;white-space:nowrap}
+  #tm .shophead .seg{margin-left:auto;padding:2px}
+  #tm .shophead .seg button{min-height:28px;padding:2px 9px;font-size:12px}
+  .fsum{margin:2px 0 4px;gap:2px 10px}.fsum span{font-size:11.5px}
+  .tierh{margin-top:4px;font-size:13px}
+  #ups{margin-bottom:6px}
+  #shop .row{min-height:52px;padding-top:4px;padding-bottom:4px;margin-bottom:5px}
+  #shop .row .cost{min-width:76px;padding:3px 8px;line-height:1.05}
+  #shop .row .cost small{font-size:9.5px}
+  #shop .row .cost b{font-size:14px}
+  #shop .row .cost em{font-size:10.5px}
+}
+@media(max-width:899px) and (max-height:700px){
+  .hud .lv{margin-top:0}
+  #make{width:58px;height:58px;font-size:11.5px}
+  .mini .rushb{min-height:26px}
+}
 /* a choice that opens a mechanic early says so */
 .dec u.opens{display:inline-block;margin:6px 0 0;padding:2px 8px;border-radius:3px;background:#2b1a0e;color:#ffd36a;font:800 10.5px Barlow,sans-serif;letter-spacing:.06em;text-transform:uppercase;text-decoration:none}
 /* the naming plate and the opening keep their own look; the gate sign matches the floor plate */
@@ -1566,7 +1604,7 @@ const UNL=[
  {id:'start',lv:0,gap:0,t:'Welcome to Widget Works',x:'Tap Stamp to make widgets.',el:'make',s:[['Buy machines','Spend widgets on machines. They make widgets for you, even while you\'re away.',null,'shop'],['Watch it grow','Your widgets are up here. New things unlock one at a time as you level up, and each comes with a quick tip.',null,'coins']]},
  {id:'ord',lv:2,gap:2,t:'Orders',x:'A customer wants something. Finish it before the timer runs out for a big reward.',el:'order'},
  {id:'fever',lv:3,gap:3,t:'Fever',x:'Stamping, buying and grabbing crates fills the ring around Stamp. When it\'s full: Fever! Everything runs ×3 for 20 seconds.',el:'make'},
- {id:'fac',lv:3,gap:4,t:'Factions',x:'Pick a side for your factory. Each faction has its own look, one strength and one weakness.',el:'facb',s:[['It changes who you face','Rivals on your flag are friendly. Rivals whose faction feuds with yours fight harder. Every real player on your flag gives you +5% output.',null,'facb'],['You can change your mind','Switching scraps some of your machines and then you wait 2 minutes before switching again.',null,'facb']]},
+ {id:'fac',lv:2,gap:3,t:'Factions',x:'Pick a side for your factory. Each faction has its own look, one strength and one weakness.',el:'facb',s:[['It changes who you face','Rivals on your flag are friendly. Rivals whose faction feuds with yours fight harder. Every real player on your flag gives you +5% output.',null,'facb'],['You can change your mind','Switching scraps some of your machines and then you wait 2 minutes before switching again.',null,'facb']]},
  {id:'crate',lv:4,gap:5,t:'Bonus crates',x:'Crates sometimes drop into your factory. Tap one before it disappears.'},
  {id:'stk',lv:4,gap:3,t:'Sticker album',x:'Stickers drop from crates, orders, Fever, challenges and more. Finish a set of 4 for +10% output for good.',tab:'c',s:[['Here\'s one to start','Your first sticker is on the house. Empty slots show what\'s left to find.','c']]},
  {id:'wheel',lv:5,gap:6,t:'Prize wheel',x:'Free spin every level and every 2 hours. Open Rewards up top to spin it.',el:'rewb'},
@@ -1584,12 +1622,12 @@ const UNL=[
  {id:'buy',lv:17,gap:30,t:'Takeovers',x:'Rivals behind you in the league can now be bought out. Each one you own gives +5% output for good.',tab:'t',s:[['They work for you now','Companies you own stop competing with you and sell for you in their home nations.','t']]},
  {id:'zing',lv:14,gap:10,t:'Something behind the boiler',x:'Pip has found a door nobody has opened in twenty years. What you do with what\'s behind it is up to you.'}];
 // run 1 is the core loop; deeper systems are rewards for retooling, one layer per retool
-const RETG={fac:1,stk:1,syn:1,trade:1,zing:1,ops:2,buy:2};
-{const order=['start','ord','crate','fever','wheel','daily','idea','res','rar','rush','lg','chal','col','fac','stk','syn','trade','zing','ops','buy'];UNL.sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id))}
+const RETG={stk:1,syn:1,trade:1,zing:1,ops:2,buy:2};
+{const order=['start','ord','fac','crate','fever','wheel','daily','idea','res','rar','rush','lg','chal','col','stk','syn','trade','zing','ops','buy'];UNL.sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id))}
 UNL.forEach(u=>{u.ret=RETG[u.id]||0;if(u.ret)u.gap=Math.min(u.gap,u.id=='fac'?0:u.id=='zing'?8:u.id=='trade'?5:3)});
 const earlyOn=(o,id)=>!!(o.story&&o.story.early&&o.story.early.includes(id));
 UNL.forEach(u=>u.req=o=>((o.lvl||0)>=u.lv&&((o.st&&o.st.ret)||0)>=u.ret)||(u.id=='col'&&o.gems&&o.gems.length>0)||(earlyOn(o,u.id)&&(o.lvl||0)>=Math.ceil(u.lv*.6)));
-const ROAD=[[1,'Auto-buy',['fac','stk','syn','trade','zing']],[2,'',['ops','buy']]];
+const ROAD=[[1,'Auto-buy',['stk','syn','trade','zing']],[2,'',['ops','buy']]];
 const HALL=['','Bunting in the hall','A great clock','Stained-glass windows','Gold-plated pipes','The GRAND WORKS sign'];
 function roadHTML(){const r=S.st.ret||0;return '<h3 class="sec" style="margin-top:14px">The road ahead</h3><p class="lead">Every retool opens a new part of the game.</p><div class="road">'+ROAD.map(([k,extra,ids])=>{const names=(extra?[extra]:[]).concat(ids.map(id=>UNL.find(u=>u.id==id).t));const done=r>=k;names.push(HALL[k]);return `<div class="rdst${done?' done':r+1==k?' nx':''}"><b>${done?'✓':k}</b><span><small>${k==1?'First retool':'Retool '+k}</small>${names.join(' · ')}</span></div>`}).join('')+[4,5].map(k=>`<div class="rdst${r>=k?' done':r+1==k?' nx':''}"><b>${r>=k?'✓':k}</b><span><small>Retool ${k}</small>${HALL[k]}</span></div>`).join('')+`<div class="rdst${(S.wd||0)>0?' done':''}"><b>${IC('columns',20)}</b><span><small>Build machine #50</small>Clockwork Wonders: endless, ×1.25 each</span></div>`+'</div>'}
 const roadNext=()=>{const r=S.st.ret||0,st=ROAD.find(x=>x[0]==r+1);return st?(st[1]?[st[1]]:[]).concat(st[2].map(id=>UNL.find(u=>u.id==id).t)).join(', '):''};
@@ -1628,7 +1666,7 @@ let VOL={ma:.8,mu:.7,sf:.8},MG=null,SG=null;try{Object.assign(VOL,JSON.parse(loc
 function aOut(){if(!MG){MG=ac.createGain();MG.gain.value=VOL.ma;MG.connect(ac.destination);SG=ac.createGain();SG.gain.value=VOL.sf;SG.connect(MG)}return MG}
 function sOut(){aOut();return SG}
 function setVol(k,v){VOL[k]=v;try{localStorage.setItem('ww-vol',JSON.stringify(VOL))}catch(e){}if(MG&&ac){MG.gain.setTargetAtTime(VOL.ma,ac.currentTime,.05);SG.gain.setTargetAtTime(VOL.sf,ac.currentTime,.05)}music.vol()}
-function tone(f,dur,type='square',vol=.06,when=0,slide=0){if(muted)return;if(type=='square'||type=='sawtooth'){type='triangle';vol*=1.6}try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime+when,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(f*slide,t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(sOut());o.start(t);o.stop(t+dur+.02)}catch(e){}}
+function tone(f,dur,type='square',vol=.06,when=0,slide=0){if(muted||autoQuiet)return;if(type=='square'||type=='sawtooth'){type='triangle';vol*=1.6}try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime+when,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(f*slide,t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(sOut());o.start(t);o.stop(t+dur+.02)}catch(e){}}
 const sfx={
  click:()=>tone(260+heat*420,.06,'square',.035,0,1.6),
  crit:()=>{tone(880,.08,'square',.05);tone(1320,.2,'square',.045,.06)},
@@ -1721,7 +1759,7 @@ function roleNote(i){if(!S.own[i]||inBack(i))return '';const r=ROLE[i];
   return ''}
 function tierHeads(){for(let T=0;T<10;T++){const h=$('th'+T);if(!h)continue;let any=false;for(let k=T*5;k<T*5+5;k++)if(!$('r'+k).hidden)any=true;h.hidden=!any;if(!any)continue;
   const open=T==0||tierSum(T-1)>=TGATE,txt=`Tier ${T+1}<span>${open?(T<9?(tierSum(T)>=TGATE?'Tier '+(T+2)+' unlocked':'Own '+TGATE+' here to open Tier '+(T+2)+' · '+tierSum(T)+'/'+TGATE):'Top tier'):'Locked'}</span>`;if(h.innerHTML!==txt)h.innerHTML=txt}}
-let bestV=-1,autoQuiet=false;
+let bestV=-1;var autoQuiet=false;
 function refreshShop(){
   const cp=cps();let bv=-1,bp=1/0;P.forEach((p,i)=>{if(S.own[i]>0&&visible(i)&&!inBack(i)){const pb=costN(i,1)/Math.max(1e-9,gainOf(i,1,cp));if(pb<bp){bp=pb;bv=i}}});
   {const top=P.map((_,i)=>[S.own[i]*rate(i),i]).sort((a,b)=>b[0]-a[0])[0],nx=P.findIndex((_,i)=>visible(i)&&!S.own[i]);
@@ -1795,9 +1833,12 @@ function openRoles(){const h=`<h2>Machine roles</h2><p>Every machine has a role.
 $('rolesb').addEventListener('click',openRoles);
 $('autob').addEventListener('click',()=>{S.auto=!S.auto;if(S.auto&&!S.st.autoT){S.st.autoT=1;toast('Your foreman buys a new machine type as soon as you can afford it, then keeps buying the best-value machine. Tap again to stop.','Auto-buy on')}sfx.tick();refresh()});
 // foreman: buys a new machine type first, else the best-value one, one at a time
-setInterval(()=>{if(!S.auto||(S.st.ret||0)<1||document.hidden||!$('modal').hidden||tipOn)return;
-  let i=P.findIndex((_,k)=>visible(k)&&!S.own[k]&&!inBack(k)&&S.c>=costN(k,1));if(i<0)i=bestV;if(i<0||inBack(i)||S.c<costN(i,1))return;
-  const m0=mode;mode='1';autoQuiet=true;try{$('r'+i).click()}finally{autoQuiet=false;mode=m0}},900);
+// it works in bursts, so it keeps up late in the game and catches up straight after you've been away
+setInterval(()=>{if(!S.auto||(S.st.ret||0)<1||document.hidden)return;
+  const m0=mode;mode='1';autoQuiet=true;let n=0;
+  try{for(let k=0;k<40;k++){let i=P.findIndex((_,j)=>visible(j)&&!S.own[j]&&!inBack(j)&&S.c>=costN(j,1));if(i<0)i=bestV;
+    if(i<0||inBack(i)||S.c<costN(i,1)||!$('r'+i)||$('r'+i).disabled)break;const b0=S.own[i];$('r'+i).click();if(S.own[i]===b0)break;n++}}
+  finally{autoQuiet=false;mode=m0}if(n)sfx.tick()},700);
 $('modal').addEventListener('click',e=>{if($('troles')&&(e.target.id=='rlclose'||e.target.id=='modal'))closeModal()});
 
 /* ---------- research ---------- */
@@ -2592,7 +2633,7 @@ const scene=(()=>{
     const SHOW=document.body.classList.contains('show');const w=cv.parentNode.clientWidth||800;shown=countShown();horiz=innerWidth<900&&!SHOW;
     let cw=w,h;
     // Every machine always fits: try each column count and keep the one that shows the machines biggest.
-    const fh=horiz?(zoomed?Math.round(innerHeight*.56):Math.max(150,Math.min(250,innerHeight*.29))):(cv.parentNode.clientHeight||500),cap=SHOW?4:horiz?1:1.6;
+    const fh=horiz?(zoomed?Math.round(innerHeight*.56):Math.max(128,Math.min(220,innerHeight*.235))):(cv.parentNode.clientHeight||500),cap=SHOW?4:horiz?1:1.6;
     let bs=0;for(let c=Math.min(shown,3);c<=Math.min(10,Math.max(shown,3));c++){const rw=Math.ceil(shown/c),q=Math.min(w/(c*BW+130),fh/(rw*RH+TOP+24),cap);if(q>bs+.001){bs=q;cols=c}}
     rows=Math.ceil(shown/cols);LW=cols*BW+130;LH=rows*RH+TOP+24;sc=bs;
     if(horiz){h=Math.round(LH*sc);cv.style.width=w+'px';cv.style.height=h+'px'}else{h=fh;cv.style.width='';cv.style.height=''}
@@ -4987,7 +5028,7 @@ function start(data){
   window.claude?.hot?.snapshot?.(()=>S);
 }
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
-const BUILD='20261206225830';
+const BUILD='20261206230821';
 if(!window.claude&&'serviceWorker' in navigator&&location.protocol=='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{}));
 // Installed copies check for a newer build when opened or brought back, and reload themselves.
 if(!window.claude&&location.protocol=='https:'){
