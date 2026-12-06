@@ -316,6 +316,24 @@ html,body{height:100%;overflow:hidden}
 .chip{min-height:44px;min-width:44px;border:0;border-radius:99px;background:#ffffff22;color:var(--yel);padding:0 12px;cursor:pointer}
 .chip .rk{font-size:15px}
 .dayb{position:relative;display:inline-flex;align-items:center;gap:5px;color:#fff;font:700 13px Rubik,sans-serif;padding:0 10px}
+.ideab{position:relative;display:inline-flex;align-items:center;gap:4px;color:#fff;font:700 13px Rubik,sans-serif;padding:0 10px}
+.ideab.on{background:#ffcf1f;color:#1b1f4b;animation:glowU .8s infinite alternate}
+.ideab i{position:absolute;top:4px;right:4px;width:11px;height:11px;border-radius:50%;background:var(--tom);box-shadow:0 0 0 2px var(--cob)}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0 6px}
+@media (max-width:560px){.cards{grid-template-columns:1fr}}
+.card{border:0;border-radius:18px;padding:14px 12px 12px;background:var(--soft);color:var(--ink);text-align:left;cursor:pointer;font:inherit;box-shadow:inset 0 0 0 3px var(--cc);display:flex;flex-direction:column;gap:6px;transition:transform .15s;animation:cardin .45s cubic-bezier(.3,1.5,.5,1) both}
+.card:nth-child(2){animation-delay:.08s}.card:nth-child(3){animation-delay:.16s}
+.card:hover,.card:focus-visible{transform:translateY(-4px) rotate(-1deg)}
+.card .ct{font:400 11px/1 Bungee,Impact,sans-serif;color:var(--cc);letter-spacing:.04em}
+.card b{font:400 17px/1.15 Bungee,Impact,sans-serif}
+.card span{font-size:13px;color:var(--mute);line-height:1.35}
+.card.ep{background:linear-gradient(160deg,#fff6cf,var(--soft))}
+@keyframes cardin{from{opacity:0;transform:translateY(24px) scale(.9)}}
+.chal{position:absolute;z-index:6;left:50%;top:10px;transform:translateX(-50%);width:min(360px,calc(100% - 20px));background:var(--card);color:var(--ink);border-radius:18px;padding:10px 12px;box-shadow:0 0 0 3px var(--tom),0 10px 24px #0b103a55;font-size:13px;line-height:1.35;animation:drop .5s cubic-bezier(.3,1.5,.5,1)}
+.chal b{font-weight:800}.chal .btns{display:flex;gap:8px;margin-top:8px}.chal .b{padding:6px 14px;min-height:36px}
+.chal .bar{height:10px;border-radius:9px;background:var(--soft);overflow:hidden;margin-top:6px}.chal .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--tom),#ffcf1f);transition:width .3s}
+.gainp{position:fixed;z-index:70;pointer-events:none;font:400 18px/1 Bungee,Impact,sans-serif;color:#1f9a5a;text-shadow:0 2px 0 #fff,0 0 8px #fff;animation:gainup 1.1s ease-out forwards}
+@keyframes gainup{to{transform:translateY(-46px);opacity:0}}
 .dayb i{position:absolute;top:4px;right:4px;width:11px;height:11px;border-radius:50%;background:var(--tom);box-shadow:0 0 0 2px var(--cob);animation:glowU .8s infinite alternate}
 .dayb.has{animation:wig 1.8s ease-in-out infinite}
 .days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:8px 0 4px}
@@ -424,6 +442,7 @@ h3.sec{font-size:15px;margin-bottom:6px}
     </div>
     <div class="hbtns">
       <button type="button" id="rkb" class="chip" hidden aria-label="League rank"><span class="rk" id="rk">#–</span></button>
+      <button type="button" id="ideab" class="chip ideab" hidden aria-label="Bright ideas"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 2.5a6.5 6.5 0 0 0-3.8 11.8c.6.5.8 1 .8 1.7V17h6v-1c0-.7.3-1.2.8-1.7A6.5 6.5 0 0 0 12 2.5z" fill="#ffe36a"/><rect x="9" y="18" width="6" height="2" rx="1" fill="#fff"/><rect x="10" y="20.6" width="4" height="1.6" rx=".8" fill="#fff"/><path d="M10 9.5l2 2 2-2" stroke="#c98a00" stroke-width="1.4" fill="none" stroke-linecap="round"/></svg><span id="ideat"></span><i id="ideadot" hidden></i></button>
       <button type="button" id="dayb" class="chip dayb" hidden aria-label="Today: daily gift and quests"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3" fill="#fff"/><rect x="3" y="5" width="18" height="5" rx="2" fill="#ff5a3c"/><rect x="7" y="2.5" width="2.6" height="5" rx="1.3" fill="#1b1f4b"/><rect x="14.4" y="2.5" width="2.6" height="5" rx="1.3" fill="#1b1f4b"/><path d="M8 15l3 3 5-6" stroke="#2bb59a" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="dayq"></span><i id="daydot" hidden></i></button>
       <button type="button" id="wheelb" class="wheelb" aria-label="Prize wheel"><svg viewBox="-12 -12 24 24" width="24" height="24" aria-hidden="true"><circle r="11" fill="#1b1f4b"/><path d="M0 0L0-10A10 10 0 0 1 8.7-5Z" fill="#ff5a3c"/><path d="M0 0L8.7-5A10 10 0 0 1 8.7 5Z" fill="#fff"/><path d="M0 0L8.7 5A10 10 0 0 1 0 10Z" fill="#3cc9f0"/><path d="M0 0L0 10A10 10 0 0 1-8.7 5Z" fill="#ff6fb5"/><path d="M0 0L-8.7 5A10 10 0 0 1-8.7-5Z" fill="#fff"/><path d="M0 0L-8.7-5A10 10 0 0 1 0-10Z" fill="#b38cff"/><circle r="3" fill="#1b1f4b"/></svg><span id="spinsl"></span></button>
       <button type="button" id="snd" class="sndb" aria-label="Sound" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#fff"/><path id="sndw" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button>
@@ -839,12 +858,13 @@ const rarMul=i=>(1+RAR[0].m*S.rar[i][0]+RAR[1].m*S.rar[i][1])*D().mul[i];
 const gm=()=>(anyUnique()?1.5:1)*(1+.1*(S.pat+S.bpat))*(1+.01*S.ach.length)*(boosted()?5:1)*(1+fm('cps'))*(spiked()?2:1)*(1+_ally);
 const rate=i=>inBack(i)?0:rateW(i);
 // what a machine makes when it's on the factory floor
-const rateW=i=>P[i][2]*msMul(i)*2**S.up.filter(id=>id.startsWith('p'+i+'_')).length*rarMul(i)*SY().mul[i]*resMul()*gm();
+const ibM=i=>S.ib&&S.ib.m&&S.ib.m.i==i&&S.ib.m.end>Date.now()?S.ib.m.x:1;
+const rateW=i=>ibM(i)*P[i][2]*msMul(i)*2**S.up.filter(id=>id.startsWith('p'+i+'_')).length*rarMul(i)*SY().mul[i]*resMul()*gm();
 const cps=()=>P.reduce((a,p,i)=>a+S.own[i]*rate(i),0);
 const clickUps=()=>S.up.filter(id=>id[0]=='c').length;
 const baseClick=()=>{const k=clickUps();return (2**k*gm()+cps()*.005*k)*5**rcount(5)*(1+(D().stamp+SY().stamp)/100)*(famOn(0)?2:1)*(1+fm('stamp'))};
 const heatX=()=>1+2*heat;
-const unit=i=>P[i][1]*1.15**S.own[i]*(rd('oil')?.95:1)*(anyUnique()&&!S.rar[i][6]?D().cost:1)*(1-Math.min(.6,D().thrift[i]/100))*(1-Math.min(.5,SY().cheap[i]/100))*(famOn(6)?.9:1)*(1-Math.min(.5,fm('cheap')));
+const unit=i=>(S.ib&&S.ib.sale&&S.ib.sale[1]>Date.now()?1-S.ib.sale[0]:1)*P[i][1]*1.15**S.own[i]*(rd('oil')?.95:1)*(anyUnique()&&!S.rar[i][6]?D().cost:1)*(1-Math.min(.6,D().thrift[i]/100))*(1-Math.min(.5,SY().cheap[i]/100))*(famOn(6)?.9:1)*(1-Math.min(.5,fm('cheap')));
 const costN=(i,n)=>unit(i)*(1.15**n-1)/.15;
 const maxN=i=>Math.max(0,Math.floor(Math.log(S.c*.15/unit(i)+1)/Math.log(1.15)));
 const buyN=i=>mode=='max'?Math.max(1,maxN(i)):+mode;
@@ -858,10 +878,12 @@ const UNL=[
  {id:'crate',lv:4,gap:5,t:'Bonus crates',x:'Crates sometimes drop into your factory. Tap one before it disappears.'},
  {id:'wheel',lv:5,gap:6,t:'Prize wheel',x:'You get a free spin every level and every 2 hours. Tap the wheel up top to spin.',el:'wheelb'},
  {id:'daily',lv:5,gap:8,t:'Daily gifts',x:'Tap the calendar once a day for a gift and three small quests. Missing a day never resets anything.',el:'dayb'},
+ {id:'idea',lv:5,gap:7,t:'Bright ideas',x:'Every few minutes of play your engineers have an idea. Tap the light bulb and pick one of three boosts.',el:'ideab',s:[['Pick what helps you now','Cards can be common, rare or epic. Don\'t like your hand? You can shuffle once.',null,'ideab']]},
  {id:'res',lv:6,gap:10,t:'Research',x:'Start a project in the Lab. It finishes on its own, even while you\'re away, and boosts your whole factory.',tab:'r'},
  {id:'rar',lv:7,gap:12,t:'Rarities',x:'New machines can now roll a rarity. Rarer machines work faster.',tab:'a'},
  {id:'rush',lv:8,gap:15,t:'Stamp Rush',x:'Tap Stamp as fast as you can for 10 seconds. Beat your best score for a bigger prize.',el:'rushb'},
  {id:'lg',lv:9,gap:20,t:'Rival league',x:'Race other factories. Every time you pass one, you get a prize.',tab:'l'},
+ {id:'chal',lv:9,gap:8,t:'Rival challenges',x:'Rivals will dare you to make lots of widgets fast. Accept, then stamp, buy and boost to beat the target.',s:[['Nothing to lose','Win for a big prize and to knock them back in the league. Lose or say no and you lose nothing. Enemies dare you more often, and pay more.']]},
  {id:'syn',lv:10,gap:25,t:'Synergy',x:'Link two machines so they help each other. Owning lots of one machine family gives a bonus too.',tab:'s',s:[['Choose your links','You only get a few link slots, so the pairs you pick decide which machines grow fastest.','s']]},
  {id:'col',lv:11,gap:25,t:'Collection',x:'See all your machines and your one-of-a-kind specials here.',tab:'c'},
  {id:'trade',lv:13,gap:40,t:'Trade',x:'Ship widgets to other nations. Sell the most in a nation and you get its bonus.',tab:'t',s:[['Pick your nations','You only get a few routes. Each nation wants different machines and gives a different bonus.','t'],['No losses while away','You can only lose a #1 spot while you\'re playing. Nothing turns against you while you\'re gone.','t']]},
@@ -875,7 +897,7 @@ const visible=i=>i==0||S.own[i]>0||S.own[i-1]>0||S.rar[i].some(x=>x>0);
 /* ---------- achievements ---------- */
 const A=[];
 const ad=(id,name,desc,test)=>A.push({id,name,desc,test});
-const pl=n=>n.endsWith('s')?n+'es':n+'s';
+const pl=n=>n.endsWith('s')?n+'es':/[^aeiou]y$/.test(n)?n.slice(0,-1)+'ies':n+'s';
 [[100,'First batch'],[1e3,'Small business'],[1e4,'Local supplier'],[1e5,'Regional giant'],[1e6,'Widget millionaire'],[1e8,'Industrial empire'],[1e10,'Global monopoly'],[1e12,'Widget singularity'],[1e15,'Planet of widgets'],[1e20,'Star system supplier'],[1e25,'Galactic giant'],[1e30,'Universal brand'],[1e40,'Multiverse mogul'],[1e50,'Beyond counting'],[1e60,'The Widget Heart']].forEach(([n,nm])=>ad('l'+n,nm,'Make '+fmt(n)+' widgets in total',()=>S.life>=n));
 [[10,'Humming along'],[100,'Full shift'],[1e3,'Running hot'],[1e4,'Never sleeps'],[1e6,'Unstoppable'],[1e9,'Torrent'],[1e15,'Flood'],[1e25,'Tidal wave'],[1e40,'Big bang']].forEach(([n,nm])=>ad('c'+n,nm,'Reach '+fmt(n)+' widgets a second',()=>cps()>=n));
 [[100,'Calloused hands'],[1e3,'Stamp happy'],[5e3,'Stamp legend']].forEach(([n,nm])=>ad('k'+n,nm,'Stamp '+fmt(n)+' times',()=>S.st.clk>=n));
@@ -1138,10 +1160,91 @@ $('tipok').onclick=()=>nextTip();
 $('tipsk').onclick=()=>{tipK=1e9;nextTip()};
 $('tipgo').onclick=()=>{const u=tipOn;if(!u)return;const [,,tb,el]=tipSteps(u)[tipK];if(tb)document.querySelector('.tabs [data-t='+tb+']').click();if(tb||el){const e=tb?$('t'+tb):$(el);if(e)e.scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'})}nextTip()};
 function gates(){
-  $('wheelb').hidden=!isU('wheel');$('facb').hidden=!isU('fac');$('dayb').hidden=!isU('daily');$('rushb').hidden=!isU('rush');$('rkb').hidden=!isU('lg');
+  $('wheelb').hidden=!isU('wheel');$('ideab').hidden=!isU('idea');$('facb').hidden=!isU('fac');$('dayb').hidden=!isU('daily');$('rushb').hidden=!isU('rush');$('rkb').hidden=!isU('lg');
   [['r','res'],['l','lg'],['c','col'],['s','syn'],['t','trade']].forEach(([t,id])=>{const b=document.querySelector('.tabs [data-t='+t+']');b.hidden=!isU(id);if(!isU(id)&&tab==t)document.querySelector('.tabs [data-t=m]').click()});
   const nx=nextU();
   $('nextu').textContent=nx?'Next: '+nx.t+(nx.req(S)?' soon':' at level '+(nx.lv+1)):'';
+}
+
+
+/* ---------- bright ideas: every few minutes of play, pick one of three boosts ---------- */
+const TIERS=[['Common','#3a7ae8'],['Rare','#8a4ae8'],['Epic','#e0a000']];
+const ideaWait=()=>300+Math.random()*180;
+function ideaPool(){
+  const now=Date.now(),own=P.map((_,i)=>i).filter(i=>S.own[i]>0&&!inBack(i)),top=own.sort((a,b)=>S.own[b]*rate(b)-S.own[a]*rate(a)).slice(0,3),st=isU('lg')?standing(now):null,nx=st&&st.next&&st.next.bot?st.next.k:null;
+  return [
+   ['cash',3,()=>true,k=>[`Cash in`,`Get ${fmt(payout([600,1200,2400][k]))} widgets right now (${[10,20,40][k]} minutes of output).`],k=>{const v=payout([600,1200,2400][k]);earn(v);return 'You got '+fmt(v)+' widgets.'}],
+   ['over',3,()=>top.length>0,k=>{const i=top[0];return [`Overclock`,`Your ${esc(pl(P[i][0]))} run ×${[4,7,12][k]} for 5 minutes.`]},k=>{const i=top[0];S.ib.m={i,x:[4,7,12][k],end:now+3e5};_SY=null;return pl(P[i][0])+' are overclocked!'}],
+   ['sale',2,()=>true,k=>[`Fire sale`,`Every machine is ${[30,40,50][k]}% cheaper for 3 minutes.`],k=>{S.ib.sale=[[.3,.4,.5][k],now+18e4];return 'Go shopping!'}],
+   ['fz',2,()=>true,k=>[`Hot hands`,`Stamps ×10 for ${[30,60,120][k]} seconds. Tap fast!`],k=>{S.frenzy=Math.max(S.frenzy,now)+[3e4,6e4,12e4][k];return 'Start stamping!'}],
+   ['od',2,()=>true,k=>[`Overdrive`,`Everything runs ×5 for ${[30,60,120][k]} seconds.`],k=>{S.boost=Math.max(S.boost,now)+[3e4,6e4,12e4][k];return 'Overdrive on!'}],
+   ['crate',1,()=>isU('crate'),k=>[`Crate storm`,`Bonus crates drop 4× as often for ${[3,5,8][k]} minutes.`],k=>{S.ib.crate=now+[18e4,3e5,48e4][k];nextCrate=Math.min(nextCrate,now+4000);return 'Watch the sky!'}],
+   ['rar',2,()=>isU('rar')&&top.length>0,k=>[`Lucky build`,k==2?`A guaranteed Golden-or-better roll on one of your best machines.`:`${[3,6][k]} lucky rarity rolls on one of your best machines.`],k=>{const i=top[Math.random()*top.length|0];const ok=rollRar(i,'Bright idea',[3,6,10][k],[3,6,10][k],k==2?2:null);return ok?'':'No luck this time. Your machines are fine.'}],
+   ['spin',1,()=>isU('wheel'),k=>[`Free spins`,`+${k+1} prize wheel spin${k?'s':''}.`],k=>{S.spins+=k+1;return 'Spin the wheel up top!'}],
+   ['lab',2,()=>isU('res')&&!!S.rs.cur,k=>[`Eureka`,`Your current research finishes ${[25,50,100][k]}% sooner.`],k=>{S.rs.end-=(S.rs.end-now)*[.25,.5,1][k];return 'The lab cheers.'}],
+   ['leak',1,()=>nx!=null,k=>[`Leak their plans`,`${esc(RIV[nx])} (just ahead of you) loses ${[3,6,10][k]}% of their league score for good.`],k=>{dentAdd(nx,1-[.03,.06,.1][k]);return RIV[nx]+' slipped back!'}],
+   ['zing',1,()=>isU('zing'),k=>[`Secret recipe`,`+${[10,25,50][k]} Zing for your back room.`],k=>{S.zg.n=Math.min(ZCAP,S.zg.n+[10,25,50][k]);return 'The back room bubbles.'}],
+  ].filter(c=>c[2]());
+}
+function dealIdeas(){
+  const pool=ideaPool(),hand=[];
+  while(hand.length<3&&pool.length){const tot=pool.reduce((a,c)=>a+c[1],0);let x=Math.random()*tot,q=0;for(;q<pool.length-1;q++)if((x-=pool[q][1])<0)break;const r=Math.random(),k=r<.07?2:r<.32?1:0;hand.push([pool[q][0],k]);pool.splice(q,1)}
+  return hand;
+}
+function checkIdea(){
+  if(!isU('idea'))return;S.ib=S.ib||{};S.idea=S.idea||{};const I=S.idea,pl0=S.st.play||0;
+  if(I.at==null)I.at=pl0+90;
+  if(!I.hand&&pl0>=I.at){I.hand=dealIdeas();I.rr=0;sfx.ach();const b=$('ideab');b.classList.remove('glow');void b.offsetWidth;b.classList.add('glow');toast('Tap the light bulb to pick a boost.','Your engineers have an idea!')}
+  const on=!!I.hand,t=on?'Idea!':Math.max(1,Math.ceil((I.at-pl0)/60))+'m';
+  if(t!==keys.idea){keys.idea=t;$('ideat').textContent=t;$('ideab').classList.toggle('on',on);$('ideadot').hidden=!on}
+}
+function openIdea(){
+  const I=S.idea;if(!I||!I.hand){toast('Your engineers are thinking. Next idea in about '+keys.idea+' of play.','Bright ideas');return}
+  const pool=ideaPool(),cards=I.hand.map(([id,k],n)=>{const c=pool.find(x=>x[0]==id);if(!c)return '';const [t,x]=c[3](k);return `<button type="button" class="card${k==2?' ep':''}" data-card="${n}" style="--cc:${TIERS[k][1]}"><span class="ct">${TIERS[k][0]}</span><b>${t}</b><span>${x}</span></button>`}).join('');
+  $('mbox').classList.add('wide');$('mbox').innerHTML=`<div id="tidea"><h2>Bright ideas</h2><p>Pick one. The next idea comes after a few more minutes of play.</p><div class="cards">${cards}</div><div class="btns"><button type="button" class="b" id="ilater">Later</button><button type="button" class="b" id="ishuf"${I.rr?' disabled':''}>${I.rr?'Shuffled':'Shuffle (once)'}</button></div></div>`;
+  $('modal').hidden=false;
+}
+$('ideab').addEventListener('click',openIdea);
+$('modal').addEventListener('click',e=>{
+  if(!$('tidea'))return;const I=S.idea;
+  if(e.target.id=='ilater'){$('mbox').classList.remove('wide');$('modal').hidden=true;return}
+  if(e.target.id=='ishuf'&&!I.rr){I.rr=1;I.hand=dealIdeas();sfx.buy();openIdea();return}
+  const b=e.target.closest('[data-card]');if(!b||!I.hand)return;
+  const [id,k]=I.hand[+b.dataset.card],c=ideaPool().find(x=>x[0]==id);if(!c)return;
+  burst(b,k==2?60:30,k==2?GOLDC:CONF,k==2?1.3:1);const [t]=c[3](k);const msg=c[4](k);
+  I.hand=null;I.at=(S.st.play||0)+ideaWait();S.st.ideas=(S.st.ideas||0)+1;keys.idea='';
+  $('mbox').classList.remove('wide');$('modal').hidden=true;if(msg)toast(msg,t);(k==2?sfx.level:sfx.cash)();save();refresh();
+});
+
+/* ---------- rival challenges: a short race, nothing to lose ---------- */
+let chalEl=null;
+function chalFmt(ms){const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+function checkChal(){
+  if(!isU('chal'))return;S.ch=S.ch||{w:0,n:0};const C=S.ch,now=Date.now(),pl0=S.st.play||0;
+  if(C.cur){
+    const c=C.cur,got=S.life-c.base,pc=Math.min(100,100*got/c.goal);
+    if(got>=c.goal){const v=payout(c.grudge?1350:900);earn(v);dentAdd(c.j,.96);if(c.grudge)relAdd(c.j,-1,'you beat them in a grudge match');C.w++;C.cur=null;C.next=pl0+480+Math.random()*300;
+      const b=document.createElement('span');b.textContent='You beat '+RIV[c.j]+'!';banner(b,'+'+fmt(v)+' widgets · they lose 4% of their league score');sfx.level();setTimeout(sfx.cash,300);burst($('stage'),60,GOLDC,1.3);shake(5);chalDraw();save();return}
+    if(now>=c.end){C.cur=null;C.next=pl0+480+Math.random()*300;toast('You made '+Math.round(pc)+'% of the target. Nothing lost. Another rival will dare you soon.','So close!');chalDraw();return}
+    chalDraw();return;
+  }
+  if(C.offer){if(now>C.offer.until){C.offer=null;C.next=pl0+300;chalDraw()}return}
+  if(C.next==null)C.next=pl0+120;
+  if(pl0<C.next||!active()||!$('modal').hidden||tipOn)return;
+  const st=standing(now),cand=[];for(let k=0;k<RIV.length;k++){const d=Math.abs(rivVal(k,now)-S.life);cand.push([d,k])}
+  cand.sort((a,b)=>a[0]-b[0]);const near3=cand.slice(0,4).map(x=>x[1]);
+  const w=near3.map(j=>typeof enemy=='function'&&enemy(j)?3:typeof friendly=='function'&&friendly(j)?.5:1),tot=w.reduce((a,b)=>a+b,0);let x=Math.random()*tot,j=near3[0];for(let q=0;q<near3.length;q++){if((x-=w[q])<0){j=near3[q];break}}
+  const dur=[120,180,180,240][Math.random()*4|0],goal=Math.max(500,myRate()*dur*1.35+baseClick()*dur*.9);
+  C.offer={j,dur,goal,grudge:typeof enemy=='function'&&enemy(j),until:now+25e3};C.n++;sfx.ach();chalDraw();
+}
+function chalDraw(){
+  const C=S.ch||{};const h=C.cur?(()=>{const c=C.cur,got=Math.max(0,S.life-c.base),pc=Math.min(100,100*got/c.goal);return `${flagSVG(rivFac(c.j),16)} <b>Beat ${esc(RIV[c.j])}</b>${c.grudge?' (grudge match)':''}: ${fmt(got)} / ${fmt(c.goal)} widgets · <b>${chalFmt(c.end-Date.now())}</b><div class="bar"><i style="width:${pc.toFixed(1)}%"></i></div>`})()
+   :C.offer?(()=>{const o=C.offer;return `${flagSVG(rivFac(o.j),16)} <b>${esc(RIV[o.j])}</b>${o.grudge?' (<span class="rel en">enemy</span>)':''} bets you can't make <b>${fmt(o.goal)}</b> widgets in <b>${o.dur/60} minutes</b>. Win ${fmt(payout(o.grudge?1350:900))} widgets and knock them back. Lose and nothing happens.<div class="btns"><button type="button" class="b fill" id="chok">Accept</button><button type="button" class="b" id="chno">Not now</button></div>`})():'';
+  if(!h){if(chalEl){chalEl.remove();chalEl=null}return}
+  if(!chalEl){chalEl=document.createElement('div');chalEl.className='chal';chalEl.setAttribute('role','status');$('stage').appendChild(chalEl);
+    chalEl.addEventListener('click',e=>{const C=S.ch;if(e.target.id=='chok'&&C.offer){const o=C.offer;C.cur={j:o.j,goal:o.goal,grudge:o.grudge,base:S.life,end:Date.now()+o.dur*1000};C.offer=null;sfx.level();toast('Stamp, buy machines and use boosts. Go!','Challenge on!');chalDraw();save()}
+      else if(e.target.id=='chno'&&C.offer){C.offer=null;C.next=(S.st.play||0)+420;chalDraw()}})}
+  if(chalEl._h!==h){chalEl._h=h;chalEl.innerHTML=h}
 }
 
 /* ---------- orders ---------- */
@@ -2397,12 +2500,13 @@ $('shop').addEventListener('click',e=>{
   const r=e.target.closest('.row');if(!r||r.disabled)return;
   const i=+r.dataset.i,n=buyN(i),c=costN(i,n);
   if(S.c<c||n<1)return;
-  S.c-=c;const first=S.own[i]==0,before=S.own[i];S.own[i]+=n;S.st.buy=(S.st.buy||0)+n;S.disc=Math.max(S.disc,i+1);lastBuy=i;keys.own='';sfx.buy();scene.happy(i);
+  const cp0=cps();S.c-=c;const first=S.own[i]==0,before=S.own[i];S.own[i]+=n;S.st.buy=(S.st.buy||0)+n;S.disc=Math.max(S.disc,i+1);lastBuy=i;keys.own='';sfx.buy();scene.happy(i);
   const hit=MS.filter(m=>before<m&&S.own[i]>=m);flyFrom(r,4);if(hit.length){shake(4);flash('#fff',.35);const x=2**hit.length;toast(P[i][0]+' reached '+hit[hit.length-1]+'. Speed ×'+x+'!','Milestone');setTimeout(sfx.level,120);burst(r,40,GOLDC,1.2)}
   burst(r,first?40:14,[mc(i),'#ffcf1f','#fff']);
   if(first)toast(P[i][0]+' installed. New machine on the floor!');
   rollRar(i,'Lucky build',1,Math.min(n,10));
   refresh();
+  {const d=cps()-cp0;if(d>0&&!inBack(i)){const rc=r.getBoundingClientRect(),e=document.createElement('div');e.className='gainp';e.textContent='+'+fmt(d)+'/s';e.style.left=(rc.right-150)+'px';e.style.top=(rc.top+6)+'px';document.body.appendChild(e);setTimeout(()=>e.remove(),1200)}}
 });
 $('ups').addEventListener('click',e=>{
   const b=e.target.closest('.up');if(!b)return;
@@ -2429,7 +2533,7 @@ $('retool').addEventListener('click',()=>{
   const rb=$('retool');
   if(Date.now()>retoolArm){retoolArm=Date.now()+4000;rb.classList.add('warn');rb.textContent='Tap again to retool for +'+g+' patents';return}
   retoolArm=0;
-  const keep={born:S.born,passed:S.passed,rushBest:S.rushBest,rushAt:S.rushAt,pat:S.pat+g,bpat:S.bpat,lvl:S.lvl,spins:S.spins,freeAt:S.freeAt,life:S.life,rar:S.rar,gems:S.gems,shards:S.shards,seen:S.seen,lv2:1,ach:S.ach,st:{...S.st,ret:S.st.ret+1},rs:S.rs,links:S.links,disc:S.disc,daily:S.daily,quests:S.quests,fac:S.fac,facN:S.facN,facAt:S.facAt,facSw:S.facSw,facU:S.facU,tr:S.tr,zg:S.zg,ops:S.ops,unlAt:S.unlAt};
+  const keep={born:S.born,passed:S.passed,rushBest:S.rushBest,rushAt:S.rushAt,pat:S.pat+g,bpat:S.bpat,lvl:S.lvl,spins:S.spins,freeAt:S.freeAt,life:S.life,rar:S.rar,gems:S.gems,shards:S.shards,seen:S.seen,lv2:1,ach:S.ach,st:{...S.st,ret:S.st.ret+1},rs:S.rs,links:S.links,disc:S.disc,daily:S.daily,quests:S.quests,fac:S.fac,facN:S.facN,facAt:S.facAt,facSw:S.facSw,idea:S.idea,ch:S.ch,ib:S.ib,facU:S.facU,tr:S.tr,zg:S.zg,ops:S.ops,unlAt:S.unlAt};
   S={...def(),...keep,c:15,own:P.map(()=>0)};
   keys={};gates();const b=document.createElement('span');b.textContent='Factory retooled';banner(b,'Output +'+S.pat*10+'% forever');burst($('coins'),60,CONF,1.3);save();refresh();
 });
@@ -2805,7 +2909,7 @@ $('modal').addEventListener('click',e=>{
 });
 
 /* ---------- bonus crate ---------- */
-const crateGap=()=>(90000+Math.random()*120000)/(rd('radar')?2:1)/(1+(D().crate+SY().crate)/100)/(famOn(2)?1.5:1)/(1+fm('crate'));
+const crateGap=()=>(S.ib&&S.ib.crate>Date.now()?.25:1)*(90000+Math.random()*120000)/(rd('radar')?2:1)/(1+(D().crate+SY().crate)/100)/(famOn(2)?1.5:1)/(1+fm('crate'));
 function spawnCrate(){
   const b=document.createElement('button');b.type='button';b.className='crate';b.setAttribute('aria-label','Bonus crate');b.innerHTML='<span>BONUS</span>';
   b.style.left=(6+Math.random()*76)+'%';b.style.top=(8+Math.random()*24)+'%';
@@ -2846,7 +2950,7 @@ function frame(t){
     if(parts.length)drawFx(fdt);else if(parts.drawn){cx.clearRect(0,0,innerWidth,innerHeight)}
     parts.drawn=parts.length>0;
   }
-  if(t-chkT>500){chkT=t;checkUnlocks();checkLab();checkOrder();checkAch();checkLevel();checkLeague();checkDaily();checkFac();checkTrade();checkOps()}
+  if(t-chkT>500){chkT=t;checkUnlocks();checkLab();checkOrder();checkAch();checkLevel();checkLeague();checkDaily();checkFac();checkTrade();checkOps();checkIdea();checkChal()}
   if(t-uiT>120){uiT=t;refresh()}
   requestAnimationFrame(frame);
 }
@@ -2859,7 +2963,7 @@ function start(data){
   window.claude?.hot?.snapshot?.(()=>S);
 }
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
-const BUILD='20261206013623';
+const BUILD='20261206015406';
 if(!window.claude&&'serviceWorker' in navigator&&location.protocol=='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{}));
 // Installed copies check for a newer build when opened or brought back, and reload themselves.
 if(!window.claude&&location.protocol=='https:'){
