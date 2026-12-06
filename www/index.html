@@ -84,7 +84,11 @@ main{padding-top:22px;padding-bottom:40px}
 .left{display:grid;gap:16px}
 .card{background:var(--card);border-radius:24px;padding:16px 18px;box-shadow:0 2px 0 var(--line)}
 .makew{position:relative;overflow:hidden;display:grid;justify-items:center;padding:24px 18px 18px}
-#make{width:180px;height:180px;border-radius:50%;border:0;cursor:pointer;background:radial-gradient(circle at 38% 30%,#ff8e75,var(--tom) 55%,#d93a1c);box-shadow:0 12px 0 #a82a12,inset 0 -8px 0 #0002;color:#fff;font:400 24px/1.1 Bungee,Impact,sans-serif;transition:transform .06s,box-shadow .06s;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#make::before{content:'';position:absolute;inset:-8px;border-radius:50%;background:conic-gradient(#ff3d9a calc(var(--fv,0)*1%),#ffffff26 0);-webkit-mask:radial-gradient(closest-side,transparent 84%,#000 86%);mask:radial-gradient(closest-side,transparent 84%,#000 86%);pointer-events:none}
+.fever #make::before{background:conic-gradient(#ff3d9a,#ffcf1f,#7dffb0,#36c5f0,#9b5cff,#ff3d9a);animation:spinr 1s linear infinite}
+@keyframes spinr{to{transform:rotate(360deg)}}
+.fever #scv{animation:fevh 1.2s linear infinite}@keyframes fevh{50%{filter:saturate(1.6) brightness(1.12)}}
+#make{position:relative;width:180px;height:180px;border-radius:50%;border:0;cursor:pointer;background:radial-gradient(circle at 38% 30%,#ff8e75,var(--tom) 55%,#d93a1c);box-shadow:0 12px 0 #a82a12,inset 0 -8px 0 #0002;color:#fff;font:400 24px/1.1 Bungee,Impact,sans-serif;transition:transform .06s,box-shadow .06s;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 #make:active{transform:translateY(9px);box-shadow:0 3px 0 #a82a12,inset 0 -8px 0 #0002}
 #make small{display:block;font:500 15px Rubik,sans-serif;margin-top:6px}
 .heat{width:100%;max-width:240px;margin-top:18px;display:grid;grid-template-columns:auto minmax(0,1fr) 3.5em;gap:8px;align-items:center;font-size:14px;color:var(--mute)}
@@ -159,6 +163,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:3px}
 .mb .bar{width:90px;height:8px;flex:none;background:var(--line)}
 .mb .bar i{background:var(--gold)}
 .cost .gn{color:#1f9a5a}
+.gnl{display:block;color:#1f9a5a;font-weight:700;font-size:12.5px;margin-top:2px}
 .fsum{font-size:13px;color:var(--mute);margin:6px 0 10px;line-height:1.45}.fsum b{color:var(--ink)}
 .rs{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;align-items:center;background:var(--soft);border-radius:20px;padding:12px 16px}
 .rs.done{background:var(--goldbg)}
@@ -421,6 +426,36 @@ h3.sec{font-size:15px;margin-bottom:6px}
 #toasts{left:12px;right:12px;width:auto;top:calc(env(safe-area-inset-top) + 8px);bottom:auto}
 .tst{box-shadow:0 8px 24px #0b103a55}
 .crate{width:56px;height:52px}
+.pexp{display:none}
+@media(max-width:899px){
+  .hud{gap:4px 8px}
+  .hbtns{gap:4px;flex-wrap:nowrap}
+  .hbtns .chip,.hbtns .wheelb{min-height:38px;height:38px;min-width:38px}
+  .hbtns .sndb{width:38px;height:38px}
+  .chip,.dayb,.ideab{padding:0 8px}
+  .wheelb{padding:2px 9px 2px 6px;box-shadow:0 3px 0 #c58f00;font-size:13px}
+  .coins{font-size:clamp(22px,7.2vw,40px)}
+  .rate{font-size:12px}
+  .tabs em{left:auto;right:1px;max-width:34px;overflow:hidden;text-overflow:clip;padding:0 4px}
+  #toasts{top:calc(env(safe-area-inset-top) + 96px)}
+  .tst{padding:8px 12px;font-size:13px}
+  .pexp{order:-1;display:flex;align-items:center;justify-content:center;gap:6px;width:100%;border:0;background:var(--card);color:var(--mute);font:700 11px Rubik,sans-serif;padding:3px 0 2px;cursor:pointer;border-bottom:1px solid var(--line)}
+  .pexp i{width:34px;height:4px;border-radius:9px;background:var(--line)}
+  .pfull .stage{display:none}
+  .lr.op .acts,.nat .acts{display:flex;flex-wrap:wrap;gap:6px}
+  .lr.op .acts .b,.nat .acts .b{flex:1 1 auto;min-width:0;white-space:normal;line-height:1.15;min-height:36px;padding:5px 10px;font-size:12px}
+  .zs{flex-wrap:wrap}.zs .b{white-space:normal}
+  .chal{top:6px;font-size:12px;padding:8px 10px}
+}
+@media(max-width:480px){
+  #rkb{display:none}
+  .row .cost{white-space:normal}
+  .row .ds{overflow-wrap:anywhere}
+  .coins{font-size:clamp(22px,6.6vw,34px)}
+  .dayb #dayq{display:none}
+  .ideab:not(.on) #ideat{display:none}
+  .hbtns .wheelb #spinsl{font-size:12px}
+}
 @media(min-width:900px){
   .app{grid-template-columns:minmax(0,1fr) minmax(360px,420px);grid-template-rows:auto minmax(0,1fr) auto}
   .hud{grid-column:1;grid-row:1;padding:14px 22px}
@@ -463,6 +498,7 @@ h3.sec{font-size:15px;margin-bottom:6px}
     <div id="combo"></div>
   </section>
   <section class="panel">
+    <button type="button" class="pexp" id="pexp" aria-pressed="false"><i></i><span>More room</span></button>
     <nav class="tabs" role="tablist">
       <button type="button" data-t="m" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10l2-5h14l2 5v1a2.5 2.5 0 0 1-4.5 1.5A2.5 2.5 0 0 1 12 12a2.5 2.5 0 0 1-4.5.5A2.5 2.5 0 0 1 3 11z"/><path d="M5 14v6h14v-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg><span>Shop</span></button>
       <button type="button" data-t="r"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6v2h-1v4.5l5.2 8.6A2 2 0 0 1 17.5 21h-11a2 2 0 0 1-1.7-2.9L10 9.5V5H9z"/></svg><span>Lab</span><em id="rdot" hidden>!</em></button>
@@ -811,6 +847,10 @@ let S=def(),mode='1',tab='m',heat=0,crate=null,nextCrate=Date.now()+15000,spinni
 const has=id=>S.up.includes(id);
 const rd=id=>S.rs.done.includes(id);
 const boosted=()=>S.boost>Date.now();
+const fevOn=()=>(S.fevEnd||0)>Date.now();
+function feverAdd(x){if(!isU('fever')||fevOn())return;S.fv=Math.min(100,(S.fv||0)+x);
+  if(S.fv>=100){S.fv=0;S.fevEnd=Date.now()+20000;document.body.classList.add('fever');const b=document.createElement('span');b.textContent='FEVER!';banner(b,'Everything runs ×3 for 20 seconds',true);sfx.level();setTimeout(sfx.gold,200);buzz([40,30,40,30,80]);burst($('make'),70,['#ff3d9a','#ffcf1f','#36c5f0','#7dffb0','#fff'],1.4);shake(6)}
+  $('make').style.setProperty('--fv',S.fv)}
 const MS=[25,50,100,200,300,400,500];
 const msMul=i=>2**MS.filter(m=>S.own[i]>=m).length;
 const nextMs=i=>MS.find(m=>m>S.own[i]);
@@ -861,7 +901,7 @@ function D(){
 }
 const shardRate=()=>S.gems.reduce((a,g)=>a+SHR[g.k],0)+SY().shard/3600;
 const rarMul=i=>(1+RAR[0].m*S.rar[i][0]+RAR[1].m*S.rar[i][1])*D().mul[i];
-const gm=()=>(anyUnique()?1.5:1)*(1+.1*(S.pat+S.bpat))*(1+.01*S.ach.length)*(boosted()?5:1)*(1+fm('cps'))*(spiked()?2:1)*(1+_ally);
+const gm=()=>(anyUnique()?1.5:1)*(1+.1*(S.pat+S.bpat))*(1+.01*S.ach.length)*(boosted()?5:1)*(1+fm('cps'))*(spiked()?2:1)*(1+_ally)*(fevOn()?3:1);
 const rate=i=>inBack(i)?0:rateW(i);
 // what a machine makes when it's on the factory floor
 const ibM=i=>S.ib&&S.ib.m&&S.ib.m.i==i&&S.ib.m.end>Date.now()?S.ib.m.x:1;
@@ -880,6 +920,7 @@ const earn=x=>{S.c+=x;S.life+=x};
 const UNL=[
  {id:'start',lv:0,gap:0,t:'Welcome to Widget Works',x:'Tap Stamp to make widgets.',el:'make',s:[['Buy machines','Spend widgets on machines. They make widgets for you, even while you\'re away.',null,'shop'],['Watch it grow','Your widgets are up here. New things unlock one at a time as you level up, and each comes with a quick tip.',null,'coins']]},
  {id:'ord',lv:2,gap:2,t:'Orders',x:'A customer wants something. Finish it before the timer runs out for a big reward.',el:'order'},
+ {id:'fever',lv:3,gap:3,t:'Fever',x:'Stamping, buying and grabbing crates fills the ring around Stamp. When it\'s full: Fever! Everything runs ×3 for 20 seconds.',el:'make'},
  {id:'fac',lv:3,gap:4,t:'Factions',x:'Pick a side for your factory. Each faction has its own look, one strength and one weakness.',el:'facb',s:[['It changes who you face','Rivals on your flag are friendly. Rivals whose faction feuds with yours fight harder. Every real player on your flag gives you +5% output.',null,'facb'],['You can change your mind','Switching scraps some of your machines and then you wait 2 minutes before switching again.',null,'facb']]},
  {id:'crate',lv:4,gap:5,t:'Bonus crates',x:'Crates sometimes drop into your factory. Tap one before it disappears.'},
  {id:'wheel',lv:5,gap:6,t:'Prize wheel',x:'You get a free spin every level and every 2 hours. Tap the wheel up top to spin.',el:'wheelb'},
@@ -970,6 +1011,7 @@ const CONF=['#ffcf1f','#ff4a2e','#36c5f0','#ffffff','#ff5fa2'],GOLDC=['#fff3b0',
 /* ---------- shop ---------- */
 $('shop').innerHTML=P.map((p,i)=>`<button type="button" class="row" id="r${i}" data-i="${i}"><span class="sw" id="sw${i}" style="background:${p[3]}">${i+1}</span><span><span class="nm" id="rn${i}"></span><span class="gs" id="rg${i}"></span><br><span class="ds" id="rd${i}"></span><br><span class="cost" id="rc${i}"></span><span class="mb" id="mbw${i}"><span class="bar"><i id="mb${i}"></i></span><span id="mt${i}"></span></span></span><span class="own" id="ro${i}"></span></button>`).join('');
 const pctOf=(v,t)=>{const q=100*v/(t||1);return (q<1&&q>0?'<1':Math.round(q))+'%'};
+const pctUp=(v,t)=>{const x=pctOf(v,t);return x[0]=='<'?'under 1%':'+'+x};
 function refreshShop(){
   const cp=cps();let bv=-1,bp=1/0;P.forEach((p,i)=>{if(S.own[i]>0&&visible(i)){const pb=costN(i,1)/Math.max(1e-9,rate(i));if(pb<bp){bp=pb;bv=i}}});
   {const top=P.map((_,i)=>[S.own[i]*rate(i),i]).sort((a,b)=>b[0]-a[0])[0],nx=P.findIndex((_,i)=>visible(i)&&!S.own[i]);
@@ -1026,7 +1068,7 @@ function refreshRarity(){
 function drawAch(){
   const key=S.ach.length;if(key===keys.ach)return;keys.ach=key;
   $('achs').innerHTML=A.map(a=>{const on=S.ach.includes(a.id);return `<div class="at${on?' on':''}"><span class="md">${on?'★':'?'}</span><span><b>${a.name}</b>${a.desc}</span></div>`}).join('');
-  $('acount').textContent=S.ach.length+'/'+A.length;
+  $('acount').textContent=S.ach.length;$('acount').title=S.ach.length+' of '+A.length+' trophies';
 }
 function checkAch(){const got=A.filter(a=>!S.ach.includes(a.id)&&a.test());if(!got.length)return;got.forEach(a=>S.ach.push(a.id));sfx.ach();if(got.length<3)got.forEach(a=>toast(a.desc+'. +1% output.','★ '+a.name));else toast('See them all in Trophies. +'+got.length+'% output.','★ '+got.length+' achievements unlocked');burst($('coins'),30,GOLDC)}
 
@@ -1068,7 +1110,7 @@ function gemHTML(g,btns){
 }
 let lastStats=0;
 function refreshColl(now){
-  $('shc').textContent=Math.floor(S.shards);
+  {const n=Math.floor(S.shards);$('shc').textContent=n>999?'999+':n}
   if(tab!='c')return;
   const key=JSON.stringify(S.gems)+'|'+Math.floor(S.shards);
   if(key!==keys.coll){keys.coll=key;
@@ -1265,7 +1307,7 @@ function checkIdea(){
   if(!isU('idea'))return;S.ib=S.ib||{};S.idea=S.idea||{};const I=S.idea,pl0=S.st.play||0;
   if(I.at==null)I.at=pl0+90;
   if(!I.hand&&pl0>=I.at){I.hand=dealIdeas();I.rr=0;sfx.ach();const b=$('ideab');b.classList.remove('glow');void b.offsetWidth;b.classList.add('glow');toast('Tap the light bulb to pick a boost.','Your engineers have an idea!')}
-  const on=!!I.hand,t=on?'Idea!':Math.max(1,Math.ceil((I.at-pl0)/60))+'m';
+  const on=!!I.hand,mn=Math.max(1,Math.ceil((I.at-pl0)/60)),t=on?'Idea!':mn>60?'':mn+'m';
   if(t!==keys.idea){keys.idea=t;$('ideat').textContent=t;$('ideab').classList.toggle('on',on);$('ideadot').hidden=!on}
 }
 function openIdea(){
@@ -1275,6 +1317,7 @@ function openIdea(){
   $('modal').hidden=false;
 }
 $('ideab').addEventListener('click',openIdea);
+{const pf=v=>{document.body.classList.toggle('pfull',v);$('pexp').setAttribute('aria-pressed',String(v));$('pexp').querySelector('span').textContent=v?'Show factory':'More room';try{localStorage.setItem('ww-pfull',v?'1':'')}catch(e){}};let v0=false;try{v0=localStorage.getItem('ww-pfull')=='1'}catch(e){}pf(v0);$('pexp').addEventListener('click',()=>pf(!document.body.classList.contains('pfull')))}
 $('modal').addEventListener('click',e=>{
   if(!$('tidea'))return;const I=S.idea;
   if(e.target.id=='ilater'){$('mbox').classList.remove('wide');$('modal').hidden=true;return}
@@ -1282,7 +1325,7 @@ $('modal').addEventListener('click',e=>{
   const b=e.target.closest('[data-card]');if(!b||!I.hand)return;
   const [id,k]=I.hand[+b.dataset.card],c=ideaPool().find(x=>x[0]==id);if(!c)return;
   burst(b,k==2?60:30,k==2?GOLDC:CONF,k==2?1.3:1);const [t]=c[3](k);const msg=c[4](k);
-  I.hand=null;I.at=(S.st.play||0)+ideaWait();S.st.ideas=(S.st.ideas||0)+1;keys.idea='';
+  I.hand=null;I.at=(S.st.play||0)+ideaWait();feverAdd(20);S.st.ideas=(S.st.ideas||0)+1;keys.idea='';
   $('mbox').classList.remove('wide');$('modal').hidden=true;if(msg)toast(msg,t);(k==2?sfx.level:sfx.cash)();save();refresh();
 });
 
@@ -1293,9 +1336,9 @@ function checkChal(){
   if(!isU('chal'))return;S.ch=S.ch||{w:0,n:0};const C=S.ch,now=Date.now(),pl0=S.st.play||0;
   if(C.cur){
     const c=C.cur,got=S.life-c.base,pc=Math.min(100,100*got/c.goal);
-    if(got>=c.goal){const v=payout(c.grudge?1350:900);earn(v);dentAdd(c.j,.96);if(c.grudge)relAdd(c.j,-1,'you beat them in a grudge match');C.w++;C.cur=null;C.next=pl0+480+Math.random()*300;
-      const b=document.createElement('span');b.textContent='You beat '+RIV[c.j]+'!';banner(b,'+'+fmt(v)+' widgets · they lose 4% of their league score');sfx.level();setTimeout(sfx.cash,300);burst($('stage'),60,GOLDC,1.3);shake(5);chalDraw();save();return}
-    if(now>=c.end){C.cur=null;C.next=pl0+480+Math.random()*300;toast('You made '+Math.round(pc)+'% of the target. Nothing lost. Another rival will dare you soon.','So close!');chalDraw();return}
+    if(got>=c.goal){C.st=(C.st||0)+1;const sb=1+.25*Math.min(4,C.st-1),v=payout(c.grudge?1350:900)*sb;feverAdd(30);earn(v);dentAdd(c.j,.96);if(c.grudge)relAdd(c.j,-1,'you beat them in a grudge match');C.w++;C.cur=null;C.next=pl0+480+Math.random()*300;
+      const b=document.createElement('span');b.textContent='You beat '+RIV[c.j]+'!';banner(b,'+'+fmt(v)+' widgets'+(C.st>1?' · win streak '+C.st+' (×'+sb+')':'')+' · they lose 4% of their league score');sfx.level();setTimeout(sfx.cash,300);burst($('stage'),60,GOLDC,1.3);shake(5);chalDraw();save();return}
+    if(now>=c.end){C.cur=null;C.next=pl0+480+Math.random()*300;toast('You made '+Math.round(pc)+'% of the target. Nothing lost'+((C.st||0)>1?', but your '+C.st+'-win streak ends':'')+'. Another rival will dare you soon.','So close!');C.st=0;chalDraw();return}
     chalDraw();return;
   }
   if(C.offer){if(now>C.offer.until){C.offer=null;C.next=pl0+300;chalDraw()}return}
@@ -1309,7 +1352,7 @@ function checkChal(){
 }
 function chalDraw(){
   const C=S.ch||{};const h=C.cur?(()=>{const c=C.cur,got=Math.max(0,S.life-c.base),pc=Math.min(100,100*got/c.goal);return `${flagSVG(rivFac(c.j),16)} <b>Beat ${esc(RIV[c.j])}</b>${c.grudge?' (grudge match)':''}: ${fmt(got)} / ${fmt(c.goal)} widgets · <b>${chalFmt(c.end-Date.now())}</b><div class="bar"><i style="width:${pc.toFixed(1)}%"></i></div>`})()
-   :C.offer?(()=>{const o=C.offer;return `${flagSVG(rivFac(o.j),16)} <b>${esc(RIV[o.j])}</b>${o.grudge?' (<span class="rel en">enemy</span>)':''} bets you can't make <b>${fmt(o.goal)}</b> widgets in <b>${o.dur/60} minutes</b>. Win ${fmt(payout(o.grudge?1350:900))} widgets and knock them back. Lose and nothing happens.<div class="btns"><button type="button" class="b fill" id="chok">Accept</button><button type="button" class="b" id="chno">Not now</button></div>`})():'';
+   :C.offer?(()=>{const o=C.offer;return `${flagSVG(rivFac(o.j),16)} <b>${esc(RIV[o.j])}</b>${o.grudge?' (<span class="rel en">enemy</span>)':''} bets you can't make <b>${fmt(o.goal)}</b> widgets in <b>${o.dur/60} minutes</b>. Win ${fmt(payout(o.grudge?1350:900)*(1+.25*Math.min(4,S.ch.st||0)))} widgets${(S.ch.st||0)?` (win streak ${S.ch.st}: ×${1+.25*Math.min(4,S.ch.st)})`:''} and knock them back. Lose and nothing happens.<div class="btns"><button type="button" class="b fill" id="chok">Accept</button><button type="button" class="b" id="chno">Not now</button></div>`})():'';
   if(!h){if(chalEl){chalEl.remove();chalEl=null}return}
   if(!chalEl){chalEl=document.createElement('div');chalEl.className='chal';chalEl.setAttribute('role','status');$('stage').appendChild(chalEl);
     chalEl.addEventListener('click',e=>{const C=S.ch;if(e.target.id=='chok'&&C.offer){const o=C.offer;C.cur={j:o.j,goal:o.goal,grudge:o.grudge,base:S.life,end:Date.now()+o.dur*1000};C.offer=null;sfx.level();toast('Stamp, buy machines and use boosts. Go!','Challenge on!');chalDraw();save()}
@@ -1347,7 +1390,7 @@ function checkOrder(){
   const now=Date.now(),o=S.ord;
   if(!o){if(now>=S.ordNext)newOrder();return}
   if(!o.on)return;
-  if(ordProg()>=o.goal){earn(o.rew);S.st.ord++;toast('+'+fmt(o.rew)+' widgets.','Order complete!');sfx.cash();bigWin($('order'));burst($('order'),40,CONF);bump();
+  if(ordProg()>=o.goal){earn(o.rew);S.st.ord++;feverAdd(18);toast('+'+fmt(o.rew)+' widgets.','Order complete!');sfx.cash();bigWin($('order'));burst($('order'),40,CONF);bump();
     if(Math.random()<o.gold){const own=P.map((_,i)=>i).filter(i=>S.own[i]>0);rollRar(own[Math.random()*own.length|0],'Order bonus',15,1,0)}
     S.ord=null;S.ordNext=now+60000+Math.random()*60000}
   else if(now>o.end){toast('Order missed. Another one is coming.');S.ord=null;S.ordNext=now+60000+Math.random()*60000}
@@ -1391,7 +1434,7 @@ function openWheel(){
 function wheelUI(){if(!$('wspin'))return;$('wspin').disabled=!spinning&&S.spins<1;$('wspin').textContent=spinning?'Skip':S.spins>0?'Spin ('+S.spins+' left)':'No spins left';$('wsub').textContent='You earn a spin every factory level, plus a free one every '+fmtT(spinGap()/1000)+'. Next free spin in '+fmtT((S.freeAt-Date.now())/1000)+'.'}
 let ocBusy=false;const mlock=()=>spinning||ocBusy||!!$('wcol')||!!$('rfk');
 function closeModal(){if(mlock())return;$('mbox').classList.remove('wide');$('modal').hidden=true}
-const payout=sec=>Math.max(cps()/(boosted()?5:1)*sec,baseClick()*8,20);
+const payout=sec=>Math.max(cps()/(boosted()?5:1)/(fevOn()?3:1)*sec,baseClick()*8,20);
 function spin(){
   if(spinning||S.spins<1)return;spinning=true;S.spins--;S.st.spin=(S.st.spin||0)+1;save();
   let r=Math.random()*WT,k=0;while(r>=WH[k][1]){r-=WH[k][1];k++}
@@ -2531,7 +2574,7 @@ function refresh(){
   $('cps').textContent=fmt(cps());
   const bl=Math.ceil((S.boost-now)/1000);
   const fz=Math.ceil((S.frenzy-now)/1000);
-  $('boost').innerHTML=(bl>0?`<span class="boost">Overdrive ×5 · ${bl}s</span>`:'')+(fz>0?`<span class="fz">Stamp frenzy ×10 · ${fz}s</span>`:'');
+  $('boost').innerHTML=(fevOn()?`<span class="fz" style="background:#ff3d9a">Fever ×3 · ${Math.ceil((S.fevEnd-now)/1000)}s</span>`:'')+(bl>0?`<span class="boost">Overdrive ×5 · ${bl}s</span>`:'')+(fz>0?`<span class="fz">Stamp frenzy ×10 · ${fz}s</span>`:'');
   refreshHead(now);refreshRace(now);
   $('perclick').textContent='+'+fmt(baseClick()*heatX()*(frenzied()?10:1));
   $('heatbar').style.width=heat*100+'%';$('heatx').textContent='×'+heatX().toFixed(1);
@@ -2552,7 +2595,7 @@ function refresh(){
 $('make').addEventListener('click',()=>{
   heat=Math.min(1,heat+.06);
   const crit=Math.random()<(rd('crit')?.1:.04)+(D().crit+fm('crit'))/100;
-  const v=baseClick()*heatX()*(crit?10:1)*(frenzied()?10:1);earn(v);crit?sfx.crit():sfx.click();S.st.clk++;if(crit)S.st.crit++;
+  const v=baseClick()*heatX()*(crit?10:1)*(frenzied()?10:1);earn(v);feverAdd(.7);crit?sfx.crit():sfx.click();S.st.clk++;if(crit)S.st.crit++;
   const nowc=performance.now();combo=nowc-lastClick<450?combo+1:1;lastClick=nowc;if(rush.phase=='go')rush.n++;
   const mk=$('make');if(!reduce){mk.animate([{transform:'scale(1)'},{transform:'scale(1.14,.84)',offset:.28},{transform:'scale(.93,1.08)',offset:.6},{transform:'scale(1)'}],{duration:280,easing:'ease-out'});
     const rg=document.createElement('div');rg.className='ring';rg.style.left=(mk.offsetLeft+mk.offsetWidth/2)+'px';rg.style.top=(mk.offsetTop+mk.offsetHeight/2)+'px';rg.style.width=rg.style.height=mk.offsetWidth+'px';rg.style.borderColor=crit?'#e0a400':'#ffcf1f';$('makew').appendChild(rg);setTimeout(()=>rg.remove(),520)}
@@ -2570,7 +2613,8 @@ $('shop').addEventListener('click',e=>{
   const r=e.target.closest('.row');if(!r||r.disabled)return;
   const i=+r.dataset.i,n=buyN(i),c=costN(i,n);
   if(S.c<c||n<1)return;
-  const cp0=cps();S.c-=c;const first=S.own[i]==0,before=S.own[i];S.own[i]+=n;S.st.buy=(S.st.buy||0)+n;S.disc=Math.max(S.disc,i+1);lastBuy=i;keys.own='';sfx.buy();scene.happy(i);
+  const cp0=cps();S.c-=c;const first=S.own[i]==0,before=S.own[i];S.own[i]+=n;feverAdd(5);
+  if(!first&&Math.random()<.04){const ex=Math.max(1,Math.round(n*(.2+Math.random()*.4)));S.own[i]+=ex;S.st.lucky=(S.st.lucky||0)+1;setTimeout(()=>{toast('+'+ex+' free '+(ex==1?P[i][0]:pl(P[i][0]))+'!','Lucky build!');burst(r,50,GOLDC,1.3);sfx.gold()},150)}S.st.buy=(S.st.buy||0)+n;S.disc=Math.max(S.disc,i+1);lastBuy=i;keys.own='';sfx.buy();scene.happy(i);
   const hit=MS.filter(m=>before<m&&S.own[i]>=m);flyFrom(r,4);if(hit.length){shake(4);flash('#fff',.35);const x=2**hit.length;toast(P[i][0]+' reached '+hit[hit.length-1]+'. Speed ×'+x+'!','Milestone');setTimeout(sfx.level,120);burst(r,40,GOLDC,1.2)}
   burst(r,first?40:14,[mc(i),'#ffcf1f','#fff']);
   if(first)toast(P[i][0]+' installed. New machine on the floor!');
@@ -2603,28 +2647,49 @@ $('retool').addEventListener('click',()=>{
   const rb=$('retool');
   if(Date.now()>retoolArm){retoolArm=Date.now()+4000;rb.classList.add('warn');rb.textContent='Tap again to retool for +'+g+' patents';return}
   retoolArm=0;
-  const keep={born:S.born,passed:S.passed,rushBest:S.rushBest,rushAt:S.rushAt,pat:S.pat+g,bpat:S.bpat,lvl:S.lvl,spins:S.spins,freeAt:S.freeAt,life:S.life,rar:S.rar,gems:S.gems,shards:S.shards,seen:S.seen,lv2:1,ach:S.ach,st:{...S.st,ret:S.st.ret+1},rs:S.rs,links:S.links,disc:S.disc,daily:S.daily,quests:S.quests,fac:S.fac,facN:S.facN,facAt:S.facAt,facSw:S.facSw,idea:S.idea,ch:S.ch,ib:S.ib,facU:S.facU,tr:S.tr,zg:S.zg,ops:S.ops,unlAt:S.unlAt};
+  const keep={born:S.born,passed:S.passed,rushBest:S.rushBest,rushAt:S.rushAt,pat:S.pat+g,bpat:S.bpat,lvl:S.lvl,spins:S.spins,freeAt:S.freeAt,life:S.life,rar:S.rar,gems:S.gems,shards:S.shards,seen:S.seen,lv2:1,ach:S.ach,st:{...S.st,ret:S.st.ret+1},rs:S.rs,links:S.links,disc:S.disc,daily:S.daily,quests:S.quests,fac:S.fac,facN:S.facN,facAt:S.facAt,facSw:S.facSw,fv:S.fv,idea:S.idea,ch:S.ch,ib:S.ib,facU:S.facU,tr:S.tr,zg:S.zg,ops:S.ops,unlAt:S.unlAt};
   S={...def(),...keep,c:15,own:P.map(()=>0)};
   keys={};gates();const b=document.createElement('span');b.textContent='Factory retooled';banner(b,'Output +'+S.pat*10+'% forever');burst($('coins'),60,CONF,1.3);save();refresh();
 });
 
 /* ---------- synergy tab ---------- */
+// steady output, without short boosts
+const steady=()=>cps()/(boosted()?5:1)/(spiked()?2:1)/(fevOn()?3:1);
+// What a link really does right now: flip it, measure widgets/s, stamps and Zing, flip it back.
+function linkGain(id){
+  const on=S.links.includes(id),c0=steady(),k0=baseClick(),z0=zRate();
+  S.links=on?S.links.filter(x=>x!=id):S.links.concat([id]);_SY=null;
+  const c1=steady(),k1=baseClick(),z1=zRate();
+  S.links=on?S.links.concat([id]):S.links.filter(x=>x!=id);_SY=null;
+  const sg=on?1:-1;return {w:sg*(c0-c1),k:sg*(k0-k1),z:sg*(z0-z1)*60,base:on?c1:c0};
+}
+function gainTxt(g,on){const bits=[];
+  if(Math.abs(g.w)>=1e-9&&g.w>0)bits.push(`+${fmt(g.w)}/s widgets (${pctUp(g.w,g.base)})`);
+  if(g.k>0)bits.push(`+${fmt(g.k)} per stamp`);
+  if(g.z>.005)bits.push(`+${g.z.toFixed(2)} Zing a minute`);
+  return bits.length?`<span class="gnl">${on?'Adds':'Wiring adds'} ${bits.join(' · ')}</span>`:'';
+}
 function refreshSyn(){
   const sl=slots(),used=S.links.length,canWire=isU('syn')&&used<sl&&LK.some((l,id)=>!S.links.includes(id)&&linkLive(l)&&S.disc>Math.max(l[0],l[1]));
   $('sdot').hidden=!canWire||tab=='s';
   if(tab!='s')return;
-  const sy=SY(),key=S.links.join()+'|'+sl+'|'+S.disc+'|'+LK.map(l=>linkLive(l)?1:0).join('')+'|'+sy.fam.join()+'|'+FAM.map(f=>Math.min(...f[2].map(i=>S.own[i]))).join()+'|'+S.links.map(id=>LK[id][2]=='feed'?Math.round(S.own[LK[id][0]]):0).join();
+  const sy=SY(),key=Math.round(Math.log10(steady()+1)*40)+'|'+S.zg.rig.join()+'|'+S.links.join()+'|'+sl+'|'+S.disc+'|'+LK.map(l=>linkLive(l)?1:0).join('')+'|'+sy.fam.join()+'|'+FAM.map(f=>Math.min(...f[2].map(i=>S.own[i]))).join()+'|'+S.links.map(id=>LK[id][2]=='feed'?Math.round(S.own[LK[id][0]]):0).join();
   if(key===keys.syn)return;keys.syn=key;
   $('slots').textContent=used+' / '+sl+' slots';
   const seen=LK.map((l,id)=>[l,id]).filter(([l])=>S.disc>Math.max(l[0],l[1]));
   seen.sort((a,b)=>(S.links.includes(b[1])-S.links.includes(a[1]))||(linkLive(b[0])-linkLive(a[0]))||(Math.max(b[0][0],b[0][1])-Math.max(a[0][0],a[0][1])));
   const hiddenN=LK.length-seen.length;
+  const G={};seen.forEach(([l,id])=>{if(linkLive(l))G[id]=linkGain(id)});
+  const val=g=>g?g.w/(g.base||1)+g.k/(baseClick()||1)*.3+g.z*.01:0;
+  let bestId=-1,bv=0;seen.forEach(([l,id])=>{if(!S.links.includes(id)&&G[id]&&val(G[id])>bv){bv=val(G[id]);bestId=id}});
   $('links').innerHTML=seen.map(([l,id])=>{const on=S.links.includes(id),live=linkLive(l),[a,b,t,v,n]=l;
     const st=on?(live?(t=='feed'?'Active: '+P[b][0]+' ×'+(1+v/100*S.own[a]).toFixed(2):'Active'):'Wired · waiting for 10 of each ('+S.own[a]+' / '+S.own[b]+')'):(live?'Ready to wire':'Needs 10 of each ('+S.own[a]+' / '+S.own[b]+')');
-    return `<div class="lk${on?' on':''}${on&&!live?' wait':''}"><span class="pair"><i style="background:${P[a][3]}"></i><b>+</b><i style="background:${P[b][3]}"></i></span><span><h4>${n}</h4>${LKD[t](l)}<span class="st">${st}</span></span><button type="button" class="b${on?'':' fill'}" data-lk="${id}"${!on&&used>=sl?' disabled':''}>${on?'Unwire':'Wire'}</button></div>`}).join('')+
+    return `<div class="lk${on?' on':''}${on&&!live?' wait':''}"><span class="pair"><i style="background:${P[a][3]}"></i><b>+</b><i style="background:${P[b][3]}"></i></span><span><h4>${n}${id==bestId?' <span class="bv">Best pick</span>':''}</h4>${LKD[t](l)}${live?gainTxt(G[id],on)||(inBack(b)&&t=='feed'?'<span class="gnl">Its target is in the back room, so it adds Zing instead</span>':''):''}<span class="st">${st}</span></span><button type="button" class="b${on?'':' fill'}" data-lk="${id}"${!on&&used>=sl?' disabled':''}>${on?'Unwire':'Wire'}</button></div>`}).join('')+
     (hiddenN?`<p class="lead">${hiddenN} more link${hiddenN>1?'s':''} to discover as you unlock new machines. You get another slot every 7 machines.</p>`:'');
   $('fams').innerHTML=FAM.map((f,k)=>{const L=sy.fam[k],lo=Math.min(...f[2].map(i=>S.own[i])),nx=FT[L];
+    const fo=f[2].reduce((a,i)=>a+S.own[i]*rate(i),0)/(boosted()?5:1)/(spiked()?2:1)/(fevOn()?3:1),now0=fo*(1-1/1.5**L),nxG=fo*.5,tot=steady()||1;
     return `<div class="fam"><div class="fh"><b style="color:${f[1]}">${f[0]}</b><span>${L?'×'+(1.5**L).toFixed(2)+' to the family':'No bonus yet'}</span></div>
+    <div class="gnl">${L?`Adds +${fmt(now0)}/s now (${pctOf(now0,tot)} of your factory). `:''}${nx&&fo>0?`Next step: +${fmt(nxG)}/s (${pctUp(nxG,tot)})`:nx?'Next step: ×1.5 to these machines':''}</div>
     <div class="mem">${f[2].map(i=>`<span class="${S.own[i]==lo&&nx?'lo':''}">${S.disc>i?P[i][0]+' '+S.own[i]:'???'}</span>`).join('')}</div>
     ${nx?`<div class="bar"><i style="width:${Math.min(100,100*lo/nx)}%;background:${f[1]}"></i></div><div>Next: ${nx} of each (lowest has ${lo})</div>`:'<div>Family complete!</div>'}
     <div class="pk${L>=2?' on':''}">${L>=2?'★ Perk on: ':'Perk at 25 each: '}${f[3]}</div></div>`}).join('');
@@ -2745,7 +2810,7 @@ const routeCap=()=>Math.min(6,2+Math.floor(Math.max(0,S.lvl-13)/12));
 const evOn=(t,k)=>{const e=S.tr.ev[t];return !!e&&e.k==k&&e.end>Date.now()};
 // your steady output, without short boosts like Overdrive
 let _mr=0,_mrT=-1e9;
-const myRate=()=>{const t=performance.now();if(t-_mrT>500){_mrT=t;_mr=cps()/(boosted()?5:1)/(spiked()?2:1)}return _mr};
+const myRate=()=>{const t=performance.now();if(t-_mrT>500){_mrT=t;_mr=cps()/(boosted()?5:1)/(spiked()?2:1)/(fevOn()?3:1)}return _mr};
 // What you sell in a nation each second: your output split across your routes, with its favorite machines counting triple.
 function youS(k){
   const r=S.tr.r[k];if(r==null)return 0;const now=Date.now(),f=natFam(k),nr=routes().length||1;
@@ -2816,7 +2881,7 @@ const ZCAP=200,ZK=.001;
 const rigOn=()=>(S.zg.off||0)<Date.now();
 const spiked=()=>(S.zg.spike||0)>Date.now();
 const inBack=i=>S.zg.rig.includes(i)&&rigOn()&&S.seen.includes('zing');
-const zRate=()=>rigOn()?S.zg.rig.reduce((a,i)=>a+ZK*S.own[i]*(1+i/12),0)*(1+fm('zing')):0;
+const zRate=()=>rigOn()?S.zg.rig.reduce((a,i)=>a+ZK*S.own[i]*(1+i/12)*Math.sqrt(SY().mul[i]),0)*(1+fm('zing')):0;
 // Each Zing is worth the widgets its machines gave up to brew it; nations pay a multiple of that.
 const zVal=()=>S.zg.val||payout(1);
 const zPrice=k=>NAT[k][5]*(evOn('boom',k)?2:1);
@@ -2849,7 +2914,7 @@ function checkOps(){
   const w=pool.map(heatOf),tot=w.reduce((a,b)=>a+b,0);let x=Math.random()*tot,j=pool[0];for(let q=0;q<pool.length;q++){if((x-=w[q])<0){j=pool[q];break}}
   const b=document.createElement('button');b.type='button';b.className='spy';b.setAttribute('aria-label','Catch the spy from '+RIV[j]);b.innerHTML=SPYSVG+'<span>SPY!</span>';
   b.style.left=(8+Math.random()*70)+'%';b.style.top=(10+Math.random()*30)+'%';
-  b.onclick=()=>{spy=null;b.remove();const v=rivOut(j)*120;earn(v);S.ops.caught[j]=Date.now()+72e5;S.ops.nc++;dentAdd(j,.95);relAdd(j,-1,'you caught their spy');toast('Caught a spy from '+RIV[j]+'! You took '+fmt(v)+' widgets of their secrets. They lose 5% of their league score for good'+(enemy(j)?', and now see you as an enemy.':'.'),'Spy caught!');sfx.crit();burst($('stage'),30,CONF);bump();refresh()};
+  b.onclick=()=>{spy=null;b.remove();const v=rivOut(j)*120;earn(v);S.ops.caught[j]=Date.now()+72e5;S.ops.nc++;feverAdd(15);dentAdd(j,.95);relAdd(j,-1,'you caught their spy');toast('Caught a spy from '+RIV[j]+'! You took '+fmt(v)+' widgets of their secrets. They lose 5% of their league score for good'+(enemy(j)?', and now see you as an enemy.':'.'),'Spy caught!');sfx.crit();burst($('stage'),30,CONF);bump();refresh()};
   $('stage').appendChild(b);spy=b;
   setTimeout(()=>{if(spy!=b)return;b.remove();spy=null;const ks=routes().filter(k=>comps(k).includes(j));if(ks.length){S.tr.rc[ks[0]]=[j,Date.now()+36e5];toast('The spy got away with your plans. '+poss(RIV[j])+' sales in '+NAT[ks[0]][0]+' are up 80% for an hour.','Spy escaped')}},12000*(1+fm('def')));
   const avg=pool.reduce((a,j)=>a+heatOf(j),0)/pool.length;nextSpy=Date.now()+(8+Math.random()*12)*6e4/avg;
@@ -2893,7 +2958,7 @@ function refreshTrade(){
     const zr=zRate()*60,rigs=RIGS.filter(i=>visible(i)||S.own[i]),sc=spikeCost();
     h+=`<h3 class="sec">The back room</h3><p class="lead">Machines in the back room make Zing instead of widgets. Each Zing is worth the widgets it replaced (<b>${fmt(zVal())}</b>), and nations pay several times that. Bigger machines brew more valuable Zing. Smuggling raises suspicion, which cools 1 point a minute. A raid takes that shipment, never your widgets.</p>
       <div class="zs"><div><b>${Math.floor(S.zg.n)}</b>/${ZCAP} Zing<small>${rigOn()?(zr>0?'+'+zr.toFixed(1)+' a minute':'Send a machine below to start'):'Raided! Back room shut for '+tl(S.zg.off-now)}</small></div><div class="susw"><span>Suspicion ${Math.round(S.zg.sus)}/100</span><div class="sus"><i style="width:${Math.round(S.zg.sus)}%"></i></div></div><button type="button" class="b zb" id="bribe"${S.zg.n<15||S.zg.sus<1?' disabled':''}>Bribe police: −30 suspicion · 15 Zing</button><button type="button" class="b zb" id="spike"${S.zg.n<sc||spiked()?' disabled':''}>${spiked()?'Sped up: '+tl(S.zg.spike-now)+' left':sc>ZCAP?'Speed-up needs stronger Zing: send bigger machines below':'Use '+sc+' Zing: all machines ×2 for 3 min'}</button></div>`+
-      rigs.map(i=>{const on=S.zg.rig.includes(i);return `<div class="lr op"><span class="sw" style="background:${mc(i)}"></span><span><b>${esc(P[i][0])}</b><small>${on?'In the back room · '+(ZK*S.own[i]*(1+i/12)*(1+fm('zing'))*60).toFixed(1)+' Zing a minute':S.own[i]<10?'Own 10 to use it ('+S.own[i]+' now)':'Making widgets · would give up '+fmt(S.own[i]*rateW(i))+'/s'}</small></span><span class="acts"><button type="button" class="b${on?'':' zb'}" data-rig="${i}"${!on&&S.own[i]<10?' disabled':''}>${on?'Back to making widgets':'Send to back room'}</button></span></div>`}).join('');
+      rigs.map(i=>{const on=S.zg.rig.includes(i);return `<div class="lr op"><span class="sw" style="background:${mc(i)}"></span><span><b>${esc(P[i][0])}</b><small>${on?'In the back room · '+(ZK*S.own[i]*(1+i/12)*Math.sqrt(SY().mul[i])*(1+fm('zing'))*60).toFixed(1)+' Zing a minute':S.own[i]<10?'Own 10 to use it ('+S.own[i]+' now)':'Making widgets · would give up '+fmt(S.own[i]*rateW(i))+'/s'}</small></span><span class="acts"><button type="button" class="b${on?'':' zb'}" data-rig="${i}"${!on&&S.own[i]<10?' disabled':''}>${on?'Back to making widgets':'Send to back room'}</button></span></div>`}).join('');
   }
   if(h!==keys.tr){keys.tr=h;const sc=$('pbody').scrollTop;$('nats').innerHTML=h;$('pbody').scrollTop=sc}
 }
@@ -3002,7 +3067,7 @@ function spawnCrate(){
   const b=document.createElement('button');b.type='button';b.className='crate';b.setAttribute('aria-label','Bonus crate');b.innerHTML='<span>BONUS</span>';
   b.style.left=(6+Math.random()*76)+'%';b.style.top=(8+Math.random()*24)+'%';
   b.onclick=()=>{
-    const r=Math.random();S.st.crate++;if(S.gems.length&&Math.random()<.25){const n=1+(Math.random()*3|0);S.shards+=n;toast('+'+n+' Shard'+(n>1?'s':'')+' tumbled out too.','Shards')}sfx.crate();setTimeout(sfx.cash,150);flyFrom(b,20);shake(4);flash('#fff',.4);burst(b,40,CONF,1.2);
+    const r=Math.random();S.st.crate++;feverAdd(18);if(S.gems.length&&Math.random()<.25){const n=1+(Math.random()*3|0);S.shards+=n;toast('+'+n+' Shard'+(n>1?'s':'')+' tumbled out too.','Shards')}sfx.crate();setTimeout(sfx.cash,150);flyFrom(b,20);shake(4);flash('#fff',.4);burst(b,40,CONF,1.2);
     const own=P.map((_,i)=>i).filter(i=>S.own[i]>0);
     if(r<.08&&own.length)rollRar(own[Math.random()*own.length|0],'Found in a crate',25,1,0);
     else if(r<.5){S.boost=Date.now()+odDur(rd('coil')?40000:20000);toast('Everything runs ×5. Go go go!','Overdrive!')}
@@ -3038,7 +3103,7 @@ function frame(t){
     if(parts.length)drawFx(fdt);else if(parts.drawn){cx.clearRect(0,0,innerWidth,innerHeight)}
     parts.drawn=parts.length>0;
   }
-  if(t-chkT>500){chkT=t;checkUnlocks();checkLab();checkOrder();checkAch();checkLevel();checkLeague();checkDaily();checkFac();checkTrade();checkOps();checkIdea();checkChal()}
+  if(t-chkT>500){chkT=t;checkUnlocks();checkLab();checkOrder();checkAch();checkLevel();checkLeague();checkDaily();checkFac();checkTrade();checkOps();checkIdea();checkChal();if(!fevOn()&&document.body.classList.contains('fever'))document.body.classList.remove('fever');$('make').style.setProperty('--fv',S.fv||0)}
   if(t-uiT>120){uiT=t;refresh()}
   requestAnimationFrame(frame);
 }
@@ -3051,7 +3116,7 @@ function start(data){
   window.claude?.hot?.snapshot?.(()=>S);
 }
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
-const BUILD='20261206021811';
+const BUILD='20261206023530';
 if(!window.claude&&'serviceWorker' in navigator&&location.protocol=='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{}));
 // Installed copies check for a newer build when opened or brought back, and reload themselves.
 if(!window.claude&&location.protocol=='https:'){
