@@ -44,6 +44,12 @@ h1{font:400 22px/1 Bungee,Impact,sans-serif;color:var(--yel);margin:0;letter-spa
 .boost,.fz{display:inline-block;color:#fff;border-radius:99px;padding:1px 10px;margin-left:8px;font-weight:700;font-size:14px}
 .boost{background:var(--tom);animation:glow .6s ease-in-out infinite alternate}
 .fz{background:#ff6fb5}
+@media(max-width:480px){.adod{font-size:12px!important;padding:2px 8px!important;margin-left:5px!important}.adod span{display:none}}
+.adod{display:inline-block;margin-left:8px;border:0;border-radius:99px;padding:2px 12px;font:700 13px Rubik,sans-serif;color:#1b1f4b;background:linear-gradient(#ffe38a,#e3b45c);box-shadow:0 2px 0 #7a4f1c;cursor:pointer;animation:almost 1s ease-in-out infinite alternate}
+.b.ad{background:linear-gradient(#ffe38a,#e3b45c);color:#1b1f4b;border-color:#7a4f1c}
+.adfake{position:fixed;inset:0;z-index:999;background:#000d;display:grid;place-items:center;color:#fff;font:700 20px Rubik,sans-serif}.adfake div{display:grid;gap:8px;text-align:center}.adfake span{font-size:14px;opacity:.7}
+.adoffer{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:8px;background:#fff;color:#1b1f4b;border-radius:18px;padding:8px 10px 8px 14px;box-shadow:0 10px 30px #0005,inset 0 0 0 3px #e3b45c;max-width:calc(100vw - 20px);font-size:14px}
+.adoffer .x{min-width:36px;padding:0}
 @keyframes glow{to{background:#ff8a1f}}
 .right{display:flex;justify-content:flex-end;align-items:center;gap:8px;flex-wrap:wrap}
 .wheelb{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:4px 16px 4px 8px;border-radius:99px;border:0;background:var(--yel);color:#1b1f4b;font:400 15px Bungee,Impact,sans-serif;cursor:pointer;box-shadow:0 5px 0 #c58f00}
@@ -1487,12 +1493,13 @@ function wheelSVG(){
   return `<svg id="wsvg" viewBox="-116 -124 232 240"><defs><linearGradient id="gold2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".5" stop-color="#ffcf1f"/><stop offset="1" stop-color="#c98a00"/></linearGradient></defs><circle r="110" fill="#11163a"/>${pegs}<g id="wheel" style="transform:rotate(${wheelRot}deg)">${g}</g><circle r="18" fill="#11163a" stroke="#ffcf1f" stroke-width="3"/><circle r="6" fill="#ffcf1f"/><path d="M-11-122L11-122L0-98Z" fill="#ff4a2e" stroke="#11163a" stroke-width="3" stroke-linejoin="round"/></svg>`;
 }
 function openWheel(){
-  $('mbox').innerHTML=`<h2>Prize wheel</h2><p id="wsub"></p><div class="wwrap">${wheelSVG()}</div><div id="wres" aria-live="polite"></div><div class="btns"><button type="button" class="b fill" id="wspin">Spin</button><button type="button" class="b" id="wclose">Close</button></div>`;
+  $('mbox').innerHTML=`<h2>Prize wheel</h2><p id="wsub"></p><div class="wwrap">${wheelSVG()}</div><div id="wres" aria-live="polite"></div><div class="btns"><button type="button" class="b fill" id="wspin">Spin</button><button type="button" class="b ad" id="wad2" hidden>▶ Ad: free spin</button><button type="button" class="b" id="wclose">Close</button></div>`;
   $('modal').hidden=false;wheelUI();
 }
-function wheelUI(){if(!$('wspin'))return;$('wspin').disabled=!spinning&&S.spins<1;$('wspin').textContent=spinning?'Skip':S.spins>0?'Spin ('+S.spins+' left)':'No spins left';$('wsub').textContent='You earn a spin every factory level, plus a free one every '+fmtT(spinGap()/1000)+'. Next free spin in '+fmtT((S.freeAt-Date.now())/1000)+'.'}
+function wheelUI(){if(!$('wspin'))return;if($('wad2')){$('wad2').hidden=spinning||S.spins>0||!AD.can('spin');$('wad2').onclick=()=>AD.show('spin',()=>{S.spins++;toast('+1 spin. Good luck!','Free spin');wheelUI()})}$('wspin').disabled=!spinning&&S.spins<1;$('wspin').textContent=spinning?'Skip':S.spins>0?'Spin ('+S.spins+' left)':'No spins left';$('wsub').textContent='You earn a spin every factory level, plus a free one every '+fmtT(spinGap()/1000)+'. Next free spin in '+fmtT((S.freeAt-Date.now())/1000)+'.'}
 let ocBusy=false;const mlock=()=>spinning||ocBusy||!!$('wcol')||!!$('rfk');
 function closeModal(){if(mlock())return;$('mbox').classList.remove('wide');$('modal').hidden=true}
+function offerAir(v){const t=document.createElement('div');t.className='adoffer';t.innerHTML='<b>Double the airmail?</b><button type="button" class="b ad">▶ Watch an ad: +'+fmt(v)+'</button><button type="button" class="b x" aria-label="No thanks">✕</button>';document.body.appendChild(t);const kill=()=>t.remove();setTimeout(kill,9000);t.querySelector('.x').onclick=kill;t.querySelector('.ad').onclick=()=>{kill();AD.show('air',()=>{earn(v);sfx.gold();toast('+'+fmt(v)+' widgets','Airmail doubled')})}}
 const payout=sec=>Math.max(cps()/(boosted()?5:1)/(fevOn()?3:1)*sec,baseClick()*8,20);
 function spin(){
   if(spinning||S.spins<1)return;spinning=true;S.spins--;S.st.spin=(S.st.spin||0)+1;save();
@@ -1523,14 +1530,58 @@ function prize(k){
   if(n!='Rarity roll')(n=='Jackpot'||n=='Free patent'?sfx.gold:sfx.cash)();
   burst($('wres'),n=='Jackpot'||n=='Free patent'?70:35,n=='Jackpot'?GOLDC:CONF,1.2);refresh();
 }
+
+/* ---------- optional reward ads: the player always chooses to watch; nothing is ever forced ----------
+   Set the portal in config.js (window.WW_ADS={portal:'crazygames'|'poki'|'test'}) or add ?ads=test to the URL.
+   With no portal set, every ad button stays hidden. */
+const AD=(()=>{
+  const q=new URLSearchParams(location.search).get('ads'),cfg=window.WW_ADS||{},portal=(q||cfg.portal||'').toLowerCase();
+  let ready=portal=='test',busy=false;
+  const SDK={crazygames:'https://sdk.crazygames.com/crazygames-sdk-v3.js',poki:'https://game-cdn.poki.com/scripts/v2/poki-sdk.js'};
+  function load(src){return new Promise((ok,no)=>{const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=no;document.head.appendChild(e)})}
+  async function init(){
+    try{
+      if(portal=='test'){ready=true}
+      else if(portal=='crazygames'){await load(SDK.crazygames);await window.CrazyGames.SDK.init();ready=true;try{window.CrazyGames.SDK.game.gameplayStart()}catch(e){}}
+      else if(portal=='poki'){await load(SDK.poki);await window.PokiSDK.init();ready=true;try{window.PokiSDK.gameLoadingFinished();window.PokiSDK.gameplayStart()}catch(e){}}
+    }catch(e){ready=false}
+    if(typeof refresh=='function')refresh();
+    if(ready&&$('wcol')&&!$('wad')&&!S.adT?.away&&typeof lateAway=='function')lateAway();
+  }
+  const quiet=on=>{try{if(ac)on?ac.suspend():ac.resume()}catch(e){}};
+  function testAd(){return new Promise(ok=>{const d=document.createElement('div');d.className='adfake';let n=3;d.innerHTML='<div><b>Ad playing</b><span>test mode · '+n+'</span></div>';document.body.appendChild(d);
+    const iv=setInterval(()=>{n--;if(n>0)d.querySelector('span').textContent='test mode · '+n;else{clearInterval(iv);d.remove();ok(true)}},1000)})}
+  function play(){
+    if(portal=='test')return testAd();
+    if(portal=='crazygames')return new Promise(ok=>window.CrazyGames.SDK.ad.requestAd('rewarded',{adStarted:()=>{},adFinished:()=>ok(true),adError:()=>ok(false)}));
+    if(portal=='poki')return window.PokiSDK.rewardedBreak().then(Boolean).catch(()=>false);
+    return Promise.resolve(false);
+  }
+  // each reward has its own cooldown so ads stay a treat, not a chore
+  const CD={away:0,spin:10*60e3,od:15*60e3,air:5*60e3};
+  const can=k=>ready&&!busy&&Date.now()>=((S.adT||{})[k]||0);
+  async function show(k,reward){
+    if(!can(k))return false;busy=true;quiet(true);
+    const ok=await play();busy=false;quiet(false);
+    if(ok){S.adT=S.adT||{};S.adT[k]=Date.now()+CD[k];S.st.ads=(S.st.ads||0)+1;reward();save()}
+    else toast('No ad was available right now. Try again in a bit.','No reward');
+    refresh();return ok}
+  const wait=k=>Math.max(0,((S.adT||{})[k]||0)-Date.now());
+  return {init,show,can,wait,get on(){return ready},portal};
+})();
+let lateAway=null;
 function welcome(g,dt){
-  $('mbox').innerHTML=`<h2>Welcome back</h2><p>You were away for ${fmtT(dt)}. Your machines kept stamping:</p><div class="big" id="wbig">0</div><p>widgets</p><div class="btns" style="justify-content:center"><button type="button" class="b fill" id="wcol">Collect</button>${S.spins>0&&isU('wheel')?'<button type="button" class="b" id="wdbl">Double it · use 1 spin</button>':''}</div>`;
+  $('mbox').innerHTML=`<h2>Welcome back</h2><p>You were away for ${fmtT(dt)}. Your machines kept stamping:</p><div class="big" id="wbig">0</div><p>widgets</p><div class="btns" style="justify-content:center"><button type="button" class="b fill" id="wcol">Collect</button>${S.spins>0&&isU('wheel')?'<button type="button" class="b" id="wdbl">Double it · use 1 spin</button>':''}${AD.can('away')&&dt>300?'<button type="button" class="b ad" id="wad">▶ Watch an ad: ×3</button>':''}</div>`;
   $('modal').hidden=false;
   const t0=performance.now();const step=t=>{const f=Math.min(1,(t-t0)/1200),e=1-(1-f)**3;if($('wbig'))$('wbig').textContent=fmt(g*e);if(f<1&&!reduce)requestAnimationFrame(step);else if($('wbig'))$('wbig').textContent=fmt(g)};requestAnimationFrame(step);
   if($('wdbl'))$('wdbl').onclick=()=>{if(S.spins<1)return;S.spins--;g*=2;$('wbig').textContent=fmt(g);sfx.gold();$('wcol').click()};
+  lateAway=()=>{if(dt<=300||!AD.can('away')||$('wad'))return;const b=document.createElement('button');b.type='button';b.className='b ad';b.id='wad';b.textContent='▶ Watch an ad: ×3';$('wcol').parentNode.appendChild(b);b.onclick=()=>AD.show('away',()=>{g*=3;if($('wbig'))$('wbig').textContent=fmt(g);sfx.gold();$('wcol').click()})};
+  if($('wad'))$('wad').onclick=()=>AD.show('away',()=>{g*=3;if($('wbig'))$('wbig').textContent=fmt(g);sfx.gold();$('wcol').click()});
   $('wcol').onclick=()=>{earn(g);sfx.cash();flyFrom($('wcol'),40);burst($('wcol'),50,CONF,1.2);bump();$('modal').hidden=true;refresh()};
 }
 $('wheelb').addEventListener('click',()=>{openWheel();sfx.tick()});
+$('boost').addEventListener('click',e=>{if(e.target.id=='adod')AD.show('od',()=>{S.boost=Date.now()+odDur(120000);toast('Everything runs ×5 for 2 minutes!','Overdrive!');sfx.level();burst($('make'),50,['#ff5a3c','#ffcf1f','#fff'],1.2)})});
+addEventListener('load',()=>AD.init());
 $('rkb').addEventListener('click',()=>document.querySelector('.tabs [data-t=l]').click());
 $('modal').addEventListener('click',e=>{if(e.target.id=='wspin')spinning?skipSpin():spin();if(spinning&&e.target.closest('.wwrap'))skipSpin();if(e.target.id=='wclose'||e.target.id=='modal')closeModal()});
 addEventListener('keydown',e=>{if(e.key=='Escape'&&!$('modal').hidden&&!mlock())closeModal()});
@@ -2693,7 +2744,7 @@ const scene=(()=>{
       g.save();g.translate(-4,-15);g.rotate(clock*8);g.fillStyle='#c8913a';g.fillRect(-1,-6,2,6);g.beginPath();g.ellipse(-3,-7,3,2,0,0,7);g.ellipse(3,-7,3,2,0,0,7);g.fill();g.restore();
       g.fillStyle='#1b1f4b';[-7,7].forEach(o=>{g.beginPath();g.arc(o,0,2.5,0,7);g.fill()});g.restore()}
   }
-  function openParcel(q){const v=payout(150),b=document.createElement('span');earn(v);b.textContent='+'+fmt(v);banner(b,'Airmail delivery!',true);sfx.gold();spark(q.x,q.floor-10,'#ffcf1f',20,200);spark(q.x,q.floor-10,'#ff6ad5',10,160);feverAdd(20);stkDrop(.2,'airmail');
+  function openParcel(q){const v=payout(150),b=document.createElement('span');earn(v);b.textContent='+'+fmt(v);banner(b,'Airmail delivery!',true);if(AD.can('air'))setTimeout(()=>offerAir(v),900);sfx.gold();spark(q.x,q.floor-10,'#ffcf1f',20,200);spark(q.x,q.floor-10,'#ff6ad5',10,160);feverAdd(20);stkDrop(.2,'airmail');
     const r=cv.getBoundingClientRect();flyCoins(r.left+(q.x+offX)*sc,r.top+(q.floor+offY)*sc,10);save()}
   function tapSteam(x,y){
     if(ship&&Math.abs(x-ship.x)<Math.max(64,40/sc)&&Math.abs(y-ship.y)<Math.max(46,34/sc)){parcels.push({x:ship.x,y:ship.y+24,vy:0,floor:TOP+150});S.st.air=(S.st.air||0)+1;toast('A parcel is floating down!','Airship');sfx.click();ship=null;shipAt=clock+100+Math.random()*80;return true}
@@ -2790,7 +2841,7 @@ function refresh(){
   $('cps').textContent=fmt(cps());{const d=Math.max(.6,7-Math.log10(cps()+1)*.6)*(boosted()||fevOn()?.4:1),tk=$('tick');if(tk&&tk.dataset.d!=d.toFixed(1)){tk.dataset.d=d.toFixed(1);tk.style.animationDuration=d.toFixed(1)+'s'}}
   const bl=Math.ceil((S.boost-now)/1000);
   const fz=Math.ceil((S.frenzy-now)/1000);
-  $('boost').innerHTML=(fevOn()?`<span class="fz" style="background:#ff3d9a">Fever ×3 · ${Math.ceil((S.fevEnd-now)/1000)}s</span>`:'')+(bl>0?`<span class="boost">Overdrive ×5 · ${bl}s</span>`:'')+(fz>0?`<span class="fz">Stamp frenzy ×10 · ${fz}s</span>`:'')+(S.mm&&S.mm.end>now?`<span class="fz" style="background:#ffb020">${P[S.mm.i][0]} ×${S.mm.x} · ${Math.ceil((S.mm.end-now)/1000)}s</span>`:'');
+  {const bh=(fevOn()?`<span class="fz" style="background:#ff3d9a">Fever ×3 · ${Math.ceil((S.fevEnd-now)/1000)}s</span>`:'')+(bl>0?`<span class="boost">Overdrive ×5 · ${bl}s</span>`:'')+(fz>0?`<span class="fz">Stamp frenzy ×10 · ${fz}s</span>`:'')+(!boosted()&&AD.can('od')&&S.lvl>=3?`<button type="button" class="adod" id="adod" aria-label="Watch an ad for a free ×5 boost">▶<span> Free</span> ×5<span> boost</span></button>`:'')+(S.mm&&S.mm.end>now?`<span class="fz" style="background:#ffb020">${P[S.mm.i][0]} ×${S.mm.x} · ${Math.ceil((S.mm.end-now)/1000)}s</span>`:'');if($('boost').dataset.h!==bh){$('boost').dataset.h=bh;$('boost').innerHTML=bh}}
   refreshHead(now);refreshRace(now);
   $('perclick').textContent='+'+fmt(baseClick()*heatX()*(frenzied()?10:1));
   $('heatbar').style.width=heat*100+'%';$('heatx').textContent='×'+heatX().toFixed(1);
@@ -3336,7 +3387,7 @@ function start(data){
   window.claude?.hot?.snapshot?.(()=>S);
 }
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
-const BUILD='20261206040133';
+const BUILD='20261206041619';
 if(!window.claude&&'serviceWorker' in navigator&&location.protocol=='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{}));
 // Installed copies check for a newer build when opened or brought back, and reload themselves.
 if(!window.claude&&location.protocol=='https:'){
