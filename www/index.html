@@ -937,6 +937,69 @@ body.show .showt{display:block;position:fixed;left:50%;bottom:max(14px,env(safe-
 .cab .rc b{font:400 13px/1.15 Rye,Georgia,serif}.cab .rc span{font-size:11px;line-height:1.25;color:#6a4a2a}.cab .rc i{font:800 9.5px Barlow,sans-serif;font-style:normal;letter-spacing:.1em;text-transform:uppercase;color:var(--rk)}
 .cab .rc.on{background:color-mix(in srgb,var(--rk) 12%,#fbf3df);box-shadow:inset 0 0 0 2px var(--rk),0 3px 8px -3px #5a3a1a99}.cab .rc.on i{color:#fff;background:var(--rk);padding:0 6px;border-radius:2px}
 .cab .rc.un{opacity:.55;cursor:default}.cab .rc:not(.un):hover{transform:translateY(-1px)}
+/* ===== FACTION DESIGN: each faction shapes its panels, buttons and rails its own way ===== */
+html[data-shape] .panel{background:var(--motif) 0 0/64px 64px,var(--paper) var(--card)}
+html[data-shape] .ctrl{background:var(--motifd) 0 0/64px 64px,var(--grain),linear-gradient(var(--w1),var(--w2))!important}
+html[data-shape] .mbox{background:var(--motif) 0 0/64px 64px,var(--paper) var(--card)}
+html[data-shape] h3.sec::before,html[data-shape] .tierh::before{content:'';display:inline-block;width:.95em;height:.95em;margin:0 .42em 0 0;vertical-align:-.12em;background:var(--m3);-webkit-mask:var(--glyph) center/contain no-repeat;mask:var(--glyph) center/contain no-repeat}
+html[data-shape] .wname{font-family:var(--fd)}
+/* plate: heavy bevelled steel, square bolts, hazard-striped rails */
+html[data-shape=plate] .row,html[data-shape=plate] .up,html[data-shape=plate] #goal,html[data-shape=plate] .storyb{border-radius:2px}
+html[data-shape=plate] .row{box-shadow:inset 0 0 0 2px var(--line),inset 3px 3px 0 #ffffff4a,inset -3px -3px 0 #0000002a,0 2px 0 #0003}
+html[data-shape=plate] .row::before{background:linear-gradient(var(--m4),var(--m4)) left top/5px 5px no-repeat,linear-gradient(var(--m4),var(--m4)) right top/5px 5px no-repeat,linear-gradient(var(--m4),var(--m4)) left bottom/5px 5px no-repeat,linear-gradient(var(--m4),var(--m4)) right bottom/5px 5px no-repeat}
+html[data-shape=plate] .b,html[data-shape=plate] .row .cost,html[data-shape=plate] .tabs button,html[data-shape=plate] .seg button,html[data-shape=plate] .subnav button,html[data-shape=plate] .claim{border-radius:2px}
+html[data-shape=plate] .b.fill{box-shadow:inset 0 2px 0 #ffffff55,inset 0 -3px 0 #00000055,0 3px 0 var(--wk)}
+html[data-shape=plate] .mbox{border-radius:3px}
+html[data-shape=plate] h3.sec,html[data-shape=plate] .tabs button{text-transform:uppercase;letter-spacing:.07em}
+html[data-shape=plate] .hud::after,html[data-shape=plate] .stage::before{background:repeating-linear-gradient(-45deg,var(--m2) 0 7px,var(--wk) 7px 14px);box-shadow:inset 0 1px 0 #ffffff44,inset 0 -1px 0 #0008,0 3px 6px -2px #0009}
+/* chamfer: cut corners, thin glowing edges, uppercase tracking */
+html[data-shape=chamfer] .row,html[data-shape=chamfer] .up,html[data-shape=chamfer] #goal,html[data-shape=chamfer] .storyb{border-radius:0;clip-path:polygon(11px 0,100% 0,100% calc(100% - 11px),calc(100% - 11px) 100%,0 100%,0 11px)}
+html[data-shape=chamfer] .row::before{background:linear-gradient(135deg,var(--m2) 0 8px,transparent 8.5px) left top/14px 14px no-repeat,linear-gradient(-45deg,var(--m2) 0 8px,transparent 8.5px) right bottom/14px 14px no-repeat;inset:0}
+html[data-shape=chamfer] .b,html[data-shape=chamfer] .row .cost,html[data-shape=chamfer] .tabs button,html[data-shape=chamfer] .seg button,html[data-shape=chamfer] .subnav button,html[data-shape=chamfer] .claim{border-radius:0;clip-path:polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px)}
+html[data-shape=chamfer] .mbox{border-radius:0}
+html[data-shape=chamfer] h3.sec,html[data-shape=chamfer] .tabs button{text-transform:uppercase;letter-spacing:.12em}
+html[data-shape=chamfer] .hud::after,html[data-shape=chamfer] .stage::before{height:4px;background:linear-gradient(90deg,transparent,var(--m2) 15%,var(--m1) 50%,var(--m2) 85%,transparent);box-shadow:0 0 12px var(--m2)}
+/* pixel: stepped corners and chunky drop shadows */
+html[data-shape=pixel] .row,html[data-shape=pixel] .up,html[data-shape=pixel] #goal,html[data-shape=pixel] .storyb,html[data-shape=pixel] .b,html[data-shape=pixel] .row .cost,html[data-shape=pixel] .tabs button,html[data-shape=pixel] .seg button,html[data-shape=pixel] .subnav button,html[data-shape=pixel] .claim{border-radius:0;clip-path:polygon(0 5px,5px 5px,5px 0,calc(100% - 5px) 0,calc(100% - 5px) 5px,100% 5px,100% calc(100% - 5px),calc(100% - 5px) calc(100% - 5px),calc(100% - 5px) 100%,5px 100%,5px calc(100% - 5px),0 calc(100% - 5px))}
+html[data-shape=pixel] .row::before{display:none}
+html[data-shape=pixel] .mbox{border-radius:0}
+html[data-shape=pixel] .hud::after,html[data-shape=pixel] .stage::before{height:8px;background:linear-gradient(90deg,var(--m2) 50%,var(--m4) 50%) 0 0/16px 4px repeat-x,linear-gradient(90deg,var(--m4) 50%,var(--m2) 50%) 0 4px/16px 4px repeat-x}
+/* sweet: round, stitched and striped like a sweet wrapper */
+html[data-shape=sweet] .row,html[data-shape=sweet] .up,html[data-shape=sweet] #goal,html[data-shape=sweet] .storyb{border-radius:20px}
+html[data-shape=sweet] .row::before{inset:4px;border:2px dotted color-mix(in srgb,var(--m3) 70%,transparent);border-radius:16px;background:none}
+html[data-shape=sweet] .b,html[data-shape=sweet] .row .cost,html[data-shape=sweet] .tabs button,html[data-shape=sweet] .seg button,html[data-shape=sweet] .subnav button,html[data-shape=sweet] .claim{border-radius:99px}
+html[data-shape=sweet] .b.fill,html[data-shape=sweet] .row.can .cost,html[data-shape=sweet] .tabs button.on{background-image:repeating-linear-gradient(-45deg,#ffffff30 0 6px,transparent 6px 12px),var(--brassg)!important}
+html[data-shape=sweet] .b.fill{background-image:repeating-linear-gradient(-45deg,#ffffff30 0 6px,transparent 6px 12px),linear-gradient(color-mix(in srgb,var(--cob) 70%,#fff),var(--cob) 55%,var(--deep))!important}
+html[data-shape=sweet] .mbox{border-radius:26px}
+html[data-shape=sweet] .hud::after,html[data-shape=sweet] .stage::before{height:10px;background:radial-gradient(circle at 50% 0,var(--m2) 5.5px,var(--m4) 6.5px,transparent 7px) 0 0/16px 10px repeat-x;box-shadow:none}
+/* soft: smooth and grown, like river stones */
+html[data-shape=soft] .row,html[data-shape=soft] .up,html[data-shape=soft] #goal,html[data-shape=soft] .storyb{border-radius:16px}
+html[data-shape=soft] .row::before{display:none}
+html[data-shape=soft] .b,html[data-shape=soft] .row .cost,html[data-shape=soft] .tabs button,html[data-shape=soft] .seg button,html[data-shape=soft] .subnav button,html[data-shape=soft] .claim{border-radius:99px}
+html[data-shape=soft] .mbox{border-radius:22px}
+html[data-shape=soft] .hud::after,html[data-shape=soft] .stage::before{height:6px;border-radius:3px;background:linear-gradient(var(--m1),var(--m2) 50%,var(--m3))}
+/* ticket: notched corners and a perforated line */
+html[data-shape=ticket] .row,html[data-shape=ticket] .up,html[data-shape=ticket] #goal,html[data-shape=ticket] .storyb{border-radius:3px;-webkit-mask:radial-gradient(circle 8px at 0 0,#0000 97%,#000) top left/51% 51% no-repeat,radial-gradient(circle 8px at 100% 0,#0000 97%,#000) top right/51% 51% no-repeat,radial-gradient(circle 8px at 0 100%,#0000 97%,#000) bottom left/51% 51% no-repeat,radial-gradient(circle 8px at 100% 100%,#0000 97%,#000) bottom right/51% 51% no-repeat;mask:radial-gradient(circle 8px at 0 0,#0000 97%,#000) top left/51% 51% no-repeat,radial-gradient(circle 8px at 100% 0,#0000 97%,#000) top right/51% 51% no-repeat,radial-gradient(circle 8px at 0 100%,#0000 97%,#000) bottom left/51% 51% no-repeat,radial-gradient(circle 8px at 100% 100%,#0000 97%,#000) bottom right/51% 51% no-repeat}
+html[data-shape=ticket] .row::before{inset:4px 10px;border:1.5px dashed color-mix(in srgb,var(--m3) 60%,transparent);border-radius:2px;background:none}
+html[data-shape=ticket] .b,html[data-shape=ticket] .row .cost,html[data-shape=ticket] .tabs button,html[data-shape=ticket] .seg button,html[data-shape=ticket] .subnav button,html[data-shape=ticket] .claim{border-radius:3px;-webkit-mask:radial-gradient(circle 5px at 0 50%,#0000 96%,#000) left/51% 100% no-repeat,radial-gradient(circle 5px at 100% 50%,#0000 96%,#000) right/51% 100% no-repeat;mask:radial-gradient(circle 5px at 0 50%,#0000 96%,#000) left/51% 100% no-repeat,radial-gradient(circle 5px at 100% 50%,#0000 96%,#000) right/51% 100% no-repeat}
+html[data-shape=ticket] .mbox{border-radius:4px}
+html[data-shape=ticket] .hud::after,html[data-shape=ticket] .stage::before{height:6px;background:radial-gradient(circle,var(--wk) 1.6px,transparent 2px) 0 50%/10px 6px repeat-x,linear-gradient(var(--m1),var(--m2) 50%,var(--m3))}
+/* arch: rounded tops, double rules, a little ceremony */
+html[data-shape=arch] .row,html[data-shape=arch] .up,html[data-shape=arch] #goal,html[data-shape=arch] .storyb{border-radius:22px 22px 4px 4px}
+html[data-shape=arch] .row::before{inset:3px;border:1px solid color-mix(in srgb,var(--m3) 65%,transparent);border-radius:19px 19px 2px 2px;background:none}
+html[data-shape=arch] .b,html[data-shape=arch] .row .cost,html[data-shape=arch] .tabs button,html[data-shape=arch] .seg button,html[data-shape=arch] .subnav button,html[data-shape=arch] .claim{border-radius:14px 14px 3px 3px}
+html[data-shape=arch] .mbox{border-radius:46px 46px 8px 8px}
+html[data-shape=arch] h3.sec{letter-spacing:.06em}
+html[data-shape=arch] .hud::after,html[data-shape=arch] .stage::before{height:7px;background:linear-gradient(var(--m2),var(--m2)) 0 0/100% 2px no-repeat,linear-gradient(var(--m2),var(--m2)) 0 100%/100% 2px no-repeat,linear-gradient(var(--m4),var(--m3));box-shadow:0 3px 6px -2px #0009}
+/* hex: honeycomb cells, pointed ends */
+html[data-shape=hex] .row,html[data-shape=hex] .up,html[data-shape=hex] #goal,html[data-shape=hex] .storyb{border-radius:0;clip-path:polygon(14px 0,calc(100% - 14px) 0,100% 50%,calc(100% - 14px) 100%,14px 100%,0 50%)}
+html[data-shape=hex] .row{padding-left:16px;padding-right:20px}
+html[data-shape=hex] .row::before{display:none}
+html[data-shape=hex] .b,html[data-shape=hex] .row .cost,html[data-shape=hex] .tabs button,html[data-shape=hex] .seg button,html[data-shape=hex] .subnav button,html[data-shape=hex] .claim{border-radius:0;clip-path:polygon(8px 0,calc(100% - 8px) 0,100% 50%,calc(100% - 8px) 100%,8px 100%,0 50%)}
+html[data-shape=hex] .mbox{border-radius:8px}
+html[data-shape=hex] .hud::after,html[data-shape=hex] .stage::before{height:9px;background:radial-gradient(circle at 50% 50%,var(--m2) 3.2px,var(--m4) 3.8px,transparent 4.2px) 0 0/9px 9px repeat-x,linear-gradient(var(--m3),var(--m4))}
+/* a choice that opens a mechanic early says so */
+.dec u.opens{display:inline-block;margin:6px 0 0;padding:2px 8px;border-radius:3px;background:#2b1a0e;color:#ffd36a;font:800 10.5px Barlow,sans-serif;letter-spacing:.06em;text-transform:uppercase;text-decoration:none}
 /* the naming plate and the opening keep their own look; the gate sign matches the floor plate */
 .plaque span{font-family:var(--fd)}
 </style>
@@ -1429,7 +1492,8 @@ const MS=[25,50,100,200,300,400,500];
 const msMul=i=>(bpHas('ms3')?3:2)**MS.filter(m=>S.own[i]>=m).length;
 const nextMs=i=>MS.find(m=>m>S.own[i]);
 const frenzied=()=>S.frenzy>Date.now();
-const lvOf=l=>Math.max(0,Math.floor(2*Math.log10(Math.max(l,1)/10)));
+const lvX=l=>{const x=2*Math.log10(Math.max(l,1)/10);return x<=24?x:24+(x-24)*.8};
+const lvOf=l=>Math.max(0,Math.floor(lvX(l)));
 const RAR=[
  {n:'Uncommon',c:'#cd7f32',o:.06,m:.1,d:'+10% to this machine'},
  {n:'Rare',c:'#9aa6c4',o:.02,m:.25,d:'+25% to this machine'},
@@ -1515,23 +1579,25 @@ const UNL=[
  {id:'chal',lv:9,gap:8,t:'Rival challenges',x:'Rivals will dare you to make lots of widgets fast. Accept, then stamp, buy and boost to beat the target.',s:[['Nothing to lose','Win for a big prize and to knock them back in the league. Lose or say no and you lose nothing. Enemies dare you more often, and pay more.']]},
  {id:'syn',lv:10,gap:25,t:'Links',x:'Link two machines so they help each other. Owning lots of one machine family gives a bonus too. Find it under Boost → Links.',tab:'s',s:[['Choose your links','You only get a few link slots, so the pairs you pick decide which machines grow fastest.','s']]},
  {id:'col',lv:11,gap:25,t:'Collection',x:'See all your machines and your one-of-a-kind specials here.',tab:'c'},
- {id:'trade',lv:13,gap:40,t:'Trade',x:'Ship widgets to other nations. Sell the most in a nation and you get its bonus. Find it under Rivals → Trade.',tab:'t',s:[['Pick your nations','You only get a few routes. Each nation wants different machines and gives a different bonus.','t'],['Markets power your factory','Every nation you lead adds +10% to all output. Keep the lead and it grows to +20% after 30 minutes and +35% after 2 hours of play.','t'],['No losses while away','You can only lose a #1 spot while you\'re playing. Nothing turns against you while you\'re gone.','t']]},
+ {id:'trade',lv:12,gap:40,t:'Trade',x:'Ship widgets to other nations. Sell the most in a nation and you get its bonus. Find it under Rivals → Trade.',tab:'t',s:[['Pick your nations','You only get a few routes. Each nation wants different machines and gives a different bonus.','t'],['Markets power your factory','Every nation you lead adds +10% to all output. Keep the lead and it grows to +20% after 30 minutes and +35% after 2 hours of play.','t'],['No losses while away','You can only lose a #1 spot while you\'re playing. Nothing turns against you while you\'re gone.','t']]},
  {id:'ops',lv:16,gap:60,t:'Rivals fight back',x:'Rivals now try to steal your markets. If you see a spy in your factory, tap it!',tab:'t',s:[['Rivals remember','Sabotage a rival or catch their spy and they drop in the league for good, but they become your enemy. Sign a pact and they become friendly.','t'],['See your impact','Rivals → League lists your friends, enemies and the rivals you\'ve knocked back.','l']]},
  {id:'buy',lv:17,gap:30,t:'Takeovers',x:'Rivals behind you in the league can now be bought out. Each one you own gives +5% output for good.',tab:'t',s:[['They work for you now','Companies you own stop competing with you and sell for you in their home nations.','t']]},
- {id:'zing',lv:19,gap:60,t:'The back room',x:'Send machines to the back room to brew Zing, a banned tonic. Smuggle it for big rewards, but don\'t get caught.',tab:'t',s:[['Dirty tricks','Spend Zing to bribe the police or spike a rival\'s workers so their sales crash.','t'],['Watch suspicion','Each smuggle raises suspicion, and high suspicion means a bigger chance of a raid. A raid only takes that shipment.','t']]}];
+ {id:'zing',lv:14,gap:10,t:'Something behind the boiler',x:'Pip has found a door nobody has opened in twenty years. What you do with what\'s behind it is up to you.'}];
 // run 1 is the core loop; deeper systems are rewards for retooling, one layer per retool
-const RETG={fac:1,stk:1,syn:1,trade:2,ops:2,buy:2,zing:3};
-{const order=['start','ord','crate','fever','wheel','daily','idea','res','rar','rush','lg','chal','col','fac','stk','syn','trade','ops','buy','zing'];UNL.sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id))}
-UNL.forEach(u=>{u.ret=RETG[u.id]||0;if(u.ret)u.gap=Math.min(u.gap,u.id=='fac'?0:3)});
-UNL.forEach(u=>u.req=o=>((o.lvl||0)>=u.lv&&((o.st&&o.st.ret)||0)>=u.ret)||(u.id=='col'&&o.gems&&o.gems.length>0));
-const ROAD=[[1,'Auto-buy',['fac','stk','syn']],[2,'',['trade','ops','buy']],[3,'',['zing']]];
+const RETG={fac:1,stk:1,syn:1,trade:1,zing:1,ops:2,buy:2};
+{const order=['start','ord','crate','fever','wheel','daily','idea','res','rar','rush','lg','chal','col','fac','stk','syn','trade','zing','ops','buy'];UNL.sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id))}
+UNL.forEach(u=>{u.ret=RETG[u.id]||0;if(u.ret)u.gap=Math.min(u.gap,u.id=='fac'?0:u.id=='zing'?8:u.id=='trade'?5:3)});
+const earlyOn=(o,id)=>!!(o.story&&o.story.early&&o.story.early.includes(id));
+UNL.forEach(u=>u.req=o=>((o.lvl||0)>=u.lv&&((o.st&&o.st.ret)||0)>=u.ret)||(u.id=='col'&&o.gems&&o.gems.length>0)||(earlyOn(o,u.id)&&(o.lvl||0)>=Math.ceil(u.lv*.6)));
+const ROAD=[[1,'Auto-buy',['fac','stk','syn','trade','zing']],[2,'',['ops','buy']]];
 const HALL=['','Bunting in the hall','A great clock','Stained-glass windows','Gold-plated pipes','The GRAND WORKS sign'];
 function roadHTML(){const r=S.st.ret||0;return '<h3 class="sec" style="margin-top:14px">The road ahead</h3><p class="lead">Every retool opens a new part of the game.</p><div class="road">'+ROAD.map(([k,extra,ids])=>{const names=(extra?[extra]:[]).concat(ids.map(id=>UNL.find(u=>u.id==id).t));const done=r>=k;names.push(HALL[k]);return `<div class="rdst${done?' done':r+1==k?' nx':''}"><b>${done?'✓':k}</b><span><small>${k==1?'First retool':'Retool '+k}</small>${names.join(' · ')}</span></div>`}).join('')+[4,5].map(k=>`<div class="rdst${r>=k?' done':r+1==k?' nx':''}"><b>${r>=k?'✓':k}</b><span><small>Retool ${k}</small>${HALL[k]}</span></div>`).join('')+`<div class="rdst${(S.wd||0)>0?' done':''}"><b>${IC('columns',20)}</b><span><small>Build machine #50</small>Clockwork Wonders: endless, ×1.25 each</span></div>`+'</div>'}
 const roadNext=()=>{const r=S.st.ret||0,st=ROAD.find(x=>x[0]==r+1);return st?(st[1]?[st[1]]:[]).concat(st[2].map(id=>UNL.find(u=>u.id==id).t)).join(', '):''};
 const isU=id=>S.seen.includes(id);
 const PEXP=.2,FIRSTR=2e7;
 // the first retool is a guaranteed 'grand reopening' (5 patents = ×1.5) so every player learns it in their first session
-const potential=()=>Math.max(Math.floor((S.life/1e8)**PEXP),!(S.st.ret>0)&&S.life>=FIRSTR?5:0);
+const potF=l=>{const a=l/1e8;return a<=1e10?a**PEXP:100*(a/1e10)**.16},potInv=p=>p<=100?p**(1/PEXP)*1e8:1e18*(p/100)**(1/.16);
+const potential=()=>Math.max(Math.floor(potF(S.life)),!(S.st.ret>0)&&S.life>=FIRSTR?5:0);
 const visible=i=>i==0||S.own[i]>0||S.rar[i].some(x=>x>0)||(tierOf(i)==0?S.own[i-1]>0:tierSum(tierOf(i)-1)>=TGATE);
 
 /* ---------- achievements ---------- */
@@ -1577,10 +1643,10 @@ const sfx={
 document.addEventListener('pointerdown',()=>{if(ac&&ac.state=='suspended')ac.resume();music.kick()});
 /* ---------- music: a real recorded track per faction (Kevin MacLeod, incompetech.com, CC BY 4.0), that reacts to how you play ---------- */
 const music=(()=>{let on=true;try{on=localStorage.getItem('ww-music')!=='0'}catch(e){}
-  const TR={"brass": ["Hyperfun", "DarxieLand", "Meatball Parade"], "neon": ["Neon Laser Horizon", "Newer Wave", "New Friendly", "Comin Round the Mountain"], "grove": ["Village Consort", "Galway", "Funin and Sunin"], "frost": ["Frost Waltz", "Royal Coupling", "The Snow Queen", "Adventures in Adventureland"], "ember": ["Exhilarate", "Trips It", "Welcome to the Show"], "tide": ["Beachfront Celebration", "Overcast", "Aurea Carmina"], "void": ["Floating Cities", "Impact Andante", "Hypnothis"], "aurum": ["Disco con Tutti", "Super Friendly", "Feelin Good"], "hazard": ["RetroFuture Clean", "Aces High", "Whiskey on the Mississippi"], "scrap": ["Funkorama", "Montego", "Funky Chunk"], "candy": ["Carefree", "Carpe Diem", "Life of Riley"], "bit": ["Itty Bitty 8 Bit", "Bit Quest", "Paradise Found"], "reef": ["Cool Vibes", "Easy Lemon", "Summer Day", "Last Kiss Goodnight"], "smug": ["Bushwick Tarantella", "Call to Adventure", "Radio Martini"], "porc": ["Divertimento K131", "Sheep May Safely Graze - BWV 208", "Vivacity"], "storm": ["Hiding Your Reality", "The Descent", "All This"], "dune": ["Hidden Wonders", "Impact Prelude", "Jalandhar"], "crys": ["Cipher", "Who Likes to Party", "Chipper Doodle v2"], "paper": ["BossaBossa", "Smooth Lovin", "On My Way"], "bloom": ["Rainbows", "Del Rio Bravo", "Island Meet and Greet"], "iron": ["At Launch", "Urban Gauntlet", "Procession of the King"], "lux": ["Wallpaper", "How it Begins", "Inspired"], "cog": ["Goblin Tinker Soldier Spy", "Android Sock Hop", "Street Party"], "sky": ["Cloud Dancer", "Arroz Con Pollo", "Show Your Moves"], "mag": ["Mountain Emperor", "Eighties Action", "Long Time Coming"], "myth": ["Master of the Feast", "Nothing Broken", "Gaslamp Funworks", "Batty McFaddin - Slower"], "mirror": ["Spy Glass", "Dispersion Relation", "Hard Boiled"], "star": ["Destiny Day", "Equatorial Complex", "Nowhere Land", "Disco Medusae"], "heart": ["Hillbilly Swing", "Fiddles McGinty", "Still Pickin"], "abyss": ["Aquarium", "Moonlight Hall", "Teddy Bear Waltz", "Enchanted Valley"], "sol": ["Adding the Sun", "Andreas Theme", "Savannah (Sketch)"], "quant": ["Robobozo", "Danger Storm", "Firmament"], "spore": ["Willow and the Light", "The Other Side of the Door", "Dhaka"], "jade": ["Shenyang", "Ripples", "Ishikari Lore", "Cattails"], "circus": ["Carnivale Intrigue", "Hep Cats", "Maccary Bay"], "alch": ["Magistar", "Industrial Revolution", "Minima", "The Path of the Goblin King v2"], "hive": ["March of the Spoons", "Industrious Ferret", "Winner Winner!"], "ghost": ["Spellbound", "Orion 300XB", "Baba Yaga"], "atom": ["Phantom from Space", "Kool Kats", "Groove Grove", "Rising Tide"], "omni": ["Americana", "Cortosis", "Habanera"]};
+  const TR={"brass": ["Gaslamp Funworks", "Hyperfun", "Mister Exposition"], "neon": ["Neon Laser Horizon", "Voltaic", "Mega Hyper Ultrastorm"], "grove": ["Skye Cuillin", "Errigal", "Celtic Impulse"], "frost": ["Frost Waltz", "The Snow Queen", "Royal Coupling"], "ember": ["Firebrand", "Exhilarate", "Ready Aim Fire"], "tide": ["Captain Scurvy", "Salty Ditty", "Surf Shimmy"], "void": ["Space Jazz", "Floating Cities", "Soaring"], "aurum": ["Backbay Lounge", "Apero Hour", "Jazz Brunch"], "hazard": ["Metalmania", "Rocket Power", "Look Busy"], "scrap": ["Goblin Tinker Soldier Spy", "Funkorama", "Funky Chunk"], "candy": ["Dance of the Sugar Plum Fairy", "Carefree", "Life of Riley"], "bit": ["Itty Bitty 8 Bit", "Bit Quest", "Voxel Revolution"], "reef": ["Tiki Bar Mixer", "Island Meet and Greet", "Cool Vibes"], "smug": ["Netherworld Shanty", "Sneaky Snitch", "Covert Affair"], "porc": ["Divertimento K131", "Sheep May Safely Graze - BWV 208", "Vivacity"], "storm": ["Danger Storm", "Blown Away", "Hiding Your Reality"], "dune": ["Desert of Lost Souls", "Finding the Balance", "Jalandhar"], "crys": ["Ethernight Club", "Cipher", "Energizing"], "paper": ["Werq", "Delightful D", "Pleasant Porridge"], "bloom": ["Daily Beetle", "Rainbows", "Cattails"], "iron": ["At Launch", "Procession of the King", "Unholy Knight"], "lux": ["Newer Wave", "Laser Groove", "Nowhere Land"], "cog": ["Melodie Victoria", "Professor Umlaut", "Olde Timey"], "sky": ["Cloud Dancer", "Flying Kerfuffle", "Balloon Game"], "mag": ["Mountain Emperor", "Firesong", "Burnt Spirit"], "myth": ["Master of the Feast", "The Britons", "Crunk Knight"], "mirror": ["Spy Glass", "Hidden Agenda", "Spy Groove"], "star": ["Destiny Day", "Equatorial Complex", "Disco Medusae"], "heart": ["Americana", "Fireflies and Stardust", "Still Pickin"], "abyss": ["Aquarium", "Night Cave", "Enchanted Valley"], "sol": ["Adding the Sun", "Angel Share", "Leblon"], "quant": ["Blippy Trance", "Ouroboros", "Jerry Five"], "spore": ["Willow and the Light", "The Path of the Goblin King", "Ascending the Vale"], "jade": ["Shenyang", "Guzheng City", "Tea Roots"], "circus": ["Monster Promenade", "Le Grand Chase", "Sergio's Magic Dustbin"], "alch": ["Magistar", "Professor and the Plant", "Industrial Revolution"], "hive": ["March of the Spoons", "Happy Bee", "Industrious Ferret"], "ghost": ["Spellbound", "One-eyed Maestro", "Waltz of the Carnies"], "atom": ["Phantom from Space", "Zazie", "Android Sock Hop"], "omni": ["Thaxted (Holst)", "Reign", "Egmont Overture Finale"]};
   let el=null,flt=null,g=null,cur=null,lastIn=-1e9,timer=0,swap=0,ord=[],oi=0,seg=null,hop=0;
   // where each piece starts and ends inside the faction's file (seconds)
-  const SEG={"brass":[[0,230.1],[232.3,372.7],[374.9,577.5]],"neon":[[0,175.4],[177.6,347.0],[349.2,513.1],[515.3,687.0]],"grove":[[0,211.6],[213.8,429.0],[431.2,648.0]],"frost":[[0,132.3],[134.5,263.3],[265.5,480.4],[482.6,741.6]],"ember":[[0,142.3],[144.5,399.5],[401.7,682.2]],"tide":[[0,184.1],[186.3,409.2],[411.4,620.3]],"void":[[0,180.9],[183.1,346.7],[348.9,630.2]],"aurum":[[0,233.2],[235.4,364.5],[366.7,589.9]],"hazard":[[0,203.0],[205.2,393.0],[395.2,588.4]],"scrap":[[0,198.3],[200.5,401.3],[403.5,640.3]],"candy":[[0,201.9],[204.1,494.0],[496.2,729.4]],"bit":[[0,190.6],[192.8,379.7],[381.9,567.2]],"reef":[[0,215.2],[217.4,338.6],[340.8,533.6],[535.8,719.8]],"smug":[[0,200.4],[202.6,444.7],[446.9,612.0]],"porc":[[0,119.2],[121.4,353.8],[356.0,585.4]],"storm":[[0,189.8],[192.0,378.5],[380.7,607.4]],"dune":[[0,176.5],[178.7,376.4],[378.6,625.4]],"crys":[[0,228.1],[230.3,482.6],[484.8,654.8]],"paper":[[0,164.1],[166.3,420.5],[422.7,673.9]],"bloom":[[0,216.2],[218.4,417.2],[419.4,634.2]],"iron":[[0,181.9],[184.1,388.0],[390.2,572.0]],"lux":[[0,216.9],[219.1,403.9],[406.1,690.0]],"cog":[[0,132.9],[135.1,414.7],[416.9,587.4]],"sky":[[0,216.7],[218.9,375.7],[377.9,591.1]],"mag":[[0,196.9],[199.1,364.8],[367.0,639.2]],"myth":[[0,225.1],[227.3,388.1],[390.3,533.7],[535.9,777.6]],"mirror":[[0,223.8],[226.0,465.0],[467.2,646.0]],"star":[[0,188.9],[191.1,425.9],[428.1,555.0],[557.2,776.3]],"heart":[[0,164.0],[166.2,368.2],[370.4,665.9]],"abyss":[[0,140.8],[143.0,336.0],[338.2,528.2],[530.4,718.5]],"sol":[[0,172.8],[175.0,387.2],[389.4,591.4]],"quant":[[0,202.7],[204.9,394.8],[397.0,620.1]],"spore":[[0,188.9],[191.1,353.7],[355.9,601.9]],"jade":[[0,148.3],[150.5,350.7],[352.9,511.8],[514.0,670.8]],"circus":[[0,196.5],[198.7,444.2],[446.4,684.2]],"alch":[[0,188.8],[191.0,331.5],[333.7,542.4],[544.6,720.7]],"hive":[[0,183.2],[185.4,397.5],[399.7,595.6]],"ghost":[[0,226.6],[228.8,446.5],[448.7,698.5]],"atom":[[0,153.2],[155.4,351.0],[353.2,553.7],[555.9,831.2]],"omni":[[0,199.0],[201.2,349.2],[351.4,596.9]]};
+  const SEG={"brass":[[0,145.7],[147.9,376.0],[378.2,516.7]],"neon":[[0,175.6],[177.8,368.6],[370.8,561.8]],"grove":[[0,190.4],[192.6,321.6],[323.8,479.9]],"frost":[[0,132.5],[134.7,349.5],[351.7,483.6]],"ember":[[0,355.6],[357.8,498.1],[500.3,715.1]],"tide":[[0,224.4],[226.6,349.4],[351.6,472.4]],"void":[[0,366.5],[368.7,547.6],[549.8,927.7]],"aurum":[[0,263.6],[265.8,543.6],[545.8,866.7]],"hazard":[[0,187.5],[189.7,338.0],[340.2,445.5]],"scrap":[[0,133.1],[135.3,331.6],[333.8,570.6]],"candy":[[0,116.9],[119.1,319.0],[321.2,554.4]],"bit":[[0,190.8],[193.0,379.9],[382.1,509.8]],"reef":[[0,209.4],[211.6,423.3],[425.5,641.8]],"smug":[[0,192.0],[194.2,325.7],[327.9,519.9]],"porc":[[0,119.4],[121.6,354.0],[356.2,585.6]],"storm":[[0,192.1],[194.3,415.0],[417.2,608.0]],"dune":[[0,178.0],[180.2,383.0],[385.2,632.0]],"crys":[[0,302.7],[304.9,531.0],[533.2,664.4]],"paper":[[0,159.3],[161.5,340.4],[342.6,511.9]],"bloom":[[0,313.9],[316.1,530.2],[532.4,689.3]],"iron":[[0,182.1],[184.3,363.2],[365.4,517.6]],"lux":[[0,171.6],[173.8,336.7],[338.9,468.8]],"cog":[[0,238.0],[240.2,446.5],[448.7,641.9]],"sky":[[0,216.9],[219.1,463.9],[466.1,685.8]],"mag":[[0,197.1],[199.3,407.0],[409.2,522.0]],"myth":[[0,225.3],[227.5,529.0],[531.2,761.1]],"mirror":[[0,224.0],[226.2,356.0],[358.2,536.9]],"star":[[0,189.1],[191.3,426.1],[428.3,647.4]],"heart":[[0,199.2],[201.4,451.3],[453.5,749.0]],"abyss":[[0,141.0],[143.2,248.2],[250.4,438.5]],"sol":[[0,173.0],[175.2,370.6],[372.8,567.4]],"quant":[[0,117.0],[119.2,275.6],[277.8,435.7]],"spore":[[0,189.1],[191.3,392.4],[394.6,640.1]],"jade":[[0,148.5],[150.7,259.5],[261.7,539.1]],"circus":[[0,146.9],[149.1,244.6],[246.8,396.1]],"alch":[[0,189.0],[191.2,327.2],[329.4,472.9]],"hive":[[0,183.4],[185.6,482.4],[484.6,699.8]],"ghost":[[0,226.8],[229.0,341.8],[344.0,579.7]],"atom":[[0,153.4],[155.6,363.8],[366.0,648.6]],"omni":[[0,149.8],[152.0,309.3],[311.5,413.2]]};
   const shuf=(n,avoid)=>{const a=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}if(n>1&&a[0]===avoid)[a[0],a[1]]=[a[1],a[0]];return a};
   function nextSeg(){const L=SEG[cur];if(!L){seg=null;return}if(oi>=ord.length){ord=shuf(L.length,ord[ord.length-1]);oi=0}seg=L[ord[oi++]];try{el.currentTime=seg[0]}catch(e){}}
   const pick=()=>(typeof S!='undefined'&&S&&S.fac&&TR[S.fac])?S.fac:'brass';
@@ -1595,7 +1661,7 @@ const music=(()=>{let on=true;try{on=localStorage.getItem('ww-music')!=='0'}catc
     // a piece is ending: fade out, hop to the next piece in the shuffled order, fade back in
     if(seg&&!swap&&!hop&&!el.paused&&el.currentTime>=seg[1]-1.3){hop=1;if(g)g.gain.setTargetAtTime(0,ac.currentTime,.3);setTimeout(()=>{nextSeg();hop=0;level(hype())},1400);return}
     if(!swap&&!hop)level(hype())}
-  function load(id){cur=id;seg=null;const L=SEG[id];ord=L?shuf(L.length):[];oi=0;el.src='mus/'+id+'.mp3';el.addEventListener('loadedmetadata',()=>{if(cur===id)nextSeg()},{once:true});if(on&&!document.hidden)el.play().catch(()=>{});level(hype())}
+  function load(id){cur=id;seg=null;const L=SEG[id];ord=L?shuf(L.length):[];oi=0;el.src='mus/'+id+'.mp3?v=2';el.addEventListener('loadedmetadata',()=>{if(cur===id)nextSeg()},{once:true});if(on&&!document.hidden)el.play().catch(()=>{});level(hype())}
   function start(){if(!on||document.hidden)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state=='suspended')ac.resume()}catch(e){return}
     graph();if(cur!==pick())load(pick());else el.play().catch(()=>{});if(!timer)timer=setInterval(tick,500);level(hype())}
   function stop(){if(el){if(g)g.gain.setTargetAtTime(0,ac.currentTime,.08);setTimeout(()=>{if(!on||document.hidden)el.pause()},250)}clearInterval(timer);timer=0}
@@ -1678,7 +1744,7 @@ function refreshShop(){
     const nm=nextMs(i),pm=[0,...MS].filter(m=>m<=S.own[i]).pop();$('mbw'+i).hidden=!nm;
     if(nm){$('mb'+i).style.width=100*(S.own[i]-pm)/(nm-pm)+'%';const t=(nm-S.own[i])+' to ×2';if($('mt'+i).textContent!==t)$('mt'+i).textContent=t}
     {const t=S.own[i]?String(S.own[i]):'NEW';if($('ro'+i).textContent!==t)$('ro'+i).textContent=t}
-    {const zc=isU('zing')&&S.own[i]&&!inBack(i)&&(zinged(i)||S.zg.n>=ZPOW&&i==zTop);const zb=$('rz'+i);if(zb){zb.hidden=!zc;if(zc){const on=zinged(i),ok2=S.zg.n>=ZPOW&&!on;zb.className='zgo'+(on?' on':ok2?'':' off');zb.textContent=on?'Zinged ×10':'Zing ×10 · '+ZPOW}}}
+    {const zc=zOn()&&S.own[i]&&!inBack(i)&&(zinged(i)||S.zg.n>=ZPOW&&i==zTop);const zb=$('rz'+i);if(zb){zb.hidden=!zc;if(zc){const on=zinged(i),ok2=S.zg.n>=ZPOW&&!on;zb.className='zgo'+(on?' on':ok2?'':' off');zb.textContent=on?'Zinged ×10':'Zing ×10 · '+ZPOW}}}
     if(machI==i&&$('tmach'))drawMach();
   });
   tierHeads();bestV=bv;
@@ -1705,7 +1771,7 @@ const RLONG={
  L:i=>`Its speed re-rolls every 8 seconds, anywhere from ×0.5 to ×${bpHas('luck12')?12:6}.${S.own[i]?` Current roll: <b>×${LX[i]}</b>.`:''} Zing it to lock in the top roll for 3 minutes.`};
 let machI=-1,machKey='';
 function openMach(i){machI=i;machKey='';$('mbox').innerHTML='<div id="tmach"></div>';$('modal').hidden=false;drawMach();sfx.tick()}
-function drawMach(){const i=machI,el=$('tmach');if(!el||i<0)return;const p=P[i],o=S.own[i],r=ROLE[i],ri=RINFO[r],nm=nextMs(i),cp=cps(),tier=best(i),zu=isU('zing')&&o&&!inBack(i);
+function drawMach(){const i=machI,el=$('tmach');if(!el||i<0)return;const p=P[i],o=S.own[i],r=ROLE[i],ri=RINFO[r],nm=nextMs(i),cp=cps(),tier=best(i),zu=zOn()&&o&&!inBack(i);
   const key=[i,o,tier,zinged(i),r=='L'?LX[i]:0,bpHas('bst2'),zu].join('|');
   if(key!==machKey){machKey=key;
   el.innerHTML=`<div class="mh"><span class="sw" style="background:${mc(i)}"><small>#${i+1}</small><b>${o||'NEW'}</b></span><div><h2>${esc(p[0])}</h2><span class="role r${r}">${IC(ri[0],12)} ${ri[1]}</span>${tier>=0?`<span class="gs" style="margin-left:6px">★ ${RAR[tier].n}</span>`:''}<p class="flav">${esc(p[4])}</p></div></div>
@@ -1846,7 +1912,7 @@ const bpHas=id=>(S.bp||[]).some(x=>x==id||x.startsWith(id+':'));
 const bpRow=i=>(S.bp||[]).filter(x=>x.startsWith('row:')&&+x.slice(4)==tierOf(i)).length;
 // a card is only offered when the thing it improves is already in this player's game
 const BPROLE={mk3:'M',bst2:'B',bat15:'T',owl:'O',stmp:'S',luck12:'L'};
-const bpOk=id=>{if(BPROLE[id])return (ROLEI[BPROLE[id]]||[]).some(i=>visible(i));if(id=='zing')return isU('zing');if(id=='fev')return isU('fever');return true};
+const bpOk=id=>{if(BPROLE[id])return (ROLEI[BPROLE[id]]||[]).some(i=>visible(i));if(id=='zing')return zOn();if(id=='fev')return isU('fever');return true};
 function bpPool(skip){const have=S.bp||[];return BPS.filter(b=>(b[0]=='row'||!have.includes(b[0]))&&bpOk(b[0])&&!(skip||[]).includes(b[0]))}
 function bpQueue(T){if(!(S.st.ret>0)&&(S.st.play||0)<600){S.bpWait=T;return}bpDeal(T)}
 function bpDeal(T){const pool=bpPool(),pick=[];
@@ -2010,13 +2076,13 @@ function overcharge(id){
 
 /* ---------- progression unlocks ---------- */
 let tipQ=[],tipOn=null;
-const nextU=()=>UNL.find(u=>!isU(u.id));
+const nextU=()=>UNL.find(u=>!isU(u.id)&&u.req(S))||UNL.find(u=>!isU(u.id));
 function checkUnlocks(){
   if(S.bpWait!=null&&!S.bpo&&(S.st.play||0)>=600){const T=S.bpWait;S.bpWait=null;bpDeal(T)}
   if(S.story&&S.story.tut<9)return;
   const u=nextU();if(!u||!u.req(S)||tipOn||!$('modal').hidden)return;
   if(S.unlAt==null)S.unlAt=S.st.play||0;
-  if((S.st.play||0)-S.unlAt<u.gap*60)return;
+  if((S.st.play||0)-S.unlAt<(earlyOn(S,u.id)?Math.min(u.gap,2):u.gap)*60)return;
   S.seen.push(u.id);S.unlAt=S.st.play||0;tipQ.push(u);if(u.id=='stk')setTimeout(()=>stkGive(stkPick(true),'A gift to start your album'),400);if(u.id=='wheel'){S.spins=Math.max(S.spins,1);S.freeAt=Date.now()+7200000}
   gates();nextTip();
 }
@@ -2068,7 +2134,7 @@ function ideaPool(){
    ['spin',1,()=>isU('wheel'),k=>[`Free spins`,`+${k+1} prize wheel spin${k?'s':''}.`],k=>{S.spins+=k+1;return 'Spin it from Rewards up top!'}],
    ['lab',2,()=>isU('res')&&!!S.rs.cur,k=>[`Eureka`,`Your current research finishes ${[25,50,100][k]}% sooner.`],k=>{S.rs.end-=(S.rs.end-now)*[.25,.5,1][k];return 'The lab cheers.'}],
    ['leak',1,()=>nx!=null,k=>[`Leak their plans`,`${esc(RIV[nx])} (just ahead of you) loses ${[3,6,10][k]}% of their league score for good.`],k=>{dentAdd(nx,1-[.03,.06,.1][k]);return RIV[nx]+' slipped back!'}],
-   ['zing',1,()=>isU('zing'),k=>[`Secret recipe`,`+${[10,25,50][k]} Zing for your back room.`],k=>{S.zg.n=Math.min(ZCAP,S.zg.n+[10,25,50][k]);return 'The back room bubbles.'}],
+   ['zing',1,()=>zOn(),k=>[`Secret recipe`,`+${[10,25,50][k]} Zing for your back room.`],k=>{S.zg.n=Math.min(ZCAP,S.zg.n+[10,25,50][k]);return 'The back room bubbles.'}],
   ].filter(c=>c[2]());
 }
 function dealIdeas(){
@@ -2245,7 +2311,7 @@ function checkLevel(){
   if(now>=S.freeAt&&isU('wheel')){S.spins++;S.freeAt=now+spinGap();toast('Your free spin is ready.','Prize wheel')}
 }
 function refreshHead(now){
-  const x=2*Math.log10(Math.max(S.life,1)/10)-S.lvl;
+  const x=lvX(S.life)-S.lvl;
   $('lvl').textContent='Level '+(S.lvl+1);$('lvb').style.width=Math.max(0,Math.min(1,x))*100+'%';
   const wb=$('wheelb');wb.classList.toggle('has',S.spins>0);wb.classList.toggle('none',S.spins<1);
   $('spinsl').textContent=S.spins>0?'×'+S.spins:'';wb.title=S.spins>0?S.spins+' spins ready':'Free spin in '+fmtT((S.freeAt-now)/1000);
@@ -2497,7 +2563,7 @@ function endRush(){
 
 /* ---------- scene: living toy factory on canvas ---------- */
 const scene=(()=>{
-  const cv=$('scv'),g=cv.getContext('2d');
+  const cv=$('scv'),g0=cv.getContext('2d');let g=g0;
   const BW=124,RH=212,TOP=26,MW=84;
   // every machine has its own width, outline and moving mechanism; factions keep their material, eyes and base
   const WD=Array.from({length:50},(_,i)=>66+((i*37+11)%31));
@@ -2530,8 +2596,8 @@ const scene=(()=>{
     let bs=0;for(let c=Math.min(shown,3);c<=Math.min(10,Math.max(shown,3));c++){const rw=Math.ceil(shown/c),q=Math.min(w/(c*BW+130),fh/(rw*RH+TOP+24),cap);if(q>bs+.001){bs=q;cols=c}}
     rows=Math.ceil(shown/cols);LW=cols*BW+130;LH=rows*RH+TOP+24;sc=bs;
     if(horiz){h=Math.round(LH*sc);cv.style.width=w+'px';cv.style.height=h+'px'}else{h=fh;cv.style.width='';cv.style.height=''}
-    const d=SHOW?Math.max(1,Math.min(3,(devicePixelRatio||1)*1.6,Math.sqrt(14e6/Math.max(1,cw*h)))):Math.max(Math.min(1,devicePixelRatio||1),Math.min(2,devicePixelRatio||1)*[1,.75,.55][Q]);
-    cv.width=Math.round(cw*d);cv.height=Math.round(h*d);
+    const d=SHOW?Math.max(1,Math.min(3,(devicePixelRatio||1)*1.25,Math.sqrt(9e6/Math.max(1,cw*h)))):Math.max(Math.min(1,devicePixelRatio||1),Math.min(2,devicePixelRatio||1)*[1,.75,.55][Q]);
+    cv.width=Math.round(cw*d);cv.height=Math.round(h*d);DS=sc*d;
     const ox=(cw/sc-LW)/2,oy=Math.max(0,(h/sc-LH)/2);g.setTransform(sc*d,0,0,sc*d,ox*sc*d,oy*sc*d);offX=ox;offY=oy;
     while(crates.length<rows)crates.push({n:0,ship:0,drop:0});crates.length=rows;
     items=items.filter(it=>it.row<rows);
@@ -2539,8 +2605,32 @@ const scene=(()=>{
   }
   // adaptive quality: if frames get slow late in the game, lower the canvas resolution and skip costly glows
   let Q=0,slowT=0,fastT=0,ema=16,CPS=0,seen=true;
+  // Machine sprites: on slower devices each machine's body is drawn into its own little canvas and only
+  // redrawn every SPR frames (staggered), while its squash, sway and bounce still move every frame.
+  let SPR=1,FN=0,DS=1;const SP=[];
+  const BG={c:document.createElement('canvas'),at:-99};
+  function backLayer(back){const c=BG.c;let fresh=false;if(c.width!==cv.width||c.height!==cv.height){c.width=cv.width;c.height=cv.height;fresh=true}
+    if(fresh||FN-BG.at>=SPR||BG.key!==LW+'|'+LH+'|'+DS){const x=c.getContext('2d');x.setTransform(g.getTransform());const keep=g;g=x;try{back()}finally{g=keep}BG.at=FN;BG.key=LW+'|'+LH+'|'+DS}
+    g.save();g.setTransform(1,0,0,1,0,0);g.drawImage(c,0,0);g.restore()}
+  // the belt's moving chevrons, as one repeating pattern
+  let CHV=null,CHk=0;
+  function chev(){if(CHV&&CHk===DS)return CHV;const k=Math.max(1,DS),c=document.createElement('canvas');c.width=Math.round(40*k);c.height=Math.round(8*k);const x=c.getContext('2d');x.scale(c.width/40,c.height/8);
+    x.fillStyle='#6b4a2b';x.fillRect(0,0,40,8);x.fillStyle='#8a6238';x.beginPath();x.moveTo(0,0);x.lineTo(12,0);x.lineTo(20,8);x.lineTo(8,8);x.closePath();x.fill();x.beginPath();x.moveTo(40,0);x.lineTo(52,0);x.lineTo(60,8);x.lineTo(48,8);x.closePath();x.fill();
+    CHV=g.createPattern(c,'repeat');CHV.setTransform(new DOMMatrix().scale(40/c.width,8/c.height));CHk=DS;return CHV}
+  function sprite(i,w,h,body){
+    const k=Math.min(4,g.getTransform().a*1.12||1),hw=Math.max(w/2+38,h*.88),y0=-Math.max(h*1.4,h+66),y1=Math.max(h*.4,30),bw=hw*2,bh=y1-y0;
+    let s=SP[i];const key=k.toFixed(2)+'|'+w+'|'+h;
+    if(!s){s=SP[i]={c:document.createElement('canvas'),key:'',at:-99}}
+    const fresh=s.key!==key;
+    if(fresh){s.c.width=Math.ceil(bw*k);s.c.height=Math.ceil(bh*k);s.key=key}
+    if(fresh||FN-s.at>=SPR&&(FN+i)%SPR==0){const x=s.c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,s.c.width,s.c.height);x.setTransform(k,0,0,k,hw*k,-y0*k);
+      const keep=g;g=x;try{body()}finally{g=keep}s.at=FN}
+    g.drawImage(s.c,-hw,y0,bw,bh)}
   try{new IntersectionObserver(es=>{seen=es[es.length-1].isIntersecting}).observe(cv)}catch(e){}
-  function perf(ms){ema+=(ms-ema)*.05;if(ema>30){slowT+=ms;fastT=0}else if(ema<17){fastT+=ms;slowT=0}else{slowT=0;fastT=0}
+  function perf(ms){FN++;ema+=(ms-ema)*.05;
+    // first let the machines refresh less often; only then lower the resolution
+    if(ema>19&&SPR<3){slowT+=ms;fastT=0;if(slowT>1200){SPR++;slowT=0;ema=16}return}
+    if(ema>30){slowT+=ms;fastT=0}else if(ema<17){fastT+=ms;slowT=0;if(fastT>15000&&Q==0&&SPR>1){SPR--;fastT=0}}else{slowT=0;fastT=0}
     if(slowT>2500&&Q<2&&!document.body.classList.contains('show')){Q++;slowT=0;ema=20;layout()}else if(fastT>20000&&Q>0){Q--;fastT=0;layout()}}
   const visibleNow=()=>seen&&!document.hidden&&!document.body.classList.contains('pfull');
   let offX=0,offY=0;const spot={i:-1,end:0};
@@ -2758,7 +2848,13 @@ const scene=(()=>{
     g.fillStyle='#3aff8a';rr(-5,-4,10,12,4);g.fill();g.shadowBlur=0;g.fillStyle='#d8fff0';g.fillRect(-2.2,-9,4.4,5.5);g.fillStyle='#7a5a3a';g.fillRect(-2.6,-11,5.2,2.4);
     g.fillStyle='#ffffffaa';g.fillRect(-3,-2,2,6);g.restore();
   }
+  // belt widgets are stamped from little cached pictures, one per colour
+  const GS=new Map();let GSk=0;
   function gear(x,y,r,c,rot,gd){
+    const k=DS;if(k!==GSk||GS.size>240){GS.clear();GSk=k}const key=c+'|'+r+(gd?'g':'');let im=GS.get(key);const H=r*1.28+2;
+    if(!im){im=document.createElement('canvas');im.width=im.height=Math.ceil(H*2*k);const keep=g;g=im.getContext('2d');g.setTransform(k,0,0,k,H*k,H*k);gearDraw(0,0,r,c,0,gd);g=keep;GS.set(key,im)}
+    g.save();g.translate(x,y);g.rotate(rot);g.drawImage(im,-H,-H,H*2,H*2);g.restore()}
+  function gearDraw(x,y,r,c,rot,gd){
     g.save();g.translate(x,y);g.rotate(rot);g.fillStyle=c;
     g.beginPath();for(let k=0;k<16;k++){const a=k/16*Math.PI*2,rad=k%2?r:r*1.28;g.lineTo(Math.cos(a)*rad,Math.sin(a)*rad)}g.closePath();g.fill();
     g.fillStyle='#2b1a0e';g.globalAlpha=.85;g.beginPath();g.arc(0,0,r*.38,0,7);g.fill();g.globalAlpha=1;
@@ -3449,6 +3545,7 @@ const scene=(()=>{
     if(zinged(i)){const zg2=g.createRadialGradient(0,-h/2,6,0,-h/2,h);zg2.addColorStop(0,'#3aff8a');zg2.addColorStop(1,'transparent');g.globalAlpha=.55+.2*Math.sin(t*10);g.fillStyle=zg2;g.beginPath();g.arc(0,-h/2,h,0,7);g.fill();g.globalAlpha=1;g.translate(Math.sin(t*40)*1.5,0)}
     g.fillStyle='#0d1650';g.globalAlpha=.35;g.beginPath();g.ellipse(4,4,w*.56*sx,7,0,0,7);g.fill();g.globalAlpha=1;
     g.translate(dx,dy);g.rotate(rot);g.scale(sx,sy);if(st)g.scale(1+st*.035,1+st*.035);
+    const body=()=>{
     {const lift=baseKit(w,m,t);if(lift)g.translate(0,-lift)}
     const tc=c;
     const chg=m.ph>.3&&m.ph<.7?sine((m.ph-.3)/.4):0;
@@ -3471,7 +3568,7 @@ const scene=(()=>{
     if(tier==1||tier==2||tier==5){g.save();bodyP(w,h,R);g.clip();const sw=((t*.6)%1.6-.3)*w*1.6-w;g.fillStyle='#ffffff88';g.beginPath();g.moveTo(sw,-h);g.lineTo(sw+14,-h);g.lineTo(sw-6,0);g.lineTo(sw-20,0);g.fill();g.restore()}
     g.save();bodyP(w,h,R);g.clip();if(['gloss','flat','goo','candy'].includes(KM)){g.fillStyle='#ffffff55';rr(-w/2+8,-h+6,w*.38,9,5);g.fill()}g.fillStyle='#0000001a';g.fillRect(-w/2,-12,w,12);g.restore();
     g.fillStyle=mix(c,'k',.45);rr(w/2-6,-h*.42,12,16,4);g.fill();
-    const bk=inBack(i),sealed=S.zg.rig.includes(i)&&!rigOn()&&isU('zing');
+    const bk=inBack(i),sealed=S.zg.rig.includes(i)&&!rigOn()&&zOn();
     if(bk){// back room: lights down, green glow, a bubbling still on top
       g.save();bodyP(w,h,R);g.clip();g.fillStyle='#04140ecc';g.globalAlpha=.55;g.fillRect(-w/2,-h,w,h);g.globalAlpha=1;
       const zg=g.createRadialGradient(0,-h*.15,4,0,-h*.15,h*.8);zg.addColorStop(0,'#3aff8a66');zg.addColorStop(1,'transparent');g.fillStyle=zg;g.fillRect(-w/2,-h,w,h);g.restore();
@@ -3494,6 +3591,8 @@ const scene=(()=>{
     if(tier>=1){const n=tier>=4?5:3;for(let k=0;k<n;k++){const a=t*1.5+k*6.28/n,s=(Math.sin(t*3+k*2)+1)/2;g.save();g.translate(Math.cos(a)*w*.6,-h*.5+Math.sin(a)*h*.5);g.rotate(t);g.scale(s,s);g.fillStyle=tier==6?'#c9b6ff':'#fff';g.beginPath();for(let q=0;q<8;q++){const rad=q%2?2:7,an=q/8*Math.PI*2;g.lineTo(Math.cos(an)*rad,Math.sin(an)*rad)}g.fill();g.restore()}}
     if(tier==6){g.strokeStyle='#c9b6ff';g.lineWidth=2;g.globalAlpha=.8;g.beginPath();g.ellipse(0,-h/2,w*.75,h*.2,Math.sin(t)*.3,0,7);g.stroke();g.globalAlpha=1}
     if(boosted()){g.globalAlpha=.2+.08*Math.sin(t*3);g.fillStyle='#ff5a3c';bodyP(w,h,R);g.fill();g.globalAlpha=1}
+    };
+    if(SPR>1)sprite(i,w,h,body);else body();
     g.restore();
     g.save();g.translate(p.x,p.y);piece(i,m,t);g.restore();
     if(m.mo>clock){const left=(m.mo-clock)/MOT,by=p.y-h-46+Math.sin(t*6)*4,bx=p.x;g.save();g.translate(bx,by);const sp=1+.08*Math.sin(t*10);g.scale(sp,sp);
@@ -3626,6 +3725,7 @@ const scene=(()=>{
   function draw(){
     const t=clock;
     const F=fac(),SK=F?F.sky:['#8fa39a','#43554f'];
+    const back=()=>{
     g.save();g.setTransform(1,0,0,1,0,0);g.fillStyle=SK[1];g.fillRect(0,0,cv.width,cv.height);g.restore();
     const sky=g.createLinearGradient(0,-offY,0,LH+offY);sky.addColorStop(0,SK[0]);sky.addColorStop(1,SK[1]);g.fillStyle=sky;g.fillRect(-offX,-offY,LW+offX*2,LH+offY*2);
     for(let r=0;r<rows;r++){
@@ -3636,11 +3736,16 @@ const scene=(()=>{
       g.fillStyle=F?F.floor:'#2e3a36';g.fillRect(-offX,fy,LW+offX*2,RH-150);
       // riveted brass trim on the floor edge
       g.fillStyle='#c8913a';g.globalAlpha=.55;g.fillRect(-offX,fy+RH-156,LW+offX*2,3);g.globalAlpha=1;
+    }};
+    // the back wall moves slowly, so on slower devices it is drawn into its own layer a few times a second
+    if(SPR>1)backLayer(back);else back();
+    for(let r=0;r<rows;r++){
+      const top=TOP+r*RH,fy=top+150;
       for(let i=r*cols;i<Math.min(shown,r*cols+cols);i++)S.own[i]?machine(i,t):emptyBay(i,t);
       const bx=4,bw=crateX()-40;
       g.fillStyle='#3b2a1a';rr(bx,fy+2,bw,24,12);g.fill();g.strokeStyle='#c8913a';g.lineWidth=2;g.stroke();
-      g.save();rr(bx+3,fy+4,bw-6,8,4);g.clip();g.fillStyle='#6b4a2b';g.fillRect(0,fy+4,LW,8);g.fillStyle='#8a6238';for(let x=-40+belt;x<bw;x+=40){g.beginPath();g.moveTo(x,fy+4);g.lineTo(x+12,fy+4);g.lineTo(x+20,fy+12);g.lineTo(x+8,fy+12);g.closePath();g.fill()}g.restore();
-      g.fillStyle='#e3b45c';for(let x=bx+14;x<bx+bw;x+=36){g.beginPath();g.arc(x,fy+19,4,0,7);g.fill()}
+      g.save();rr(bx+3,fy+4,bw-6,8,4);g.clip();g.translate(belt%40,fy+4);g.fillStyle=chev();g.fillRect(-40,0,LW+80,8);g.restore();
+      g.fillStyle='#e3b45c';g.beginPath();for(let x=bx+14;x<bx+bw;x+=36){g.moveTo(x+4,fy+19);g.arc(x,fy+19,4,0,7)}g.fill();
       for(const it of items)if(it.row==r){if(it.zb)bottle(it.x,it.y-8,it.rot);else gear(it.x,it.y-7,7,it.c,it.rot,it.gd)}
       crate(r);
     }
@@ -3713,7 +3818,7 @@ const scene=(()=>{
   function stampHit(){for(const i of ROLEI.S)if(S.own[i]&&i<shown){const m=M[i];m.slam=Math.max(m.slam,.7);m.boing=Math.max(m.boing,.5)}}
   function evolve(i){const m=M[i],p=pos(i);m.pop=0;m.happy=2;for(let k=0;k<3;k++)puffs.push({x:p.x,y:p.y-HT[i]/2,r:14+k*10,vx:0,vy:0,a:.9,c:k%2?'#fff':'#ffcf1f',ring:1,grow:120});spark(p.x,p.y-HT[i],'#ffcf1f',20,220)}
   layout();
-  return {step,draw,sync,happy,flash,layout,spotlight,evolve,stg,perf,visibleNow,batch,lucky,stamp:stampHit,zing:zingFx,get q(){return Q}};
+  return {step,draw,sync,happy,flash,layout,spotlight,evolve,stg,perf,visibleNow,batch,lucky,stamp:stampHit,zing:zingFx,get q(){return Q},get spr(){return SPR},set spr(v){SPR=v}};
 })();
 
 /* ---------- refresh ---------- */
@@ -3736,7 +3841,7 @@ function refresh(){
   {const f=(1+.1*(S.pat+Math.max(0,g)))/(1+.1*S.pat),show=g>=1&&f>=(S.st.ret?2:1.5),t='⟳ Retool: ×'+f.toFixed(1)+' output';const e=$('retb');e.hidden=!show;if(show&&!S.st.retHint&&$('modal').hidden&&!tipOn){S.st.retHint=1;setTimeout(()=>{if(tipOn||!$('modal').hidden){S.st.retHint=0;return}const b=document.createElement('span');b.textContent=S.st.ret?'Retool ready!':'Grand reopening!';banner(b,S.st.ret?'Your factory can now retool for ×'+f.toFixed(1)+' output':'Retool now for ×1.5 output forever, plus Auto-buy and new features. Tap the green button up top.',true);sfx.gold();e.classList.remove('glow');void e.offsetWidth;e.classList.add('glow')},400)}if(!show&&S.st.retHint&&g<1)S.st.retHint=0;if(show&&e.textContent!==t)e.textContent=t;
    const x=g>=1?`Retooling now gives <b>+${fmt(g)} patents</b>: your whole factory runs <b>×${f.toFixed(2)}</b> forever. ${f>=(S.st.ret?2:1.5)?'<b>Good time to retool!</b> You will rebuild much faster than before.':'Waiting longer gives more patents. Most players retool once this reaches ×2.'} You keep levels, rarities, trophies, stickers and Auto-buy. Machines, upgrades, research and widgets start over.`+(roadNext()?` <b>This retool unlocks: ${roadNext()}.</b>`:''):(!(S.st.ret>0)?`Your first retool is a <b>Grand reopening</b>: once you've made ${fmt(FIRSTR)} widgets, it gives 5 patents (×1.5 output forever) and opens Auto-buy and new features. `:'')+`Retool resets your machines for <b>patents</b>: each one is +10% output forever.`;if($('rtx').innerHTML!==x)$('rtx').innerHTML=x;if(tab=='a'){const h=roadHTML();if(keys.road!==h){keys.road=h;$('road').innerHTML=h}}}
   rb.disabled=g<1;
-  if(now>retoolArm){rb.classList.remove('warn');rb.textContent=g<1?'Retool unlocks at '+fmt(!(S.st.ret>0)?FIRSTR:(S.pat+1)**(1/PEXP)*1e8)+' widgets made':'Retool for +'+fmt(g)+' patent'+(g>1?'s':'')}
+  if(now>retoolArm){rb.classList.remove('warn');rb.textContent=g<1?'Retool unlocks at '+fmt(!(S.st.ret>0)?FIRSTR:potInv(S.pat+1))+' widgets made':'Retool for +'+fmt(g)+' patent'+(g>1?'s':'')}
   const key=S.own.join()+S.rar.map(x=>x.join('')).join('|');if(key!=keys.own){keys.own=key;scene.sync()}
   if(reduce)scene.draw();
   refreshShop();refreshWonders();refreshUps();drawOrder();drawAch();refreshLab();refreshColl(now);refreshSyn();refreshTrade();
@@ -4034,11 +4139,11 @@ function checkTrade(){
   S.tr.hs=S.tr.hs||{};(S.tr.hold||[]).forEach(k=>{if(S.tr.hs[k]==null)S.tr.hs[k]=S.st.play||0});
   {const sig=(S.tr.hold||[]).map(natStar).join();if(sig!==S.tr.ssig){const old=(S.tr.ssig||'').split(',').map(Number);(S.tr.hold||[]).forEach((k,q)=>{const st=natStar(k);if(S.tr.ssig!=null&&st>1&&st>(old[q]||0)){const b=document.createElement('span');b.textContent=NAT[k][0]+' '+stars(st);banner(b,'Loyal market: +'+[0,10,20,35][st]+'% output and a bigger bonus');sfx.level()}});S.tr.ssig=sig;recalcMods();_SY=null}}
   if(act&&isU('ops')&&routes().length){if(!S.tr.nev)S.tr.nev=now+4e5;if(now>S.tr.nev){S.tr.nev=now+(6+Math.random()*6)*6e4;marketEvent()}}
-  $('tdot').hidden=tab=='t'||!(routes().length<routeCap()||(isU('zing')&&S.zg.n>=10));
+  $('tdot').hidden=tab=='t'||!(routes().length<routeCap()||(zOn()&&S.zg.n>=10));
 }
 // Something happens in the markets. Aggressive rivals cause more trouble; calm ones mostly leave you be.
 function marketEvent(){
-  const now=Date.now(),rs=routes(),zon=isU('zing'),mine=[...new Set(rs.flatMap(comps))].filter(j=>!pactWith(j)&&heatOf(j)>0);
+  const now=Date.now(),rs=routes(),zon=zOn(),mine=[...new Set(rs.flatMap(comps))].filter(j=>!pactWith(j)&&heatOf(j)>0);
   const heat=mine.reduce((a,j)=>a+heatOf(j),0)/Math.max(1,mine.length);
   const opts=[['blitz',mine.length?2*heat:0],['expand',1.2],['boom',1.5],['crack',zon?1:0],['want',1]];
   let r=Math.random()*opts.reduce((a,o)=>a+o[1],0),pick='want';for(const [t,wt] of opts){if((r-=wt)<0){pick=t;break}}
@@ -4050,7 +4155,7 @@ function marketEvent(){
   if(pick=='crack'){S.tr.ev.crack={k,end:now+12e5};toast('Police in '+NAT[k][0]+' are twice as strict for 20 minutes. Smuggle somewhere else.','Crackdown');return}
   toast(NAT[k][0]+' now wants '+FAM[natFam(k)][0]+' machines. Their widgets count triple there for the next '+fmtT(shiftLeft()/1000).replace(/ \d+s$/,'')+'.','Market news');
 }
-const adCost=k=>Math.max(payout(300),youS(k)*1800)*(evOn('boom',k)&&!isU('zing')?.5:1);
+const adCost=k=>Math.max(payout(300),youS(k)*1800)*(evOn('boom',k)&&!zOn()?.5:1);
 function campaign(k){const c=adCost(k);if(S.c<c||S.tr.r[k]==null)return;S.c-=c;S.tr.camp[k]=Date.now()+144e5;toast('Your sales in '+NAT[k][0]+' are doubled for 4 hours of play.','Ads running');sfx.cash();save();keys.tr='';refresh()}
 function toggleRoute(k){if(S.tr.r[k]!=null){delete S.tr.r[k];toast('You stopped selling in '+NAT[k][0]+'. Your other routes now get more of your widgets.')}else{if(routes().length>=routeCap())return;S.tr.r[k]=Date.now();toast('You now sell in '+NAT[k][0]+'. The route gets stronger over the next day.','Route opened')}save();keys.tr='';refresh()}
 
@@ -4058,8 +4163,9 @@ function toggleRoute(k){if(S.tr.r[k]!=null){delete S.tr.r[k];toast('You stopped 
 const RIGS=[5,9,11,24,27,33];
 const ZCAP=200,ZK=.001;
 const rigOn=()=>(S.zg.off||0)<Date.now();
+const zOn=()=>S.seen.includes('zing')&&S.zg.dec=='on';
 const spiked=()=>(S.zg.spike||0)>Date.now();
-const inBack=i=>S.zg.rig.includes(i)&&rigOn()&&S.seen.includes('zing');
+const inBack=i=>S.zg.rig.includes(i)&&rigOn()&&zOn();
 const zRate=()=>rigOn()?S.zg.rig.reduce((a,i)=>a+ZK*S.own[i]*(1+i/12)*Math.sqrt(SY().mul[i]),0)*(1+fm('zing')):0;
 // Each Zing is worth the widgets its machines gave up to brew it; nations pay a multiple of that.
 const zVal=()=>S.zg.val||payout(1);
@@ -4069,7 +4175,7 @@ const risk=k=>Math.min(.85,(S.zg.sus/100)**1.5*.8*police(k));
 const susUp=x=>{S.zg.sus=Math.min(100,S.zg.sus+x*Math.max(.2,1+fm('sus')))};
 const spikeCost=()=>50;
 function zTick(brew,cool){
-  if(!isU('zing'))return;const z=zRate();
+  if(!zOn())return;const z=zRate();
   if(z>0){const lost=S.zg.rig.reduce((a,i)=>a+S.own[i]*rateW(i),0)/(boosted()?5:1)/(spiked()?2:1);S.zg.val=lost/z}
   S.zg.n=Math.min(ZCAP,S.zg.n+z*brew);S.zg.sus=Math.max(0,S.zg.sus-cool/60);
 }
@@ -4081,7 +4187,7 @@ function smuggle(k){
   save();keys.tr='';refresh();
 }
 const ZPOW=20;
-function zingIt(i){if(!isU('zing')||S.zg.n<ZPOW||!S.own[i]||inBack(i)||zinged(i))return;S.zg.n-=ZPOW;S.zg.zt=S.zg.zt||{};S.zg.zt[i]=Date.now()+18e4;susUp(4);_bbK=-1;keys.own='';keys.tr='';
+function zingIt(i){if(!zOn()||S.zg.n<ZPOW||!S.own[i]||inBack(i)||zinged(i))return;S.zg.n-=ZPOW;S.zg.zt=S.zg.zt||{};S.zg.zt[i]=Date.now()+18e4;susUp(4);_bbK=-1;keys.own='';keys.tr='';
   const r=ROLE[i],ex={S:'Every Stamp now pays ×10 from it.',B:'Its boost to later machines is ×10 too.',T:'It drops batches 5× as often.',O:'It\'s wide awake and working at night-shift speed.',L:'Every roll is a jackpot.'}[r]||'';
   const b=document.createElement('span');b.textContent='ZING! ×10';banner(b,P[i][0]+' for 3 minutes. '+ex,true);sfx.level();setTimeout(sfx.gold,150);scene.zing(i);shake(6);flash('#3aff8a',.35);buzz([40,30,80]);save();refresh()}
 function spike(){const c=spikeCost();if(S.zg.n<c)return;S.zg.n-=c;S.zg.spike=Date.now()+18e4;susUp(10);toast('Your whole factory runs ×3 for 3 minutes.','Zing rush!');sfx.level();burst($('coins'),40,['#7affd8','#3aff8a','#fff']);save();keys.tr='';refresh()}
@@ -4109,13 +4215,13 @@ const pactOk=j=>!enemy(j)&&(friendly(j)||temper(j)<2||rivVal(j,Date.now())<S.lif
 function sabotage(j){
   const c=sabCost(j);if(S.c<c||pactWith(j))return;S.c-=c;
   if(Math.random()<sabChance(j)){S.ops.sab[j]=Date.now()+108e5;dentAdd(j,.85);relAdd(j,-2,'you sabotaged them');toast(poss(RIV[j])+' sales are cut in half for 3 hours, and they lose 15% of their league score for good, so you\'ll pass them sooner. They are now your enemy.','Sabotage worked');sfx.cash()}
-  else{if(isU('zing'))susUp(15);relAdd(j,-1,'you tried to sabotage them');const ks=routes().filter(k=>comps(k).includes(j));if(ks.length)S.tr.rc[ks[0]]=[j,Date.now()+72e5];toast('Your saboteurs were spotted. '+RIV[j]+' hit back with ads in '+(ks.length?NAT[ks[0]][0]:'their markets')+'.','Sabotage failed');buzz([60])}
+  else{if(zOn())susUp(15);relAdd(j,-1,'you tried to sabotage them');const ks=routes().filter(k=>comps(k).includes(j));if(ks.length)S.tr.rc[ks[0]]=[j,Date.now()+72e5];toast('Your saboteurs were spotted. '+RIV[j]+' hit back with ads in '+(ks.length?NAT[ks[0]][0]:'their markets')+'.','Sabotage failed');buzz([60])}
   save();keys.tr='';refresh();
 }
 function pact(j){if((S.ops.pact&&S.ops.pact.end>Date.now())||!pactOk(j))return;S.ops.pact={j,end:Date.now()+864e5};relAdd(j,2,'you signed a pact');toast(RIV[j]+' won\'t send spies or run ads against you, and you both sell 10% more where you meet. Lasts a day of play, and they stay friendly after.','Pact signed');save();keys.tr='';refresh()}
 
 function refreshTrade(){
-  if(tab!='t')return;const now=Date.now(),rs=routes(),cap=routeCap(),zon=isU('zing'),ops=isU('ops');
+  if(tab!='t')return;const now=Date.now(),rs=routes(),cap=routeCap(),zon=zOn(),ops=isU('ops');
   const tl=ms=>fmtT(Math.max(0,ms/1000)).replace(/ \d+s$/,''),r0=v=>fmt(v<10?v:Math.round(v*.98/1)*1);
   const nat=NAT.map((N,k)=>{
     const on=S.tr.r[k]!=null,y=youS(k),rv=comps(k).map(j=>[j,rivS(j,k)]),tot=y+rv.reduce((a,x)=>a+x[1],0)||1,lead=(S.tr.hold||[]).includes(k);
@@ -4137,6 +4243,8 @@ function refreshTrade(){
       (own.length?`<h3 class="sec">Your companies</h3>`+own.map(j=>`<div class="lr op"><span>${flagSVG(rivFac(j),22)}</span><span><b>${esc(RIV[j])}</b><small>Owned by you · +5% output · sells for you in ${homes(j).map(k=>esc(NAT[k][0])).join(', ')}</small></span></div>`).join('')+`<h3 class="sec">Competitors</h3>`:'')+
       (rivs.length?rivs.map(j=>{const f=rivFac(j),sab=(S.ops.sab[j]||0)>now,me=pa&&pa.j==j,ok=pactOk(j),sc=sabCost(j);return `<div class="lr op"><span>${flagSVG(f,22)}</span><span><b>${esc(RIV[j])}</b>${friendly(j)||enemy(j)?' <small style="display:inline">'+relTag(j)+'</small>':''}<small style="display:block">Makes ${fmt(rivOut(j))}/s${sab?' · sabotaged '+tl(S.ops.sab[j]-now):''}${me?' · pact '+tl(pa.end-now):''}</small><details class="more" data-k="r${j}"><summary>Details</summary><small>${relWhy(j)?esc(relWhy(j)[0].toUpperCase()+relWhy(j).slice(1))+'. ':''}${esc(f.n)} faction, ${temperName(j)}. Sells in ${homes(j).map(k=>esc(NAT[k][0])).join(', ')}. Best at ${FAM[spec(j)][0]} machines.</small></details></span><span class="acts"><button type="button" class="b" data-sab="${j}"${S.c<sc||me||sab?' disabled':''}>Sabotage (${Math.round(sabChance(j)*100)}%) · ${fmt(sc)}</button><button type="button" class="b" data-pact="${j}"${pa||!ok?' disabled':''}>${ok?'Pact':enemy(j)?'Pact (enemy)':'Pact (they refuse)'}</button>${zon?`<button type="button" class="b zb" data-dose="${j}"${S.zg.n<10||((S.ops.dosed||{})[j]||0)>now?' disabled':''}>${((S.ops.dosed||{})[j]||0)>now?'Spiked '+tl(S.ops.dosed[j]-now):'Spike · 10 Zing'}</button>`:''}${isU('buy')?`<button type="button" class="b fill" data-buy="${j}"${!buyOk(j)||S.c<buyCost(j)?' disabled':''}>${buyOk(j)?'Buy · '+fmt(buyCost(j)):rivVal(j,now)>=S.life?'Buy (pass them first)':'Buy (8 max)'}</button>`:''}</span></div>`}).join(''):'<p class="lead">Open a route to meet your rivals.</p>');
   }
+  if(!zon&&S.seen.includes('zing')&&S.zg.dec){const sold=S.zg.dec=='sold';
+    h+=`<h3 class="sec">The back room</h3><div class="lr op"><span class="sw" style="background:#3aff8a"></span><span><b>${sold?'The still went to the doctor':'The door is bricked up'}</b><small>${sold?'Research runs 30% faster while there is no still.':'Honest books: orders pay 25% more and spies are 30% easier to catch.'} Change your mind and the back room opens, but that bonus ends.</small></span><button type="button" class="b" id="zreopen">${sold?'Build a new still':'Knock it through'}</button></div>`}
   if(zon){
     const zr=zRate()*60,rigs=RIGS.filter(i=>visible(i)||S.own[i]),sc=spikeCost();
     h+=`<h3 class="sec">The back room</h3><p class="lead">Machines sent here make <b>Zing</b> instead of widgets. Spend Zing to <b>overcharge one machine ×10</b> (tap Zing on its shop row), run the <b>whole factory ×3</b> for 3 minutes, <b>smuggle</b> it to a nation for a big payout, or play dirty with rivals. Smuggling and dirty tricks raise <b>suspicion</b>; high suspicion means raids. A raid only takes that shipment.</p>
@@ -4146,7 +4254,7 @@ function refreshTrade(){
   if(h!==keys.tr){keys.tr=h;const sc=$('pbody').scrollTop,op=[...$('nats').querySelectorAll('details[open]')].map(d=>d.dataset.k);$('nats').innerHTML=h;op.forEach(k=>{const d=$('nats').querySelector(`details[data-k="${k}"]`);if(d)d.open=true});$('pbody').scrollTop=sc}
 }
 $('tt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;
-  if(d.route!=null)toggleRoute(+d.route);else if(d.camp!=null)campaign(+d.camp);else if(d.smug!=null)smuggle(+d.smug);else if(d.sab!=null)sabotage(+d.sab);else if(d.pact!=null)pact(+d.pact);else if(d.rig!=null)rig(+d.rig);else if(b.id=='spike')spike();else if(b.id=='bribe')bribe();else if(d.dose!=null)dose(+d.dose);else if(d.buy!=null)takeover(+d.buy)});
+  if(d.route!=null)toggleRoute(+d.route);else if(d.camp!=null)campaign(+d.camp);else if(d.smug!=null)smuggle(+d.smug);else if(d.sab!=null)sabotage(+d.sab);else if(d.pact!=null)pact(+d.pact);else if(d.rig!=null)rig(+d.rig);else if(b.id=='spike')spike();else if(b.id=='zreopen'){S.zg.dec='on';recalcMods();toast('The back room is open. Send machines there to brew Zing.','The still is back');sfx.level();save();keys.tr='';refresh()}else if(b.id=='bribe')bribe();else if(d.dose!=null)dose(+d.dose);else if(d.buy!=null)takeover(+d.buy)});
 
 /* ---------- factions screen ---------- */
 let facArm='',facAsked=false;
@@ -4167,7 +4275,20 @@ function themeOf(f){const T={},b=f.pal[2],L=lumc(b);
   const hd=(x,y)=>{if(x<0||y<0)return 0;const d=Math.abs(x-y);return Math.min(d,360-d)};
   let vc='#d23a22',bd=40;[f.pal[0],f.pal[1],f.pal[3],f.ui[0]].forEach(c=>{const d=hd(huec(c),huec(b));if(satc(c)>.4&&lumc(c)>.22&&d>bd){bd=d;vc=c}});
   T.v1=mixc(vc,'#ffffff',.45);T.v2=vc;T.v3=mixc(vc,'#000000',.42);T.v4=mixc(vc,'#000000',.72);T.tint=f.pal[0];return T}
-function applyTheme(f){const r=document.documentElement;
+/* ---------- each faction's own design: a typeface, a way of shaping panels and buttons, and an emblem ---------- */
+const DSG={"brass":["Alfa Slab One","","rivet"],"neon":["Audiowide","","chamfer"],"grove":["Lilita One","","soft"],"frost":["Comfortaa","wght@700","soft"],"ember":["Staatliches","","plate"],"tide":["Bree Serif","","soft"],"void":["Michroma","","chamfer"],"aurum":["Abril Fatface","","ticket"],"hazard":["Bungee","","plate"],"scrap":["Rubik Dirt","","plate"],"candy":["Fredoka","wght@700","sweet"],"bit":["Silkscreen","","pixel"],"reef":["Baloo 2","wght@800","sweet"],"smug":["Pirata One","","ticket"],"porc":["Cinzel","wght@700","arch"],"storm":["Russo One","","plate"],"dune":["Rakkas","","ticket"],"crys":["Josefin Sans","wght@700","chamfer"],"paper":["Special Elite","","ticket"],"bloom":["Sniglet","wght@800","sweet"],"iron":["Black Ops One","","plate"],"lux":["Tilt Neon","","chamfer"],"cog":["Ultra","","rivet"],"sky":["Racing Sans One","","chamfer"],"mag":["Bowlby One SC","","plate"],"myth":["MedievalSharp","","arch"],"mirror":["Syncopate","wght@700","chamfer"],"star":["Exo 2","wght@800","chamfer"],"heart":["Rye","","rivet"],"abyss":["Philosopher","wght@700","soft"],"sol":["Kanit","wght@800","soft"],"quant":["Orbitron","wght@700","chamfer"],"spore":["Henny Penny","","sweet"],"jade":["Marcellus SC","","arch"],"circus":["Shrikhand","","sweet"],"alch":["Uncial Antiqua","","rivet"],"hive":["Chewy","","hex"],"ghost":["Creepster","","arch"],"atom":["Righteous","","plate"],"omni":["Cinzel Decorative","wght@900","arch"]};
+const GLY={"brass":"<path fill-rule=\"evenodd\" d=\"M18.9 8.6 L18.9 11.4 L16.8 11.6 L16.0 13.7 L17.3 15.3 L15.3 17.3 L13.7 16.0 L11.6 16.8 L11.4 18.9 L8.6 18.9 L8.4 16.8 L6.3 16.0 L4.7 17.3 L2.7 15.3 L4.0 13.7 L3.2 11.6 L1.1 11.4 L1.1 8.6 L3.2 8.4 L4.0 6.3 L2.7 4.7 L4.7 2.7 L6.3 4.0 L8.4 3.2 L8.6 1.1 L11.4 1.1 L11.6 3.2 L13.7 4.0 L15.3 2.7 L17.3 4.7 L16.0 6.3 L16.8 8.4z M10 7.0a3.0 3.0 0 1 0 .01 0z\"/>","neon":"<path d=\"M11.5 1L3.5 11.5h5.5L7.5 19l8-11h-5.5z\"/>","grove":"<path d=\"M3 17C2 8 8 2.5 18 2.5 18 11 12 17.5 3 17z\"/><path d=\"M4 16L13 7\" stroke=\"#fff\" stroke-width=\"1.4\" stroke-linecap=\"round\"/>","frost":"<g stroke=\"#000\" stroke-width=\"1.8\" stroke-linecap=\"round\" fill=\"none\"><path d=\"M18.5 10.0L1.5 10.0\"/><path d=\"M14.2 17.4L5.7 2.6\"/><path d=\"M5.8 17.4L14.2 2.6\"/><path d=\"M15.5 10.0L17.1 8.0\"/><path d=\"M15.5 10.0L17.1 12.0\"/><path d=\"M12.8 14.8L15.3 15.1\"/><path d=\"M12.8 14.8L11.8 17.2\"/><path d=\"M7.3 14.8L8.2 17.2\"/><path d=\"M7.3 14.8L4.7 15.1\"/><path d=\"M4.5 10.0L2.9 12.0\"/><path d=\"M4.5 10.0L2.9 8.0\"/><path d=\"M7.2 5.2L4.7 4.9\"/><path d=\"M7.2 5.2L8.2 2.8\"/><path d=\"M12.8 5.2L11.8 2.8\"/><path d=\"M12.8 5.2L15.3 4.9\"/></g>","ember":"<path d=\"M10 1c1 4.5 6.5 6 6.5 11.5a6.5 6.5 0 0 1-13 0c0-3.2 2-4.6 3.2-6.5.2 2.2 1.2 3.4 2.3 3.6C8.3 6.3 8.4 3.6 10 1z\"/>","tide":"<path d=\"M1 7.5c3-3 6-3 9 0s6 3 9 0v3.5c-3 3-6 3-9 0s-6-3-9 0z\"/><path d=\"M1 14c3-3 6-3 9 0s6 3 9 0v3c-3 3-6 3-9 0s-6-3-9 0z\"/>","void":"<path d=\"M13 1.5a8.5 8.5 0 1 0 5.5 14A7.5 7.5 0 0 1 13 1.5z\"/><circle cx=\"16\" cy=\"5\" r=\"1.3\"/>","aurum":"<path d=\"M1.5 17.5h7.5l1-4H3zM10.5 17.5H18l-1-4h-7.5zM6 12h8l-1-4.5H7z\"/>","abyss":"<g stroke=\"#000\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"><path d=\"M10 10.5a1 1 0 1 1 1.6-.8 2.6 2.6 0 0 1-4.6 2.2 4.2 4.2 0 0 1 6.9-4.6 5.8 5.8 0 0 1-6.4 9.1A7.5 7.5 0 0 1 3 6\"/></g>","sol":"<circle cx=\"10\" cy=\"10\" r=\"4.6\"/><circle cx=\"17.8\" cy=\"10.0\" r=\"1.5\"/><circle cx=\"15.5\" cy=\"15.5\" r=\"1.5\"/><circle cx=\"10.0\" cy=\"17.8\" r=\"1.5\"/><circle cx=\"4.5\" cy=\"15.5\" r=\"1.5\"/><circle cx=\"2.2\" cy=\"10.0\" r=\"1.5\"/><circle cx=\"4.5\" cy=\"4.5\" r=\"1.5\"/><circle cx=\"10.0\" cy=\"2.2\" r=\"1.5\"/><circle cx=\"15.5\" cy=\"4.5\" r=\"1.5\"/>","quant":"<g stroke=\"#000\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"><path d=\"M3 10c0-3.5 4-3.5 7 0s7 3.5 7 0-4-3.5-7 0-7 3.5-7 0\"/></g><circle cx=\"10\" cy=\"10\" r=\"1.6\"/>","spore":"<path d=\"M1.5 10.5a8.5 7 0 0 1 17 0z\"/><path d=\"M8 11h4v7H8z\"/><circle cx=\"7\" cy=\"7\" r=\"1.3\" fill=\"#fff\"/><circle cx=\"12.5\" cy=\"5.5\" r=\"1\" fill=\"#fff\"/>","jade":"<path fill-rule=\"evenodd\" d=\"M10 1a9 9 0 1 0 .01 0zM7.2 7.2h5.6v5.6H7.2z\"/>","circus":"<path d=\"M10 3L18 17H2z\"/><path d=\"M10 3V0.5l3.5 1.2L10 3\"/><path d=\"M8.5 17l1.5-6 1.5 6z\" fill=\"#fff\"/>","alch":"<path d=\"M7.5 1.5h5v5.5l5 8.6a1.6 1.6 0 0 1-1.4 2.4H3.9a1.6 1.6 0 0 1-1.4-2.4l5-8.6z\"/><circle cx=\"9\" cy=\"13.5\" r=\"1.4\" fill=\"#fff\"/><circle cx=\"12\" cy=\"11.5\" r=\"1\" fill=\"#fff\"/>","hive":"<path fill-rule=\"evenodd\" d=\"M17.8 14.5 L10.0 19.0 L2.2 14.5 L2.2 5.5 L10.0 1.0 L17.8 5.5z M14.3 12.5 L10.0 15.0 L5.7 12.5 L5.7 7.5 L10.0 5.0 L14.3 7.5z\"/>","ghost":"<path fill-rule=\"evenodd\" d=\"M3.5 18.5V9a6.5 6.5 0 0 1 13 0v9.5l-2.2-2-2.1 2-2.2-2-2.2 2-2.1-2zM7.5 8.5a1.3 1.3 0 1 0 .01 0zM12.5 8.5a1.3 1.3 0 1 0 .01 0z\"/>","atom":"<g stroke=\"#000\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"><ellipse cx=\"10\" cy=\"10\" rx=\"8.5\" ry=\"3.3\"/><ellipse cx=\"10\" cy=\"10\" rx=\"8.5\" ry=\"3.3\" transform=\"rotate(60 10 10)\"/><ellipse cx=\"10\" cy=\"10\" rx=\"8.5\" ry=\"3.3\" transform=\"rotate(-60 10 10)\"/></g><circle cx=\"10\" cy=\"10\" r=\"1.8\"/>","omni":"<path d=\"M10.0 0.5 L11.6 6.1 L16.7 3.3 L13.9 8.4 L19.5 10.0 L13.9 11.6 L16.7 16.7 L11.6 13.9 L10.0 19.5 L8.4 13.9 L3.3 16.7 L6.1 11.6 L0.5 10.0 L6.1 8.4 L3.3 3.3 L8.4 6.1z\"/>","hazard":"<path fill-rule=\"evenodd\" d=\"M10 1.5l9 16H1zM9 7h2v5.5H9zM9 13.8h2v2H9z\"/>","scrap":"<path d=\"M14.5 1.5a4.2 4.2 0 0 0-4 5.4L2.5 14.9l2.6 2.6 8-8a4.2 4.2 0 0 0 5.4-4L16 8l-2.4-.6L13 5z\"/>","candy":"<circle cx=\"10\" cy=\"10\" r=\"5\"/><path d=\"M5.5 10L1 6.5v7zM14.5 10L19 6.5v7z\"/><path d=\"M7.5 7.5l5 5M10 6.2l3.8 3.8\" stroke=\"#fff\" stroke-width=\"1.2\"/>","bit":"<path d=\"M5 3h2v2h6V3h2v2h2v4h2v6h-2v-2h-2v4h-4v-2H9v2H5v-4H3v2H1V9h2V5h2zM7 8v2h2V8zM11 8v2h2V8z\" fill-rule=\"evenodd\"/>","reef":"<g stroke=\"#000\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"><path d=\"M10 19V9M10 13.5L6 9.5V5M10 11.5l4-4V3M6 9.5L3.5 7M14 7.5l2.5-1.5\"/></g>","smug":"<g stroke=\"#000\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"><circle cx=\"10\" cy=\"4\" r=\"2.2\"/><path d=\"M10 6.2V18M6 9h8M3 12c0 3.5 3.5 6 7 6s7-2.5 7-6\"/></g>","porc":"<path d=\"M3 7h12v4a6 6 0 0 1-12 0z\"/><path d=\"M15 8h1.5a2.5 2.5 0 0 1 0 5H14\" fill=\"none\" stroke=\"#000\" stroke-width=\"1.8\"/><path d=\"M1 17.5h16v1.5H1z\"/>","storm":"<path d=\"M5 12a3.8 3.8 0 0 1-.2-7.6 5 5 0 0 1 9.6-.8A3.9 3.9 0 0 1 15 12z\"/><path d=\"M10.5 11L7 16h3l-1 3.5 4-5.5h-3z\"/>","dune":"<circle cx=\"13.5\" cy=\"5.5\" r=\"3.2\"/><path d=\"M1 13.5c3-3.5 7-4 11-1.5 2.5-1.5 5-1.5 7 0V19H1z\"/>","crys":"<path d=\"M5 2.5h10l4 5-9 11-9-11z\"/><path d=\"M1 7.5h18M7 2.5L10 18.5 13 2.5\" stroke=\"#fff\" stroke-width=\"1\" fill=\"none\"/>","paper":"<path d=\"M1.5 11.5L10 2l2 7 6.5-2-5 6.5 3 4.5-7.5-2.5-2 3z\"/>","bloom":"<g fill-rule=\"evenodd\"><circle cx=\"10.0\" cy=\"5.0\" r=\"4\"/><circle cx=\"14.8\" cy=\"8.5\" r=\"4\"/><circle cx=\"12.9\" cy=\"14.0\" r=\"4\"/><circle cx=\"7.1\" cy=\"14.0\" r=\"4\"/><circle cx=\"5.2\" cy=\"8.5\" r=\"4\"/></g><circle cx=\"10\" cy=\"10\" r=\"2.6\" fill=\"#fff\"/>","iron":"<path d=\"M10 1l8 3v6c0 5-3.6 8-8 9.5C5.6 18 2 15 2 10V4z\"/><path d=\"M10 4v12M5 9h10\" stroke=\"#fff\" stroke-width=\"1.4\"/>","lux":"<path d=\"M10 1a6.2 6.2 0 0 1 4 11V14H6v-2A6.2 6.2 0 0 1 10 1z\"/><path d=\"M6.5 15.5h7v1.8h-7zM8 18.2h4V19.5H8z\"/>","cog":"<g stroke=\"#000\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"><circle cx=\"10\" cy=\"10\" r=\"8\"/><path d=\"M10 5v5l3.5 2\"/></g><circle cx=\"10\" cy=\"2\" r=\"1.6\"/>","sky":"<path d=\"M5 16a4.2 4.2 0 0 1-.3-8.4 5.6 5.6 0 0 1 10.6-1A4.7 4.7 0 0 1 15.5 16z\"/>","mag":"<path d=\"M1 18.5l6-9.5h6l6 9.5z\"/><path d=\"M8.5 8l1.5-6.5L11.5 8z\"/><circle cx=\"6\" cy=\"3\" r=\"1.5\"/><circle cx=\"14.5\" cy=\"2.5\" r=\"1.2\"/>","myth":"<path d=\"M2 16l1-11 4.2 4.5L10 3l2.8 6.5L17 5l1 11z\"/><path d=\"M2 17h16v2H2z\"/>","mirror":"<path fill-rule=\"evenodd\" d=\"M1 10c4-6.5 14-6.5 18 0-4 6.5-14 6.5-18 0zM10 6.4a3.6 3.6 0 1 0 .01 0z\"/><circle cx=\"10\" cy=\"10\" r=\"1.6\"/>","star":"<path d=\"M10.0 0.5 L12.0 8.0 L19.5 10.0 L12.0 12.0 L10.0 19.5 L8.0 12.0 L0.5 10.0 L8.0 8.0z\"/>","heart":"<path d=\"M10 18.5C4 13.8 1 10.6 1 6.8A4.6 4.6 0 0 1 10 4.3a4.6 4.6 0 0 1 9 2.5c0 3.8-3 7-9 11.7z\"/>"};
+const _fl=new Set();
+function fontLoad(fam,w){if(_fl.has(fam)||/^(Alfa Slab One|Audiowide|Lilita One|Rye)$/.test(fam))return;_fl.add(fam);const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family='+fam.replace(/ /g,'+')+(w?':'+w:'')+'&display=swap';document.head.appendChild(l)}
+const svgU=b=>'url("data:image/svg+xml,'+encodeURIComponent(b)+'")';
+function dsgApply(f){const r=document.documentElement,d=f&&DSG[f.id];
+  if(!d){delete r.dataset.shape;['--glyph','--motif','--motifd','--fd'].forEach(k=>r.style.removeProperty(k));return}
+  fontLoad(d[0],d[1]);r.style.setProperty('--fd',"'"+d[0]+"',Barlow,sans-serif");r.dataset.shape=d[2];
+  const T=themeOf(f),gl=GLY[f.id]||'',col=c=>gl.replace(/#000/g,c).replace(/#fff/g,'none');
+  const tile=(c,a)=>svgU(`<svg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'><g opacity='${a}' fill='${c}'><g transform='translate(7 7) scale(.75)'>${col(c)}</g><g transform='translate(39 37) rotate(14 7.5 7.5) scale(.75)'>${col(c)}</g></g></svg>`);
+  r.style.setProperty('--glyph',svgU(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'>${gl}</svg>`));
+  r.style.setProperty('--motif',tile(T.m3,.09));r.style.setProperty('--motifd',tile(T.m1,.07))}
+function applyTheme(f){const r=document.documentElement;dsgApply(f);
   if(!f){TK.forEach(k=>r.style.removeProperty('--'+k));delete r.dataset.g;return}
   const T=themeOf(f);TK.forEach(k=>r.style.setProperty('--'+k,T[k]));let g='brass';try{g=gRoot(f.id)||'brass'}catch(e){}r.dataset.g=g}
 function applyFac(){
@@ -4501,6 +4622,9 @@ const TW={
  10:()=>'Funny thing, boss: the still is warm. Somebody\'s been using it at night, and it isn\'t me.',
  11:()=>(flagOn('coat')?'You found my coat. I never was any good at hiding. ':flagOn('mknow')?'Your city clerk was right about the handwriting. ':'')+'P.S. This page is not from my old journal. I wrote it last night, in the tunnels under the Works. I am alive, my dear, and I am so sorry I let you believe otherwise. Silas must not know. Not yet.',
  12:()=>'Silas Graves came to my office last night. He says the Long Quiet wasn\'t his doing. He says Mabel switched off the Omniforge herself, twenty years ago, and let the whole valley go dark rather than let him have it.'+(flagOn('silas')?' He says he showed you the photograph.':'')+'\n\nIf that\'s true, everything we were told was a lie. You\'ll have to decide who to believe, because very soon someone has to hold the key.'};
+{const c=CH[10],g0=c.g,x0=c.x;
+  Object.defineProperty(c,'g',{get:()=>S.zg&&S.zg.dec&&S.zg.dec!='on'?[g0[0],['Catch 5 spies',()=>S.ops&&S.ops.nc||0,5],g0[2]]:g0});
+  Object.defineProperty(c,'x',{get:()=>!S.zg||!S.zg.dec?x0:S.zg.dec=='on'?'Boss, the night boats are back at the Lantern Docks, and they\'re asking for Mabel\'s Zing by name. Three good runs and the docks are ours.\n\nCareful, though. The police are Graves\' friends, and they\'ve started counting barrels.':'Boss, the night boats are back at the Lantern Docks, sniffing around for Zing. We said no to the still, so now they\'re sending spies to find out how we really do it.\n\nCatch a few and the docks will learn the Works can\'t be pushed around.'})}
 const chText=k=>{let t=CH[k].x;const r=RE[k]&&RE[k]();if(r)t+='\n\n'+r;const w=typeof TW!='undefined'&&TW[k]&&TW[k]();if(w)t+='\n\n'+w;return t.replace(/\{F\}/g,worksName())};
 const letterHTML=(k,top)=>`<article class="letter"><header>${face(CH[k].by,52)}<div>${top}</div></header>${chText(k).split('\n\n').map(p=>`<p>${esc(p)}</p>`).join('')}</article>`;
 // how Hollowmere remembers you, once the last district is lit
@@ -4515,10 +4639,11 @@ function ending(){const t=repTop(),c=choice(9),kc=choice(12),gr=c==0?'Graves\'s 
 function showDecision(k,head){const d=DEC[k];if(!d)return;const P0=CAST[d.by];
   $('mbox').classList.add('wide');
   $('mbox').innerHTML=`<div id="tjr" class="chend">${head||''}<div id="tdec"><small class="eyebrow">A decision</small><article class="letter"><header>${face(d.by,52)}<div><small>${esc(P0.n)}</small><h3>${esc(CH[k].t)}</h3></div></header><p>${esc(d.q.replace(/\{F\}/g,worksName()))}</p></article>
-   <div class="decs">${d.o.map((o,i)=>`<button type="button" class="dec" data-dec="${i}" style="--rc:${REP[o[0]].c}"><b>${esc(o[1])}</b><span>${esc(o[2])}</span><em>${esc(o[4])}</em><i>${esc(REP[o[0]].n)}</i></button>`).join('')}</div>
+   <div class="decs">${d.o.map((o,i)=>`<button type="button" class="dec" data-dec="${i}" style="--rc:${REP[o[0]].c}"><b>${esc(o[1])}</b><span>${esc(o[2])}</span><em>${esc(o[4])}</em>${(()=>{const op=opensOf(o[3]);return op.length?`<u class="opens">Opens early: ${op.map(x=>esc(MKN[x])).join(', ')}</u>`:''})()}<i>${esc(REP[o[0]].n)}</i></button>`).join('')}</div>
    <p class="small">Choices are for keeps. Each one leans you towards a way of running Hollowmere, and people will remember.</p></div></div>`;
   $('modal').hidden=false}
-function decide(k,i){const st=ST(),o=DEC[k].o[i];st.c=st.c||{};if(st.c[k]!=null)return;st.c[k]=i;repOf()[o[0]]++;st.pend=null;if(o[6])giveRelic(o[6]);
+function decide(k,i){const st=ST(),o=DEC[k].o[i];st.c=st.c||{};if(st.c[k]!=null)return;st.c[k]=i;repOf()[o[0]]++;st.pend=null;if(o[6])giveRelic(o[6]);earlyFrom(o[3]);
+  if(k==10&&i!=1&&S.zg.dec&&S.zg.dec!='on'){S.zg.dec='on';toast('The back room is open again. The still is brewing.','Mabel\'s Zing')}
   if(k==9&&i==2)RIV.forEach((_,j)=>{if(GRV(j))dentAdd(j,.75)});
   recalcMods();_SY=null;keys.tr='';sfx.level();const nx=missingDec();if(nx!=null){st.pend=nx;save();showDecision(nx);return}save();chNext()}
 // decisions you skipped past (an older save, or a chapter finished before decisions existed)
@@ -4634,8 +4759,13 @@ const XM={drop1:()=>{const c=choice(1);return c==null?{}:Object.fromEntries(Obje
 // everything the saga adds to the factory right now
 function sagaMods(){const m={},st=ST(),add=o=>{for(const k in o)m[k]=(m[k]||0)+o[k]};
   relEq().forEach(id=>RELICS[id]&&add(RELICS[id][3]));const d=docNow();if(d)add(DOC[d][1]);
-  for(const k in st.x||{})if(XM[k])add(XM[k]());const now=Date.now();(st.tmp||[]).forEach(t=>{if(t.e>now)add(t.m)});return m}
-const sgTmp=(m,min,label)=>{const st=ST();(st.tmp=st.tmp||[]).push({m,e:Date.now()+min*6e4,t:label});recalcMods()};
+  for(const k in st.x||{})if(XM[k])add(XM[k]());if(S.zg&&S.zg.dec=='shut')add({order:.25,def:.3});if(S.zg&&S.zg.dec=='sold')add({res:.3});const now=Date.now();(st.tmp||[]).forEach(t=>{if(t.e>now)add(t.m)});return m}
+// a choice that mentions a mechanic you haven't met yet opens it early (and whatever it needs to work)
+const MKU={zing:'zing',sus:'zing',spy:'ops',def:'ops',share:'trade',luck:'rar',crate:'crate',res:'res',spin:'wheel',order:'ord'},MKD={zing:['trade'],ops:['trade']},
+  MKN={zing:'the back room',ops:'rival operations',trade:'trade',rar:'rarities',crate:'bonus crates',res:'research',wheel:'the prize wheel',ord:'orders'};
+const opensOf=m=>{const out=[];for(const k in m||{}){const id=MKU[k];if(!id)continue;[...(MKD[id]||[]),id].forEach(x=>{if(!isU(x)&&!out.includes(x))out.push(x)})}return out};
+function earlyFrom(m){const st=ST(),o=opensOf(m);if(!o.length)return;st.early=st.early||[];o.forEach(x=>{if(!st.early.includes(x))st.early.push(x)})}
+const sgTmp=(m,min,label)=>{const st=ST();earlyFrom(m);(st.tmp=st.tmp||[]).push({m,e:Date.now()+min*6e4,t:label});recalcMods()};
 const sgGain=min=>{const v=Math.max(200,myRate()*60*min);S.c+=v;S.life+=v;return fmt(v)};
 const sgCost=min=>Math.ceil(Math.max(100,myRate()*60*min));
 const sgX=k=>{const st=ST();(st.x=st.x||{})[k]=1;recalcMods()};
@@ -4646,6 +4776,10 @@ const grvRel=d=>RIV.forEach((_,j)=>{if(GRV(j))relAdd(j,d,d>0?'you did Graves a f
 // Dispatches: things happen in Hollowmere while you work. Many are the consequences of what you chose before.
 // {id, by, t, x, ok (when it can happen), tw (a twist: happens as soon as it can), o:[label, what it means, leaning, cost in minutes of output, result]}
 const INC=[
+ {id:'still',by:'pip',t:'Behind the Boiler',ok:()=>S.seen.includes('zing')&&!S.zg.dec,x:()=>'Boss, there\'s a door behind the boiler. Behind the door is Mabel\'s old still: warm, humming, and full of Zing, the green tonic Graves got banned. One dose makes a machine work like ten, and the night boats pay a fortune for a bottle.\n\nThe police are Graves\' friends, mind. Or we brick it up, and nobody ever has to know it was there.',
+  o:[['Fire up the still','Opens the back room: brew Zing, overcharge a machine ×10, run the whole Works ×3, smuggle it for fortunes. Suspicion and raids come with it. You start with 20 Zing.','n',0,()=>{S.zg.dec='on';S.zg.n=Math.max(S.zg.n,20);keys.tr='';return 'The still coughs, glugs and glows a cheerful, very illegal green. The back room is under Rivals, in Trade.'}],
+     ['Brick up the door','No Zing, no raids, no questions. Honest books for good: orders pay 25% more and spies are 30% easier to catch. You can knock it through later.','l',0,()=>{S.zg.dec='shut';S.zg.rig=[];_SY=null;keys.tr='';return 'Odette sends round a cake with "Thank you" piped on top in very careful icing.'}],
+     ['Sell it to the doctor','No Zing. The doctor pays well, and your research runs 30% faster for good. You can build a new still later, but the bonus goes with it.','m',0,()=>{S.zg.dec='sold';S.zg.rig=[];_SY=null;keys.tr='';return 'The doctor pays '+sgGain(30)+' widgets and promises to use it "strictly for science".'}]]},
  {id:'strike',by:'pip',t:'The Night Shift Walks Out',ok:()=>ST().ch>=2,x:()=>'Boss! The night shift have put down their spanners. They say the boilers are too hot and the biscuits are too stale. They want better pay, or they\'re off to Graves.',
   o:[['Pay them handsomely','Happy workers work harder. +50% output for 30 minutes.','l',10,()=>{sgTmp({cps:.5},30,'Strike settled');return 'The cheer could be heard on the Skybridge. +50% output for 30 minutes.'}],
      ['Hire the dock crowd instead','Nobody asks where they came from. Rarity luck +60% and crates 50% more often for 30 minutes.','n',0,()=>{sgTmp({luck:.6,crate:.5},30,'Dock crew');return 'The new crew whistles while it works, in a slightly sinister way.'}],
@@ -4736,8 +4870,10 @@ function sagaTick(){const st=ST();if(st.tut<9)return;const now=Date.now();
   const free=$('modal').hidden&&!tipOn&&!spinning&&!document.body.classList.contains('show');if(!free)return;
   if(st.lq&&st.lq.length){showRelic(st.lq.shift());save();return}
   if(st.ipend){const e=INC.find(x=>x.id==st.ipend);if(e){showInc(e);return}st.ipend=null}
-  if(st.pend!=null||st.ch<2)return;const pl=S.st.play||0;if(st.ip==null)st.ip=pl-300;
-  if(pl-st.ip>=(st.iw||600)){const e=pickInc();st.ip=pl;st.iw=540+Math.random()*480;if(e)showInc(e)}}
+  if(S.seen.includes('zing')&&!S.zg.dec){if(S.zg.runs>0||S.zg.n>0||S.zg.rig.length){S.zg.dec='on';save()}else{showInc(INC.find(x=>x.id=='still'));return}}
+  if(st.pend!=null||st.ch<1)return;const pl=S.st.play||0;if(st.ip==null)st.ip=pl-420;
+  // dispatches come quicker in the first hours, then settle into a steadier rhythm
+  if(pl-st.ip>=(st.iw||600)){const e=pickInc();st.ip=pl;st.iw=pl<7200?360+Math.random()*240:540+Math.random()*480;if(e)showInc(e)}}
 setInterval(()=>{try{sagaTick()}catch(e){}},1000);
 $('modal').addEventListener('click',e=>{const b=e.target.closest('[data-inc]');if(b&&$('tinc')){doInc(+b.dataset.inc);return}
   if(e.target.id=='rok'){const eq=$('trel')&&$('trel').querySelector('.small').textContent.startsWith('Equipped');closeModal();if(!eq)openJournal(undefined,'cab')}
@@ -4851,7 +4987,7 @@ function start(data){
   window.claude?.hot?.snapshot?.(()=>S);
 }
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
-const BUILD='20261206222813';
+const BUILD='20261206225830';
 if(!window.claude&&'serviceWorker' in navigator&&location.protocol=='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{}));
 // Installed copies check for a newer build when opened or brought back, and reload themselves.
 if(!window.claude&&location.protocol=='https:'){
