@@ -34,3 +34,14 @@ Tracks (re-encoded and loudness-levelled for the game):
   mirror.mp3  "Spy Glass" by Kevin MacLeod (incompetech.com), CC BY 4.0 - Mirrorline Syndicate
   star.mp3  "Destiny Day" by Kevin MacLeod (incompetech.com), CC BY 4.0 - Stellar Dominion
   heart.mp3  "Hillbilly Swing" by Kevin MacLeod (incompetech.com), CC BY 4.0 - The Widget Heartland
+  abyss.mp3  "Aquarium" by Kevin MacLeod (incompetech.com), CC BY 4.0 - Abyssal Trench Works
+  sol.mp3  "Adding the Sun" by Kevin MacLeod (incompetech.com), CC BY 4.0 - Solar Ascendancy
+  quant.mp3  "Robobozo" by Kevin MacLeod (incompetech.com), CC BY 4.0 - Quantum Foundry
+  spore.mp3  "Willow and the Light" by Kevin MacLeod (incompetech.com), CC BY 4.0 - Sporeworks
+  jade.mp3  "Shenyang" by Kevin MacLeod (incompetech.com), CC BY 4.0 - Jade Dynasty
+  circus.mp3  "Carnivale Intrigue" by Kevin MacLeod (incompetech.com), CC BY 4.0 - Big Top Amusements
+  alch.mp3  "Magistar" by Kevin MacLeod (incompetech.com), CC BY 4.0 - Alchemist Guild
+  hive.mp3  "March of the Spoons" by Kevin MacLeod (incompetech.com), CC BY 4.0 - Honeycomb Hive
+  ghost.mp3  "Spellbound" by Kevin MacLeod (incompetech.com), CC BY 4.0 - Spectral Works
+  atom.mp3  "Phantom from Space" by Kevin MacLeod (incompetech.com), CC BY 4.0 - Atomic Age Reactor
+  omni.mp3  "Americana" by Kevin MacLeod (incompetech.com), CC BY 4.0 - The Omniforge

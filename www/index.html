@@ -327,7 +327,9 @@ h3.sec{font:400 17px Bungee,Impact,sans-serif;margin:0 0 10px}
 .tipc p{margin:4px 0 10px;color:var(--mute);font-size:14px}
 .tipc .btns{display:flex;gap:8px}
 .tipc .tsk{margin-left:auto;background:none;border:0;color:var(--mute);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer;padding:6px}
-.fimp{display:block;font-size:12px;margin-top:4px;color:var(--mute)}.fimp i{font-style:normal;font-weight:700;color:var(--ink)}
+.fimp{display:block;font-size:12px;margin-top:4px;color:var(--mute)}
+.fst{display:block;font-size:13px;color:#e8a800;letter-spacing:1px;margin-top:2px}.fst i{font-style:normal;opacity:.25}.fst small{display:inline;letter-spacing:0;font-weight:700;color:var(--mute)}.freq{display:block;font-size:12px;font-weight:700;margin-top:3px}.fac.lock .freq{opacity:1}
+.ftier{margin:16px 0 0}.ftier small{display:block;font:700 12px system-ui,sans-serif;color:var(--mute);letter-spacing:0;margin-top:2px}.fmast{font-weight:700}.fhid{margin:6px 0 0}.fimp i{font-style:normal;font-weight:700;color:var(--ink)}
 .rel{font-weight:700}.rel.fr{color:#1f9a5a}.rel.en{color:#d6334a}
 .imp{background:var(--card);border-radius:18px;padding:12px 14px;margin:10px 0;font-size:14px;line-height:1.5}.imp h4{margin:0 0 4px;font:400 15px/1.2 Bungee,Impact,sans-serif}.imp ul{margin:0;padding-left:18px}
 @keyframes tipin{from{transform:translate(-50%,40px);opacity:0}}
@@ -1043,24 +1045,100 @@ const FX=[
  {id:'heart',sh:'arch',d:'candy',n:'The Widget Heartland',m:'Where every widget comes home.',pal:['#e8384a','#ffd45a','#ff8a9a','#ffffff'],sky:['#c8384a','#5a0e1a'],floor:'#3e0812',ui:['#b8283a','#640e1a','#e8506a'],acc:'#ffd45a',R:30,lvl:60,need:{k:'nat',n:5,t:'Lead 5 nations at once'},
   up:'+20% output everywhere',dn:'Machines 10% pricier',mod:{cps:.2,cheap:-.1},
   flag:'<rect width="30" height="20" fill="#c8283a"/><path d="M15 16s-6-3.6-6-7.6a3.2 3.2 0 0 1 6-1.6 3.2 3.2 0 0 1 6 1.6c0 4-6 7.6-6 7.6z" fill="#ffd45a"/>'}];
-FX.sort((a,b)=>a.lvl-b.lvl);
+const NEWFX=[
+ {id:'abyss',sh:'orb',n:'Abyssal Trench Works',m:'Pressure makes diamonds. And widgets.',pal:['#1a5a9a','#2affd0','#0e2e6a','#ff6ad0'],sky:['#0e3a5e','#010814'],floor:'#020a18',ui:['#0e4a7a','#04203a','#2a8ab8'],acc:'#2affd0',R:24,
+  flag:'<rect width="30" height="20" fill="#04203a"/><path d="M15 4q6 0 6 6t-6 6q-4 0-6-3l-4 3v-7l4 3q2-8 6-8z" fill="#1a5a9a"/><path d="M17 4q2-3 5-2" stroke="#2affd0" stroke-width="1" fill="none"/><circle cx="22.5" cy="2.5" r="1.6" fill="#2affd0"/><circle cx="17" cy="9" r="1.3" fill="#2affd0"/>'},
+ {id:'sol',sh:'arch',n:'Solar Ascendancy',m:'We never set.',pal:['#ffb020','#ff6a20','#ffd870','#e04a10'],sky:['#ffb050','#c04a10'],floor:'#6a2a08',ui:['#d06a10','#7a3006','#f09a30'],acc:'#fff6c0',R:26,
+  flag:'<rect width="30" height="20" fill="#ff8a20"/><rect y="13" width="30" height="7" fill="#c04a10"/><circle cx="15" cy="13" r="6" fill="#fff0b0"/><g stroke="#fff0b0" stroke-width="1.4" stroke-linecap="round"><path d="M15 3.5v2M7 7l1.5 1.5M23 7l-1.5 1.5M4 13h2M24 13h2"/></g>'},
+ {id:'quant',sh:'rr',n:'Quantum Foundry',m:'Every widget, in every state, at once.',pal:['#40e0ff','#ff40a0','#a040ff','#e0f0ff'],sky:['#1a1040','#05020f'],floor:'#060318',ui:['#3a2a9a','#150a4a','#6a5ae0'],acc:'#40e0ff',R:12,
+  flag:'<rect width="30" height="20" fill="#150a4a"/><g fill="none" stroke="#40e0ff" stroke-width="1.2"><ellipse cx="15" cy="10" rx="9" ry="3"/><ellipse cx="15" cy="10" rx="9" ry="3" transform="rotate(60 15 10)"/><ellipse cx="15" cy="10" rx="9" ry="3" transform="rotate(-60 15 10)"/></g><circle cx="15" cy="10" r="2" fill="#ff40a0"/>'},
+ {id:'spore',sh:'dome',n:'Sporeworks',m:'The network is already everywhere.',pal:['#c8583a','#e8cfa8','#8a5a9a','#e0b060'],sky:['#6a5a7a','#2a1a30'],floor:'#22142a',ui:['#7a4a8a','#3a1a4a','#a86ab8'],acc:'#f4e0c0',R:34,
+  flag:'<rect width="30" height="20" fill="#3a1a4a"/><rect x="13" y="10" width="4" height="7" rx="1.5" fill="#f4e0c0"/><path d="M6 11a9 7 0 0 1 18 0z" fill="#c8583a"/><g fill="#f4e0c0"><circle cx="11" cy="8" r="1.2"/><circle cx="16" cy="6" r="1.4"/><circle cx="20" cy="9" r="1"/></g>'},
+ {id:'jade',sh:'house',n:'Jade Dynasty',m:'Patience, polish and a thousand years of ledgers.',pal:['#2aa86a','#7ad0a0','#1a8a7a','#a8c84a'],sky:['#3a8a6a','#0e3a2a'],floor:'#0a2a1e',ui:['#1a7a4a','#0a3a22','#3aa86a'],acc:'#e8c060',R:8,
+  flag:'<rect width="30" height="20" fill="#c8302a"/><circle cx="15" cy="10" r="6" fill="#2aa86a"/><circle cx="15" cy="10" r="2.2" fill="#c8302a"/><circle cx="15" cy="10" r="6" fill="none" stroke="#e8c060" stroke-width="1"/>'},
+ {id:'circus',sh:'dome',n:'Big Top Amusements',m:'Step right up! Every machine a show.',pal:['#e8283a','#2a5ae0','#ffb020','#18b8a0'],sky:['#c83a5a','#4a0e2a'],floor:'#3a0a1e',ui:['#c8203a','#6a0e1e','#ff4a5a'],acc:'#ffc020',R:30,
+  flag:'<rect width="30" height="20" fill="#fff"/><g fill="#e8283a"><path d="M15 3L4 15h4z"/><path d="M15 3l-3 12h4z"/><path d="M15 3l5 12h4z"/></g><rect y="15" width="30" height="5" fill="#e8283a"/><path d="M15 3V.5l3 1.2-3 1.2" fill="#ffc020"/>'},
+ {id:'alch',sh:'trap',n:'Alchemist Guild',m:'Lead in, gold out.',pal:['#7a4aa0','#3ad08a','#d0a040','#4a3a7a'],sky:['#4a2a5a','#140a1e'],floor:'#100818',ui:['#5a2a7a','#2a0e3a','#8a4aaa'],acc:'#3ad08a',R:14,
+  flag:'<rect width="30" height="20" fill="#2a0e3a"/><path d="M13 3h4v5l5 8a1.5 1.5 0 0 1-1.3 2H9.3A1.5 1.5 0 0 1 8 16l5-8z" fill="#d0a040"/><path d="M10.5 13h9l1.5 3H9z" fill="#3ad08a"/><circle cx="17" cy="10.5" r=".9" fill="#3ad08a"/>'},
+ {id:'hive',sh:'chamf',n:'Honeycomb Hive',m:'Ten thousand workers. One mind.',pal:['#ffc21a','#e09010','#ffe07a','#b86a08'],sky:['#e0a830','#6a4006'],floor:'#3a2404',ui:['#c08a10','#5a3a04','#e0b030'],acc:'#3a2a10',R:10,
+  flag:'<rect width="30" height="20" fill="#ffc21a"/><g fill="none" stroke="#3a2a10" stroke-width="1.2"><path d="M11 4.5l3-1.7 3 1.7v3.4l-3 1.7-3-1.7z"/><path d="M17 7.9l3-1.7 3 1.7v3.4l-3 1.7-3-1.7z"/><path d="M11 11.3l3-1.7 3 1.7v3.4l-3 1.7-3-1.7z"/><path d="M5 7.9l3-1.7 3 1.7v3.4l-3 1.7-3-1.7z"/></g>'},
+ {id:'ghost',sh:'arch',n:'Spectral Works',m:'The night shift never clocks out.',pal:['#c8d8ff','#a0b4e8','#c8b0ff','#a0f0ff'],sky:['#3a4a6a','#0e1424'],floor:'#0a0e1a',ui:['#4a5a8a','#1e2640','#7a8ac0'],acc:'#a0f0ff',R:30,
+  flag:'<rect width="30" height="20" fill="#1e2640"/><path d="M9 17V9a6 6 0 0 1 12 0v8l-2-1.5-2 1.5-2-1.5-2 1.5-2-1.5z" fill="#d8e4ff"/><circle cx="13" cy="9" r="1.2" fill="#1e2640"/><circle cx="17" cy="9" r="1.2" fill="#1e2640"/>'},
+ {id:'atom',sh:'tank',n:'Atomic Age Reactor',m:'Tomorrow, powered today.',pal:['#5ac85a','#c8ccb8','#2a8a3a','#e0c020'],sky:['#3a5a3a','#0e1a0e'],floor:'#0a140a',ui:['#2a7a3a','#0e3a16','#4ab05a'],acc:'#7aff5a',R:16,
+  flag:'<rect width="30" height="20" fill="#f0d020"/><g fill="#1b1b1b"><path d="M15 10L11.3 3.5a7.5 7.5 0 0 1 7.4 0z"/><path d="M15 10l7.5 0a7.5 7.5 0 0 1-3.7 6.5z"/><path d="M15 10l-3.8 6.5a7.5 7.5 0 0 1-3.7-6.5z"/></g><circle cx="15" cy="10" r="1.8" fill="#f0d020"/><circle cx="15" cy="10" r="1" fill="#1b1b1b"/>'},
+ {id:'omni',sh:'gem',n:'The Omniforge',m:'Every faction. One forge.',pal:['#e8e0ff','#ffd45a','#8a6aff','#2ad0ff'],sky:['#2a1a4a','#04020a'],floor:'#06040e',ui:['#3a2a7a','#140a30','#8a6aff'],acc:'#ffd45a',R:12,
+  flag:'<rect width="30" height="20" fill="#140a30"/><path d="M15 2l7 8-7 8-7-8z" fill="#ffd45a"/><path d="M15 2l7 8H8z" fill="#fff6d0"/><g fill="#2ad0ff"><circle cx="4" cy="4" r="1.3"/><circle cx="26" cy="16" r="1.3"/></g><g fill="#ff6ad0"><circle cx="26" cy="4" r="1.3"/><circle cx="4" cy="16" r="1.3"/></g>'}];
+FX.push(...NEWFX);
+/* The faction tree: [tier, level gate, grows from, bonuses, strength, weakness]. Tier 1 is open from the start; each later
+   faction opens once you reach its level and master the faction(s) it grows from. Higher tiers are much stronger and much stranger. */
+const TREE={
+ brass:[1,0,[],{stamp:.5,crit:2,crate:-.15},'Stamps 50% stronger, +2% critical stamps','Bonus crates 15% rarer'],
+ neon:[1,0,[],{crate:.4,order:.3,away:-.15},'Bonus crates 40% more often, orders pay 30% more','Away earnings 15% lower'],
+ grove:[1,0,[],{away:.4,cap:4,stamp:-.2},'Away earnings 40% higher, 4 more hours of away time','Stamps 20% weaker'],
+ hazard:[2,5,['brass'],{od:.5,crit:4,cps:.05,away:-.15},'Overdrive 50% longer, +4% critical stamps, +5% output','Away earnings 15% lower'],
+ scrap:[2,7,['brass'],{cheap:.2,stamp:.25,cps:-.05},'Machines 20% cheaper, stamps 25% stronger','Output 5% lower'],
+ bit:[2,5,['neon'],{res:.4,order:.25,crate:-.2},'Research 40% faster, orders pay 25% more','Bonus crates 20% rarer'],
+ candy:[2,7,['neon'],{spin:.35,crate:.35,res:-.15},'Free spins 35% sooner, crates 35% more often','Research 15% slower'],
+ bloom:[2,5,['grove'],{away:.35,spin:.25,res:-.1},'Away earnings 35% higher, free spins 25% sooner','Research 10% slower'],
+ tide:[2,7,['grove'],{order:.7,crate:.2,luck:-.15},'Orders pay 70% more, crates 20% more often','Rarity luck 15% lower'],
+ ember:[3,15,['hazard'],{od:1,cps:.15,res:-.25},'Overdrive lasts twice as long, +15% output','Research 25% slower'],
+ iron:[3,18,['scrap'],{def:1,cps:.12,cheap:.1,share:-.15},'Spies twice as easy to catch, +12% output, machines 10% cheaper','Market share 15% lower'],
+ cog:[3,22,['scrap'],{res:.4,od:.4,stamp:.3,crate:-.2},'Research 40% faster, Overdrive 40% longer, stamps 30% stronger','Bonus crates 20% rarer'],
+ lux:[3,15,['bit'],{zing:.5,crate:.5,cps:.05,away:-.2},'Zing brews 50% faster, crates 50% more often, +5% output','Away earnings 20% lower'],
+ storm:[3,22,['bit'],{crit:8,stamp:.3,spy:.3,cap:-2},'+8% critical stamps, stamps 30% stronger, rival operations 30% likelier to work','Away time 2 hours shorter'],
+ aurum:[3,18,['candy'],{luck:.6,order:.3,stamp:-.25},'Rarity luck 60% higher, orders pay 30% more','Stamps 25% weaker'],
+ dune:[3,15,['bloom'],{away:.6,cap:4,luck:-.15},'Away earnings 60% higher, 4 more hours of away time','Rarity luck 15% lower'],
+ paper:[3,22,['bloom'],{order:1,crate:.2,stamp:-.2},'Orders pay double, crates 20% more often','Stamps 20% weaker'],
+ reef:[3,18,['tide'],{share:.4,away:.2,stamp:-.15},'+40% market share, away earnings 20% higher','Stamps 15% weaker'],
+ frost:[3,22,['tide'],{res:.6,luck:.15,order:-.2},'Research 60% faster, rarity luck 15% higher','Orders pay 20% less'],
+ mag:[4,35,['ember'],{cps:.35,od:.6,res:-.35,cap:-2},'+35% output, Overdrive 60% longer','Research 35% slower, away time 2 hours shorter'],
+ atom:[4,45,['iron'],{cps:.6,crit:6,cheap:-.25,away:-.3},'+60% output, +6% critical stamps','Machines 25% pricier, away earnings 30% lower'],
+ hive:[4,40,['cog'],{cheap:.3,cps:.2,res:.3,luck:-.3},'Machines 30% cheaper, +20% output, research 30% faster','Rarity luck 30% lower'],
+ quant:[4,45,['lux'],{luck:.6,crit:10,res:.3,cap:-3},'Rarity luck 60% higher, +10% critical stamps, research 30% faster','Away time 3 hours shorter'],
+ mirror:[4,40,['storm'],{spy:.6,share:.4,cps:.15,away:-.3},'Rival operations 60% likelier to work, +40% market share, +15% output','Away earnings 30% lower'],
+ crys:[4,35,['aurum'],{luck:.8,cps:.15,cheap:-.15},'Rarity luck 80% higher, +15% output','Machines 15% pricier'],
+ circus:[4,45,['aurum'],{crate:1,spin:.6,order:.4,res:-.3,stamp:-.2},'Bonus crates twice as often, free spins 60% sooner, orders pay 40% more','Research 30% slower, stamps 20% weaker'],
+ spore:[4,40,['dune'],{away:1,cap:6,cps:.1,stamp:-.35},'Away earnings doubled, 6 more hours of away time, +10% output','Stamps 35% weaker'],
+ porc:[4,35,['paper'],{luck:.5,order:.6,od:-.4},'Rarity luck 50% higher, orders pay 60% more','Overdrive 40% shorter'],
+ smug:[4,35,['reef'],{zing:1,sus:-.5,share:.3,order:-.3},'Zing brews twice as fast, suspicion rises half as fast, +30% market share','Orders pay 30% less'],
+ sky:[4,45,['frost'],{share:.5,spin:.4,res:.3,stamp:-.2},'+50% market share, free spins 40% sooner, research 30% faster','Stamps 20% weaker'],
+ alch:[5,60,['mag','crys'],{luck:1.2,cps:.5,crate:.5,away:-.4},'Rarity luck +120%, +50% output, crates 50% more often','Away earnings 40% lower'],
+ void:[5,60,['quant'],{cps:1,res:.5,cap:-4,away:-.25},'Output doubled, research 50% faster','Away time 4 hours shorter, away earnings 25% lower'],
+ ghost:[5,65,['mirror'],{away:1.5,cap:8,spy:.6,stamp:-.5},'Away earnings +150%, 8 more hours of away time, rival operations 60% likelier to work','Stamps half as strong'],
+ myth:[5,70,['circus'],{luck:2,crate:.6,cps:-.15},'Rarity luck tripled, crates 60% more often','Output 15% lower'],
+ jade:[5,65,['porc'],{order:1.5,share:.6,res:.4,od:-.5},'Orders pay 150% more, +60% market share, research 40% faster','Overdrive half as long'],
+ abyss:[5,60,['smug'],{zing:2,cps:.4,sus:-.6,cap:-3,order:-.3},'Zing brews 3× as fast, +40% output, suspicion rises 60% slower','Away time 3 hours shorter, orders pay 30% less'],
+ sol:[5,70,['sky'],{cps:.8,od:1,spin:.5,away:-.5},'+80% output, Overdrive twice as long, free spins 50% sooner','Away earnings halved'],
+ heart:[5,75,['hive','spore'],{cps:1,away:.5,cheap:.2,luck:-.3},'Output doubled, away earnings 50% higher, machines 20% cheaper','Rarity luck 30% lower'],
+ star:[6,85,['void','ghost'],{cps:2,share:.8,res:.6,cap:-4,stamp:-.3},'Output tripled, +80% market share, research 60% faster','Away time 4 hours shorter, stamps 30% weaker'],
+ omni:[6,99,['alch','jade','sol'],{cps:3,luck:1,stamp:1,cheap:.3,crate:-.5,spy:-1},'Output ×4, rarity luck doubled, stamps twice as strong, machines 30% cheaper','Bonus crates half as often, you can\'t sabotage rivals']};
+FX.forEach(f=>{[f.t,f.lvl,f.par,f.mod,f.up,f.dn]=TREE[f.id]});
+const TN=['','Founders','Specialists','Powers','Titans','Legends','Ascended'],RQ=[0,0,1,2,2,3,3];
+// where old saves had reached, so nobody loses a faction they had already opened
+const OLDL={hazard:10,frost:12,scrap:13,ember:16,candy:16,bit:19,tide:20,reef:22,smug:25,aurum:26,porc:28,void:32,storm:32,dune:36,crys:40,paper:44,bloom:48,iron:53,lux:58,heart:60,cog:63,sky:68,mag:74,myth:80,mirror:87,star:94};
+FX.sort((a,b)=>a.t-b.t||a.lvl-b.lvl);
 const fxById=id=>FX.find(f=>f.id==id)||null;
 const fac=()=>fxById(S.fac);
 let _MOD={};
 // One place for every bonus that comes from your faction and the nations you lead.
 const fm=k=>_MOD[k]||0;
-function recalcMods(){const m={},add=(o,x=1)=>{for(const k in o)m[k]=(m[k]||0)+o[k]*x};const f=fac();if(f)add(f.mod);if(S.tr)(S.tr.hold||[]).forEach(k=>{if(!NAT[k])return;const st=natStar(k);add(NAT[k][3],[0,1,1.5,2][st]);add({cps:[0,.1,.2,.35][st]})});if(S.ops&&S.ops.own)add({cps:.05*S.ops.own.length});_MOD=m}
+function recalcMods(){const m={},add=(o,x=1)=>{for(const k in o)m[k]=(m[k]||0)+o[k]*x};const f=fac();if(f)add(f.mod);if(S.tr)(S.tr.hold||[]).forEach(k=>{if(!NAT[k])return;const st=natStar(k);add(NAT[k][3],[0,1,1.5,2][st]);add({cps:[0,.1,.2,.35][st]})});if(S.ops&&S.ops.own)add({cps:.05*S.ops.own.length});add({cps:.01*mastTotal()});_MOD=m}
 // how long you've led a nation (in play time) sets its stars: 1 at once, 2 after 30 minutes, 3 after 2 hours
 const natStar=k=>{if(!S.tr||!(S.tr.hold||[]).includes(k))return 0;const t=(S.st.play||0)-((S.tr.hs||{})[k]??(S.st.play||0));return t>=7200?3:t>=1800?2:1};
 const stars=n=>'★'.repeat(n)+'☆'.repeat(3-n);
 const needMet=n=>!n||(n.k=='runs'?(S.zg&&S.zg.runs||0)>=n.n:(S.tr&&S.tr.hold||[]).length>=n.n);
-const facOpen=f=>S.lvl>=f.lvl&&needMet(f.need);
-// Switching scraps a share of every machine type: 15%, plus 10% for each switch in the last hour (at most 50%).
-const swRecent=()=>(S.facSw||[]).filter(t=>t>Date.now()-36e5);
-const swPct=()=>Math.min(.5,.15+.1*swRecent().length);
-const swLose=i=>i==0?Math.min(Math.floor(S.own[0]*swPct()),Math.max(0,S.own[0]-1)):Math.floor(S.own[i]*swPct());
-const swLost=()=>P.reduce((a,_,i)=>a+swLose(i)*rate(i),0);
-const swWait=()=>Math.max(0,120e3-(Date.now()-(S.facAt||0)));
+// Mastery: time spent flying a faction (away time counts half). Stars at 5 min, 20 min, 1 h, 3 h and 8 h; each is +1% output forever.
+const MR=[0,300,1200,3600,10800,28800];
+const fxT=id=>(S.fxm||{})[id]||0;
+const fxRank=id=>{const t=fxT(id);let r=0;while(r<5&&t>=MR[r+1])r++;return r};
+const mastTotal=()=>FX.reduce((a,f)=>a+fxRank(f.id),0);
+const mDur=s=>s<3600?Math.max(1,Math.ceil(s/60))+' min':Math.round(s/360)/10+' h';
+function mastAdd(sec){const f=fac();if(!f||!(sec>0))return;S.fxm=S.fxm||{};const b=fxRank(f.id);S.fxm[f.id]=fxT(f.id)+sec;const r=fxRank(f.id);
+  if(r>b){recalcMods();toast(`+1% output forever.${FX.some(c=>c.par.includes(f.id)&&RQ[c.t]==r)?' New factions can grow from it now.':''}`,`${f.n} mastery ${'★'.repeat(r)}`);if(typeof checkFac=='function')checkFac()}}
+const parOk=f=>f.par.every(p=>fxRank(p)>=RQ[f.t]);
+const facReady=f=>S.lvl>=f.lvl&&needMet(f.need)&&parOk(f);
+const facOpen=f=>f.t==1||(S.fxk||[]).includes(f.id);
+const facReq=f=>[S.lvl<f.lvl?`Level ${f.lvl+1}`:'',...f.par.map(p=>{const q=fxById(p),ok=fxRank(p)>=RQ[f.t];return `${ok?'✓ ':''}${'★'.repeat(RQ[f.t])} ${esc(q.n)}${ok?'':` (${fxRank(p)}/${RQ[f.t]})`}`}),f.need&&!needMet(f.need)?esc(f.need.t):''].filter(Boolean).join(' · ');
 const rivFac=k=>FX[(k*7+3)%FX.length];
 const flagSVG=(f,w)=>f?`<svg class="flag" viewBox="0 0 30 20" width="${w}" height="${Math.round(w*2/3)}" aria-hidden="true">${f.flag}</svg>`:'';
 const hexMix=(a,b,t)=>'#'+[1,3,5].map(k=>Math.round(parseInt(a.slice(k,k+2),16)*(1-t)+parseInt(b.slice(k,k+2),16)*t).toString(16).padStart(2,'0')).join('');
@@ -1229,7 +1307,7 @@ const sfx={
 document.addEventListener('pointerdown',()=>{if(ac&&ac.state=='suspended')ac.resume();music.kick()});
 /* ---------- music: a real recorded track per faction (Kevin MacLeod, incompetech.com, CC BY 4.0), that reacts to how you play ---------- */
 const music=(()=>{let on=true;try{on=localStorage.getItem('ww-music')!=='0'}catch(e){}
-  const TR={brass:'Hyperfun',neon:'Neon Laser Horizon',grove:'Village Consort',frost:'Frost Waltz',ember:'Exhilarate',tide:'Beachfront Celebration',void:'Floating Cities',aurum:'Disco con Tutti',hazard:'RetroFuture Clean',scrap:'Funkorama',candy:'Carefree',bit:'Itty Bitty 8 Bit',reef:'Cool Vibes',smug:'Bushwick Tarantella',porc:'Divertimento K131',storm:'Hiding Your Reality',dune:'Hidden Wonders',crys:'Cipher',paper:'BossaBossa',bloom:'Rainbows',iron:'At Launch',lux:'Wallpaper',cog:'Goblin Tinker Soldier Spy',sky:'Cloud Dancer',mag:'Mountain Emperor',myth:'Master of the Feast',mirror:'Spy Glass',star:'Destiny Day',heart:'Hillbilly Swing'};
+  const TR={brass:'Hyperfun',neon:'Neon Laser Horizon',grove:'Village Consort',frost:'Frost Waltz',ember:'Exhilarate',tide:'Beachfront Celebration',void:'Floating Cities',aurum:'Disco con Tutti',hazard:'RetroFuture Clean',scrap:'Funkorama',candy:'Carefree',bit:'Itty Bitty 8 Bit',reef:'Cool Vibes',smug:'Bushwick Tarantella',porc:'Divertimento K131',storm:'Hiding Your Reality',dune:'Hidden Wonders',crys:'Cipher',paper:'BossaBossa',bloom:'Rainbows',iron:'At Launch',lux:'Wallpaper',cog:'Goblin Tinker Soldier Spy',sky:'Cloud Dancer',mag:'Mountain Emperor',myth:'Master of the Feast',mirror:'Spy Glass',star:'Destiny Day',heart:'Hillbilly Swing',abyss:'Aquarium',sol:'Adding the Sun',quant:'Robobozo',spore:'Willow and the Light',jade:'Shenyang',circus:'Carnivale Intrigue',alch:'Magistar',hive:'March of the Spoons',ghost:'Spellbound',atom:'Phantom from Space',omni:'Americana'};
   let el=null,flt=null,g=null,cur=null,lastIn=-1e9,timer=0,swap=0;
   const pick=()=>(typeof S!='undefined'&&S&&S.fac&&TR[S.fac])?S.fac:'brass';
   // how lively the music should be right now: 0 idle, 1 playing, 2 boosted
@@ -2871,6 +2949,40 @@ const scene=(()=>{
       g.fillStyle='#ffffffaa';g.beginPath();g.moveTo(-w/2,-h+16);g.lineTo(-w/2+16,-h);g.lineTo(-w/2+16,-h+16);g.closePath();g.fill();g.fillStyle='#00000022';g.beginPath();g.moveTo(-w/2,-h+16);g.lineTo(-w/2+16,-h+16);g.lineTo(-w/2+16,-h);g.lineTo(-w/2+19,-h+19);g.closePath();g.fill()}
     else if(D2=='bloom'){// flowers growing on top
       [[-12,'#ff9ac0'],[11,'#c0a0ff']].forEach(([x,col],n)=>{g.save();g.translate(x,-h+2);g.rotate(Math.sin(t*1.3+i+n)*.15);g.strokeStyle='#3a9a4a';g.lineWidth=2;g.beginPath();g.moveTo(0,0);g.lineTo(0,-10);g.stroke();g.fillStyle=col;for(let q=0;q<5;q++){const an=q/5*6.28+t*.3;g.beginPath();g.arc(Math.cos(an)*4,-13+Math.sin(an)*4,3,0,7);g.fill()}g.fillStyle='#ffe07a';g.beginPath();g.arc(0,-13,2.4,0,7);g.fill();g.restore()})}
+    else if(D2=='abyss'){// glowing spots inside, an anglerfish lure swaying overhead
+      clip();for(let k=0;k<7;k++){const x=((k*31+i*13)%(w-10))-w/2+5,y=-((k*43+i*7)%(h-14))-7;g.globalAlpha=.4+.6*((Math.sin(t*2+k*1.9+i)+1)/2);g.fillStyle=k%2?a:'#ff6ad0';g.beginPath();g.arc(x,y,1.8,0,7);g.fill()}g.restore();g.save();
+      const sw=Math.sin(t*1.3+i)*3;g.strokeStyle='#0e2e6a';g.lineWidth=2.4;g.lineCap='round';g.beginPath();g.moveTo(-w*.1,-h+2);g.quadraticCurveTo(-w*.05,-h-22,w*.18+sw,-h-16);g.stroke();g.shadowColor=a;g.shadowBlur=14;g.fillStyle=a;g.globalAlpha=.7+.3*Math.sin(t*3+i);g.beginPath();g.arc(w*.18+sw,-h-13,4,0,7);g.fill()}
+    else if(D2=='sol'){// a little sun turning over the machine
+      g.translate(0,-h-12);g.rotate(t*.5+i);g.fillStyle=a;for(let k=0;k<8;k++){g.rotate(Math.PI/4);g.beginPath();g.moveTo(-2.5,-8);g.lineTo(0,-13-2*Math.sin(t*3+k));g.lineTo(2.5,-8);g.fill()}g.fillStyle='#ffc030';g.beginPath();g.arc(0,0,7,0,7);g.fill();g.fillStyle='#fff6c0';g.beginPath();g.arc(-1.5,-1.5,3.5,0,7);g.fill()}
+    else if(D2=='quant'){// it flickers between two places at once, electrons orbit it
+      const o=Math.sin(t*7+i*3)>.6?4:0;g.globalAlpha=.45;g.lineWidth=2;g.strokeStyle='#ff40a0';g.save();g.translate(-o-2,0);bodyP(w,h,R);g.stroke();g.restore();g.strokeStyle=a;g.save();g.translate(o+2,0);bodyP(w,h,R);g.stroke();g.restore();g.globalAlpha=1;
+      for(let k=0;k<3;k++){const an=t*(2+k*.7)+k*2.1+i;g.fillStyle=k==1?'#ff40a0':a;g.beginPath();g.arc(Math.cos(an)*w*.55,-h*.5+Math.sin(an)*h*.3*(k==1?-1:k==0?1:.4),2.4,0,7);g.fill()}}
+    else if(D2=='spore'){// mushrooms sprouting on top, spores drifting up
+      [[-w*.22,9,'#c8583a'],[w*.2,7,'#e0b060']].forEach(([x,r,col])=>{g.save();g.translate(x,-h+2);g.fillStyle='#f4e0c0';g.fillRect(-2.5,-r*.9,5,r*.9);g.fillStyle=col;g.beginPath();g.ellipse(0,-r*.9,r,r*.75,0,Math.PI,0);g.fill();g.fillStyle='#fff6e0';[[-r*.45,-r*1.15],[r*.3,-r*1.35],[r*.62,-r]].forEach(([px,py])=>{g.beginPath();g.arc(px,py,1.4,0,7);g.fill()});g.restore()});
+      for(let k=0;k<4;k++){const u=(t*.3+k/4+i*.17)%1;g.globalAlpha=(1-u)*.8;g.fillStyle='#f4e0c0';g.beginPath();g.arc(Math.sin(t+k*2+i)*w*.3,-h-8-u*30,1.6,0,7);g.fill()}}
+    else if(D2=='jade'){// a red pagoda roof with upturned eaves and a swinging tassel
+      g.fillStyle='#c8302a';g.beginPath();g.moveTo(-w/2-8,-h+2);g.quadraticCurveTo(-w/2+4,-h-2,-w*.25,-h-10);g.lineTo(w*.25,-h-10);g.quadraticCurveTo(w/2-4,-h-2,w/2+8,-h+2);g.quadraticCurveTo(0,-h-4,-w/2-8,-h+2);g.fill();g.fillStyle=a;g.fillRect(-3,-h-15,6,5);
+      g.save();g.translate(w/2-6,-h+3);g.rotate(Math.sin(t*1.5+i)*.2);g.strokeStyle=a;g.lineWidth=1.2;g.beginPath();g.moveTo(0,0);g.lineTo(0,8);g.stroke();g.fillStyle='#c8302a';rr(-3,8,6,7,2);g.fill();g.restore()}
+    else if(D2=='circus'){// a pennant on a pole and a string of blinking bulbs
+      g.strokeStyle='#3a2a2a';g.lineWidth=2;g.beginPath();g.moveTo(0,-h+1);g.lineTo(0,-h-18);g.stroke();const fl=Math.sin(t*4+i)*2;g.fillStyle=a;g.beginPath();g.moveTo(0,-h-18);g.lineTo(11,-h-15+fl);g.lineTo(0,-h-12);g.fill();
+      clip();for(let k=0;k<7;k++){const u=(k+.5)/7,x=-w/2+u*w,y=-h*.72+h*.28*u*(1-u)+3;g.fillStyle=((k+Math.floor(t*3))%2)?'#fff6a0':'#ffc02088';g.beginPath();g.arc(x,y,2.2,0,7);g.fill()}}
+    else if(D2=='alch'){// a bubbling flask on top and a glowing rune
+      g.save();g.translate(w*.2,-h+1);g.fillStyle='#e8f0ff66';g.strokeStyle='#ffffffaa';g.lineWidth=1.2;g.beginPath();g.moveTo(-2.5,-14);g.lineTo(-2.5,-8);g.lineTo(-7,0);g.lineTo(7,0);g.lineTo(2.5,-8);g.lineTo(2.5,-14);g.closePath();g.fill();g.stroke();g.fillStyle=a;g.beginPath();g.moveTo(-5,-3);g.lineTo(5,-3);g.lineTo(7,0);g.lineTo(-7,0);g.closePath();g.fill();
+      for(let k=0;k<3;k++){const u=(t*.7+k/3+i*.2)%1;g.globalAlpha=1-u;g.fillStyle=a;g.beginPath();g.arc(Math.sin(t*3+k)*2,-14-u*18,1.5+u*1.5,0,7);g.fill()}g.restore();
+      clip();g.strokeStyle=a;g.globalAlpha=.35+.25*Math.sin(t*2+i);g.lineWidth=1.4;const rx=-w*.18,ry=-h*.42;g.beginPath();g.arc(rx,ry,9,0,7);g.moveTo(rx,ry-9);g.lineTo(rx+7.8,ry+4.5);g.lineTo(rx-7.8,ry+4.5);g.closePath();g.stroke()}
+    else if(D2=='hive'){// honey dripping from the top, bees buzzing around
+      clip();g.fillStyle='#e0901099';for(let k=0;k<3;k++){const x=-w/2+10+k*(w-20)/2,L=5+((k*5+i*3)%6)+Math.sin(t*1.2+k+i)*2;g.beginPath();g.roundRect(x-3,-h-2,6,L+2,3);g.fill();g.beginPath();g.arc(x,-h+L,3.6,0,7);g.fill()}g.restore();g.save();
+      for(let k=0;k<2;k++){const an=t*(1.6+k*.5)+k*3+i,x=Math.cos(an)*w*.6,y=-h*.6+Math.sin(an*2)*h*.25;g.save();g.translate(x,y);g.fillStyle='#ffffffcc';g.beginPath();g.ellipse(-1,-3.5,2.5,1.6,-.5,0,7);g.ellipse(2,-3.5,2.5,1.6,.5,0,7);g.fill();g.fillStyle='#ffc21a';g.beginPath();g.ellipse(0,0,4,2.8,0,0,7);g.fill();g.fillStyle='#3a2a10';g.fillRect(-1.2,-2.6,1.4,5.2);g.fillRect(1.6,-2.4,1.2,4.8);g.restore()}}
+    else if(D2=='ghost'){// little spirits drifting up and a shimmer passing through
+      for(let k=0;k<3;k++){const u=(t*.25+k/3+i*.11)%1,x=Math.sin(t*1.1+k*2.3+i)*w*.55,y=-h*.2-u*h*1.1;g.globalAlpha=Math.sin(u*Math.PI)*.8;g.fillStyle='#e8f0ff';g.beginPath();g.arc(x,y,3.4,Math.PI,0);g.lineTo(x+3.4,y+4);g.lineTo(x+1.1,y+2.6);g.lineTo(x-1.1,y+4);g.lineTo(x-3.4,y+2.6);g.closePath();g.fill()}g.globalAlpha=1;
+      clip();g.fillStyle='#ffffff38';g.fillRect(-w/2,-h+((t*20+i*13)%(h+20))-10,w,6)}
+    else if(D2=='atom'){// a spinning radiation badge, a glowing fuel rod and steam
+      g.save();g.translate(-w/2+14,-h*.62);g.fillStyle='#f0d020';g.beginPath();g.arc(0,0,7.5,0,7);g.fill();g.fillStyle='#1b1b1b';g.rotate(t*.6+i);for(let k=0;k<3;k++){g.beginPath();g.moveTo(0,0);g.arc(0,0,6.2,k*2.094,k*2.094+1.047);g.closePath();g.fill()}g.fillStyle='#f0d020';g.beginPath();g.arc(0,0,1.8,0,7);g.fill();g.restore();
+      g.save();g.shadowColor=a;g.shadowBlur=10;g.strokeStyle=a;g.lineWidth=2.5;g.lineCap='round';g.globalAlpha=.55+.45*Math.sin(t*4+i);g.beginPath();g.moveTo(w/2-10,-h*.8);g.lineTo(w/2-10,-h*.25);g.stroke();g.restore();
+      for(let k=0;k<3;k++){const u=(t*.4+k/3+i*.15)%1;g.globalAlpha=(1-u)*.6;g.fillStyle='#e8f0e8';g.beginPath();g.arc(w*.15+Math.sin(t+k)*3,-h-4-u*24,3+u*5,0,7);g.fill()}}
+    else if(D2=='omni'){// a halo with an orb for every branch of the tree
+      g.strokeStyle=a;g.globalAlpha=.6;g.lineWidth=2;g.beginPath();g.ellipse(0,-h-10,w*.32,5,0,0,7);g.stroke();g.globalAlpha=1;const C=['#ff6ad0','#ffd45a','#7aff9a','#2ad0ff','#8a6aff'];
+      for(let k=0;k<5;k++){const an=t*1.1+k*1.2566+i;g.shadowColor=C[k];g.shadowBlur=8;g.fillStyle=C[k];g.beginPath();g.arc(Math.cos(an)*w*.32,-h-10+Math.sin(an)*5,3,0,7);g.fill()}g.shadowBlur=0}
     g.restore();
   }
   const flagImg={};
@@ -2888,7 +3000,9 @@ const scene=(()=>{
    frost:['ice','diamond','skis'],candy:['candy','round','spring'],ember:['lava','slit','none'],bit:['pixel','pixel','pegs'],tide:['wood','goggle','none'],reef:['goo','round','pegs'],
    smug:['metal','slit','pallet'],porc:['porcelain','bead','pedestal'],storm:['metal','glow','hover'],dune:['cloth','round','wheels'],crys:['crystal','glow','pedestal'],
    paper:['paper','bead','none'],bloom:['clay','bead','roots'],iron:['brick','visor','tracks'],lux:['neon','glow','hover'],heart:['gloss','heart','spring'],cog:['glass','goggle','wheels'],
-   sky:['chrome','goggle','hover'],mag:['lava','glow','legs'],myth:['gold','diamond','pedestal'],mirror:['chrome','visor','pedestal'],star:['cosmic','glow','hover'],aurum:['gold','bead','pedestal'],void:['void','glow','hover']};
+   sky:['chrome','goggle','hover'],mag:['lava','glow','legs'],myth:['gold','diamond','pedestal'],mirror:['chrome','visor','pedestal'],star:['cosmic','glow','hover'],aurum:['gold','bead','pedestal'],void:['void','glow','hover'],
+   abyss:['goo','glow','none'],sol:['sun','glow','pedestal'],quant:['wire','visor','hover'],spore:['clay','bead','roots'],jade:['jade','diamond','pedestal'],circus:['cloth','round','spring'],
+   alch:['glass','goggle','legs'],hive:['hex','bead','pegs'],ghost:['ghost','glow','hover'],atom:['metal','visor','tracks'],omni:['prism','glow','pedestal']};
   const DARK=['wire','lava','cosmic','void','neon'];
   let KM='gloss',KE='round',KB='none',KA='#ffc83d',FINK='#1b1f4b';
   const al=(c,a)=>{if(c[0]=='#'){const n=c.length==4?c.slice(1).split('').map(x=>x+x).join(''):c.slice(1,7);return `rgba(${parseInt(n.slice(0,2),16)},${parseInt(n.slice(2,4),16)},${parseInt(n.slice(4,6),16)},${a})`}return c.replace(/^rgba?\(([^,]+),([^,]+),([^,)]+).*$/,`rgba($1,$2,$3,${a})`)};
@@ -2931,6 +3045,11 @@ const scene=(()=>{
      case 'leaf':g.fillStyle=lin(lt,c,dk);g.fill();cl(()=>{g.strokeStyle=lt;g.globalAlpha=.6;g.lineWidth=2;g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(-4,-h*.5,2,-h);g.stroke();g.lineWidth=1.2;g.beginPath();for(let k=1;k<5;k++){const y=-k*h/5;g.moveTo(-1,y);g.lineTo(-w*.35,y-h*.1);g.moveTo(1,y);g.lineTo(w*.35,y-h*.1)}g.stroke();g.globalAlpha=1});edge(dk,2);return;
      case 'neon':g.fillStyle='#12122a';g.fill();g.shadowColor=c;g.shadowBlur=14;edge(c,3);g.shadowBlur=0;bodyIn(w,h,R,6);g.strokeStyle='#ffffff';g.globalAlpha=.55;g.lineWidth=1.2;g.stroke();g.globalAlpha=1;return;
      case 'void':g.fillStyle='#04020c';g.fill();cl(()=>{g.strokeStyle=c;g.globalAlpha=.35;g.lineWidth=1.5;g.beginPath();for(let q=0;q<40;q++){const a=q*.45+t,r2=q*.9;g.lineTo(Math.cos(a)*r2,-h*.5+Math.sin(a)*r2)}g.stroke();g.globalAlpha=1});g.shadowColor=c;g.shadowBlur=10;edge(c,2);g.shadowBlur=0;return;
+     case 'hex':g.fillStyle=lin(lt,c,dk);g.fill();cl(()=>{g.strokeStyle=dk;g.lineWidth=1.5;const s6=7,hw=s6*Math.sqrt(3);for(let r=0,y=-h;y<s6;y+=s6*1.5,r++)for(let x=-w/2-(r%2?hw/2:0);x<w/2+hw;x+=hw){g.beginPath();for(let q=0;q<6;q++){const a6=q*Math.PI/3+Math.PI/6;g.lineTo(x+Math.cos(a6)*s6,y+Math.sin(a6)*s6)}g.closePath();if(hq(x,y,i)>.78){g.globalAlpha=.6;g.fillStyle=lt;g.fill()}g.globalAlpha=.5;g.stroke()}g.globalAlpha=1});edge(mix(c,'k',.5),2.5);return;
+     case 'jade':g.fillStyle=lin(lt,c,dk);g.fill();cl(()=>{g.strokeStyle='#ffffff';g.lineWidth=2;for(let k=0;k<4;k++){g.globalAlpha=.16+k*.04;g.beginPath();for(let x=-w/2;x<=w/2;x+=4)g.lineTo(x,-h*(.18+k*.2)+Math.sin(x*.08+k*1.7+i)*5);g.stroke()}g.globalAlpha=.35;g.fillStyle='#ffffff';g.beginPath();g.ellipse(-w*.2,-h*.72,w*.16,h*.07,-.4,0,7);g.fill();g.globalAlpha=1});edge('#c8a040',3);return;
+     case 'ghost':g.globalAlpha=.6+.15*Math.sin(t*1.5+i);g.fillStyle=lin('#ffffff',c,mix(c,'k',.12));g.fill();g.globalAlpha=1;g.shadowColor=KA;g.shadowBlur=14;edge(al(c,.9),2);g.shadowBlur=0;return;
+     case 'sun':{const gr=g.createRadialGradient(0,-h*.55,2,0,-h*.55,Math.max(w,h)*.75);gr.addColorStop(0,'#fffbe0');gr.addColorStop(.35,lt);gr.addColorStop(.7,c);gr.addColorStop(1,dk);g.fillStyle=gr;g.fill();cl(()=>{g.strokeStyle='#ffffff';g.globalAlpha=.28;g.lineWidth=1.2;for(let y=-h*.32;y<0;y+=5){g.beginPath();g.moveTo(-w/2,y);g.lineTo(w/2,y);g.stroke()}g.globalAlpha=1});edge(mix(c,'k',.45),2.5);return}
+     case 'prism':{const gr=g.createLinearGradient(-w/2,-h,w/2,0),o=Math.floor(t*.6+i),C=['#ff9ae0','#ffe48a','#9affc0','#8ae6ff','#c0aaff'];for(let k=0;k<10;k++)gr.addColorStop(k/9,C[((k+o)%5+5)%5]);g.fillStyle=gr;g.fill();cl(()=>{g.fillStyle='#ffffff60';g.fillRect(-w/2,-h,w,h*.3);g.fillStyle='#ffffff30';g.fillRect(-w/2,-h*.3,w,h*.3)});edge('#ffffff',2.5);return}
      default:g.fillStyle=bodyFill(-1,c,h,t);g.fill();edge('#00000024',2);
     }
   }
@@ -3415,7 +3534,7 @@ $('retool').addEventListener('click',()=>{
   const rb=$('retool');
   if(Date.now()>retoolArm){retoolArm=Date.now()+4000;rb.classList.add('warn');rb.textContent='Tap again to retool for +'+g+' patents';return}
   retoolArm=0;
-  const keep={born:S.born,passed:S.passed,rushBest:S.rushBest,rushAt:S.rushAt,pat:S.pat+g,auto:S.auto,wd:S.wd,bpat:S.bpat,lvl:S.lvl,spins:S.spins,freeAt:S.freeAt,life:S.life,rar:S.rar,gems:S.gems,shards:S.shards,seen:S.seen,lv2:1,ach:S.ach,st:{...S.st,ret:S.st.ret+1},links:S.links,cpow:0,disc:S.disc,daily:S.daily,quests:S.quests,fac:S.fac,facN:S.facN,facAt:S.facAt,facSw:S.facSw,fv:S.fv,stk:S.stk,idea:S.idea,ch:S.ch,ib:S.ib,facU:S.facU,tr:S.tr,zg:S.zg,ops:S.ops,unlAt:S.unlAt};
+  const keep={born:S.born,passed:S.passed,rushBest:S.rushBest,rushAt:S.rushAt,pat:S.pat+g,auto:S.auto,wd:S.wd,bpat:S.bpat,lvl:S.lvl,spins:S.spins,freeAt:S.freeAt,life:S.life,rar:S.rar,gems:S.gems,shards:S.shards,seen:S.seen,lv2:1,ach:S.ach,st:{...S.st,ret:S.st.ret+1},links:S.links,cpow:0,disc:S.disc,daily:S.daily,quests:S.quests,fac:S.fac,facN:S.facN,facAt:S.facAt,facSw:S.facSw,fv:S.fv,stk:S.stk,idea:S.idea,ch:S.ch,ib:S.ib,facU:S.facU,fxm:S.fxm,fxk:S.fxk,tr:S.tr,zg:S.zg,ops:S.ops,unlAt:S.unlAt};
   S={...def(),...keep,c:15,own:P.map(()=>0)};
   keys={};gates();const b=document.createElement('span');b.textContent='Factory retooled';banner(b,'Output +'+S.pat*10+'% forever');{const nw=ROAD.find(x=>x[0]==S.st.ret);if(nw)setTimeout(()=>{const b2=document.createElement('span');b2.textContent='New features!';banner(b2,(nw[1]?[nw[1]]:[]).concat(nw[2].map(id=>UNL.find(u=>u.id==id).t)).join(' · ')+' unlock as you play',true);sfx.gold()},2600)}{const hl=S.st.ret<=5?HALL[S.st.ret]:'';if(hl)setTimeout(()=>{const b3=document.createElement('span');b3.textContent='Your factory grew!';banner(b3,'New in the hall: '+hl.replace(/^\S+ /,''),true)},ROAD.some(x=>x[0]==S.st.ret)?5200:2600)}burst($('coins'),60,CONF,1.3);save();refresh();
 });
@@ -3538,7 +3657,7 @@ const natFam=k=>(k*3+Math.floor(Date.now()/SHIFT))%FAM.length;
 const shiftLeft=()=>SHIFT-Date.now()%SHIFT;
 
 /* rivals: who they are comes from their faction */
-const AGG=['ember','hazard','storm','mirror','mag','smug','neon','star','iron'],CALM=['grove','bloom','candy','reef','paper','porc','tide','dune','sky'];
+const AGG=['ember','hazard','storm','mirror','mag','smug','neon','star','iron','atom','abyss','sol'],CALM=['grove','bloom','candy','reef','paper','porc','tide','dune','sky','spore','jade','hive','ghost'];
 const temper=j=>{const id=rivFac(j).id;return AGG.includes(id)?2:CALM.includes(id)?.5:1};
 const temperName=j=>['','calm','steady','','aggressive'][temper(j)*2];
 const spec=j=>Math.floor(hsh(j,5,7)*FAM.length);   // the machine family a rival is best at
@@ -3600,9 +3719,9 @@ function youS(k){
 }
 // A rival's output follows its league score (a rival level with you makes what you make), split across its nations.
 // League gaps are huge, so the gap is softened: a rival 100× ahead of you sells about 5× what you do.
-function rivOut(j){const f=rivFac(j);return myRate()*Math.pow(rivVal(j,Date.now())/Math.max(1,S.life),.35)*(1+(f.mod.cps||0))}
+function rivOut(j){const f=rivFac(j);return myRate()*Math.pow(rivVal(j,Date.now())/Math.max(1,S.life),.35)*(1+Math.min(.2,f.mod.cps||0))}
 function rivS(j,k){
-  const now=Date.now(),f=rivFac(j);let v=rivOut(j)/homes(j).length*(spec(j)==natFam(k)?1.6:1)*(1+(f.mod.share||0));
+  const now=Date.now(),f=rivFac(j);let v=rivOut(j)/homes(j).length*(spec(j)==natFam(k)?1.6:1)*(1+Math.min(.2,f.mod.share||0));
   const c=S.tr.rc[k];if(c&&c[0]==j&&c[1]>now)v*=1.8;if((S.ops.sab[j]||0)>now)v*=.5;if((S.ops.caught[j]||0)>now)v*=.7;if(enemy(j))v*=1.15;if(((S.ops.dosed||{})[j]||0)>now)v*=.6;return v;
 }
 
@@ -3760,48 +3879,38 @@ function applyFac(){
 }
 function openFac(){$('mbox').classList.add('wide');$('modal').hidden=false;drawFac()}
 function facCard(f,cur,first){
-  const open=facOpen(f),me=cur&&cur.id==f.id;
-  const wt=!first&&swWait()>0,act=me?'<em>Yours</em>':wt&&open?`<em>Wait ${Math.ceil(swWait()/1000)}s</em>`:!open?`<em>${S.lvl<f.lvl?'Level '+(f.lvl+1):''}${S.lvl<f.lvl&&f.need?' and ':''}${S.lvl>=f.lvl||f.need?esc(f.need?f.need.t:''):''}</em>`:`<button type="button" class="b${first||facArm==f.id?' fill':''}" data-fac="${f.id}">${first?'Pick':facArm==f.id?'Tap again':'Switch'}</button>`;
-  return `<div class="fac${me?' me':''}${open?'':' lock'}" style="--fa:${f.ui[0]}">${flagSVG(f,48)}<div><b>${esc(f.n)}</b><small>${esc(f.m)}</small><span class="fup">+ ${f.up}</span><span class="fdn">− ${f.dn}</span><span class="fsw">${f.pal.map(c=>`<i style="background:${c}"></i>`).join('')}</span>${open||me?`<span class="fimp">${facImpact(f)}</span>`:''}</div>${act}</div>`;
+  const open=facOpen(f),me=cur&&cur.id==f.id,rk=fxRank(f.id);
+  const act=me?'<em>Yours</em>':open?`<button type="button" class="b${first?' fill':''}" data-fac="${f.id}">${first?'Pick':'Switch'}</button>`:'<em>Locked</em>';
+  const st=first?'':`<span class="fst">${'★'.repeat(rk)}<i>${'★'.repeat(5-rk)}</i>${me&&rk<5?` <small>next star in ${mDur(MR[rk+1]-fxT(f.id))}</small>`:''}</span>`;
+  return `<div class="fac${me?' me':''}${open?'':' lock'}" style="--fa:${f.ui[0]}">${flagSVG(f,48)}<div><b>${esc(f.n)}</b><small>${esc(f.m)}</small><span class="fup">+ ${f.up}</span><span class="fdn">− ${f.dn}</span>${st}${open?'':`<span class="freq">Needs ${facReq(f)}</span>`}${first?`<span class="fsw">${f.pal.map(c=>`<i style="background:${c}"></i>`).join('')}</span>`:''}${first||me?`<span class="fimp">${facImpact(f)}</span>`:''}</div>${act}</div>`;
 }
-const facList=()=>{const op=FX.filter(f=>facOpen(f)||(fac()&&fac().id==f.id)),lk=FX.filter(f=>!op.includes(f)).slice(0,3);return op.concat(lk)};
-const facSecret=()=>{const n=FX.length-facList().length;return n>0?`<p class="small">…and <b>${n} more factions</b> to discover as your factory grows.</p>`:''};
 function drawFac(){
-  const cur=fac(),first=!cur,more=FX.length-3,wt=swWait(),pc=Math.round(swPct()*100);
-  const intro=first?`Your faction sets your factory's look, gives you a strength and a weakness, and decides which rivals are friends or enemies. <b>Your first pick is free.</b>`
-    :`Switching scraps <b>${pc}% of each machine type</b> (you'd make <b>${fmt(swLost())}/s</b> less). Each extra switch within an hour scraps 10% more, up to 50%. Your widgets, patents, rarities, research and trade all stay. ${wt>0?`<b>Next switch in ${Math.ceil(wt/1000)}s.</b>`:facArm?'<b>Tap again to confirm.</b>':''}`;
-  $('mbox').innerHTML=`<div id="tfac"><h2>${first?'Choose your faction':'Factions'}</h2><p>${intro}</p><div class="facs">${(first?FX.filter(f=>f.lvl==0):facList()).map(f=>facCard(f,cur,first)).join('')}</div>${first?'':facSecret()}<p class="small">${first?`${more} more factions unlock as your factory levels up. `:''}Computer rivals have factions too, and friends will play for theirs.</p><div class="btns"><button type="button" class="b" id="fclose">${first?'Decide later':'Close'}</button></div></div>`;
+  const cur=fac();
+  if(!cur){$('mbox').innerHTML=`<div id="tfac"><h2>Choose your faction</h2><p>Your faction sets your factory's look, gives you strengths and a weakness, and decides which rivals are friends or enemies. You can switch any time for free.</p><div class="facs">${FX.filter(f=>f.t==1).map(f=>facCard(f,cur,true)).join('')}</div><p class="small">${FX.length-3} more factions grow from these three. Fly a faction to master it and open the next ones, each stronger and stranger than the last. Computer rivals have factions too, and friends will play for theirs.</p><div class="btns"><button type="button" class="b" id="fclose">Decide later</button></div></div>`;return}
+  const mt=mastTotal();let body='';
+  for(let T=1;T<=6;T++){const fs=FX.filter(f=>f.t==T),vis=fs.filter(f=>facOpen(f)||f.par.every(p=>facOpen(fxById(p)))),hid=fs.length-vis.length;
+    body+=`<h3 class="sec ftier">Tier ${T} · ${TN[T]}${T>1?`<small>Needs ${'★'.repeat(RQ[T])} on the faction${T==6?'s':''} it grows from</small>`:''}</h3>${vis.length?`<div class="facs">${vis.map(f=>facCard(f,cur,false)).join('')}</div>`:''}${hid?`<p class="small fhid">${hid} hidden faction${hid==1?'':'s'}. Open the tier above to see ${hid==1?'it':'them'}.</p>`:''}`}
+  $('mbox').innerHTML=`<div id="tfac"><h2>Faction tree</h2><p>Switching is <b>free and instant</b>. Fly a faction to master it: stars come at 5 min, 20 min, 1 h, 3 h and 8 h (away time counts half). <b>Every star is +1% output forever</b>, and stars open the factions that grow from it.</p><p class="fmast">Your mastery: <b>${mt}★</b> · +${mt}% output</p>${body}<div class="btns"><button type="button" class="b" id="fclose">Close</button></div></div>`;
 }
 function setFac(f,sw){
-  if(sw){
-    if(swWait()>0)return;
-    const lost=swLost();let n=0;P.forEach((_,i)=>{const l=swLose(i);S.own[i]-=l;n+=l});
-    S.facSw=swRecent().concat([Date.now()]);keys={};_SY=null;
-    toast(`${n} machine${n==1?'':'s'} scrapped (${fmt(lost)}/s). Everything else came with you.`,'Switched to '+f.n);
-  }
-  if(S.fac)S.facAt=Date.now();
-  S.fac=f.id;S.facN=(S.facN||0)+1;applyFac();
+  S.fac=f.id;S.facN=(S.facN||0)+1;keys={};applyFac();
   $('mbox').classList.remove('wide');$('modal').hidden=true;
   const b=document.createElement('span');b.textContent=f.n;const fr=near().filter(j=>relBase(j)>=2).length,en=near().filter(j=>relBase(j)<=-2).length;banner(b,(fr||en)?`Near you: ${fr} friendly rival${fr==1?'':'s'}, ${en} enem${en==1?'y':'ies'}`:'Your factory flies a new flag');
   burst($('coins'),60,f.pal.concat(['#fff']),1.2);sfx.level();save();refresh();if(typeof writeMe=='function')writeMe(true);
 }
-$('facb').addEventListener('click',()=>{facArm='';openFac()});
+$('facb').addEventListener('click',()=>openFac());
 $('modal').addEventListener('click',e=>{
   if(!$('tfac'))return;
-  if(e.target.id=='fclose'){facArm='';closeModal();return}
+  if(e.target.id=='fclose'){closeModal();return}
   const b=e.target.closest('[data-fac]');if(!b)return;
-  const f=fxById(b.dataset.fac);if(!f||!facOpen(f))return;
-  if(!S.fac){setFac(f,false);return}
-  if(swWait()>0)return;
-  if(facArm!==f.id){facArm=f.id;drawFac();setTimeout(()=>{if(facArm==f.id){facArm='';if($('tfac'))drawFac()}},5000);return}
-  facArm='';setFac(f,true);
+  const f=fxById(b.dataset.fac);if(!f||!facOpen(f)||f.id==S.fac)return;
+  setFac(f,!!S.fac);
 });
-setInterval(()=>{const t=$('tfac');if(t&&S.fac&&(swWait()>0||t.dataset.w=='1')){drawFac();$('tfac').dataset.w=swWait()>0?'1':'0'}},1000);
 function checkFac(){
   if(!isU('fac'))return;
-  const open=FX.filter(facOpen);
-  if(S.facU==null)S.facU=open.length;
-  if(open.length>S.facU){const f=open[open.length-1];S.facU=open.length;if(S.fac)toast('Tap your flag up top to see it.','New faction: '+f.n)}
+  if(!S.fxk)S.fxk=FX.filter(f=>f.t==1||f.id==S.fac||(OLDL[f.id]!=null&&S.lvl>=OLDL[f.id]&&needMet(f.need))).map(f=>f.id);
+  const nu=FX.filter(f=>!S.fxk.includes(f.id)&&facReady(f));
+  if(nu.length){nu.forEach(f=>S.fxk.push(f.id));if(S.fac)toast('Tap your flag up top to switch to it.',nu.length==1?'New faction: '+nu[0].n:nu.length+' new factions open')}
   if(!S.fac&&!facAsked&&$('modal').hidden&&!tipOn&&!spinning){facAsked=true;openFac()}
 }
 function checkDaily(){
@@ -3874,8 +3983,8 @@ function roleTick(dt,now){
 }
 function tick(){
   const now=Date.now(),dt=(now-S.t)/1000;S.t=now;
-  if(dt>5){const g=cps('away')/(boosted()?5:1)*Math.min(dt,awayCap())*(rd('night')?1:.5)*(1+(D().away+SY().away)/100+(famOn(5)?.5:0))*(1+fm('away'));S.shards+=shardRate()*Math.min(dt,awayCap());zTick(Math.min(dt,awayCap()),dt);awayPause(dt*1000);if(g>0){if(dt>120&&$('modal').hidden)welcome(g,dt);else{earn(g);toast('Your machines made '+fmt(g)+' widgets.','While you were away')}}}
-  else if(dt>0){const v0=cps('live')*dt;earn(v0);roleTick(dt,now);S.st.play=(S.st.play||0)+dt;S.st.made=(S.st.made||0)+v0;S.shards+=shardRate()*dt;zTick(dt,dt);if(rd('auto'))earn(baseClick()*3*dt)}
+  if(dt>5){const g=cps('away')/(boosted()?5:1)*Math.min(dt,awayCap())*(rd('night')?1:.5)*(1+(D().away+SY().away)/100+(famOn(5)?.5:0))*(1+fm('away'));S.shards+=shardRate()*Math.min(dt,awayCap());mastAdd(Math.min(dt,awayCap())*.5);zTick(Math.min(dt,awayCap()),dt);awayPause(dt*1000);if(g>0){if(dt>120&&$('modal').hidden)welcome(g,dt);else{earn(g);toast('Your machines made '+fmt(g)+' widgets.','While you were away')}}}
+  else if(dt>0){const v0=cps('live')*dt;earn(v0);roleTick(dt,now);S.st.play=(S.st.play||0)+dt;mastAdd(dt);S.st.made=(S.st.made||0)+v0;S.shards+=shardRate()*dt;zTick(dt,dt);if(rd('auto'))earn(baseClick()*3*dt)}
   if(!crate&&now>nextCrate&&isU('crate'))spawnCrate();
 }
 function frame(t){
@@ -3905,7 +4014,7 @@ function start(data){
   window.claude?.hot?.snapshot?.(()=>S);
 }
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
-const BUILD='20261206194705';
+const BUILD='20261206204519';
 if(!window.claude&&'serviceWorker' in navigator&&location.protocol=='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{}));
 // Installed copies check for a newer build when opened or brought back, and reload themselves.
 if(!window.claude&&location.protocol=='https:'){
