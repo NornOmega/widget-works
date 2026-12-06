@@ -158,6 +158,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:3px}
 .mb{display:flex;align-items:center;gap:8px;margin-top:5px;font-size:13px;color:var(--mute)}
 .mb .bar{width:90px;height:8px;flex:none;background:var(--line)}
 .mb .bar i{background:var(--gold)}
+.cost .gn{color:#1f9a5a}
 .fsum{font-size:13px;color:var(--mute);margin:6px 0 10px;line-height:1.45}.fsum b{color:var(--ink)}
 .rs{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;align-items:center;background:var(--soft);border-radius:20px;padding:12px 16px}
 .rs.done{background:var(--goldbg)}
@@ -380,9 +381,9 @@ html,body{height:100%;overflow:hidden}
 .sw{width:34px;height:34px;border-radius:11px;font-size:14px}
 .nm{font-size:14px}
 .ds{font-size:12px}
-.cost{font-size:12px}
-.row br:nth-of-type(2){display:none}
-.row .cost:not(:empty)::before{content:' · ';font-weight:400;color:var(--mute)}
+.cost{font-size:13px}
+
+.row 
 .own{font-size:17px}
 .mb{margin-top:1px;font-size:11px}
 .mb .bar{width:64px;height:6px}
@@ -954,8 +955,10 @@ function refreshShop(){
     $('sw'+i).style.background=gd?RSW[tier]:p[3];
     $('rn'+i).innerHTML=esc(p[0])+(i==bv&&S.lvl>=2?'<span class="bv">Best value</span>':'');
     $('rg'+i).textContent=gd?'★ '+RAR[tier].n:'';$('rg'+i).style.color=gd?(tier==1?'#7f8aa6':tier==6?'#7a5ad0':RAR[tier].c):'';
-    $('rd'+i).textContent=inBack(i)?'In the back room making Zing':S.own[i]?'Makes '+fmt(S.own[i]*rate(i))+'/s · '+pctOf(S.own[i]*rate(i),cp)+' of your factory':'Each one makes '+fmt(rate(i))+'/s';r.title=p[4];
-    $('rc'+i).textContent=(n>1?'Buy '+n+': ':'Buy: ')+fmt(c)+(ok?'':cp>0?' (in '+fmtT((c-S.c)/cp).replace(/ \d+s$/,'')+')':'');
+    $('rd'+i).textContent=inBack(i)?'In the back room making Zing':S.own[i]?'Makes '+fmt(S.own[i]*rate(i))+'/s ('+fmt(rate(i))+'/s each) · '+pctOf(S.own[i]*rate(i),cp)+' of your factory':'Each one makes '+fmt(rate(i))+'/s';r.title=p[4];
+    // what this purchase adds: new machines, plus any ×2 milestone it reaches for the ones you already have
+    const o=S.own[i],w=rateW(i),k2=2**(MS.filter(m=>o+n>=m).length-MS.filter(m=>o>=m).length),gain=(o+n)*w*k2-o*w;
+    $('rc'+i).innerHTML=(mode=='max'?'Buy max ('+n+'): ':'Buy '+n+': ')+fmt(c)+' → <b class="gn">'+(inBack(i)?'more Zing':'+'+fmt(gain)+'/s')+'</b>'+(k2>1&&!inBack(i)?' (hits ×2 speed)':'')+(ok?'':cp>0?' · in '+fmtT((c-S.c)/cp).replace(/ \d+s$/,''):'');
     const nm=nextMs(i),pm=[0,...MS].filter(m=>m<=S.own[i]).pop();$('mbw'+i).hidden=!nm;
     if(nm){$('mb'+i).style.width=100*(S.own[i]-pm)/(nm-pm)+'%';$('mt'+i).textContent=(nm-S.own[i])+' more for ×2 speed'}
     $('ro'+i).textContent=S.own[i];
@@ -2856,7 +2859,7 @@ function start(data){
   window.claude?.hot?.snapshot?.(()=>S);
 }
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
-const BUILD='20261206010159';
+const BUILD='20261206013623';
 if(!window.claude&&'serviceWorker' in navigator&&location.protocol=='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{}));
 // Installed copies check for a newer build when opened or brought back, and reload themselves.
 if(!window.claude&&location.protocol=='https:'){
