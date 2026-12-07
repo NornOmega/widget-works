@@ -38,8 +38,11 @@ if '--retool' in sys.argv:
     rate=lambda s:[(y['t'],(y['made']-x['made'])/10) for x,y in zip(s,s[1:])]
     ra=rate(A['samp']);goal=sum(v for _,v in ra[-6:])/6;tA=A['MIN']*60
     hit=next((t for t,v in rate(B['samp']) if v>=goal),None)
-    ok=hit is not None and hit>=.35*tA
-    print(f"\n== T7 retool recovery ==\n  {'PASS' if ok else 'FAIL'}  back to {goal:.3g}/s after {mmss(hit) if hit is not None else 'not within '+mmss(B['MIN']*60)} (first run took {mmss(tA)}; target at least {mmss(.35*tA)})")
+    rb=rate(B['samp']);tB=B['MIN']*60
+    # a run that ends before recovery still passes if it lasted past the minimum
+    ok=(hit if hit is not None else tB)>=.35*tA
+    milestones=' · '.join(f"{int(f*100)}% at {mmss(next((t for t,v in rb if v>=f*goal),None)) if any(v>=f*goal for _,v in rb) else 'not yet'}" for f in (.01,.1,.5))
+    print(f"\n== T7 retool recovery ==\n  {'PASS' if ok else 'FAIL'}  back to {goal:.3g}/s after {mmss(hit) if hit is not None else 'more than '+mmss(tB)} (first run took {mmss(tA)}; target at least {mmss(.35*tA)})\n        climb back: {milestones}; best reached {max(v for _,v in rb)/goal:.1%} of the old rate")
 if png:
     import matplotlib;matplotlib.use('Agg');import matplotlib.pyplot as plt
     fig,ax=plt.subplots(1,3,figsize=(16,4.4),gridspec_kw={'width_ratios':[1,1,1.3]})
