@@ -563,6 +563,7 @@ h3.sec,.sec{letter-spacing:.02em}
 
 /* ===== layout overhaul: 4 tabs, compact rows, missions, rewards ===== */
 .legacy{display:none!important}
+.mfam{display:flex;gap:8px;align-items:flex-start;margin:6px 0 10px;font-size:13px;line-height:1.4;text-align:left}.mfam i{flex:none;width:12px;height:12px;border-radius:50%;margin-top:3px;box-shadow:0 0 0 2px #fff}
 .subnav{display:flex;gap:6px;margin:0 0 10px;padding:3px;background:var(--soft);border-radius:99px;box-shadow:inset 0 0 0 1px var(--line)}
 .subnav[hidden]{display:none}
 .subnav button{flex:1 1 0;border:0;background:transparent;border-radius:99px;min-height:36px;font:700 13px Barlow,sans-serif;color:var(--mute);cursor:pointer;position:relative;white-space:nowrap}
@@ -1682,7 +1683,7 @@ const UNL=[
  {id:'rar',lv:6,gap:1.5,t:'Rarities',x:'New machines can now roll a rarity. Rarer machines work faster. You\'ll see the stars on their rows.',tab:'m',el:'shop',s:[['Your Collection','Every machine you own and every rare one you roll is kept in Collection, so you can see what you have found.','c',null]]},
  {id:'lg',lv:4,gap:1.5,t:'Rival league',x:'Race other factories. Every time you pass one, you get a prize.',tab:'l',s:[['Rivals will dare you','Now and then a rival bets you can\'t make lots of widgets fast. Accept, then stamp, buy and boost to win a big prize. Lose or say no and you lose nothing.']]},
  {id:'chal',lv:0,gap:0,t:'Rival challenges',x:'Rivals will dare you to make lots of widgets fast. Accept, then stamp, buy and boost to beat the target.',s:[['Nothing to lose','Win for a big prize and to knock them back in the league. Lose or say no and you lose nothing. Enemies dare you more often, and pay more.']]},
- {id:'syn',lv:8,gap:1.5,t:'Families',x:'Owning lots of one machine family gives the whole family a bonus, and your engineers link machines that help each other. Find it under Boost → Families.',tab:'s',s:[['Grow whole families','Bring every machine in a family to 10 for ×1.5, then 25 for its perk. Links wire themselves as you go.','s']]},
+ {id:'syn',lv:8,gap:1.5,t:'Families',x:'Owning lots of one machine family gives the whole family a bonus, and your engineers link machines that help each other. Tap any machine to see its family.',s:[['Grow whole families','Bring every machine in a family to 10 for ×1.5, then 25 for its perk. Links wire themselves as you go. Tap a machine to see its family.','m']]},
  {id:'col',lv:0,gap:0,t:'Collection',x:'See all your machines and your one-of-a-kind specials here.',tab:'c'},
  {id:'trade',lv:9,gap:1.5,t:'Trade',x:'Ship widgets to other nations. Sell the most in a nation and you get its bonus. Find it under Boost → Trade.',tab:'t',s:[['Pick your nations','You only get a few routes. Each nation wants different machines and gives a different bonus.','t'],['Markets power your factory','Every nation you lead adds +10% to all output. Keep the lead and it grows to +20% after 30 minutes and +35% after 2 hours of play.','t'],['No losses while away','You can only lose a #1 spot while you\'re playing. Nothing turns against you while you\'re gone.','t']]},
  {id:'ops',lv:16,gap:8,t:'Rivals fight back',x:'Rivals now try to steal your markets. If you see a spy in your factory, tap it! Find them under Rivals.',tab:'l',s:[['Rivals remember','Sabotage a rival or catch their spy and they drop in the league for good, but they become your enemy. Sign a pact and they become friendly.','t'],['See your impact','Rivals → League lists your friends, enemies and the rivals you\'ve knocked back.','l']]},
@@ -1902,13 +1903,15 @@ const RLONG={
 let machI=-1,machKey='';
 function openMach(i){machI=i;machKey='';$('mbox').innerHTML='<div id="tmach"></div>';$('modal').hidden=false;drawMach();sfx.tick()}
 function drawMach(){const i=machI,el=$('tmach');if(!el||i<0)return;const p=P[i],o=S.own[i],r=ROLE[i],ri=RINFO[r],nm=nextMs(i),cp=cps(),tier=best(i),zu=zOn()&&o&&!inBack(i);
-  const key=[i,o,tier,zinged(i),r=='L'?LX[i]:0,bpHas('bst2'),zu].join('|');
+  const fk=famOf[i],fam=FAM[fk],fL=isU('syn')?SY().fam[fk]:-1,flo=Math.min(...fam[2].map(j=>S.own[j])),lks=isU('syn')?S.links.filter(id=>LK[id]&&(LK[id][0]==i||LK[id][1]==i)&&linkLive(LK[id])):[];
+  const key=[i,o,tier,zinged(i),r=='L'?LX[i]:0,bpHas('bst2'),zu,fL,flo,lks.join()].join('|');
   if(key!==machKey){machKey=key;
   el.innerHTML=`<div class="mh"><span class="sw" style="background:${mc(i)}"><small>#${i+1}</small><b>${o||'NEW'}</b></span><div><h2>${esc(p[0])}</h2><span class="role r${r}">${IC(ri[0],12)} ${ri[1]}</span>${tier>=0?`<span class="gs" style="margin-left:6px">★ ${RAR[tier].n}</span>`:''}<p class="flav">${esc(p[4])}</p></div></div>
   <div class="rbox r${r}"><b>${IC(ri[0],18)} What a ${ri[1]} does</b><p>${RLONG[r](i)}</p></div>
   <div class="mstat"><div><b id="ms1">${o}</b>owned</div><div><b id="ms2"></b>each</div><div><b id="ms3"></b>total</div><div><b id="ms4"></b>of factory</div></div>
   <div class="msr">${MS.map(m=>`<span class="${o>=m?'got':m==nm?'nx':''}"><b>${m}</b>×2</span>`).join('')}</div>
   <p class="msl">${nm?`<b>${nm-o} more</b> to double its speed.`:'Every speed milestone reached!'} ${tier<0&&isU('rar')?'Each purchase rolls a small chance of a rare version.':''}</p>
+  ${fL>=0?`<p class="mfam"><i style="background:${fam[1]}"></i><span><b>${fam[0]} family</b> · ${fL?'×'+(1.5**fL).toFixed(2)+' to all five':'no bonus yet'}${FT[fL]?` · next at ${FT[fL]} of each (lowest has ${flo})`:''}${fL>=2?' · perk on: ':' · perk at 25 each: '}${fam[3].replace(/^./,c=>c.toLowerCase())}${lks.length?'<br>Linked: '+lks.map(id=>esc(LK[id][4])+' ('+esc(P[LK[id][0]==i?LK[id][1]:LK[id][0]][0])+')').join(', '):''}</span></p>`:''}
   <div class="mbuy">${['1','10','max'].map(k=>`<button type="button" class="b" data-mb="${k}" id="mbb${k}"></button>`).join('')}</div>
   ${zu?`<button type="button" class="zbig${zinged(i)?' on':''}" id="mzing">${zinged(i)?'Zinged · ×10 for '+Math.ceil((S.zg.zt[i]-Date.now())/1000)+'s':'Zing it: ×10 for 3 minutes · '+ZPOW+' Zing (you have '+Math.floor(S.zg.n)+')'}</button>`:''}
   <div class="btns" style="justify-content:center;margin-top:10px"><button type="button" class="b" id="mshow">Show in factory</button><button type="button" class="b fill" id="mclose">Done</button></div>`}
@@ -2247,7 +2250,7 @@ $('tipsk').onclick=()=>{tipK=1e9;nextTip()};
 $('tipgo').onclick=()=>{const u=tipOn;if(!u)return;const [,,tb,el]=tipSteps(u)[tipK];if(tb)goTab(tb);if(tb||el){const e=el?$(el):$('t'+tb);if(e){e.scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'});if(el){e.classList.remove('tiphl');void e.offsetWidth;e.classList.add('tiphl');setTimeout(()=>e.classList.remove('tiphl'),6000)}}}nextTip()};
 function gates(){
   $('wheelb').hidden=!isU('wheel');$('ideab').hidden=!isU('idea');$('facb').hidden=!isU('fac');$('dayb').hidden=!isU('daily');$('rushb').hidden=true;$('rkb').hidden=!isU('lg');
-  [['r','res'],['l','lg'],['c','col'],['s','syn'],['t','trade']].forEach(([t,id])=>{const b=subB(t),u=isU(id)||(t=='c'&&isU('stk'))||(t=='t'&&zOn());b.hidden=!u;if(!u&&tab==t)goTab('m')});
+  [['r','res'],['l','lg'],['c','col'],['s','syn'],['t','trade']].forEach(([t,id])=>{const b=subB(t),u=t!='s'&&isU(id)||(t=='c'&&isU('stk'))||(t=='t'&&zOn());b.hidden=!u;if(!u&&tab==t)goTab('m')});
   {const l=$('ttl'),t=isU('trade')?'Trade':'Back room';if(l.textContent!==t)l.textContent=t}
   subVis();
   $('rewb').hidden=!(isU('wheel')||isU('daily')||isU('idea'));
@@ -5559,7 +5562,7 @@ function start(data){
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 // for tools/sim/econ.js: every price and rate, read straight from the game
 window.__tables=()=>({P:P.map(p=>[p[0],p[1],p[2]]),U:U.map(u=>[u.id,u.name,u.cost]),R:R.map(r=>[r[0],r[1],r[2],r[3],r[4]]),CH:CH.map(c=>[c.t,c.g.map(g=>g[0]+' ('+g[2]+')').join('; ')]),UNL:UNL.map(u=>[u.id,u.t,u.lv,u.gap,u.ret]),FX:FX.map(f=>[f.id,f.n,f.t,f.lvl,f.need?JSON.stringify(f.need):'',(f.par||[]).join('+')]),MS,TGATE,PEXP,FIRSTR});
-const BUILD='20261207133124';
+const BUILD='20261207133230';
 if(!window.claude&&'serviceWorker' in navigator&&location.protocol=='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{}));
 // Installed copies check for a newer build when opened or brought back, and reload themselves.
 if(!window.claude&&location.protocol=='https:'){
