@@ -44,7 +44,7 @@ The old lifetime formula behaved like a ×10 or larger step. That's why a retool
 ## The rules now in the game
 
 - **A run's goal is its district's landmark.** The Clock Tower, the Lamplighters' Hall, the Market Hall, the Lighthouse, the Still House, the Exchange Dome, the Town Hall, the Omniforge. Building it is the retool. It can't happen sooner.
-- **Landmark costs** come from the session model below: 18 M, 18 B, 650 B, 15 T, 1.3 Qa, 100 Qi, 3.7 Sp, 180 Sp (the last three set from the simulator: see below). After the eighth, each ring of the Omniforge costs ×7 more.
+- **Landmark costs** come from the session model below: 18 M, 18 B, 650 B, 15 T, 1.3 Qa, 100 Qi, 3.7 Sp, 180 Oc (the last three set from the simulator: see below). After the eighth, each ring of the Omniforge costs ×7 more.
 - **Patents step the total to ×1.5 per district** (`10 × (1.5^d − 1)` in all). Earning more this run before building adds up to 20% more: a reason to stay longer, with a cap.
 - **Districts open the later systems**, one way to play at a time:
 
@@ -81,7 +81,7 @@ Away pay, not active minutes, sets how fast districts go. A plan in minutes of a
 | Still House | 15 | 5 | 1.3 Qa |
 | Exchange Dome | 19 | 7 | 100 Qi (was 32 Qa) |
 | Town Hall | 29 | 10 | 3.7 Sp (was 37 Qi) |
-| Omniforge | 43 | 15 | 180 Sp (was 1.8 Sx) |
+| Omniforge | 43 | 15 | 180 Oc (was 1.8 Sx) |
 
 The model then gives fast 6, average 6 and lazy 4 landmarks in week 1, and 9, 7 and 6 by day 14. A fourth simulator run on these costs is the check; the third run keeps going on the old costs as an out-of-sample test of the fitted model.
 
@@ -129,3 +129,20 @@ On landmark 6 at 1 Qi and landmark 7 at 3.7 Sx, the same average player built la
   - So a cost a little past the wall is reached a session later, not three.
 - **Now:** landmark 6 is 100 Qi and landmark 7 3.7 Sp (×1000), with the Omniforge ×50 above (180 Sp).
 - **Sixth check:** two runs of the same build side by side, to measure the noise as well as the timing.
+
+## The sixth check
+
+Landmarks by session for the average player on the costs above (100 Qi, 3.7 Sp, 180 Sp):
+
+| Landmark | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+|---|---|---|---|---|---|---|---|---|
+| Target | 2 | 5 | 8 | 11 | 15 | 19 | 29 | 43 |
+| Run A (7 days) | 3 | 6 | 8 | 10 | 14 | 21 | | |
+| Run B (7 days) | 2 | 5 | 8 | 10 | 13 | 20 | | |
+| Run C (14 days) | 2 | 4 | 7 | 8 | 12 | 19 | **30** | **34** |
+
+- Landmarks 1–7 land within about two sessions of the target, and every run builds 6 in week 1.
+- The ×1000 on landmark 7 moved it about 10 sessions (20 → 30).
+- The Omniforge came 9 sessions early, so it gets the same ×1000: 180 Oc.
+- After it, a ring of the Omniforge came every 4 sessions (about one every day and a third), which is a fair steady pace for the end of the plan.
+- A seventh check (14 days) is running on the new Omniforge cost.
