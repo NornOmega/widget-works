@@ -28,8 +28,31 @@ for f in args:
         else: runs.append([t,t])
     st=[r for r in runs if r[1]-r[0]>=10]
     out.append(('T6 stuck windows (10s+) / script errors',f"{len(st)} / {len(d['errs'])}",True,not st and not d['errs']))
+    # the unlock ladder: Zing by 10 minutes, every core mechanic by 20, never two new mechanics inside 90 seconds
+    LATE={'ops','buy'};RIDERS={'daily','col','idea','chal'};PAS=set(d.get('PASSIVE',[]))
+    un={e['v']:e['t'] for e in ev if e['k']=='unlock' and e['v'] not in ('start',)}
+    if 'use' in {e['k'] for e in ev} or un:
+        z=un.get('zing');out.append(('T9 Zing opens',mmss(z) if z is not None else 'not within run',k in('avg','lazy'),z is not None and z<=600))
+        core=[u for u in un if u not in LATE|RIDERS]
+        out.append(('T10 core mechanics open by 20:00',f"{sum(1 for u in core if un[u]<=1200)} of {len(core)} by 20:00, last {max(core,key=lambda u:un[u]) if core else '-'} at {mmss(max(un[u] for u in core)) if core else '-'}",k in('avg','lazy'),bool(core) and all(un[u]<=1200 for u in core)))
+        pt={e['v']:e.get('p',e['t']) for e in ev if e['k']=='unlock'};tl=sorted(pt[u] for u in un if u not in RIDERS and u in pt and pt[u] is not None);mg=min((y-x for x,y in zip(tl,tl[1:])),default=999)
+        out.append(('T11 closest two unlocks (game clock)',f"{round(mg)}s apart",True,round(mg)>=90))
+        uses={}
+        for e in ev:
+            if e['k']=='use': uses.setdefault(e['v'],[]).append(e['t'])
+        rows=[];fu_ok=0;fu_n=0;ag_ok=0;ag_n=0;ONCE={'fac'}
+        for u in sorted(un,key=lambda u:un[u]):
+            us=[t for t in uses.get(u,[]) if t>=un[u]];first=us[0]-un[u] if us else None
+            again=any(t-us[0]>=120 for t in us) if us else False
+            if u not in PAS|RIDERS|LATE:
+                fu_n+=1;fu_ok+=first is not None and first<=60
+                if u not in ONCE and end-un[u]>=300: ag_n+=1;ag_ok+=again
+            rows.append(f"      {u:6} opens {mmss(un[u])}  first use {('+'+str(first)+'s') if first is not None else 'never':>7}  used again {'yes' if again else 'no '}{'  (passive: counts when it delivers)' if u in PAS else ''}")
+        d['_rows']=rows
+        out.append(('T12 used within 60 s of opening / used again later',f"{fu_ok} of {fu_n} / {ag_ok} of {ag_n} (mechanics open at least 5 min)",k=='avg',fu_ok==fu_n and ag_ok==ag_n))
     print(f"\n== {f}  ({k}, {d['MIN']} min) ==")
     for name,val,applies,ok in out: print(f"  {'PASS' if ok else ('FAIL' if applies else 'info')}  {name}: {val}")
+    for r in d.get('_rows',[]): print(r)
     res[f]=d
 # T7: --retool first_run.json after_retool.json : how long the climb back to the first run's final output takes
 if '--retool' in sys.argv:
