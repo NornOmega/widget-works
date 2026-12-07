@@ -48,7 +48,7 @@ def seen(R):
         elif e['k'] in ('window', 'decision'):  # older runs logged only the windows with buttons to press
             v = e['v']
             if v in inc_t: mark(key_of(inc_t[v]), e, 'dispatch')
-            elif v in ('Welcome to the guild', 'Welcome back'): mark('guild:any', e, 'guild')
+            elif v in ('Welcome to the guild', 'Back under our flag'): mark('guild:any', e, 'guild')  # 'Welcome back' is the away screen, not a story beat
             elif v == 'From Graves Tower' or v.startswith('A note from'): mark('villain:any', e, 'villain')
         elif e['k'] == 'unlock':
             k = f"tip:{e['v']}"
