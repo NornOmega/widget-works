@@ -728,7 +728,7 @@ button,canvas,.row{touch-action:manipulation}
 #tutb b{display:block;font:400 17px var(--fd);margin:2px 0}#tutb p{margin:0 0 8px;font-size:14px;line-height:1.45}#tutb em{font-style:normal;font-weight:800;color:#ffcf5a}
 #tutb .b{padding:7px 16px;min-height:0}#tutb .tsk{position:absolute;top:10px;right:12px;background:none;border:0;color:#f4ead4;opacity:.55;font:600 12px Barlow,sans-serif;cursor:pointer}
 .tuthl{position:relative;z-index:140;outline:3px solid #ffb81f!important;outline-offset:3px;animation:tuth 1.4s ease-in-out infinite!important}@keyframes tuth{0%,100%{outline-color:#ffb81f}50%{outline-color:#ffb81f55}}
-.tipc{position:relative}.tipf{float:left;margin:0 12px 4px 0}.tipf .face{display:block}
+.tipf{float:left;margin:0 12px 4px 0}.tipf .face{display:block}
 .ic{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px;flex:none;display:inline-block}
 .role .ic{vertical-align:-2px}.stk .ic{display:block;margin:auto}
 .tabs em,.subnav em:not(#shc){font-size:0!important;width:8px;height:8px;min-width:0;padding:0!important;border-radius:50%;line-height:0}.tabs .gdot{animation:none}
@@ -5407,7 +5407,7 @@ function start(data){
   window.claude?.hot?.snapshot?.(()=>S);
 }
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
-const BUILD='20261207035642';
+const BUILD='20261207035718';
 if(!window.claude&&'serviceWorker' in navigator&&location.protocol=='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{}));
 // Installed copies check for a newer build when opened or brought back, and reload themselves.
 if(!window.claude&&location.protocol=='https:'){
