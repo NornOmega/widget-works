@@ -1071,6 +1071,7 @@ html[data-kit] .row .cost,html[data-kit] .tabs button.on,html[data-kit] .seg but
   #tm .shophead{flex-wrap:nowrap;gap:6px;margin-bottom:2px}
   #tm .shophead h3.sec{display:none}
   #tm .shophead .rolesb,#tm .shophead .autob{min-height:30px;padding:4px 10px;font-size:11.5px;white-space:nowrap}
+  #tm .shophead .autob{margin-right:auto}
   #tm .shophead .seg{margin-left:auto;padding:2px}
   #tm .shophead .seg button{min-height:28px;padding:2px 9px;font-size:12px}
   .fsum{margin:2px 0 4px;gap:2px 10px}.fsum span{font-size:11.5px}
@@ -1136,7 +1137,7 @@ html[data-kit] .row .cost,html[data-kit] .tabs button.on,html[data-kit] .seg but
       <section id="tm">
         <div id="ups"></div>
         <div class="shophead">
-          <h3 class="sec" style="margin:0">Machines</h3><button type="button" class="autob" id="autob" hidden aria-pressed="false">Auto-buy</button><button type="button" class="rolesb" id="rolesb">Machine roles</button><span id="rarlead" hidden></span>
+          <h3 class="sec" style="margin:0">Machines</h3><button type="button" class="autob" id="autob" hidden aria-pressed="false">Auto-buy</button><button type="button" class="rolesb" id="rolesb" hidden>Machine roles</button><span id="rarlead" hidden></span>
           <div class="seg" role="group" aria-label="Buy amount">
             <button type="button" data-m="1" class="on">×1</button>
             <button type="button" data-m="10">×10</button>
@@ -1854,7 +1855,7 @@ const rowIn=new Set();try{const io=new IntersectionObserver(es=>{for(const e of 
 function refreshShop(){
   const cp=cps();let bv=-1,bp=1/0;P.forEach((p,i)=>{if(S.own[i]>0&&visible(i)&&!inBack(i)){const pb=costN(i,1)/Math.max(1e-9,gainC(i,1,cp));if(pb<bp){bp=pb;bv=i}}});
   {const top=P.map((_,i)=>[S.own[i]*rate(i),i]).sort((a,b)=>b[0]-a[0])[0],nx=P.findIndex((_,i)=>visible(i)&&!S.own[i]);
-   const vb=(bpHas('var')?8:4)*varN(),t2=(nx>=0?`<span>Next machine: <b>${esc(P[nx][0])}</b>, ${S.c>=costN(nx,1)?'<em>you can afford it</em>':cp>0?'in '+fmtT((costN(nx,1)-S.c)/cp).replace(/ \d+s$/,''):''}</span>`:'')+`<span title="Every machine type you own 25 or more of adds +${bpHas('var')?8:4}% to everything">Variety bonus <b>+${vb}%</b></span>`;
+   const t2=(nx>=0?`<span>Next machine: <b>${esc(P[nx][0])}</b>, ${S.c>=costN(nx,1)?'<em>you can afford it</em>':cp>0?'in '+fmtT((costN(nx,1)-S.c)/cp).replace(/ \d+s$/,''):''}</span>`:'');
    if(t2!==keys.fsum){keys.fsum=t2;$('fsum').innerHTML=t2}}
   let zTop=-1,zv=0;P.forEach((p,i)=>{if(S.own[i]&&!inBack(i)&&!zinged(i)){const v=S.own[i]*rate(i);if(v>zv){zv=v;zTop=i}}});
   P.forEach((p,i)=>{
@@ -1910,7 +1911,7 @@ function drawMach(){const i=machI,el=$('tmach');if(!el||i<0)return;const p=P[i],
   <div class="rbox r${r}"><b>${IC(ri[0],18)} What a ${ri[1]} does</b><p>${RLONG[r](i)}</p></div>
   <div class="mstat"><div><b id="ms1">${o}</b>owned</div><div><b id="ms2"></b>each</div><div><b id="ms3"></b>total</div><div><b id="ms4"></b>of factory</div></div>
   <div class="msr">${MS.map(m=>`<span class="${o>=m?'got':m==nm?'nx':''}"><b>${m}</b>×2</span>`).join('')}</div>
-  <p class="msl">${nm?`<b>${nm-o} more</b> to double its speed.`:'Every speed milestone reached!'} ${tier<0&&isU('rar')?'Each purchase rolls a small chance of a rare version.':''}</p>
+  <p class="msl">${nm?`<b>${nm-o} more</b> to double its speed.`:'Every speed milestone reached!'}${o<25?` At 25 it also adds +${bpHas('var')?8:4}% to everything.`:''} ${tier<0&&isU('rar')?'Each purchase rolls a small chance of a rare version.':''}</p>
   ${fL>=0?`<p class="mfam"><i style="background:${fam[1]}"></i><span><b>${fam[0]} family</b> · ${fL?'×'+(1.5**fL).toFixed(2)+' to all five':'no bonus yet'}${FT[fL]?` · next at ${FT[fL]} of each (lowest has ${flo})`:''}${fL>=2?' · perk on: ':' · perk at 25 each: '}${fam[3].replace(/^./,c=>c.toLowerCase())}${lks.length?'<br>Linked: '+lks.map(id=>esc(LK[id][4])+' ('+esc(P[LK[id][0]==i?LK[id][1]:LK[id][0]][0])+')').join(', '):''}</span></p>`:''}
   <div class="mbuy">${['1','10','max'].map(k=>`<button type="button" class="b" data-mb="${k}" id="mbb${k}"></button>`).join('')}</div>
   ${zu?`<button type="button" class="zbig${zinged(i)?' on':''}" id="mzing">${zinged(i)?'Zinged · ×10 for '+Math.ceil((S.zg.zt[i]-Date.now())/1000)+'s':'Zing it: ×10 for 3 minutes · '+ZPOW+' Zing (you have '+Math.floor(S.zg.n)+')'}</button>`:''}
@@ -2036,7 +2037,7 @@ const BPS=[
  ['stmp',0,'Heavy hands','Stampers pay 2 seconds of output per tap instead of half a second.'],
  ['cheap',0,'Bulk discount','Every machine costs 30% less.'],
  ['fev',0,'Party factory','Fever fills twice as fast.'],
- ['var',1,'Something for everyone','The variety bonus is +8% per machine type instead of +4%.'],
+ ['var',1,'Something for everyone','Every machine you own 25 of adds +8% to everything, not +4%.'],
  ['luck12',1,'Loaded dice','Lucky machines can roll ×12, and never roll below ×1.'],
  ['zing',1,'Moonshine','Zing brews 3× faster.'],
  ['mo',1,'Main character','Machine moments come twice as often and are ×5 instead of ×3.'],
@@ -5562,7 +5563,7 @@ function start(data){
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 // for tools/sim/econ.js: every price and rate, read straight from the game
 window.__tables=()=>({P:P.map(p=>[p[0],p[1],p[2]]),U:U.map(u=>[u.id,u.name,u.cost]),R:R.map(r=>[r[0],r[1],r[2],r[3],r[4]]),CH:CH.map(c=>[c.t,c.g.map(g=>g[0]+' ('+g[2]+')').join('; ')]),UNL:UNL.map(u=>[u.id,u.t,u.lv,u.gap,u.ret]),FX:FX.map(f=>[f.id,f.n,f.t,f.lvl,f.need?JSON.stringify(f.need):'',(f.par||[]).join('+')]),MS,TGATE,PEXP,FIRSTR});
-const BUILD='20261207133230';
+const BUILD='20261207133349';
 if(!window.claude&&'serviceWorker' in navigator&&location.protocol=='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{}));
 // Installed copies check for a newer build when opened or brought back, and reload themselves.
 if(!window.claude&&location.protocol=='https:'){
