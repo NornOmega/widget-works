@@ -1944,7 +1944,7 @@ function drawAch(){
 function checkAch(){const got=A.filter(a=>!S.ach.includes(a.id)&&a.test());if(!got.length)return;got.forEach(a=>S.ach.push(a.id));sfx.ach();if(got.length<3)got.forEach(a=>toast(a.desc+'. +1% output.','★ '+a.name));else toast('See them all in Collection → Trophies. +'+got.length+'% output.','★ '+got.length+' achievements unlocked');burst($('coins'),30,GOLDC)}
 
 /* ---------- golden ---------- */
-function rollRar(i,src,luck,rolls,floor){
+function rollRar(i,src,luck,rolls,floor){if(!S.rar[i])return false;
   if(!isU('rar'))return false;
   luck=(luck||1)*(rd('lucky')?2:1)*(1+(D().luck+SY().luck)/100)*(famOn(7)?1.5:1)*(1+fm('luck'));
   luck*=Math.sqrt(rolls||1);for(let k=6;k>best(i);k--){if(k==6&&anyUnique())continue;if(Math.random()<RAR[k].o*luck){grantRar(i,k,src);return true}}
@@ -2359,7 +2359,7 @@ function checkOrder(){
   if(!o){if(now>=S.ordNext)newOrder();return}
   if(!o.on)return;
   if(ordProg()>=o.goal){earn(o.rew);S.st.rwO=(S.st.rwO||0)+o.rew;S.st.ord++;feverAdd(18);stkDrop(.15,'from an order');toast('+'+fmt(o.rew)+' widgets.','Order complete!');sfx.cash();bigWin($('order'));burst($('order'),40,CONF);bump();
-    if(Math.random()<o.gold){const own=P.map((_,i)=>i).filter(i=>S.own[i]>0);rollRar(own[Math.random()*own.length|0],'Order bonus',15,1,0)}
+    if(Math.random()<o.gold){const own=P.map((_,i)=>i).filter(i=>S.own[i]>0);if(own.length)rollRar(own[Math.random()*own.length|0],'Order bonus',15,1,0)}
     S.ord=null;S.ordNext=now+60000+Math.random()*60000}
   else if(now>o.end){toast('Order missed. Another one is coming.');S.ord=null;S.ordNext=now+60000+Math.random()*60000}
 }
@@ -5535,7 +5535,7 @@ function start(data){
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 // for tools/sim/econ.js: every price and rate, read straight from the game
 window.__tables=()=>({P:P.map(p=>[p[0],p[1],p[2]]),U:U.map(u=>[u.id,u.name,u.cost]),R:R.map(r=>[r[0],r[1],r[2],r[3],r[4]]),CH:CH.map(c=>[c.t,c.g.map(g=>g[0]+' ('+g[2]+')').join('; ')]),UNL:UNL.map(u=>[u.id,u.t,u.lv,u.gap,u.ret]),FX:FX.map(f=>[f.id,f.n,f.t,f.lvl,f.need?JSON.stringify(f.need):'',(f.par||[]).join('+')]),MS,TGATE,PEXP,FIRSTR});
-const BUILD='20261207122333';
+const BUILD='20261207122421';
 if(!window.claude&&'serviceWorker' in navigator&&location.protocol=='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{}));
 // Installed copies check for a newer build when opened or brought back, and reload themselves.
 if(!window.claude&&location.protocol=='https:'){
