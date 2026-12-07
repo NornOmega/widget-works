@@ -694,6 +694,14 @@ button,canvas,.row{touch-action:manipulation}
 .storyb i{position:absolute;left:0;bottom:0;height:3px;background:#ffcf5a;transition:width .4s}.storyb.rdy{box-shadow:inset 0 0 0 2px #ffcf5a}
 .storyb::after{content:'';position:absolute;right:12px;top:50%;width:7px;height:7px;border:solid #f4ead4;border-width:2px 2px 0 0;transform:translateY(-50%) rotate(45deg);opacity:.5}
 .town{display:block;width:100%;height:auto;border-radius:12px;margin:6px 0 2px}.town .tsky{fill:color-mix(in srgb,#140b05 calc(100% - var(--lit)*60%),#3a3270)}
+.town .prop .puff{fill:#c8c8d8;opacity:0;animation:puff 3s infinite}.town .beam{opacity:.35;transform-box:fill-box;transform-origin:100% 50%;animation:beam 4s ease-in-out infinite alternate}.town .paper{animation:wfl 2.4s infinite}.town .heart{animation:wfl 2s infinite}
+@keyframes puff{0%{opacity:0;transform:translateY(0)}30%{opacity:.7}100%{opacity:0;transform:translateY(-8px)}}@keyframes beam{to{transform:rotate(18deg)}}
+@media (prefers-reduced-motion:reduce){.town .puff,.town .beam,.town .paper,.town .heart{animation:none}.town .puff{opacity:.5}}
+.wprops{position:absolute;left:6px;bottom:7px;z-index:6;display:flex;gap:5px;pointer-events:none}
+.wprops span{display:flex;align-items:center;gap:4px;padding:1px 6px 1px 4px;border-radius:3px;background:#f3e6c8e8;color:#3a2408;font:600 10px/1.2 var(--fb,Barlow,sans-serif);box-shadow:0 2px 4px -1px #0006;transform:rotate(var(--r,-2deg))}
+.wprops span::before{content:'';position:absolute;right:5px;top:-3px;width:6px;height:6px;border-radius:50%;background:#c0392b;box-shadow:0 1px 0 #0005}
+.wprops span{position:relative}.wprops .ic{flex:none;stroke:#5a3a12;fill:none;stroke-width:2}
+@media(max-width:480px){.wprops span{font-size:9.5px}}
 .town .bld path{fill:#262a4a}.town .bld .win{fill:#3a3f63}.town .bld.on path{fill:#3a3058}.town .bld.on .win{fill:#ffd36a;animation:wfl 4s infinite}.town .bld.cur path{stroke:#ffcf5a;stroke-width:1.2}
 @keyframes wfl{0%,100%{opacity:1}50%{opacity:.75}}
 .tcap{text-align:center;font-size:12px;color:var(--mute);margin:2px 0 8px}
@@ -1104,7 +1112,7 @@ html[data-kit] .row .cost,html[data-kit] .tabs button.on,html[data-kit] .seg but
     <label><span>Music</span><input type="range" min="0" max="100" data-v="mu" aria-label="Music volume"><output></output></label>
     <label><span>Sounds</span><input type="range" min="0" max="100" data-v="sf" aria-label="Sound effects volume"><output></output></label>
     <p id="volsong"></p><p class="volcr">Music by Kevin MacLeod (<a href="https://incompetech.com" target="_blank" rel="noopener">incompetech.com</a>), licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.</p></div>
-  <section class="stage" id="stage"><div class="fig" id="fig"><button type="button" class="showb" id="showb" aria-label="View the factory up close" title="View the factory up close"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15 15l5.5 5.5" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M8 10.5h5M10.5 8v5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><button type="button" class="showx" id="showx">Back to work <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button><div class="showt" id="showt"></div><button type="button" id="zoomb" hidden aria-label="Show the factory bigger" aria-pressed="false">⤢</button><canvas id="scv" role="img" aria-label="Your factory: machines with faces stamp widgets onto a conveyor belt that fills shipping crates. Tap a machine for a bonus widget."></canvas></div></section>
+  <section class="stage" id="stage"><div class="wprops" id="wprops" role="list" aria-label="Pinned in the hall"></div><div class="fig" id="fig"><button type="button" class="showb" id="showb" aria-label="View the factory up close" title="View the factory up close"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15 15l5.5 5.5" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M8 10.5h5M10.5 8v5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><button type="button" class="showx" id="showx">Back to work <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button><div class="showt" id="showt"></div><button type="button" id="zoomb" hidden aria-label="Show the factory bigger" aria-pressed="false">⤢</button><canvas id="scv" role="img" aria-label="Your factory: machines with faces stamp widgets onto a conveyor belt that fills shipping crates. Tap a machine for a bonus widget."></canvas></div></section>
   <section class="ctrl" id="makew">
     <button id="make" type="button">Stamp<small id="perclick">+1</small></button>
     <div class="side">
@@ -1573,7 +1581,7 @@ const rd=id=>S.rs.done.includes(id);
 const boosted=()=>S.boost>Date.now();
 const fevOn=()=>(S.fevEnd||0)>Date.now();
 function feverAdd(x){if(!isU('fever')||fevOn())return;S.fv=Math.min(100,(S.fv||0)+x*(bpHas('fev')?2:1));
-  if(S.fv>=100){S.fv=0;S.fevEnd=Date.now()+20000;S.fevBase=S.life;document.body.classList.add('fever');const b=document.createElement('span');b.textContent='FEVER!';banner(b,'Everything runs ×3 for 20 seconds',true);sfx.level();setTimeout(sfx.gold,200);buzz([40,30,40,30,80]);burst($('make'),70,['#ff3d9a','#ffcf1f','#36c5f0','#7dffb0','#fff'],1.4);shake(6)}
+  if(S.fv>=100){S.fv=0;S.st.fev=(S.st.fev||0)+1;S.fevEnd=Date.now()+20000;S.fevBase=S.life;document.body.classList.add('fever');const b=document.createElement('span');b.textContent='FEVER!';banner(b,'Everything runs ×3 for 20 seconds',true);sfx.level();setTimeout(sfx.gold,200);buzz([40,30,40,30,80]);burst($('make'),70,['#ff3d9a','#ffcf1f','#36c5f0','#7dffb0','#fff'],1.4);shake(6)}
   $('make').style.setProperty('--fv',S.fv)}
 const MS=[25,50,100,200,300,400,500];
 const msMul=i=>(bpHas('ms3')?3:2)**MS.filter(m=>S.own[i]>=m).length;
@@ -2437,7 +2445,7 @@ function openWheel(){
 }
 function wheelUI(){if(!$('wspin'))return;if($('wad2')){$('wad2').hidden=spinning||S.spins>0||!AD.can('spin');$('wad2').onclick=()=>AD.show('spin',()=>{S.spins++;toast('+1 spin. Good luck!','Free spin');wheelUI()})}$('wspin').disabled=!spinning&&S.spins<1;$('wspin').textContent=spinning?'Skip':S.spins>0?'Spin ('+S.spins+' left)':'No spins left';$('wsub').textContent='You earn a spin every factory level, plus a free one every '+fmtT(spinGap()/1000)+'. Next free spin in '+fmtT((S.freeAt-Date.now())/1000)+'.'}
 let ocBusy=false;const mlock=()=>spinning||ocBusy||!!$('wcol')||!!$('rfk')||!!$('tdec')||!!$('tinc');
-function closeModal(){if(mlock())return;$('mbox').classList.remove('wide');$('modal').hidden=true}
+function closeModal(){if(mlock())return;if(typeof rdClose=='function')rdClose();$('mbox').classList.remove('wide');$('modal').hidden=true}
 function offerAir(v){const t=document.createElement('div');t.className='adoffer';t.innerHTML='<b>Double the airmail?</b><button type="button" class="b ad">▶ Watch an ad: +'+fmt(v)+'</button><button type="button" class="b x" aria-label="No thanks">✕</button>';document.body.appendChild(t);const kill=()=>t.remove();setTimeout(kill,9000);t.querySelector('.x').onclick=kill;t.querySelector('.ad').onclick=()=>{kill();AD.show('air',()=>{earn(v);sfx.gold();toast('+'+fmt(v)+' widgets','Airmail doubled')})}}
 const payout=sec=>Math.max(cps()/(boosted()?5:1)/(fevOn()?3:1)*sec,baseClick()*8,20);
 function spin(){
@@ -2556,7 +2564,7 @@ function checkLeague(){
   if(!isU('lg')){S.passed=bots;return}
   if(S.passed<0)S.passed=bots;
   {const a=Math.min(.25,.05*allyN());if(a!==_ally){if(a>_ally&&isU('fac'))toast('Another player now flies '+fac().n+'. Every player on your flag gives you +5% output.','Your faction grew');_ally=a;_SY=null}}
-  if(bots>S.passed){const ps=RIV.map((n,k)=>[rivVal(k,now),k]).filter(x=>x[0]<=S.life).sort((a,b)=>b[0]-a[0]);const nm=RIV[ps[0][1]];S.passed=bots;overtake(nm)}
+  if(bots>S.passed){const ps=RIV.map((n,k)=>[rivVal(k,now),k]).filter(x=>x[0]<=S.life).sort((a,b)=>b[0]-a[0]);const nm=RIV[ps[0][1]];S.passed=bots;overtake(nm);if(GRV(ps[0][1]))vNote('passed')}
   if(fbState=='live'){const ab=new Set(friends.filter(f=>f.id!==myId&&f.life>S.life).map(f=>f.id));if(fbAbove)for(const id of fbAbove)if(!ab.has(id)&&friends.some(f=>f.id==id))overtake(names[id]||'a friend');fbAbove=ab}
 }
 function overtake(nm){
@@ -4293,13 +4301,13 @@ function claimGift(){
   sfx.gold();bump();toast(msg,'Day '+S.daily.n+' gift');save();
 }
 const QP=[
- ['clk','Stamp {g} times',()=>120+S.lvl*6,'stamp'],
- ['buy','Buy {g} machines',()=>15+Math.floor(S.lvl/2),'buy'],
- ['crate','Open {g} bonus crates',()=>3,'crate'],
- ['ord','Complete {g} orders',()=>2,'ord'],
- ['spin','Spin the prize wheel {g} times',()=>2,'spin'],
- ['earn','Make {g} widgets while you play',()=>Math.max(500,Math.round(cps()/(boosted()?5:1)*900)),'earn'],
- ['crit','Land {g} critical stamps',()=>6,'crit']];
+ ['clk','Stamp {g} times',()=>120+S.lvl*6,'stamp',['pip','Old Crank wants a workout.']],
+ ['buy','Buy {g} machines',()=>15+Math.floor(S.lvl/2),'buy',['pip','The hall has room for more.']],
+ ['crate','Open {g} bonus crates',()=>3,'crate',['pip','Deliveries keep turning up. Catch them!']],
+ ['ord','Complete {g} orders',()=>2,'ord',['odette','The market has customers waiting.']],
+ ['spin','Spin the prize wheel {g} times',()=>2,'spin',['pip','The prize wheel squeaks. Give it a turn.']],
+ ['earn','Make {g} widgets while you play',()=>Math.max(500,Math.round(cps()/(boosted()?5:1)*900)),'earn',['odette','The town needs every widget it can get.']],
+ ['crit','Land {g} critical stamps',()=>6,'crit',['pip','Hit Stamp right on the beat!']]];
 const qv=k=>k=='earn'?(S.st.made||0):(S.st[k]||0);
 function mkQuest(not){const ok=QP.filter(q=>!not.includes(q[0])&&(q[0]!='crate'||isU('crate'))&&(q[0]!='ord'||isU('ord')));const q=ok[Math.random()*ok.length|0];
   // Endowed progress: each quest starts a little way along, which makes finishing feel close.
@@ -4791,72 +4799,111 @@ const face=(id,w)=>`<svg class="face" viewBox="0 0 60 60" width="${w||48}" heigh
 // Fourteen chapters. Finish one and a district of Hollowmere lights up again, and the town's thanks gives +3% output forever.
 const lvlN=()=>S.lvl+1,ownT=()=>S.own.reduce((a,n)=>a+n,0),kinds=()=>S.own.filter(n=>n>0).length,
   hold=()=>(S.tr&&S.tr.hold||[]).length,facTier=()=>Math.max(0,...FX.filter(facOpen).map(f=>f.t));
+// Goals count from the moment a chapter opens and stay ticked once reached, so a retool never undoes the story.
+// Every goal is something the game already rewards at that point (STORY-BIBLE.md, rule 3).
+const CTR={buy:()=>S.st.buy||0,ord:()=>S.st.ord||0,crate:()=>S.st.crate||0,fev:()=>S.st.fev||0,spin:()=>S.st.spin||0};
+const since=k=>()=>CTR[k]()-((ST().gb||{})[k]??CTR[k]());
+function chBase(){const st=ST();st.gb={};for(const k in CTR)st.gb[k]=CTR[k]();st.gd=[]}
+const G={buy:n=>['Buy '+n+' more machines',since('buy'),n],ord:n=>[n>1?'Fill '+n+' orders':'Fill an order',since('ord'),n],
+  fev:n=>['Set off Fever '+(n>1?n+' times':'once'),since('fev'),n],spin:n=>['Spin the prize wheel '+(n>1?n+' times':'once'),since('spin'),n]};
 const CH=[
- {t:'The Key Turns',d:'The Works',by:'mabel',x:'If you are reading this, the Works is yours. I am sorry I could not hand you the key myself.\n\nHollowmere has been dark for twenty years. Every lamp, tram and clock in this valley once ran on widgets, and every one of those widgets was stamped in a factory like ours. When the Long Quiet came, they all stopped.\n\nOld Crank is still in the hall. Wake it up. Start small. A town relights one lamp at a time.',
+ {t:'The Key Turns',d:'The Works',by:'mabel',x:'If you\'re reading this, the Works is yours. I\'m sorry I couldn\'t hand you the key myself.\n\nHollowmere has been dark for twenty years. Every lamp in this valley once ran on our widgets.\n\nOld Crank is still in the hall. Wake it up. A town relights one lamp at a time.',
   g:[['Stamp 10 widgets',()=>S.st.clk,10],['Own 3 Hand Cranks',()=>S.own[0],3],['Build a Stamp Press',()=>S.own[1],1]]},
- {t:'First Light',d:'Lamplighter Lane',by:'pip',x:'Boss! The street outside just flickered. Lamplighter Lane, first time in twenty years! Folks are peeking out of their windows.\n\nThe lamps want more than a trickle, though. Get a few different machines humming and they\'ll stay lit.',
-  g:[['Make 1,000 widgets in total',()=>S.life,1e3],['Own 4 kinds of machine',kinds,4],['Reach level 3',lvlN,3]]},
- {t:'Open for Business',d:'Market Square',by:'odette',x:'I am Odette Lark, the mayor of a town most people have forgotten. I saw your chimney smoke this morning and nearly dropped my tea.\n\nThe market stalls need widgets for their scales and shutters. Fill a few orders for them and Market Square opens again. People will come.',
-  g:[['Fill 3 orders',()=>S.st.ord||0,3],['Own 50 machines',ownT,50],['Reach level 5',lvlN,5]]},
- {t:'The Tram Line',d:'Tramway',by:'odette',x:'The tram depot still has its cars, just no power. If the Works can make heavy parts, the line can run from the market to the river again.\n\nYou\'ll need bigger machines for that. Mabel always said the second row of machines is where a factory grows up.',
-  g:[['Build a machine from row 2',()=>S.own.slice(5,10).reduce((a,n)=>a+n,0),1],['Own 100 machines',ownT,100],['Reach level 8',lvlN,8]]},
- {t:'A Knock at the Gate',d:'The Clocktower',by:'graves',x:'Allow me to introduce myself. Silas Graves, of Graves Consolidated. My companies have kept this valley quiet for twenty years, and we like it quiet.\n\nI will buy the Works for a generous sum. Or you can try to compete with my people in the league. I would not recommend it.',
-  g:[['Pass 3 rivals in the league',()=>S.passed||0,3],['Make 10 million widgets in total',()=>S.life,1e7],['Reach level 11',lvlN,11]]},
- {t:'The Grand Reopening',d:'The Old Theatre',by:'pip',x:'Boss, I found Mabel\'s plans for a full refit. Strip the hall, rebuild it better. We lose the machines, but we keep every patent, and patents make every machine after them faster. Forever.\n\nThe theatre wants to hold the reopening night. Shall we give them a show?',
-  g:[['Retool the Works',()=>S.st.ret||0,1]]},
- {t:'Colours on the Gate',d:'Guild Row',by:'mabel',x:'Before the Quiet, Hollowmere had guilds. Brass, Neon, Moss and dozens more, each with its own way of building. They argued like family and built like giants.\n\nPick a flag for the Works. Fly it long enough and you\'ll learn its secrets, and the guilds that grew from it will open their doors to you.',
-  g:[['Choose a faction',()=>S.fac?1:0,1],['Earn 2 mastery stars',()=>mastTotal(),2],['Reach level 15',lvlN,15]]},
- {t:'Masters of the Craft',d:'Riverside Mills',by:'odette',x:'The mills on the river have started turning by themselves. Well, not by themselves: the guild workers came back when they saw your flag.\n\nThey say there are older guilds than the founders, waiting for someone who has mastered the basics.',
-  g:[['Open a tier 2 faction',facTier,2],['Earn 6 mastery stars',()=>mastTotal(),6],['Reach level 18',lvlN,18]]},
- {t:'Ships in the Harbor',d:'The Harbor',by:'odette',x:'A ship! An actual ship, in our harbor, asking whether Hollowmere has anything to sell.\n\nOther nations have been buying from Graves for twenty years. Show them what a real factory makes. Lead a market and the harbor will stay busy.',
-  g:[['Retool 2 times',()=>S.st.ret||0,2],['Lead a nation\'s market',hold,1],['Reach level 22',lvlN,22]]},
- {t:'Graves Makes His Move',d:'Bank Street',by:'graves',x:'I underestimated you. I do not do that twice.\n\nMy people are in your markets now, and they do not play fair. If you want Bank Street to trust you with its vaults, you will have to beat me at my own game. Buy one of my companies, if you can afford it.',
-  g:[['Buy out a rival company',()=>(S.ops&&S.ops.own||[]).length,1],['Open a tier 3 faction',facTier,3],['Reach level 26',lvlN,26]]},
- {t:'What\'s in the Back Room',d:'Lantern Docks',by:'pip',x:'Boss, I need to show you something. Behind the boiler there\'s a door, and behind the door there\'s Mabel\'s old still. Zing. The tonic Graves got banned.\n\nThe dock workers say the night boats still run, if you know who to ask. Careful, though. The police are Graves\' friends.',
-  g:[['Retool 3 times',()=>S.st.ret||0,3],['Smuggle 3 runs of Zing',()=>S.zg&&S.zg.runs||0,3],['Reach level 30',lvlN,30]]},
- {t:'Powers of the Valley',d:'Observatory Hill',by:'mabel',x:'Some guilds were never meant to be easy to join. The Titans built the observatory, the furnaces under the mountain, the great hives in the orchard. They took apprentices only from the best.\n\nIf you are reading this page, you may be the best. I always thought you would be.',
-  g:[['Open a tier 4 faction',facTier,4],['Lead 3 nations at once',hold,3],['Reach level 38',lvlN,38]]},
- {t:'Legends',d:'The Skybridge',by:'odette',x:'The whole valley is talking about the Works. The Skybridge is lit for the first time since I was a girl.\n\nThe old stories talk about Legend guilds: alchemists, ghosts that work the night shift, a dynasty of jade. I used to think they were stories. I am not so sure any more.',
-  g:[['Open a tier 5 faction',facTier,5],['Earn 40 mastery stars',()=>mastTotal(),40],['Reach level 52',lvlN,52]]},
- {t:'The Omniforge',d:'The Heart of Hollowmere',by:'mabel',x:'There is one thing I never told anyone. Under the town square is the Omniforge, the machine that started every other machine in the valley. When it went cold, the Quiet began.\n\nOnly someone who has mastered every path can light it. Light it, and Hollowmere will never go dark again.',
-  g:[['Fly the Omniforge flag',()=>S.fac=='omni'?1:0,1],['Reach level 76',lvlN,76]]}];
+ {t:'First Light',d:'Lamplighter Lane',by:'pip',x:'Boss! The street outside just flickered. Lamplighter Lane, first time in twenty years! Folk are peeking out of their windows.\n\nGet a few different machines humming and the lamps will stay lit.\n\nFunny thing: someone up in the tower on the hill is watching us through a telescope.',
+  g:[['Own 4 kinds of machine',kinds,4],['Reach level 3',lvlN,3]]},
+ {t:'Open for Business',d:'Market Square',by:'odette',x:'I\'m Odette Lark, mayor of a town most people have forgotten. I saw your chimney smoke this morning and nearly dropped my tea.\n\nThe market needs widgets for its scales and shutters. Keep building and Market Square opens again.',
+  g:[['Own 25 machines',ownT,25],['Reach level 5',lvlN,5]]},
+ {t:'The Tram Line',d:'Tramway',by:'odette',tz:'Odette writes about the old tram depot.',x:'The tram depot still has its cars, just no power. If the Works can make heavy parts, the line can run from the market to the river again.\n\nOdd thing: the old timetable\'s last stop is Graves Tower.',
+  g:[G.ord(1),G.buy(20)]},
+ {t:'A Knock at the Gate',d:'The Clocktower',by:'graves',tz:'An envelope in very expensive ink.',x:'Silas Graves, Graves Consolidated. I have kept this valley quiet for twenty years.\n\nI will buy the Works. Not your widgets: your floor. Name your price.',
+  g:[G.fev(2),G.buy(20)]},
+ {t:'The Grand Reopening',d:'The Old Theatre',by:'pip',tz:'Pip has big news from the theatre.',x:'Boss, the theatre heard how we stripped the hall and built it back faster. They want to throw us a reopening night! Bunting, a brass band, the lot.\n\nI\'ve polished Old Crank twice.',
+  g:[['Retool the Works',()=>S.st.ret||0,1],G.buy(25)]},
+ {t:'Colours on the Gate',d:'Guild Row',by:'mabel',tz:'Another page from Mabel\'s journal.',x:'Before the Quiet, Hollowmere had guilds: Brass, Neon, Moss and dozens more. They argued like family and built like giants.\n\nI see you already fly a flag. Fly it long enough and its guild will teach you its secrets.',
+  g:[['Earn 2 mastery stars',()=>mastTotal(),2],G.spin(2)]},
+ {t:'Masters of the Craft',d:'Riverside Mills',by:'odette',tz:'The river mills are turning.',x:'The river mills are turning again. The guild workers came home when they saw your flag.',
+  g:[G.ord(1),G.buy(30)]},
+ {t:'Ships in the Harbor',d:'The Harbor',by:'odette',tz:'Odette has seen something in the harbor.',x:'A ship! An actual ship in our harbor, asking whether Hollowmere has anything to sell.\n\nGraves sent the last one away. Show them what a real factory makes.',
+  g:[G.fev(3),G.buy(30)]},
+ {t:'Graves Makes His Move',d:'Bank Street',by:'graves',tz:'Graves\'s seal, pressed very hard.',x:'I underestimated you. I do not do that twice.\n\nMy people are in your markets now, and they do not play fair. Bank Street will trust whoever wins.',
+  g:[G.spin(2),G.buy(30)]},
+ {t:'The Night Boats',d:'Lantern Docks',by:'pip',tz:'Pip heard something at the docks last night.',x:'Boss, the night boats are back at the Lantern Docks, asking about Mabel\'s Zing.\n\nCareful. The police are Graves\'s friends.',
+  g:[G.fev(3),G.ord(1)]},
+ {t:'Powers of the Valley',d:'Observatory Hill',by:'mabel',tz:'A page from Mabel\'s journal. The ink is fresh.',x:'The great guilds took only the best. I always thought you\'d be one.',
+  g:[G.buy(40),G.spin(2)]},
+ {t:'Legends',d:'The Skybridge',by:'odette',tz:'Odette had a visitor last night.',x:'The Skybridge is lit!',
+  g:[G.ord(1),G.fev(3)]},
+ {t:'The Omniforge',d:'The Heart of Hollowmere',by:'mabel',tz:'Mabel. Midnight. The town square.',x:'Under the town square is the Omniforge, the machine that started every machine in the valley. Light it, and Hollowmere will never go dark again.',
+  g:[G.buy(40),G.fev(3)]}];
 const ST=()=>S.story||(S.story={ch:0,intro:0,tut:0});
 const chDone=c=>c.g.every(([,f,n])=>f()>=n);
+// a goal is done once reached, even if a retool later takes the count back down
+const gOk=(k,i)=>{const st=ST(),g=CH[k].g[i];return k<st.ch||(k==st.ch&&!!(st.gd||[])[i])||g[1]()>=g[2]};
+const chDoneK=k=>CH[k].g.every((_,i)=>gOk(k,i));
+// The post: after the first day's three chapters, one chapter can finish a day. Missed days pile up in the letterbox.
+const dayN=t=>{const d=new Date(t);return Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)};
+const postCap=()=>{const st=ST();if(st.d0==null)st.d0=dayN(Date.now())-Math.max(0,st.ch-3);return 3+dayN(Date.now())-st.d0};
+const postOK=()=>ST().ch<postCap();
+const tzNext=()=>{const n=CH[ST().ch+1];return n?n.tz||'':'The last page of the journal.'};
+const sesN=()=>(S.st.ses||[]).length;
 const chBonus=()=>.03*Math.min(ST().ch,CH.length);
 // the skyline of Hollowmere: one building per chapter, lit once that chapter is done
 function townSVG(lit,hl){
   const B=[[0,'M0 60V30h10V18h4v12h12v30z',1],[1,'M0 60V36h4V28h2v8h20v24z',0],[2,'M0 60V34l13-8 13 8v26z',0],[3,'M0 60V40h26v20z M2 40l4-6h14l4 6',0],[4,'M0 60V30h6V12l4-6 4 6v18h6v30z',0],[5,'M0 60V30q13-14 26 0v30z',0],[6,'M0 60V26h8v-6h10v6h8v34z',0],[7,'M0 60V32h26v28z M4 32V22h4v10',0],[8,'M0 60V40h26v20z M14 40V10l10 10',0],[9,'M0 60V28h26v32z M0 28l13-8 13 8',0],[10,'M0 60V38h26v22z M6 38v-6h14v6',0],[11,'M0 60V34h26v26z M13 34a10 10 0 0 1 0-20 10 10 0 0 1 0 20',0],[12,'M0 60V22h4v38h18V22h4v38z M4 26h18',0],[13,'M0 60V20l13-14 13 14v40z',0]];
-  const w=26,gap=4,W=CH.length*(w+gap);let s='',stars='';for(let k=0;k<26;k++)stars+=`<circle cx="${(k*53)%W}" cy="${(k*29)%34+3}" r="${k%3?.6:1}" fill="#fff" opacity="${.3+(k%4)*.15}"/>`;
+  const w=26,gap=4,GT=ST().ch>=5||choice(4)!=null,W=CH.length*(w+gap)+(GT?24:0);let s='',stars='';for(let k=0;k<26;k++)stars+=`<circle cx="${(k*53)%W}" cy="${(k*29)%34+3}" r="${k%3?.6:1}" fill="#fff" opacity="${.3+(k%4)*.15}"/>`;
   B.forEach(([k,d],n)=>{const x=n*(w+gap)+2,on=n<lit,cur=n==hl;
     s+=`<g transform="translate(${x} 4)" class="bld${on?' on':''}${cur?' cur':''}"><path d="${d}"/>${[0,1,2].map(r=>[0,1].map(c=>`<rect x="${6+c*10}" y="${44+r*-6}" width="4" height="3" class="win" style="animation-delay:${(n*7+r*3+c)%9*.3}s"/>`).join('')).join('')}</g>`});
+  s+=townProps(w+gap,lit);
   return `<svg class="town" viewBox="0 0 ${W} 66" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Hollowmere: ${lit} of ${CH.length} districts lit"><rect width="${W}" height="66" class="tsky" style="--lit:${lit/CH.length}"/>${stars}${s}<rect y="64" width="${W}" height="2" fill="#0a0c1e"/></svg>`}
+// What your choices did to the town: the power line, Graves Tower, and the Omniforge's colour
+function townProps(u,lit){let s='';const c2=choice(2),c9=choice(9),c12=choice(12),X=n=>n*u+2;
+  if(c2==0)for(let k=0;k<3;k++){const x=X(1)-1+k*10;s+=`<g class="prop"><path d="M${x} 64v-9l5-5 5 5v9z" fill="#5a3a58" stroke="#2a1a30" stroke-width=".6"/><rect x="${x+3.5}" y="57" width="3" height="3" fill="#ffd36a"/><circle cx="${x+7}" cy="47" r="1.6" class="puff" style="animation-delay:${k*.7}s"/></g>`}
+  if(c2==1)for(let k=0;k<3;k++){const x=X(2)+1+k*8;s+=`<g class="prop"><path d="M${x} 48h7l1 3h-9z" fill="#ff6b5b"/><path d="M${x+2} 48v3M${x+5} 48v3" stroke="#fff" stroke-width="1.2"/></g>`}
+  if(c2==2){const x=X(8)+20;s+=`<g class="prop"><path d="M${x} 64l2-22h3l2 22z" fill="#e8e0d0"/><path d="M${x+1} 52h5M${x+.5} 58h6" stroke="#c0392b" stroke-width="2"/><circle cx="${x+3.5}" cy="40" r="2.2" fill="#ffe9a8"/><path d="M${x+3.5} 40l-26-5v10z" fill="#ffe9a8" class="beam"/></g>`}
+  if(ST().ch>=5||choice(4)!=null){const x=CH.length*u+2;const lit9=c9==1;
+    s+=`<g class="prop gtower"><path d="M${x} 64V20l9-12 9 12v44z" fill="${lit9?'#3a3058':'#16182c'}"/>`;
+    for(let r=0;r<6;r++)for(let cc=0;cc<2;cc++)s+=`<rect x="${x+4+cc*7}" y="${26+r*6}" width="3" height="3" fill="${lit9||(r==0&&cc==1&&c9==null)?'#ffd36a':'#2a2d48'}"/>`;
+    if(c9==0)s+=`<rect x="${x+1}" y="46" width="16" height="7" fill="#efe2c4"/><text x="${x+9}" y="51.5" font-size="4.6" text-anchor="middle" fill="#7a1414" font-family="sans-serif">TO LET</text>`;
+    if(c9==1)s+=`<text x="${x+9}" y="18" font-size="6" text-anchor="middle" fill="#ffd36a" font-family="serif">G</text>`;
+    if(c9==2)for(let k=0;k<5;k++)s+=`<rect x="${x-6+k*6}" y="${22+(k*13)%26}" width="4" height="5" fill="#efe2c4" class="paper" style="animation-delay:${k*.5}s" transform="rotate(${k*23-30} ${x-4+k*6} ${24+(k*13)%26})"/>`;
+    s+='</g>'}
+  if(c12!=null&&lit>=CH.length){const x=X(13)+13;s+=`<circle cx="${x}" cy="14" r="7" fill="${['#ffd36a','#ff5a3c','#6ad0ff'][c12]}" opacity=".55" class="heart"/>`}
+  return s}
 $('storyb').addEventListener('click',()=>{const p=ST().pend;if(p!=null&&DEC[p])showDecision(p);else openJournal();sfx.tick()});
-function drawStory(){const s=$('storyb');if(!s)return;const st=ST();drawPlate();
+// What your choices changed in the Works, pinned up in the hall: the crew you hired, Graves's offer, Mabel's still
+let _wpK='';function drawProps(){const el=$('wprops');if(!el)return;const c1=choice(1),c4=choice(4),z=S.zg&&S.zg.dec,L=[];
+  if(c1!=null)L.push([['token','goggles','coin'][c1],['The Lane crew','City engineers','Dock drifters'][c1],'The crew you hired']);
+  if(c4!=null)L.push([['seal','pen','ledger'][c4],['Not for sale','Graves\'s cheque','A mole in his office'][c4],'What you did with Graves\'s offer']);
+  if(z)L.push([z=='on'?'jar':z=='shut'?'key':'bell',z=='on'?'The still: brewing':z=='shut'?'The still: bricked up':'Still sold to the doctor','Mabel\'s still']);
+  const k=L.map(x=>x[1]).join();if(k===_wpK)return;_wpK=k;el.innerHTML=L.map((x,i)=>`<span role="listitem" style="--r:${[-2,1.5,-1][i]}deg" title="${esc(x[2])}">${IC(x[0],13)}${esc(x[1])}</span>`).join('')}
+function drawStory(){const s=$('storyb');if(!s)return;const st=ST();drawPlate();drawProps();
   if(st.chal&&st.tut>=9){const c=st.chal,left=Math.max(0,Math.ceil((c.end-Date.now())/1e3)),pr=c.k=='wait'?`${Math.floor((Date.now()-(c.end-6e5))/6e4)} / 10 min, no buying`:`${Math.min(c.need,chalProg())} / ${c.need}`;s.innerHTML=`<b>${esc(c.label)}</b><span>${pr} · ${Math.floor(left/60)}:${String(left%60).padStart(2,'0')} left</span><i style="width:${c.k=='wait'?100-left/6:Math.min(100,chalProg()/c.need*100)}%"></i>`;s.classList.add('rdy');return}
   if(st.pend!=null&&DEC[st.pend]){s.innerHTML=`<b>A decision is waiting</b><span>${esc(CH[st.pend].t)} · tap to choose</span>`;s.classList.add('rdy');return}
   if(st.ch>=CH.length){s.innerHTML=`<b>Hollowmere is lit</b><span>Every district is shining. Read your journal</span>`;return}
-  const c=CH[st.ch],dn=c.g.filter(([,f,n])=>f()>=n).length;
-  s.innerHTML=`<b>Chapter ${st.ch+1} · ${esc(c.t)}</b><span>${dn}/${c.g.length} done · lights ${esc(c.d)}</span><i style="width:${dn/c.g.length*100}%"></i>`;
-  s.classList.toggle('rdy',dn==c.g.length)}
+  const c=CH[st.ch],dn=c.g.filter((_,i)=>gOk(st.ch,i)).length,wait=dn==c.g.length&&!postOK();
+  s.innerHTML=wait?`<b>Chapter ${st.ch+1} done ✓</b><span>Tomorrow's post: ${esc(tzNext())}</span><i style="width:100%"></i>`:`<b>Chapter ${st.ch+1} · ${esc(c.t)}</b><span>${dn}/${c.g.length} done · lights ${esc(c.d)}</span><i style="width:${dn/c.g.length*100}%"></i>`;
+  s.classList.toggle('rdy',dn==c.g.length&&!wait)}
 function openJournal(sel,anchor){const st=ST(),k=sel??Math.min(st.ch,CH.length-1),c=CH[k],done=k<st.ch;
-  const obj=c.g.map(([t,f,n])=>{const v=Math.min(f(),n),ok=done||v>=n;return `<li class="${ok?'ok':''}"><span class="ck">${ok?'<svg viewBox="0 0 12 12" width="12" height="12"><path d="M2 6.5l2.6 2.6L10 3.4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>':''}</span>${esc(t)}${!ok&&n>1?`<em>${fmt(v)} / ${fmt(n)}</em>`:''}</li>`}).join('');
+  const obj=c.g.map(([t,f,n],i)=>{const v=Math.max(0,Math.min(f(),n)),ok=done||gOk(k,i);return `<li class="${ok?'ok':''}"><span class="ck">${ok?'<svg viewBox="0 0 12 12" width="12" height="12"><path d="M2 6.5l2.6 2.6L10 3.4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>':''}</span>${esc(t)}${!ok&&n>1?`<em>${fmt(v)} / ${fmt(n)}</em>`:''}</li>`}).join('');
   const P0=CAST[c.by];
   $('mbox').classList.add('wide');
   $('mbox').innerHTML=`<div id="tjr"><h2>Mabel's Journal</h2>${townSVG(st.ch,k)}<p class="tcap">Hollowmere · ${st.ch} of ${CH.length} districts lit</p>
    <div class="chnav">${CH.map((x,n)=>`<button type="button" data-ch="${n}" class="${n==k?'on':''}${n<st.ch?' dn':''}"${n>st.ch?' disabled':''} aria-label="Chapter ${n+1}">${n+1}</button>`).join('')}</div>
    ${letterHTML(k,`<small>Chapter ${k+1} · ${esc(c.d)}</small><h3>${esc(c.t)}</h3><span>From ${esc(P0.n)}, ${esc(P0.r)}</span>`)}
-   <h4 class="obh">${done?'Finished':'To light '+esc(c.d)}</h4><ul class="obj">${obj}</ul>${done?'':`<p class="small">Reward: the district lights up, +3% output forever, and a crate of widgets.</p>`}${storyPanel()}
+   <h4 class="obh">${done?'Finished':'To light '+esc(c.d)}</h4><ul class="obj">${obj}</ul>${done?'':k==st.ch&&chDoneK(k)&&!postOK()?`<p class="small"><b>All done.</b> The next letter comes with tomorrow's post: ${esc(tzNext())}</p>`:`<p class="small">Reward: the district lights up, +3% output forever, and a crate of widgets.${k>=3?' Goals count from when the chapter opened.':''}</p>`}${storyPanel()}
    <div class="btns"><button type="button" class="b fill" id="jclose">Back to the Works</button></div></div>`;
   $('modal').hidden=false;if(anchor)setTimeout(()=>{const a=$(anchor);a&&a.scrollIntoView({block:'start'})},30)}
-function chFinish(){const st=ST(),k=st.ch,c=CH[k];st.ch++;recalcMods();
+const chHead=k=>`${townSVG(k+1,k)}<h2>${esc(CH[k].d)} is lit</h2><p class="small">+3% output forever</p>`;
+const letterTop=k=>`<h3>${esc(CH[k].t)}</h3><span>From ${esc(CAST[CH[k].by].n)}</span>`;
+function chFinish(){const st=ST(),k=st.ch,c=CH[k];st.ch++;chBase();st.bs=sesN();if(st.ch==2)vNote('smoke');recalcMods();
   const v=Math.max(100,myRate()*600);S.c+=v;S.life+=v;if(isU('wheel'))S.spins++;
   sfx.level();burst($('storyb'),50,['#ffd36a','#fff','#ff9a3c'],1.2);
-  const head=`${townSVG(st.ch,st.ch-1)}<small class="eyebrow">Chapter ${st.ch} complete</small><h2>${esc(c.d)} is lit</h2>
-   <p>The town's thanks: <b>+3% output forever</b>, <b>${fmt(v)} widgets</b>${isU('wheel')?', a free spin':''} and <b>a relic</b>.</p>`;giveRelic(null,rndRar());
+  const head=chHead(k);toast('+'+fmt(v)+' widgets'+(isU('wheel')?' and a free spin':'')+'.','Chapter '+st.ch+' complete');giveRelic(null,rndRar());
   if(DEC[k]&&choice(k)==null){st.pend=k;save();showDecision(k,head)}else{save();chNext(head)}}
 function checkStory(){const st=ST();if(st.tut<9)return;if(st.pend==null){const m=missingDec();if(m!=null)st.pend=m}if(st.pend!=null||st.ch>=CH.length)return;
   // one chapter at a time: if the next one is already done, its letter waits a minute so each is a moment of its own
-  if(chDone(CH[st.ch])&&$('modal').hidden&&!tipOn&&!spinning&&(S.st.play||0)-(st.chAt??-1e9)>=60){st.chAt=S.st.play||0;chFinish()}}
+  if(!st.gb)chBase();const c=CH[st.ch];c.g.forEach((g,i)=>{if(!(st.gd||[])[i]&&g[1]()>=g[2])(st.gd=st.gd||[])[i]=1});
+  if(chDoneK(st.ch)&&postOK()&&$('modal').hidden&&!tipOn&&!spinning&&(S.st.play||0)-(st.chAt??-1e9)>=60){st.chAt=S.st.play||0;chFinish()}}
 $('modal').addEventListener('click',e=>{if(!$('tjr'))return;
   if(e.target.id=='jclose'||e.target.id=='modal'){closeModal();return}
   const b=e.target.closest('[data-ch]');if(b){openJournal(+b.dataset.ch);sfx.tick()}});
@@ -4911,7 +4958,7 @@ function storyBoot(){const st=ST();
   const vet=!S.story.intro&&((S.life||0)>2000||(S.st.ret||0)>0);
   if(vet){st.intro=1;st.tut=9;let n=0;while(st.ch<CH.length&&chDone(CH[st.ch])&&n++<20)st.ch++;recalcMods();save();drawStory();
     setTimeout(()=>nameWorks(()=>{if($('modal').hidden){openJournal();toast('Hollowmere is waiting for you. Every chapter you finish lights up part of the town.','New: the story')}}),1200);return}
-  if(!st.intro){playIntro(()=>{st.intro=1;save();nameWorks(()=>{tutB=S.st.clk;tutShow()})});return}
+  if(!st.intro){st.d0=dayN(Date.now());playIntro(()=>{st.intro=1;save();nameWorks(()=>{tutB=S.st.clk;tutShow()})});return}
   if(!st.name&&st.tut>=9){setTimeout(()=>nameWorks(()=>{drawStory();toast('Every choice you make in the journal now changes the story, and how rivals treat you.','New: your story')}),900);drawStory();return}
   if(st.tut<9){tutB=S.st.clk;tutShow()}drawStory()}
 
@@ -4970,42 +5017,42 @@ const choice=k=>(ST().c||{})[k];
 const GRV=j=>j%5==2;
 // Decisions: one at the end of most chapters. [leaning, choice, what it means, bonus, the bonus in words]
 const DEC={
- 1:{by:'pip',q:'Half of Lamplighter Lane is at the gate asking for work. We can take on one crew, and whoever we pick will shape how this place runs. Who do we hire?',o:[
-  ['l','Hire the neighbours','Folk from the Lane. They know every customer by name, but they stamp like they\'re patting a cat.',{order:.5,stamp:-.15},'Orders pay 50% more · stamps 15% weaker',null,'token'],
-  ['m','Hire city engineers','Expensive, brilliant, and they bring their own slide rules.',{res:1,cheap:-.1},'Research twice as fast · machines 10% pricier',null,'goggles'],
-  ['n','Hire the dock drifters','No references, no questions, and strangely lucky hands.',{luck:.6,crate:.3,order:-.25},'Rarity luck +60%, crates 30% more often · orders pay 25% less',null,'coin']]},
- 2:{by:'odette',q:'The new power line can only reach one part of town before winter. Wherever it goes, the Works goes with it. Where do the first lamps go?',o:[
-  ['l','Homes first','Nobody should spend another winter in the dark.',{away:.5,cap:2,stamp:-.15},'Away earnings +50%, 2 more hours away · stamps 15% weaker',null,'lantern'],
-  ['m','Shops first','Light the counters and the coin will follow.',{cheap:.15,res:-.2},'Machines 15% cheaper · research 20% slower',null,'compass'],
-  ['n','The docks first','The night boats pay well for a lit pier and a blind eye.',{crate:.6,zing:.3,sus:.25},'Crates 60% more often, Zing 30% faster · suspicion rises 25% faster',null,'moth']]},
- 4:{by:'graves',q:'Silas Graves is waiting at the gate. He has brought a contract, a fountain pen, and two very large men.',o:[
-  ['l','Refuse him, politely','"The Works is not for sale. Good day, Mr Graves."',{def:1,share:.2,cheap:-.05},'Spies twice as easy to catch, +20% market share · machines 5% pricier',null,'seal'],
-  ['m','Take his money','You pocket his "consulting fee". He says he\'ll call it in one day.',{cps:.12,spy:-.5},'+12% output · your rival operations half as likely to work',null,'pen'],
-  ['n','Plant a mole','Smile, shake his hand, and get Pip\'s cousin a job in his office.',{spy:.6,def:-.3},'Rival operations 60% likelier to work · spies easier to slip past you',null,'ledger']]},
- 5:{by:'pip',q:'The refit left the yard full of Mabel\'s old machines. Somebody is going to want them. Who gets them?',o:[
-  ['l','Give them to the school','The children of Hollowmere learn to build. One of them is frighteningly good at it.',{spin:.5,res:.2,cheap:-.05},'Free spins 50% sooner, research 20% faster · machines 5% pricier',null,'bell'],
-  ['m','Sell them for scrap','Graves Consolidated pays top price for old brass.',{cheap:.2,luck:-.2},'Machines 20% cheaper · rarity luck 20% lower',null,null],
-  ['n','Hide them in the tunnels','Spare parts nobody knows you have, behind a door with no handle.',{zing:.6,crate:.2,sus:.2},'Zing 60% faster, crates 20% more often · suspicion rises 20% faster',null,'key']]},
- 8:{by:'odette',q:'Three ships want an exclusive deal with the Works. Sign with one and the other two will sail away for good. Who gets your trade?',o:[
-  ['l','Novaterra Republic','Honest traders and a free press. They adore a good hard stamp.',{stamp:.3,order:-.1},'Stamps 30% stronger, sales in Novaterra +60% · orders pay 10% less',0],
-  ['m','Halcyon Exchange','The richest market in the world, and they never let you forget it.',{order:.5,share:-.1},'Orders pay 50% more, sales in Halcyon +60% · market share 10% lower',2],
-  ['n','Saltmarsh Free Port','A harbor with no customs house, no harbormaster and no memory.',{sus:-.5,zing:.3,order:-.15},'Suspicion rises half as fast, Zing 30% faster, sales in Saltmarsh +60% · orders pay 15% less',3]]},
- 9:{by:'odette',q:'Graves is cornered, and his companies are scared. Whatever you do next, the whole valley will be watching. How do you finish this?',o:[
-  ['l','Beat him fair and square','Out-build him in the open. The whole town cheers you on.',{share:.4,cps:.1},'+40% market share, +10% output · Graves companies become enemies, every other rival warms to you',null,null],
-  ['m','Cut a deal','A seat at his table, a share of his empire, and a handshake you\'ll want to wash afterwards.',{cps:.25,spy:-1},'+25% output · Graves companies become friends · you can never sabotage a rival again',null,'glove'],
-  ['n','Leak his ledgers','The papers get twenty years of his secrets.',{spy:.5,luck:.2},'Rival operations 50% likelier, rarity luck +20% · Graves companies lose a quarter of their sales for good',null,'ledger']]},
- 10:{by:'pip',q:'Word about the still is getting round. The doctor wants it, Graves wants it, the night boats want it. What becomes of Mabel\'s Zing?',o:[
-  ['l','Brew it for the clinic','Labelled, legal, and the doctor is thrilled.',{sus:-.7,zing:-.3},'Suspicion rises 70% slower · Zing brews 30% slower'],
-  ['m','Sell the recipe','Zing becomes somebody else\'s problem, for a handsome price.',{order:.6,zing:-.5},'Orders pay 60% more · Zing brews half as fast'],
-  ['n','Run it on the night boats','Mabel\'s tonic, Hollowmere\'s worst-kept secret.',{zing:1,sus:.3},'Zing brews twice as fast · suspicion rises 30% faster']]},
- 11:{by:'odette',q:'The valley needs someone to speak for it, and everyone is looking at you. Who do you stand with?',o:[
-  ['l','The town council','Odette asks you to second her for mayor. You both know who\'ll really run things.',{away:.6,cap:3,share:-.15},'Away earnings +60%, 3 more hours away · market share 15% lower'],
-  ['m','The Trade Board','Where the money in the valley gets decided, over very small sandwiches.',{share:.5,cheap:.1,stamp:-.2},'+50% market share, machines 10% cheaper · stamps 20% weaker'],
-  ['n','The Night Market','The people who really run Hollowmere after dark.',{luck:.8,crate:.4,order:-.2},'Rarity luck +80%, crates 40% more often · orders pay 20% less']]},
- 12:{by:'mabel',q:'The Omniforge is waking. Mabel wants the key. Graves wants the key. And it is sitting in your hand. Who will hold it?',o:[
-  ['l','Give it to Mabel','She shut it down once to save the valley. Trust her to start it again.',{cps:.3,away:.3},'+30% output, away earnings +30%',null,'watch'],
-  ['m','Give it to Graves','He built half of it. Perhaps he has earned the other half.',{cps:.6,luck:-.3},'+60% output · rarity luck 30% lower',null,'glove'],
-  ['n','Keep it yourself','Nobody else gets to switch off the valley ever again.',{cps:.4,spy:.4,zing:.4},'+40% output, rival operations and Zing 40% stronger',null,'shard']]}};
+ 1:{by:'pip',q:'Half the Lane is at the gate asking for work. We can take one crew. Who?',o:[
+  ['l','Hire the neighbours','They know every customer by name.',{order:.5,stamp:-.15},'Orders +50% · stamps −15%',null,'token'],
+  ['m','Hire city engineers','Brilliant, with their own slide rules.',{res:1,cheap:-.1},'Research ×2 · machines cost 10% more',null,'goggles'],
+  ['n','Hire the dock drifters','No references. Oddly lucky hands.',{luck:.6,crate:.3,order:-.25},'Luck +60%, crates +30% · orders −25%',null,'coin']]},
+ 2:{by:'odette',q:'The new power line reaches one part of town before winter. Where do the first lamps go?',o:[
+  ['l','Homes first','Nobody should winter in the dark.',{away:.5,cap:2,stamp:-.15},'Away earnings +50%, +2 h away · stamps −15%',null,'lantern'],
+  ['m','Shops first','Light the counters. Coin follows.',{cheap:.15,res:-.2},'Machines 15% cheaper · research −20%',null,'compass'],
+  ['n','The docks first','Night boats pay for a blind eye.',{crate:.6,zing:.3,sus:.25},'Crates +60%, Zing +30% · suspicion +25%',null,'moth']]},
+ 4:{by:'graves',q:'Graves is at the gate with a contract, a pen and two very large men.',o:[
+  ['l','Refuse him, politely','"The Works is not for sale."',{def:1,share:.2,cheap:-.05},'Catch spies ×2, share +20% · machines +5%',null,'seal'],
+  ['m','Take his money','A "consulting fee". He\'ll call it in.',{cps:.12,spy:-.5},'Output +12% · your operations −50%',null,'pen'],
+  ['n','Plant a mole','Pip\'s cousin gets a job in his office.',{spy:.6,def:-.3},'Your operations +60% · his spies +30%',null,'ledger']]},
+ 5:{by:'pip',q:'The refit left the yard full of Mabel\'s old machines. Who gets them?',o:[
+  ['l','Give them to the school','One pupil is frighteningly good.',{spin:.5,res:.2,cheap:-.05},'Spins 50% sooner, research +20% · machines +5%',null,'bell'],
+  ['m','Sell them for scrap','Graves pays top price for brass.',{cheap:.2,luck:-.2},'Machines 20% cheaper · luck −20%',null,null],
+  ['n','Hide them in the tunnels','Behind a door with no handle.',{zing:.6,crate:.2,sus:.2},'Zing +60%, crates +20% · suspicion +20%',null,'key']]},
+ 8:{by:'odette',q:'Three ships want an exclusive deal. The other two will sail away.',o:[
+  ['l','Novaterra Republic','Honest traders who love a hard stamp.',{stamp:.3,order:-.1},'Stamps +30%, sales there +60% · orders −10%',0],
+  ['m','Halcyon Exchange','The richest market in the world.',{order:.5,share:-.1},'Orders +50%, sales there +60% · share −10%',2],
+  ['n','Saltmarsh Free Port','No customs house, and no memory.',{sus:-.5,zing:.3,order:-.15},'Suspicion −50%, Zing +30%, sales +60% · orders −15%',3]]},
+ 9:{by:'odette',q:'Graves is cornered. How do you finish this?',o:[
+  ['l','Beat him fair and square','Out-build him in the open.',{share:.4,cps:.1},'Share +40%, output +10% · his companies turn hostile',null,null],
+  ['m','Cut a deal','A seat at his table.',{cps:.25,spy:-1},'Output +25% · his companies friendly · no sabotage',null,'glove'],
+  ['n','Leak his ledgers','Twenty years of secrets, to the papers.',{spy:.5,luck:.2},'Operations +50%, luck +20% · his companies lose 25% of sales',null,'ledger']]},
+ 10:{by:'pip',q:'The doctor, Graves and the night boats all want Mabel\'s Zing. What becomes of it?',o:[
+  ['l','Brew it for the clinic','Labelled, legal, and very popular.',{sus:-.7,zing:-.3},'Suspicion −70% · Zing −30%'],
+  ['m','Sell the recipe','Somebody else\'s problem, for a price.',{order:.6,zing:-.5},'Orders +60% · Zing −50%'],
+  ['n','Run it on the night boats','Hollowmere\'s worst-kept secret.',{zing:1,sus:.3},'Zing ×2 · suspicion +30%']]},
+ 11:{by:'odette',q:'The valley needs a voice. Who do you stand with?',o:[
+  ['l','The town council','Odette runs. You both know who leads.',{away:.6,cap:3,share:-.15},'Away earnings +60%, +3 h away · share −15%'],
+  ['m','The Trade Board','Money, decided over tiny sandwiches.',{share:.5,cheap:.1,stamp:-.2},'Share +50%, machines 10% cheaper · stamps −20%'],
+  ['n','The Night Market','Who really runs Hollowmere after dark.',{luck:.8,crate:.4,order:-.2},'Luck +80%, crates +40% · orders −20%']]},
+ 12:{by:'mabel',q:'The Omniforge is waking. Mabel wants the key. Graves wants the key. It is in your hand.',o:[
+  ['l','Give it to Mabel','She switched it off. She can start it.',{cps:.3,away:.3},'Output +30%, away earnings +30%',null,'watch'],
+  ['m','Give it to Graves','He built half of it.',{cps:.6,luck:-.3},'Output +60% · luck −30%',null,'glove'],
+  ['n','Keep it yourself','Nobody switches off the valley again.',{cps:.4,spy:.4,zing:.4},'Output +40%, operations and Zing +40%',null,'shard']]}};
 const partnerNat=()=>{const c=choice(8);return c==null?null:DEC[8].o[c][5]};
 // every decision option: [leaning, choice, what it means, bonus, bonus in words, partner nation, relic]
 // every bonus your story gives: the choices you made, and your guild's favour
@@ -5025,29 +5072,28 @@ function relStoryWhy(j){const c=choice(9);if(GRV(j))return c==0?'a Graves compan
 // the letter for a chapter, with the parts that depend on what you chose
 const ln=(c,a)=>c==null?'':a[c]||'';
 const RE={
- 2:()=>ln(choice(1),['The Lane says you hired half their street. You have friends in this town already.','I hear you brought engineers up from the city. Clever. Some folk here grumble about outsiders, but they\'ll come round.','I hear you\'ve been hiring at the docks. Be careful who you trust, won\'t you?']),
- 3:()=>ln(choice(2),['The families on the hill have light for the first time in twenty years. Every porch has a lamp now, and every lamp has a little brass tag that says {F}.','The shopkeepers are open after dark again. Coin is moving. People are smiling, mostly at the coin.','The docks are lit. I don\'t ask what comes off those boats at night, and I\'d rather you didn\'t tell me.']),
- 4:()=>ln(repTop(),{l:'They tell me you look after the little people. Touching.',m:'They tell me you have a head for business. Then you\'ll understand my offer.',n:'They tell me you keep interesting company down at the docks. So do I.'}),
- 5:()=>ln(choice(4),['Graves left in a black mood. Good riddance, I say.','Graves\'s money is already in the till. I don\'t like it, boss. Nobody pays a fee for nothing.','Our mole says Graves keeps a map of every factory in the valley. Ours is circled in red.']),
- 6:()=>ln(choice(5),['P.S. Pip tells me the school is full of clanking. I can think of nothing better.','P.S. Selling my machines to Graves for scrap! I\'d be furious if it weren\'t so sensible.','P.S. The tunnels. Of course. You really are my blood.']),
- 7:()=>{const f=fac(),g=f&&GUILD[gRoot(f.id)];return g?CAST[g.by].n+' of the '+g.n+' came by the mills asking after you. You\'ve made an impression.':''},
- 8:()=>ln(repTop(),{l:'The captains have heard the Works is fair. That matters more than you\'d think.',m:'The captains have heard the Works drives a hard bargain. Good. So do they.',n:'Some of the captains asked for you by name, after dark. I said you were busy.'}),
- 9:()=>{const p=partnerNat(),c=choice(4);return [p!=null?'So you signed with the '+NAT[p][0]+'. I have friends there too.':'',c==2?'I found your mole, by the way. I kept him. He makes excellent tea.':c==1?'You took my money once. Remember that.':''].filter(Boolean).join(' ')},
- 10:()=>ln(choice(9),['Graves is beaten, and the whole town saw it. He hasn\'t left his office in a week.','Graves shakes your hand at the bank now. I count my fingers afterwards.','Graves\'s ledgers are on every front page. He\'s locked himself in his tower.']),
- 11:()=>ln(repTop(),{l:'The people already call you the Lamplighter. Mabel would cry.',m:'The papers call you the Magnate of Hollowmere. Mabel would laugh at that, and then check your books.',n:'At the docks they call you the Night Baron. Mabel would have liked that more than she\'d admit.'}),
- 12:()=>ln(choice(10),['The clinic says nobody in Hollowmere has had a cold all year. Zing, in small spoons.','Your Zing money paid for the new bridge, I\'m told. I didn\'t ask whose money it was before.','The night boats come and go. I hear things. I don\'t repeat them.']),
- 13:()=>ln(choice(12),['You gave me the key. I won\'t waste it twice. Come down to the square at midnight and help me light the heart of Hollowmere.','You gave Silas the key. I can\'t pretend it doesn\'t hurt. But perhaps you saw something in him that I stopped looking for. Watch him closely.','You kept the key. Good. Neither Silas nor I deserve it. Light the Omniforge, and never let either of us near the switch.'])};
+ 2:()=>ln(choice(1),['The Lane says you hired half their street. You have friends here already.','I hear you brought engineers up from the city. Clever. The Lane will come round.','I hear you hired at the docks. Do be careful who you trust.']),
+ 3:()=>ln(choice(2),['Every porch on the hill has a lamp now, each with a brass tag that says {F}.','The shops are open after dark again. People are smiling, mostly at the coin.','The docks are lit. I don\'t ask what comes off those boats at night.']),
+ 4:()=>ln(repTop(),{l:'They tell me you look after the little people. Touching.',m:'They tell me you have a head for business. Then you will understand me.',n:'They tell me you keep interesting company at the docks. So do I.'}),
+ 5:()=>ln(choice(4),['Graves left in a black mood. Good riddance, I say.','Graves\'s money is in the till. Nobody pays a fee for nothing, boss.','Our mole says Graves keeps a map of every factory. Ours is circled in red.']),
+ 6:()=>ln(choice(5),['P.S. Pip says the school is full of clanking. I can think of nothing better.','P.S. You sold my machines to Graves for scrap! Furious. Also, sensible.','P.S. The tunnels. Of course. You really are my blood.']),
+ 7:()=>{const f=fac(),g=f&&GUILD[gRoot(f.id)];return g?CAST[g.by].n+' came by the mills asking after you.':''},
+ 8:()=>ln(repTop(),{l:'The captains hear the Works is fair. That matters more than you\'d think.',m:'The captains hear the Works drives a hard bargain. Good. So do they.',n:'Some captains asked for you by name, after dark. I said you were busy.'}),
+ 9:()=>{const p=partnerNat(),c=choice(4);return c==2?'I found your mole. I kept him. He makes excellent tea.':c==1?'You took my money once. Remember that.':p!=null?'So you signed with the '+NAT[p][0]+'. I have friends there too.':''},
+ 10:()=>ln(choice(9),['Graves is beaten, and the whole town saw it. He hasn\'t left his tower in a week.','Graves shakes your hand at the bank now. I count my fingers after.','His ledgers are on every front page. He has locked himself in his tower.']),
+ 11:()=>ln(repTop(),{l:'They call you the Lamplighter now. Mabel would cry.',m:'The papers call you the Magnate. Mabel would laugh, then check your books.',n:'The docks call you the Night Baron. Mabel would like that more than she\'d admit.'}),
+ 12:()=>ln(choice(10),['The clinic says nobody had a cold all year. Zing, in small spoons.','Your Zing money paid for the new bridge, I\'m told.','The night boats come and go. I hear things. I don\'t repeat them.']),
+ 13:()=>ln(choice(12),['You gave me the key. I won\'t waste it twice. Meet me in the square at midnight.','You gave Silas the key. It hurts. Perhaps you saw something in him I stopped looking for.','You kept the key. Good. Neither Silas nor I deserve it.'])};
 // the twists: paragraphs that land at the end of certain letters
 const TW={
  4:()=>'P.S. Your aunt and I built things together, once. Ask her what she buried under the town square.',
- 7:()=>'One more thing. The guild workers say someone has paid their pensions for twenty years, every month, through Graves\'s own bank. The payments are signed with a single letter: M.',
+ 7:()=>'One more thing: someone has paid the guild pensions for twenty years, through Graves\'s own bank. Every payment is signed "M".',
  9:()=>'Did she ever tell you about the Omniforge? No? Then she never trusted you either.',
- 10:()=>'Funny thing, boss: the still is warm. Somebody\'s been using it at night, and it isn\'t me.',
- 11:()=>(flagOn('coat')?'You found my coat. I never was any good at hiding. ':flagOn('mknow')?'Your city clerk was right about the handwriting. ':'')+'P.S. This page is not from my old journal. I wrote it last night, in the tunnels under the Works. I am alive, my dear, and I am so sorry I let you believe otherwise. Silas must not know. Not yet.',
- 12:()=>'Silas Graves came to my office last night. He says the Long Quiet wasn\'t his doing. He says Mabel switched off the Omniforge herself, twenty years ago, and let the whole valley go dark rather than let him have it.'+(flagOn('silas')?' He says he showed you the photograph.':'')+'\n\nIf that\'s true, everything we were told was a lie. You\'ll have to decide who to believe, because very soon someone has to hold the key.'};
-{const c=CH[10],g0=c.g,x0=c.x;
-  Object.defineProperty(c,'g',{get:()=>S.zg&&S.zg.dec&&S.zg.dec!='on'?[g0[0],['Catch 5 spies',()=>S.ops&&S.ops.nc||0,5],g0[2]]:g0});
-  Object.defineProperty(c,'x',{get:()=>!S.zg||!S.zg.dec?x0:S.zg.dec=='on'?'Boss, the night boats are back at the Lantern Docks, and they\'re asking for Mabel\'s Zing by name. Three good runs and the docks are ours.\n\nCareful, though. The police are Graves\' friends, and they\'ve started counting barrels.':'Boss, the night boats are back at the Lantern Docks, sniffing around for Zing. We said no to the still, so now they\'re sending spies to find out how we really do it.\n\nCatch a few and the docks will learn the Works can\'t be pushed around.'})}
+ 10:()=>{const d=S.zg&&S.zg.dec;return d=='shut'?'Funny thing, boss: someone knocked a hole in the bricks behind the boiler. From the other side.':d=='sold'?'Funny thing: the doctor says someone borrowed the still last night. It came back warm.':'Funny thing, boss: the still is warm. Somebody\'s been using it at night, and it isn\'t me.'},
+ 11:()=>(flagOn('coat')?'You found my coat. ':flagOn('mknow')?'The clerk was right. ':'')+'P.S. I wrote this last night, in the tunnels under the Works. I am alive, my dear. I am so sorry.',
+ 12:()=>'Graves came to see me. He says Mabel switched off the Omniforge herself, and let the valley go dark rather than share it.'+(flagOn('silas')?' He says he showed you the photograph.':'')+'\n\nSomeone has to hold the key now. Who do you believe?'};
+{const c=CH[10],x0=c.x;
+  Object.defineProperty(c,'x',{get:()=>!S.zg||!S.zg.dec?x0:S.zg.dec=='on'?'Boss, the night boats are back at the Lantern Docks, asking for Mabel\'s Zing by name.\n\nCareful. The police are Graves\'s friends, and they\'ve started counting barrels.':'Boss, the night boats are back at the Lantern Docks, sniffing for Zing. We said no to the still, so now they send spies to learn our secrets.'})}
 const chText=k=>{let t=CH[k].x;const r=RE[k]&&RE[k]();if(r)t+='\n\n'+r;const w=typeof TW!='undefined'&&TW[k]&&TW[k]();if(w)t+='\n\n'+w;return t.replace(/\{F\}/g,worksName())};
 const letterHTML=(k,top)=>`<article class="letter"><header>${face(CH[k].by,52)}<div>${top}</div></header>${chText(k).split('\n\n').map(p=>`<p>${esc(p)}</p>`).join('')}</article>`;
 // how Hollowmere remembers you, once the last district is lit
@@ -5061,10 +5107,10 @@ function ending(){const t=repTop(),c=choice(9),kc=choice(12),gr=c==0?'Graves\'s 
 // the decision card: shown when a chapter with a choice is finished, and again from the strip if it was closed
 function showDecision(k,head){const d=DEC[k];if(!d)return;const P0=CAST[d.by];
   $('mbox').classList.add('wide');
-  $('mbox').innerHTML=`<div id="tjr" class="chend">${head||''}<div id="tdec"><small class="eyebrow">A decision</small><article class="letter"><header>${face(d.by,52)}<div><small>${esc(P0.n)}</small><h3>${esc(CH[k].t)}</h3></div></header><p>${esc(d.q.replace(/\{F\}/g,worksName()))}</p></article>
+  $('mbox').innerHTML=`<div id="tjr" class="chend">${head||''}<div id="tdec"><article class="letter"><header>${face(d.by,52)}<div><small>${esc(P0.n)}</small></div></header><p>${esc(d.q.replace(/\{F\}/g,worksName()))}</p></article>
    <div class="decs">${d.o.map((o,i)=>`<button type="button" class="dec" data-dec="${i}" style="--rc:${REP[o[0]].c}"><b>${esc(o[1])}</b><span>${esc(o[2])}</span><em>${esc(zTx(o[4]))}</em>${(()=>{const op=opensOf(o[3]);return op.length?`<u class="opens">Opens early: ${op.map(x=>esc(MKN[x])).join(', ')}</u>`:''})()}<i>${esc(REP[o[0]].n)}</i></button>`).join('')}</div>
-   <p class="small">Choices are for keeps. Each one leans you towards a way of running Hollowmere, and people will remember.</p></div></div>`;
-  $('modal').hidden=false}
+   </div></div>`;
+  $('modal').hidden=false;rdOpen('dec:'+k)}
 function decide(k,i){const st=ST(),o=DEC[k].o[i];st.c=st.c||{};if(st.c[k]!=null)return;st.c[k]=i;repOf()[o[0]]++;st.pend=null;if(o[6])giveRelic(o[6]);earlyFrom(o[3]);
   if(k==10&&i!=1&&S.zg.dec&&S.zg.dec!='on'){S.zg.dec='on';toast('The back room is open again. The still is brewing.','Mabel\'s Zing')}
   if(k==9&&i==2)RIV.forEach((_,j)=>{if(GRV(j))dentAdd(j,.75)});
@@ -5073,12 +5119,12 @@ function decide(k,i){const st=ST(),o=DEC[k].o[i];st.c=st.c||{};if(st.c[k]!=null)
 const missingDec=()=>{const st=ST(),k=Object.keys(DEC).map(Number).find(k=>k<st.ch&&choice(k)==null);return k==null?null:k};
 // After a chapter (and its decision): the next letter
 function chNext(head){const st=ST(),nx=CH[st.ch];$('mbox').classList.add('wide');
-  if(nx){$('mbox').innerHTML=`<div id="tjr" class="chend">${head||''}${letterHTML(st.ch,`<small>Chapter ${st.ch+1} · ${esc(nx.d)}</small><h3>${esc(nx.t)}</h3><span>A letter from ${esc(CAST[nx.by].n)}</span>`)}
-   <div class="btns"><button type="button" class="b fill" id="jclose">Start chapter ${st.ch+1}</button></div></div>`}
+  if(nx){$('mbox').innerHTML=`<div id="tjr" class="chend">${head||''}${letterHTML(st.ch,letterTop(st.ch))}
+   <div class="btns"><button type="button" class="b fill" id="jclose">Start chapter ${st.ch+1}</button></div></div>`;$('modal').hidden=false;rdOpen('letter:'+st.ch);return}
   else{const e=ending();$('mbox').innerHTML=`<div id="tjr" class="chend">${head||townSVG(CH.length,-1)}<small class="eyebrow">The end of Mabel's journal</small><h2>${esc(e.t)}</h2>
    <article class="letter"><header>${face('mabel',52)}<div><h3>The valley is lit</h3><span>How Hollowmere remembers ${esc(worksName())}</span></div></header>${e.p.map(p=>`<p>${esc(p)}</p>`).join('')}</article>
    <div class="btns"><button type="button" class="b fill" id="jclose">Keep building</button></div></div>`}
-  $('modal').hidden=false}
+  $('modal').hidden=false;rdOpen('ending')}
 // a brass pressure gauge: the needle climbs with every choice that leans this way
 function gauge(v,mx,c){const a=Math.PI*(1-Math.min(1,v/mx)),x=50+30*Math.cos(a),y=52-30*Math.sin(a);let t='';
   for(let k=0;k<=8;k++){const q=Math.PI*(1-k/8),r1=k%2?34:32;t+=`<path d="M${(50+r1*Math.cos(q)).toFixed(1)} ${(52-r1*Math.sin(q)).toFixed(1)}L${(50+38*Math.cos(q)).toFixed(1)} ${(52-38*Math.sin(q)).toFixed(1)}" stroke="#4a2a10" stroke-width="${k%2?1:1.6}"/>`}
@@ -5099,7 +5145,7 @@ function guildSwitch(prev){const st=ST(),f=fac();if(!f||st.tut<9)return;const nb
   let tries=0;const show=()=>{if(!$('modal').hidden||tipOn||spinning){if(tries++<200)setTimeout(show,1500);return}$('mbox').classList.add('wide');
     $('mbox').innerHTML=`<div id="tjr"><article class="letter"><header>${face(g.by,52)}<div><small>${esc(g.n)}</small><h3>${first?'Welcome to the guild':'Welcome back'}</h3><span>From ${esc(P0.n)}, ${esc(P0.r)}</span></div></header>${(first?g.hi:g.back).split('\n\n').map(p=>`<p>${esc(p)}</p>`).join('')}</article>
      ${ob&&GUILD[ob]?`<p class="small">${esc(GUILD[ob].bye)}</p>`:''}<p class="small">Your standing with the ${esc(g.n)}: ${gStand(nb)} stars, so +${Math.round(gFavour(nb)*100)}% ${esc(g.p)} while you fly their colours.</p>
-     <div class="btns"><button type="button" class="b fill" id="jclose">Raise the flag</button></div></div>`;$('modal').hidden=false};setTimeout(show,1600)}
+     <div class="btns"><button type="button" class="b fill" id="jclose">Raise the flag</button></div></div>`;$('modal').hidden=false;st.bs=sesN();rdOpen('guild:'+nb)};setTimeout(show,1600)}
 $('modal').addEventListener('click',e=>{const d=e.target.closest('[data-dec]');if(d&&$('tdec')){const st=ST();decide(st.pend,+d.dataset.dec);return}
   if(e.target.id=='rnm'){closeModal();nameWorks(()=>openJournal(),true)}});
 
@@ -5199,54 +5245,54 @@ const grvRel=d=>RIV.forEach((_,j)=>{if(GRV(j))relAdd(j,d,d>0?'you did Graves a f
 // Dispatches: things happen in Hollowmere while you work. Many are the consequences of what you chose before.
 // {id, by, t, x, ok (when it can happen), tw (a twist: happens as soon as it can), o:[label, what it means, leaning, cost in minutes of output, result]}
 const INC=[
- {id:'still',by:'pip',t:'Behind the Boiler',ok:()=>S.seen.includes('zing')&&!S.zg.dec,x:()=>'Boss, there\'s a door behind the boiler. Behind the door is Mabel\'s old still: warm, humming, and full of Zing, the green tonic Graves got banned. One dose makes a machine work like ten, and the night boats pay a fortune for a bottle.\n\nThe police are Graves\' friends, mind. Or we brick it up, and nobody ever has to know it was there.',
-  o:[['Fire up the still','Opens the back room: brew Zing, overcharge a machine ×10, run the whole Works ×3, smuggle it for fortunes. Suspicion and raids come with it. You start with 20 Zing.','n',0,()=>{S.zg.dec='on';S.zg.n=Math.max(S.zg.n,20);keys.tr='';tipQ.push({id:'zing1',t:'Your first Zing',x:'You have 20 Zing, enough for one dose. Tap Zing on any machine row to run it ×10 for 3 minutes. To brew more, send 10 of a machine to the back room.',tab:'t'});return 'The still coughs, glugs and glows a cheerful, very illegal green. The back room is under Rivals → '+(isU('trade')?'Trade':'Back room')+'.'}],
-     ['Brick up the door','No Zing, no raids, no questions. Honest books for good: orders pay 25% more and spies are 30% easier to catch. You can knock it through later.','l',0,()=>{S.zg.dec='shut';S.zg.rig=[];_SY=null;keys.tr='';return 'Odette sends round a cake with "Thank you" piped on top in very careful icing.'}],
-     ['Sell it to the doctor','No Zing. The doctor pays well, and your research runs 30% faster for good. You can build a new still later, but the bonus goes with it.','m',0,()=>{S.zg.dec='sold';S.zg.rig=[];_SY=null;keys.tr='';return 'The doctor pays '+sgGain(30)+' widgets and promises to use it "strictly for science".'}]]},
- {id:'strike',by:'pip',t:'The Night Shift Walks Out',ok:()=>ST().ch>=2,x:()=>'Boss! The night shift have put down their spanners. They say the boilers are too hot and the biscuits are too stale. They want better pay, or they\'re off to Graves.',
-  o:[['Pay them handsomely','Happy workers work harder. +50% output for 30 minutes.','l',10,()=>{sgTmp({cps:.5},30,'Strike settled');return 'The cheer could be heard on the Skybridge. +50% output for 30 minutes.'}],
-     ['Hire the dock crowd instead','Nobody asks where they came from. Rarity luck +60% and crates 50% more often for 30 minutes.','n',0,()=>{sgTmp({luck:.6,crate:.5},30,'Dock crew');return 'The new crew whistles while it works, in a slightly sinister way.'}],
-     ['Build a machine to do their job','Pip looks hurt. Machines 30% cheaper for 20 minutes.','m',0,()=>{sgTmp({cheap:.3},20,'Automation');return 'The new machine is very efficient and very, very quiet.'}]]},
- {id:'flotsam',by:'pip',t:'Something Washed Up',ok:()=>ST().ch>=3,x:()=>'A crate washed up under the pier last night, stamped with the seal of Graves Consolidated. It\'s ticking. Gently. Like a clock that\'s pleased with itself.',
-  o:[['Open it','Who knows? A relic, probably. Possibly a clock. Hopefully not a bomb.','n',0,()=>{const r=giveRelic(null,2+(Math.random()<.4));return r?'Inside, wrapped in a Graves Consolidated tea towel: '+RELICS[r][0]+'.':'Just widgets.'}],
-     ['Return it to Graves','He owes you one. His companies warm to you, and he pays a finder\'s fee.','m',0,()=>{grvRel(1);return 'Graves sends '+sgGain(20)+' widgets and a note: "Noted."'}],
-     ['Hand it to Odette','The town hall loves a mystery. Orders pay double for 30 minutes.','l',0,()=>{sgTmp({order:1},30,'Town favour');return 'Odette puts it in the museum. The town loves you for it.'}]]},
- {id:'inventor',by:'fizz',t:'The Mad Inventor',ok:()=>ST().ch>=3,x:()=>'"Good morning! I am Professor Fizzwhistle, and this is the Overclocked Whirligig. It will make your factory go three times faster, or explode. Possibly both. Shall we find out?"',
+ {id:'still',by:'pip',t:'Behind the Boiler',ok:()=>S.seen.includes('zing')&&!S.zg.dec,x:()=>'Boss, behind the boiler is a door, and behind it, Mabel\'s old still. It brews Zing, a tonic Graves got banned. One dose makes a machine work like ten.',
+  o:[['Fire up the still','Brew Zing: one machine ×10, or smuggle it. Raids may come.','n',0,()=>{S.zg.dec='on';S.zg.n=Math.max(S.zg.n,20);keys.tr='';tipQ.push({id:'zing1',t:'Your first Zing',x:'You have 20 Zing, enough for one dose. Tap Zing on any machine row to run it ×10 for 3 minutes. To brew more, send 10 of a machine to the back room.',tab:'t'});return 'The still coughs, glugs and glows a cheerful, very illegal green. The back room is under Rivals → '+(isU('trade')?'Trade':'Back room')+'.'}],
+     ['Brick up the door','No Zing. Orders +25%, spies easier to catch.','l',0,()=>{S.zg.dec='shut';S.zg.rig=[];_SY=null;keys.tr='';return 'Odette sends round a cake with "Thank you" piped on top in very careful icing.'}],
+     ['Sell it to the doctor','No Zing. Research +30% for good.','m',0,()=>{S.zg.dec='sold';S.zg.rig=[];_SY=null;keys.tr='';return 'The doctor pays '+sgGain(30)+' widgets and promises to use it "strictly for science".'}]]},
+ {id:'strike',by:'pip',t:'The Night Shift Walks Out',ok:()=>ST().ch>=2,x:()=>'Boss! The night shift have downed spanners. Boilers too hot, biscuits too stale. Better pay, or they\'re off to Graves.',
+  o:[['Pay them handsomely','Output +50% for 30 minutes.','l',10,()=>{sgTmp({cps:.5},30,'Strike settled');return 'The cheer could be heard on the Skybridge. +50% output for 30 minutes.'}],
+     ['Hire the dock crowd','Luck +60%, crates +50% for 30 minutes.','n',0,()=>{sgTmp({luck:.6,crate:.5},30,'Dock crew');return 'The new crew whistles while it works, in a slightly sinister way.'}],
+     ['Build a machine for the job','Pip looks hurt. Machines 30% cheaper for 20 minutes.','m',0,()=>{sgTmp({cheap:.3},20,'Automation');return 'The new machine is very efficient and very, very quiet.'}]]},
+ {id:'flotsam',by:'pip',t:'Something Washed Up',ok:()=>ST().ch>=3,x:()=>'A crate washed up under the pier, stamped Graves Consolidated. It\'s ticking. Gently. Like a clock that\'s pleased with itself.',
+  o:[['Open it','A relic, probably. Hopefully not a bomb.','n',0,()=>{const r=giveRelic(null,2+(Math.random()<.4));return r?'Inside, wrapped in a Graves Consolidated tea towel: '+RELICS[r][0]+'.':'Just widgets.'}],
+     ['Return it to Graves','His companies warm to you. He pays a finder\'s fee.','m',0,()=>{grvRel(1);return 'Graves sends '+sgGain(20)+' widgets and a note: "Noted."'}],
+     ['Hand it to Odette','Orders ×2 for 30 minutes.','l',0,()=>{sgTmp({order:1},30,'Town favour');return 'Odette puts it in the museum. The town loves you for it.'}]]},
+ {id:'inventor',by:'fizz',t:'The Mad Inventor',ok:()=>ST().ch>=3,x:()=>'"Good morning! Professor Fizzwhistle, and this is my Overclocked Whirligig. It makes a factory three times faster, or explodes. Possibly both!"',
   o:[['Switch it on','What could possibly go wrong?','',0,()=>{if(Math.random()<.6){sgTmp({cps:2},10,'Whirligig');return 'It works! Everything runs ×3 for 10 minutes. Fizzwhistle faints with joy.'}const r=giveRelic('proto');return 'It exploded. Pip\'s eyebrows will grow back. In the smoke you find '+(r?RELICS[r][0]:'a lot of springs')+', humming happily.'}],
-     ['Buy the patent','Costs 15 minutes of output. The Whirligig is yours for keeps.','m',15,()=>{const r=giveRelic('proto');return r?'You own the Whirligig. It hums a little tune.':'A fine purchase.'}],
-     ['Send him to Graves Tower','With a glowing letter of recommendation. Graves\'s nearest company loses 15% of its sales for good.','n',0,()=>{const g=grvNear()[0]??RIV.findIndex((_,j)=>GRV(j));if(g>=0)dentAdd(g,.85);return 'There was a bang from Graves Tower at noon. Nobody was hurt, except Graves\'s pride.'}]]},
- {id:'letterM',tw:1,by:'anon',t:'A Letter With No Return Address',ok:()=>ST().ch>=6,x:()=>'"Don\'t trust the man in the tower. Don\'t trust the woman in the town hall either. Keep the Works running, and keep it yours. — M."\n\nThe ink is still fresh. The handwriting looks awfully familiar.',
+     ['Buy the patent','The Whirligig is yours for keeps.','m',15,()=>{const r=giveRelic('proto');return r?'You own the Whirligig. It hums a little tune.':'A fine purchase.'}],
+     ['Send him to Graves Tower','With a glowing reference. His nearest company loses 15% of sales for good.','n',0,()=>{const g=grvNear()[0]??RIV.findIndex((_,j)=>GRV(j));if(g>=0)dentAdd(g,.85);return 'There was a bang from Graves Tower at noon. Nobody was hurt, except Graves\'s pride.'}]]},
+ {id:'letterM',tw:1,by:'anon',t:'A Letter With No Return Address',ok:()=>ST().ch>=6,x:()=>'"Don\'t trust the man in the tower, or the woman in the town hall. Keep the Works yours. — M."\n\nThe ink is fresh. The handwriting looks familiar.',
   o:[['Show it to Odette','She\'ll know what to make of it.','l',0,()=>{sgFlag('mlet');sgTmp({order:.5},30,'Odette\'s worry');return 'Odette goes very pale. "That\'s... no. That\'s impossible." She won\'t say anything else.'}],
-     ['Have the handwriting checked','Costs 5 minutes of output. The city clerks are very thorough.','m',5,()=>{sgFlag('mlet');sgFlag('mknow');return 'The clerk is certain: it\'s Mabel\'s handwriting. And the paper was made last month.'}],
+     ['Have the handwriting checked','The clerks are thorough.','m',5,()=>{sgFlag('mlet');sgFlag('mknow');return 'The clerk is certain: it\'s Mabel\'s handwriting. And the paper was made last month.'}],
      ['Burn it and tell no one','Some secrets are safer as ash.','n',0,()=>{sgFlag('mlet');const r=giveRelic('key');return 'You burn it. In the ash there\'s something that didn\'t burn: '+(r?RELICS[r][0]:'a small brass key')+'.'}]]},
- {id:'drifters',tw:1,by:'pip',t:'The Drifters\' Secret',ok:()=>ST().ch>=5&&choice(1)==2,x:()=>'Boss... the drifters we hired? I followed one home. He went straight to Graves Tower, and he wasn\'t carrying widgets. He was carrying notes. About us.\n\nThey\'re Graves\'s people. They always were.',
-  o:[['Fire every last one','You lose the drifters\' bonus for good, but spies become far easier to catch.','l',0,()=>{sgX('drop1');sgX('fired');return 'They leave without a word. One of them winks at Pip on the way out.'}],
-     ['Feed them false notes','Keep them, and let Graves read what you want him to. Rival operations 40% likelier, for good.','n',0,()=>{sgX('dbl');return 'Graves now believes the Works runs on pickled herring. You see no reason to correct him.'}],
-     ['Outbid Graves for their loyalty','Costs 15 minutes of output. You keep the drifters, and the drifters keep quiet.','m',15,()=>{grvRel(-1);return 'They take your money, then Graves\'s, then yours again. Everyone seems happy.'}]]},
- {id:'mole',tw:1,by:'pip',t:'Your Mole Is Caught',ok:()=>ST().ch>=6&&choice(4)==2,x:()=>'My cousin got caught hiding in Graves\'s filing cabinet, boss. Between "Accounts" and "Revenge". He\'s sitting in Graves\'s office right now, sweating through his good shirt.',
-  o:[['Pay his bail','Costs 10 minutes of output. You keep your mole, and his bonus.','l',10,()=>'He comes home with a bruise, a grudge and a stolen stapler.'],
-     ['Deny you know him','You lose the mole\'s bonus for good. Graves can\'t prove a thing.','m',0,()=>{sgX('drop4');sgTmp({share:.4},30,'Clean hands');return 'Pip doesn\'t talk to you for a day. Your market share jumps while the papers praise your "clean hands".'}],
-     ['Make him a double agent','He tells Graves he\'s switched sides. He hasn\'t. Rival operations twice as likely for 30 minutes.','n',0,()=>{sgTmp({spy:1},30,'Double agent');const r=giveRelic('ledger');return 'He comes back with '+(r?RELICS[r][0]:'a stack of secrets')+' under his shirt.'}]]},
- {id:'favour',tw:1,by:'graves',t:'Graves Calls In His Favour',ok:()=>ST().ch>=6&&choice(4)==1,x:()=>'"You took my money. Now I need one small thing: your next shipment, delivered to my warehouse instead of the harbor. Nobody will ever know."',
-  o:[['Do as he asks','His companies become friends. The town would be disappointed, if it found out.','m',0,()=>{grvRel(2);const r=giveRelic('pen');return 'Graves sends a thank-you card'+(r?' and '+RELICS[r][0]:'')+'. It smells faintly of money.'}],
-     ['Refuse him','His companies turn on you. The whole town hears about it and buys from you instead.','l',0,()=>{grvRel(-2);sgTmp({share:.6,order:.4},40,'Town pride');return 'Graves\'s men glare at your gate. The Lane cheers. +60% market share and orders +40% for 40 minutes.'}],
-     ['Deliver crates full of rocks','He\'ll notice eventually. His nearest company loses 15% of its sales for good.','n',0,()=>{const g=grvNear()[0]??RIV.findIndex((_,j)=>GRV(j));if(g>=0)dentAdd(g,.85);grvRel(-1);return 'Graves receives forty crates of very fine gravel. He does not see the funny side.'}]]},
+ {id:'drifters',tw:1,by:'pip',t:'The Drifters\' Secret',ok:()=>ST().ch>=5&&choice(1)==2,x:()=>'Boss, I followed one of our drifters home. He went straight to Graves Tower, carrying notes about us. They\'re Graves\'s people. Always were.',
+  o:[['Fire every last one','Lose their bonus. Spies far easier to catch.','l',0,()=>{sgX('drop1');sgX('fired');return 'They leave without a word. One of them winks at Pip on the way out.'}],
+     ['Feed them false notes','Your operations +40%, for good.','n',0,()=>{sgX('dbl');return 'Graves now believes the Works runs on pickled herring. You see no reason to correct him.'}],
+     ['Outbid Graves','They stay, and stay quiet.','m',15,()=>{grvRel(-1);return 'They take your money, then Graves\'s, then yours again. Everyone seems happy.'}]]},
+ {id:'mole',tw:1,by:'pip',t:'Your Mole Is Caught',ok:()=>ST().ch>=6&&choice(4)==2,x:()=>'My cousin got caught in Graves\'s filing cabinet, boss, between "Accounts" and "Revenge". He\'s in Graves\'s office now, sweating.',
+  o:[['Pay his bail','Keep your mole and his bonus.','l',10,()=>'He comes home with a bruise, a grudge and a stolen stapler.'],
+     ['Deny you know him','Lose his bonus. Share +40% for 30 minutes.','m',0,()=>{sgX('drop4');sgTmp({share:.4},30,'Clean hands');return 'Pip doesn\'t talk to you for a day. Your market share jumps while the papers praise your "clean hands".'}],
+     ['Make him a double agent','Operations ×2 for 30 minutes.','n',0,()=>{sgTmp({spy:1},30,'Double agent');const r=giveRelic('ledger');return 'He comes back with '+(r?RELICS[r][0]:'a stack of secrets')+' under his shirt.'}]]},
+ {id:'favour',tw:1,by:'graves',t:'Graves Calls In His Favour',ok:()=>ST().ch>=6&&choice(4)==1,x:()=>'"You took my money. Now one small thing: your next shipment, to my warehouse instead of the harbor. Nobody will know."',
+  o:[['Do as he asks','His companies turn friendly.','m',0,()=>{grvRel(2);const r=giveRelic('pen');return 'Graves sends a thank-you card'+(r?' and '+RELICS[r][0]:'')+'. It smells faintly of money.'}],
+     ['Refuse him','His companies turn hostile. Share +60%, orders +40% for 40 minutes.','l',0,()=>{grvRel(-2);sgTmp({share:.6,order:.4},40,'Town pride');return 'Graves\'s men glare at your gate. The Lane cheers. +60% market share and orders +40% for 40 minutes.'}],
+     ['Send crates of rocks','His nearest company loses 15% of sales for good.','n',0,()=>{const g=grvNear()[0]??RIV.findIndex((_,j)=>GRV(j));if(g>=0)dentAdd(g,.85);grvRel(-1);return 'Graves receives forty crates of very fine gravel. He does not see the funny side.'}]]},
  {id:'lab',tw:1,by:'pip',t:'A Breakthrough in the Lab',ok:()=>ST().ch>=5&&choice(1)==1,x:()=>'The engineers have invented a self-oiling gear! It never squeaks, never sticks and never stops. They want to know what to do with it.',
   o:[['Patent it','Machines 10% cheaper, for good.','m',0,()=>{sgX('patent');return 'The patent office stamps it twice, just to be sure.'}],
-     ['Give it to the town','Every tram and clock in Hollowmere runs smoother. Away earnings +20%, for good.','l',0,()=>{sgX('gift');return 'The trams stop squeaking. Hollowmere sleeps better.'}],
+     ['Give it to the town','Away earnings +20%, for good.','l',0,()=>{sgX('gift');return 'The trams stop squeaking. Hollowmere sleeps better.'}],
      ['Sell it at the Night Market','Pure profit, no questions.','n',0,()=>{const r=giveRelic(null,2);return 'You walk away with '+sgGain(30)+' widgets'+(r?' and '+RELICS[r][0]:'')+'.'}]]},
- {id:'blackout',by:'odette',t:'Lights Out on Lamplighter Lane',ok:()=>ST().ch>=8,x:()=>'Graves has cut the power to Lamplighter Lane. Just the Lane. Just the street that cheered for you. The families are lighting candles again, and the children are asking if the Quiet is coming back.',
-  o:[['Run a cable from the Works','The Lane will never forget it. Orders pay 20% more, for good.','l',0,()=>{sgX('lane');repOf().l++;return 'The Lane lights up and chants the name of the Works until well past midnight.'}],
+ {id:'blackout',by:'odette',t:'Lights Out on Lamplighter Lane',ok:()=>ST().ch>=8,x:()=>'Graves has cut the power to Lamplighter Lane. Just the street that cheered for you. The children ask if the Quiet is coming back.',
+  o:[['Run a cable from the Works','Orders +20%, for good.','l',0,()=>{sgX('lane');repOf().l++;return 'The Lane lights up and chants the name of the Works until well past midnight.'}],
      ['Sell them candles','Somebody has to.','m',0,()=>'You sell '+sgGain(25)+' widgets\' worth of candles. Odette doesn\'t speak to you for a week.'],
-     ['Cut Graves\'s power in return','Let him sit in the dark. Every Graves company loses 15% of its sales for good.','n',0,()=>{RIV.forEach((_,j)=>{if(GRV(j))dentAdd(j,.85)});grvRel(-1);return 'Graves Tower goes dark. Somewhere inside, a man trips over a footstool.'}]]},
+     ['Cut his power in return','Every Graves company loses 15% of sales for good.','n',0,()=>{RIV.forEach((_,j)=>{if(GRV(j))dentAdd(j,.85)});grvRel(-1);return 'Graves Tower goes dark. Somewhere inside, a man trips over a footstool.'}]]},
  {id:'ghost',by:'pip',t:'Something in the Boiler Room',ok:()=>ST().ch>=4,x:()=>'Boss, there\'s something in the boiler room. Rattling. Humming. A cold draught that smells like lavender. Mabel always smelled of lavender.\n\nI\'m not going down there. You go down there.',
   o:[['Go down and look','Bring a lamp.','',0,()=>{const r=ST().ch>=9?giveRelic('musicbox'):giveRelic('moth');return 'Nothing there but an open window, footprints in the soot, and '+(r?RELICS[r][0]:'an old tune in the pipes')+'.'}],
-     ['Sell ghost tours','Orders pay 60% more and free spins come 30% sooner for 30 minutes.','m',0,()=>{sgTmp({order:.6,spin:.3},30,'Ghost tours');return 'The tours sell out. Several tourists faint. They leave five-star reviews.'}],
-     ['Leave out a cup of tea','It seems polite. Rarity luck +50% for 30 minutes.','l',0,()=>{sgTmp({luck:.5},30,'Polite ghost');return 'In the morning the cup is empty and washed up.'}]]},
- {id:'fair',rep:1,by:'odette',t:'The Hollowmere Fair',ok:()=>ST().ch>=5,x:()=>'The Hollowmere Fair is back for the first time in twenty years: carousels, toffee apples and a brass band that only knows one song. Everyone wants to know what the Works will do.',
-  o:[['Sponsor the parade float','Costs 10 minutes of output. Two free spins and orders +50% for 30 minutes.','l',10,()=>{S.spins=(S.spins||0)+2;sgTmp({order:.5},30,'Parade');return 'Your float is a giant clockwork swan. It wins first prize and also eats a hat.'}],
-     ['Sell souvenir widgets','The tourists will buy anything with a sticker on it.','m',0,()=>'You sell '+sgGain(20)+' widgets\' worth of souvenirs.'],
-     ['Run a "lucky" dice stall','Rarity luck +80% for 30 minutes. Suspicion goes up a little.','n',0,()=>{sgTmp({luck:.8},30,'Dice stall');try{susUp(12)}catch(e){}return 'The dice are lucky. Mostly for you.'}]]},
+     ['Sell ghost tours','Orders +60%, spins 30% sooner for 30 minutes.','m',0,()=>{sgTmp({order:.6,spin:.3},30,'Ghost tours');return 'The tours sell out. Several tourists faint. They leave five-star reviews.'}],
+     ['Leave out a cup of tea','It seems polite. Luck +50% for 30 minutes.','l',0,()=>{sgTmp({luck:.5},30,'Polite ghost');return 'In the morning the cup is empty and washed up.'}]]},
+ {id:'fair',rep:1,by:'odette',t:'The Hollowmere Fair',ok:()=>ST().ch>=5,pre:()=>{const st=ST();if(st.ipend!='fair')st.fairN=(st.fairN||0)+1},x:()=>{const n=Math.max(1,ST().fairN||1);return ['The Hollowmere Fair is back after twenty years: carousels, toffee apples, and a brass band that knows one song.','Fair day again! The band has learned a second song. It is the first song, slower.','The Fair is back. Last year\'s clockwork swan has been seen near the bandstand, eating hats.','Fair day. Odette has banned swans, dice and Professor Fizzwhistle, in that order.'][(n-1)%4]},
+  o:[['Sponsor the parade float','Two free spins, orders +50% for 30 minutes.','l',10,()=>{S.spins=(S.spins||0)+2;sgTmp({order:.5},30,'Parade');return 'Your float is a giant clockwork swan. It wins first prize and also eats a hat.'}],
+     ['Sell souvenir widgets','Tourists buy anything with a sticker.','m',0,()=>'You sell '+sgGain(20)+' widgets\' worth of souvenirs.'],
+     ['Run a "lucky" dice stall','Luck +80% for 30 minutes. A little suspicion.','n',0,()=>{sgTmp({luck:.8},30,'Dice stall');try{susUp(12)}catch(e){}return 'The dice are lucky. Mostly for you.'}]]},
  {id:'fire',rep:1,by:'pip',t:'Fire at a Rival Factory!',ok:()=>ST().ch>=4&&near().length>0,x:()=>'There\'s smoke over '+RIV[ST().fj??0]+'. Their boiler room is on fire, and their own crew is running around in circles.',
   pre:()=>{const n=near();ST().fj=n[Math.random()*n.length|0]},
   o:[['Send your fire crew','They\'ll be friends for life.','l',0,()=>{const j=ST().fj;relAdd(j,4,'you put out their fire');return RIV[j]+' will never forget it. They\'re friendly now.'}],
@@ -5255,9 +5301,9 @@ const INC=[
  {id:'coat',tw:1,by:'pip',t:'Mabel\'s Coat',ok:()=>ST().ch>=10,x:()=>'Boss. There\'s a coat on the hook behind the still. Mabel\'s green coat, with the brass buttons. She was buried in that coat.\n\nIt\'s still damp from the rain.',
   o:[['Search the pockets','Carefully.','',0,()=>{sgFlag('coat');const r=giveRelic('watch');return 'A ticket stub for last night\'s train, and '+(r?RELICS[r][0]:'a pocketwatch')+', ticking, eleven minutes fast.'}],
      ['Follow the wet footprints','They lead somewhere.','n',0,()=>{sgFlag('coat');sgFlag('tunnel');sgTmp({zing:1,luck:.5},30,'Footprints');return 'The footprints lead into the tunnels and stop at a wall. Behind it, faintly, someone is humming.'}]]},
- {id:'dinner',tw:1,by:'graves',t:'Dinner at Graves Tower',ok:()=>ST().ch>=11,x:()=>'"Sit. Eat. I want to show you something."\n\nHe slides a photograph across the table: two young people cutting a ribbon in front of an enormous machine. One of them is Silas Graves. The other is your Aunt Mabel.\n\n"We built the Omniforge together. Then she switched it off, and the valley went dark. Did she ever tell you that?"',
+ {id:'dinner',tw:1,by:'graves',t:'Dinner at Graves Tower',ok:()=>ST().ch>=11,x:()=>'"Sit. I want to show you something." A photograph: two young people cutting a ribbon before an enormous machine. Silas Graves, and your Aunt Mabel.\n\n"We built the Omniforge together. Then she switched it off."',
   o:[['Hear him out','He has a lot to say.','m',0,()=>{sgFlag('silas');const r=giveRelic('glove');return 'He talks until midnight. When you leave, he presses '+(r?RELICS[r][0]:'a velvet glove')+' into your hand. "She would want you to have it. She would be furious."'}],
-     ['Walk out','You don\'t need his version.','l',0,()=>{sgFlag('silas');sgTmp({share:.5},30,'Walked out');return 'You leave the soup untouched. The town hears that you walked out on Graves. Market share +50% for 30 minutes.'}],
+     ['Walk out','Share +50% for 30 minutes.','l',0,()=>{sgFlag('silas');sgTmp({share:.5},30,'Walked out');return 'You leave the soup untouched. The town hears that you walked out on Graves. Market share +50% for 30 minutes.'}],
      ['Pocket the photograph','When he isn\'t looking.','n',0,()=>{sgFlag('silas');sgFlag('photo');sgTmp({spy:.8},30,'The photograph');return 'You slip it into your coat. On the back, in Mabel\'s handwriting: "Forgive me, Silas."'}]]},
  // the guild leaders set challenges for their members
  {id:'chHettie',rep:1,by:'hettie',t:'Hettie\'s Challenge',ok:()=>{const f=fac();return ST().ch>=4&&f&&gRoot(f.id)=='brass'&&!ST().chal},x:()=>'"Let\'s see those arms. Three hundred stamps in three minutes, and my old rivet hammer is yours."',
@@ -5279,27 +5325,60 @@ function pickInc(){const st=ST(),seen=st.is||[];const can=INC.filter(e=>(e.rep||
 function showInc(e){const st=ST(),P0=CAST[e.by];if(e.pre)e.pre();st.ipend=e.id;$('mbox').classList.add('wide');
   $('mbox').innerHTML=`<div id="tjr"><div id="tinc"><div class="dispatch"><span>Dispatch</span><i></i><span>Hollowmere</span></div><article class="letter"><header>${face(e.by,52)}<div><small>${esc(P0.n)}</small><h3>${esc(e.t)}</h3></div></header>${e.x().split('\n\n').map(p=>`<p>${esc(p)}</p>`).join('')}</article>
    <div class="decs">${e.o.map((o,i)=>{const c=o[3]?sgCost(o[3]):0,poor=c&&S.c<c;return `<button type="button" class="dec" data-inc="${i}" style="--rc:${o[2]?REP[o[2]].c:'#8a6a3a'}"${poor?' disabled':''}><b>${esc(o[0])}</b><span>${esc(o[1])}</span>${c?`<em class="${poor?'poor':''}">Costs ${fmt(c)} widgets</em>`:''}${o[2]?`<i>${esc(REP[o[2]].n)}</i>`:''}</button>`}).join('')}</div></div></div>`;
-  $('modal').hidden=false;sfx.level();try{buzz([30,40,30])}catch(_){} }
-function doInc(i){const st=ST(),e=INC.find(x=>x.id==st.ipend);if(!e)return;const o=e.o[i],c=o[3]?sgCost(o[3]):0;if(c&&S.c<c)return;S.c-=c;
+  $('modal').hidden=false;st.bs=sesN();rdOpen('inc:'+e.id);sfx.level();try{buzz([30,40,30])}catch(_){} }
+function doInc(i){const st=ST(),e=INC.find(x=>x.id==st.ipend);if(!e)return;rdClose();const o=e.o[i],c=o[3]?sgCost(o[3]):0;if(c&&S.c<c)return;S.c-=c;
   st.ipend=null;st.is=st.is||[];if(!st.is.includes(e.id))st.is.push(e.id);st.il=e.id;if(o[2])repOf()[o[2]]++;
   const msg=o[4]();recalcMods();save();sfx.cash();
   $('mbox').innerHTML=`<div id="tjr"><article class="letter"><header>${face(e.by,52)}<div><small>${esc(o[0])}</small><h3>${esc(e.t)}</h3></div></header><p>${esc(msg)}</p></article>${o[2]?`<p class="small">Hollowmere leans a little more towards the <b style="color:${REP[o[2]].c}">${REP[o[2]].n}</b>.</p>`:''}<div class="btns"><button type="button" class="b fill" id="jclose">Back to the Works</button></div></div>`}
 // the saga's heartbeat: expire effects, run challenges, show loot, fire dispatches
 let _docW=undefined;
 // for tools/sim/story.js: every story screen, as the player would read it. Letters are shown in their longest version across choices.
-window.__storyDump=()=>{const st=ST(),c0=st.c,r0=st.rep,out=[],W=t=>(String(t).replace(/<[^>]*>/g,' ').match(/[A-Za-z0-9'’]+/g)||[]).length;
-  const add=(kind,id,title,by,text,extra)=>out.push({kind,id,title,by,words:W(text),text:String(text),...(extra||{})});
-  INTRO.forEach((x,k)=>add('intro',k,x[1],'',x[2]));
-  TUT.forEach((x,k)=>add('tutorial',k,x.t,'pip',x.x));
-  CH.forEach((c,k)=>{let best='';for(const ch of [0,1,2])for(const rp of ['l','m','n']){st.c={};for(let j=0;j<14;j++)st.c[j]=ch;st.rep={l:0,m:0,n:0};st.rep[rp]=1;let t='';try{t=chText(k)}catch(e){t=c.x}if(t.length>best.length)best=t}
-    add('letter',k,c.t,c.by,best,{goals:c.g.map(g=>g[0]).join('; '),district:c.d})});
-  st.c=c0;st.rep=r0;
-  Object.entries(DEC).forEach(([k,d])=>add('decision',+k,'After chapter '+(+k+1),d.by,d.q+' '+d.o.map(o=>o[1]+'. '+o[2]+' '+o[4]).join(' ')));
-  INC.forEach(e=>{let x='';try{if(e.pre)e.pre();x=e.x()}catch(_){x='(depends on the moment)'}add('dispatch',e.id,e.t,e.by,x+' '+e.o.map(o=>o[0]+'. '+o[1]).join(' '),{gate:String(e.ok).replace(/\s+/g,' ').slice(0,120),twist:!!e.tw,repeats:!!e.rep})});
-  Object.entries(GUILD).forEach(([k,g])=>add('guild',k,g.n,g.by,g.hi));
-  UNL.forEach(u=>add('tip',u.id,u.t,'',u.x+' '+(u.s||[]).map(x=>x[0]+'. '+x[1]).join(' ')));
-  QP.forEach(q=>add('quest',q[0],q[1],'',q[1]));
+window.__storyDump=()=>{const st=ST(),c0=st.c,r0=st.rep,f0=st.f,z0=S.zg.dec,ip0=st.ipend,bs0=st.bs,out=[],mb=$('mbox'),W=t=>(String(t).replace(/<[^>]*>/g,' ').match(/[A-Za-z0-9'’]+/g)||[]).length;
+  // words are counted on the window as the player sees it (headers, buttons and all), so the 20-second rule is honest
+  $('modal').hidden=false;let last='';const shown=()=>{mb.querySelectorAll('svg').forEach(e=>e.style.display='none');last=mb.innerText.replace(/\n{2,}/g,'\n').trim();return W(last)};
+  const add=(kind,id,title,by,text,words,extra)=>{out.push({kind,id,title,by,words,text:String(text),...(extra||{}),...(last?{win:last}:{})});last=''};
+  INTRO.forEach((x,k)=>add('intro',k,x[1],'',x[2],W(x[1]+' '+x[2])));
+  TUT.forEach((x,k)=>add('tutorial',k,x.t,'pip',x.x,W(x.t+' '+x.x)+3));
+  CH.forEach((c,k)=>{let best='',bw=0,bwin='';for(const ch of [0,1,2])for(const rp of ['l','m','n'])for(const zd of ['on','shut','sold'])for(const fl of [{},{coat:1,silas:1}]){
+      st.c={};for(let j=0;j<14;j++)st.c[j]=ch;st.rep={l:0,m:0,n:0};st.rep[rp]=1;S.zg.dec=zd;st.f=fl;let t='';try{t=chText(k)}catch(e){t=c.x}
+      mb.innerHTML=`<div id="tjr" class="chend">${k?chHead(k-1):''}${letterHTML(k,letterTop(k))}<div class="btns"><button type="button" class="b fill">Start chapter ${k+1}</button></div></div>`;
+      const w=shown();if(w>bw){bw=w;best=t;bwin=last}}
+    last=bwin;add('letter',k,c.t,c.by,best,bw,{goals:c.g.map(g=>g[0]).join('; '),district:c.d,tz:c.tz||''})});
+  st.c=c0;st.rep=r0;st.f=f0;S.zg.dec=z0;
+  Object.entries(DEC).forEach(([k,d])=>{k=+k;try{showDecision(k,chHead(k))}catch(e){}add('decision',k,'After chapter '+(k+1),d.by,d.q+' '+d.o.map(o=>o[1]+'. '+o[2]+' '+o[4]).join(' '),shown())});
+  INC.forEach(e=>{let x='',w=0;try{if(e.pre)e.pre();x=e.x();showInc(e);w=shown()}catch(_){x='(depends on the moment)'}add('dispatch',e.id,e.t,e.by,x+' '+e.o.map(o=>o[0]+'. '+o[1]).join(' '),w,{gate:String(e.ok).replace(/\s+/g,' ').slice(0,120),twist:!!e.tw,repeats:!!e.rep})});
+  st.ipend=ip0;
+  Object.entries(GUILD).forEach(([k,g])=>add('guild',k,g.n,g.by,g.hi,W(g.hi)+W(g.n+' Welcome to the guild From '+CAST[g.by].n+' '+CAST[g.by].r+' Raise the flag')+14));
+  Object.keys(VN).forEach(k=>{try{showNote(k)}catch(e){}add('villain',k,'From Graves Tower','graves',VN[k](),shown())});
+  st.bs=bs0;_rd=null;mb.innerHTML='';$('modal').hidden=true;
+  // a tip is shown one step at a time, so its longest step is the screen to read
+  UNL.forEach(u=>{const t=u.x+' '+(u.s||[]).map(x=>x[0]+'. '+x[1]).join(' ');add('tip',u.id,u.t,'',t,Math.max(...tipSteps(u).map(x=>W(x[0]+' '+x[1])))+4)});
+  QP.forEach(q=>{const t=(q[4]?CAST[q[4][0]].n+': '+q[4][1]+' ':'')+q[1];add('quest',q[0],q[1],q[4]?q[4][0]:'',t,W(t))});
   return out};
+// Silas Graves answers back: a short note after the things he would notice. Never a threat to anything you own.
+const VN={
+ smoke:()=>'I see smoke over Mabel\'s chimney. Twenty years it was cold. Enjoy the warmth.',
+ retool:()=>'You knocked down your own hall to build it faster. Mabel did that once. Ask her how it ended.',
+ fac:()=>{const f=fac();return (f?f.n:'Guild')+' colours on your gate. Guilds are clubs for people who can\'t win alone. Noted.'},
+ passed:()=>'You passed one of my companies in the league. I have forty-one more, and a long memory.'+(choice(4)==1?' Do remember whose money is in your till.':''),
+ spy:()=>'You caught my man. Keep him. He talks too much anyway.',
+ still:()=>'A little green bird tells me the still is running. The police adore little green birds.',
+ brick:()=>'Nothing behind the boiler any more? Mabel never could finish anything either. How disappointing.',
+ lead:()=>'A nation that bought from me for twenty years now buys from you. Noted, and carried forward.',
+ buy:()=>'You bought one of my companies. I hope you kept the receipt. I always do.'};
+function vNote(id){const st=ST();st.vs=st.vs||[];if(!VN[id]||st.vs.includes(id))return;if(id!='smoke'&&!st.vs.includes('smoke'))return;st.vs.push(id);(st.vq=st.vq||[]).push(id)}
+// what he watches for
+function vWatch(){if(ST().ch<2)return;vNote('smoke');if((S.st.ret||0)>=1)vNote('retool');if(S.fac)vNote('fac');if(S.ops&&S.ops.nc>0)vNote('spy');
+  if(S.zg&&S.zg.dec)vNote(S.zg.dec=='on'?'still':'brick');if(hold()>=1)vNote('lead');if(S.ops&&(S.ops.own||[]).length)vNote('buy')}
+function showNote(id){const st=ST();$('mbox').classList.add('wide');
+  $('mbox').innerHTML=`<div id="tjr"><article class="letter gnote"><header>${face('graves',52)}<div><small>${esc(CAST.graves.n)}</small><h3>From Graves Tower</h3></div></header><p>${esc(VN[id]())}</p><p class="sig">S.G.</p></article><div class="btns"><button type="button" class="b fill" id="jclose">Noted</button></div></div>`;
+  $('modal').hidden=false;st.bs=sesN();rdOpen('note:'+id);sfx.tick()}
+// Which story windows were read and which were skipped: how long each stayed open, against how long it takes to read.
+// Kept in the save (story.rd: key → [longest seconds open, words, times shown]) so the playtest backup codes carry it.
+let _rd=null;
+const wordsIn=el=>((el&&el.innerText||'').match(/[A-Za-z0-9'’]+/g)||[]).length;
+function rdOpen(k){rdClose();_rd={k,t:Date.now(),w:wordsIn($('mbox'))}}
+function rdClose(){if(!_rd)return;const r=ST().rd=ST().rd||{},o=r[_rd.k]||[0,_rd.w,0];o[0]=Math.max(o[0],Math.round((Date.now()-_rd.t)/100)/10);o[1]=_rd.w;o[2]++;r[_rd.k]=o;_rd=null}
 function sagaTick(){try{if(_MODZ!==null&&_MODZ!==zOn()){recalcMods();gates()}}catch(e){}const st=ST();if(st.tut<9)return;const now=Date.now();
   if((st.tmp||[]).some(t=>t.e<=now)){const gone=st.tmp.filter(t=>t.e<=now);st.tmp=st.tmp.filter(t=>t.e>now);recalcMods();gone.forEach(t=>toast('That effect has worn off.',t.t))}
   chalTick();
@@ -5307,8 +5386,11 @@ function sagaTick(){try{if(_MODZ!==null&&_MODZ!==zOn()){recalcMods();gates()}}ca
   const free=$('modal').hidden&&!tipOn&&!spinning&&!document.body.classList.contains('show');if(!free)return;
   if(st.lq&&st.lq.length){showRelic(st.lq.shift());save();return}
   if(st.ipend){const e=INC.find(x=>x.id==st.ipend);if(e){showInc(e);return}st.ipend=null}
+  // Graves's notes: one as the session's beat, or one every 10 minutes of play, so they spread over the days
+  vWatch();{const cs=(S.st.ses||[]).slice(-1)[0],pl=S.st.play||0;if(st.pend==null&&st.vq&&st.vq.length&&cs&&cs[1]>=40&&(st.bs!==sesN()||pl-(st.np??-1e9)>=600)){st.np=pl;showNote(st.vq.shift());save();return}}
   if(S.seen.includes('zing')&&!S.zg.dec){if(S.zg.runs>0||S.zg.n>0||S.zg.rig.length){S.zg.dec='on';save()}else{showInc(INC.find(x=>x.id=='still'));return}}
   if(st.pend!=null||st.ch<1)return;const pl=S.st.play||0;if(st.ip==null)st.ip=pl-420;
+  {const cs=(S.st.ses||[]).slice(-1)[0];if(st.bs!==sesN()&&cs&&cs[1]>=40&&!(chDoneK(st.ch)&&postOK())){const e=pickInc();if(e){st.ip=pl;showInc(e);return}}}
   // dispatches come quicker in the first hours, then settle into a steadier rhythm
   if(pl-st.ip>=(st.iw||600)){const e=pickInc();st.ip=pl;st.iw=pl<7200?360+Math.random()*240:540+Math.random()*480;if(e)showInc(e)}}
 setInterval(()=>{try{sagaTick()}catch(e){}},1000);
@@ -5346,7 +5428,7 @@ function drawToday(){
   ${gr?`<div class="btns" style="justify-content:center;margin-bottom:10px"><button type="button" class="b fill" id="gclaim">Claim: ${GIFTS[k][1]}</button></div>`:''}
   <h3 class="sec" style="margin-top:6px">Quests <small style="font:500 12px Barlow;color:var(--mute)">· new ones in ${fmtT(untilMidnight())}</small></h3>
   <div class="qs">${Q.list.map((q,j)=>{const pr=qProg(q),d=qDone(q),nm=QP.find(x=>x[0]==q.k)[1].replace('{g}',q.k=='earn'?fmt(q.goal):q.goal);
-    return `<div class="q${d?' ok':''}${q.claimed?' got':''}"><span><b>${nm}</b><br><small>${q.claimed?'Claimed':'Reward: '+QREW[q.rew]}</small></span>${q.claimed?'<span>✓</span>':d?`<button type="button" class="b fill" data-qc="${j}">Claim</button>`:Q.re>0?`<button type="button" class="b" data-qr="${j}" aria-label="Swap this quest">Swap</button>`:'<span></span>'}<span class="bar"><i style="width:${100*Math.max(0,pr)/q.goal}%"></i></span></div>`}).join('')}</div>
+    const fl=QP.find(x=>x[0]==q.k)[4];return `<div class="q${d?' ok':''}${q.claimed?' got':''}"><span><b>${nm}</b><br><small>${fl?esc(CAST[fl[0]].n.replace(/^Mayor /,''))+': '+esc(fl[1])+' · ':''}${q.claimed?'Claimed':'Reward: '+QREW[q.rew]}</small></span>${q.claimed?'<span>✓</span>':d?`<button type="button" class="b fill" data-qc="${j}">Claim</button>`:Q.re>0?`<button type="button" class="b" data-qr="${j}" aria-label="Swap this quest">Swap</button>`:'<span></span>'}<span class="bar"><i style="width:${100*Math.max(0,pr)/q.goal}%"></i></span></div>`}).join('')}</div>
   <div class="qchest"><b>Daily chest</b> · finish all 3 quests: 2 spins and a lucky roll${Q.chest?' <b>· opened ✓</b>':''}
   <div class="bar"><i style="width:${100*Q.list.filter(q=>q.claimed).length/3}%"></i></div>${all&&!Q.chest?'<div class="btns" style="margin-top:6px"><button type="button" class="b fill" id="qchest">Open the chest</button></div>':''}</div>
   <div class="btns" style="justify-content:center;margin-top:10px"><button type="button" class="b" id="tclose">Close</button></div>`;
@@ -5428,7 +5510,7 @@ function start(data){
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 // for tools/sim/econ.js: every price and rate, read straight from the game
 window.__tables=()=>({P:P.map(p=>[p[0],p[1],p[2]]),U:U.map(u=>[u.id,u.name,u.cost]),R:R.map(r=>[r[0],r[1],r[2],r[3],r[4]]),CH:CH.map(c=>[c.t,c.g.map(g=>g[0]+' ('+g[2]+')').join('; ')]),UNL:UNL.map(u=>[u.id,u.t,u.lv,u.gap,u.ret]),FX:FX.map(f=>[f.id,f.n,f.t,f.lvl,f.need?JSON.stringify(f.need):'',(f.par||[]).join('+')]),MS,TGATE,PEXP,FIRSTR});
-const BUILD='20261207110507';
+const BUILD='20261207112942';
 if(!window.claude&&'serviceWorker' in navigator&&location.protocol=='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{}));
 // Installed copies check for a newer build when opened or brought back, and reload themselves.
 if(!window.claude&&location.protocol=='https:'){

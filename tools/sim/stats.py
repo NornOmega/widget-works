@@ -44,6 +44,16 @@ def summary(S):
         '_byday': {d: (len(v), round(sum(v) / 60)) for d, v in sorted(days.items())},
     }
 
+WPM = 230
+def reading(S):
+    """Story windows read or skipped: a window counts as read if it stayed open for at least 40% of its reading time
+    at 230 words a minute (a quick reader skims; a skipper closes it in a second or two)."""
+    rd = (S.get('story') or {}).get('rd') or {}; out = []
+    for k, (sec, words, n) in rd.items():
+        need = words * 60 / WPM
+        out.append((k, sec, words, n, 'read' if sec >= .4 * need else 'skipped'))
+    return out
+
 def sim_at(R, day):
     S = [x for x in R['samp'] if x['d'] < day]
     if not S: return None
@@ -58,6 +68,13 @@ if __name__ == '__main__':
         print(f"\n== {name} ==")
         for k, v in s.items():
             if not k.startswith('_'): print(f"  {k:34} {v}")
+        rd = reading(decode(code))
+        if rd:
+            r = [x for x in rd if x[4] == 'read']; sk = [x for x in rd if x[4] == 'skipped']
+            print(f"  story windows read / skipped:      {len(r)} / {len(sk)}")
+            for kind in ('letter', 'dec', 'inc', 'note', 'guild'):
+                a = [x for x in rd if x[0].split(':')[0] == kind]
+                if a: print(f"    {kind:7} read {sum(1 for x in a if x[4] == 'read')} of {len(a)}; skipped: {', '.join(x[0].split(':', 1)[1] for x in a if x[4] == 'skipped') or 'none'}")
         print('  by day (sessions, minutes):', ', '.join(f"day {d + 1}: {n}, {m}" for d, (n, m) in s['_byday'].items()))
         if sims and s['_byday']:
             day = max(s['_byday']) + 1
