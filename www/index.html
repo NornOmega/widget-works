@@ -374,7 +374,9 @@ html,body{height:100%;overflow:hidden}
 .card span{font-size:13px;color:var(--mute);line-height:1.35}
 .card.ep{background:linear-gradient(160deg,#fff6cf,var(--soft))}
 @keyframes cardin{from{opacity:0;transform:translateY(24px) scale(.9)}}
-.chal{position:absolute;z-index:6;left:50%;top:10px;transform:translateX(-50%);width:min(360px,calc(100% - 20px));background:var(--card);color:var(--ink);border-radius:18px;padding:10px 12px;box-shadow:0 0 0 3px var(--tom),0 10px 24px #1a0e0555;font-size:13px;line-height:1.35;animation:drop .5s cubic-bezier(.3,1.5,.5,1)}
+.side .chal{width:auto;margin:0;padding:6px 10px;border-radius:12px;font-size:12.5px;line-height:1.3;animation:none;box-shadow:inset 0 0 0 2px var(--tom)}
+.chal .btns{display:flex;gap:6px;margin-top:5px}.chal .btns .b{padding:4px 14px;min-height:36px;font-size:13.5px}
+.chal{position:relative;z-index:6;margin:6px auto 0;width:min(520px,calc(100% - 16px));background:var(--card);color:var(--ink);border-radius:18px;padding:10px 12px;box-shadow:0 0 0 3px var(--tom),0 10px 24px #1a0e0555;font-size:13px;line-height:1.35;animation:drop .5s cubic-bezier(.3,1.5,.5,1)}
 .chal b{font-weight:800}.chal .btns{display:flex;gap:8px;margin-top:8px}.chal .b{padding:6px 14px;min-height:36px}
 .chal .bar{height:10px;border-radius:9px;background:var(--soft);overflow:hidden;margin-top:6px}.chal .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--tom),#ffcf1f);transition:width .3s}
 .gainp{position:fixed;z-index:70;pointer-events:none;font:400 18px/1 var(--fd);color:#1f9a5a;text-shadow:0 2px 0 #fff,0 0 8px #fff;animation:gainup 1.1s ease-out forwards}
@@ -483,7 +485,7 @@ h3.sec{font-size:15px;margin-bottom:6px}
   .coins{font-size:clamp(22px,7.2vw,40px)}
   .rate{font-size:12px}
   .tabs em{left:auto;right:1px;max-width:34px;overflow:hidden;text-overflow:clip;padding:0 4px}
-  #toasts{top:auto;bottom:calc(env(safe-area-inset-bottom) + 64px)}
+  #toasts{top:calc(env(safe-area-inset-top) + 6px);bottom:auto}
   .tst{padding:8px 12px;font-size:13px}
   .pexp{order:-1;display:flex;align-items:center;justify-content:center;gap:6px;width:100%;border:0;background:var(--card);color:var(--mute);font:700 11px Barlow,sans-serif;padding:3px 0 2px;cursor:pointer;border-bottom:1px solid var(--line)}
   .pexp i{width:34px;height:4px;border-radius:9px;background:var(--line)}
@@ -491,7 +493,7 @@ h3.sec{font-size:15px;margin-bottom:6px}
   .lr.op .acts,.nat .acts{display:flex;flex-wrap:wrap;gap:6px}
   .lr.op .acts .b,.nat .acts .b{flex:1 1 auto;min-width:0;white-space:normal;line-height:1.15;min-height:36px;padding:5px 10px;font-size:12px}
   .zs{flex-wrap:wrap}.zs .b{white-space:normal}
-  .chal{top:6px;font-size:12px;padding:8px 10px}
+  .chal{font-size:12.5px;padding:7px 10px}
 }
 @media(max-width:480px){
   #rkb{display:none}
@@ -2339,9 +2341,9 @@ function checkChal(){
 }
 function chalDraw(){
   const C=S.ch||{};const h=C.cur?(()=>{const c=C.cur,got=Math.max(0,S.life-c.base),pc=Math.min(100,100*got/c.goal);return `${flagSVG(rivFac(c.j),16)} <b>Beat ${esc(RIV[c.j])}</b>${c.grudge?' (grudge match)':''}: ${fmt(got)} / ${fmt(c.goal)} widgets · <b>${chalFmt(c.end-Date.now())}</b><div class="bar"><i style="width:${pc.toFixed(1)}%"></i></div>`})()
-   :C.offer?(()=>{const o=C.offer;return `${flagSVG(rivFac(o.j),16)} <b>${esc(RIV[o.j])}</b>${o.grudge?' (<span class="rel en">enemy</span>)':''} bets you can't make <b>${fmt(o.goal)}</b> widgets in <b>${o.dur/60} minutes</b>. Win ${fmt(payout(o.grudge?1350:900)*(1+.25*Math.min(4,S.ch.st||0)))} widgets${(S.ch.st||0)?` (win streak ${S.ch.st}: ×${1+.25*Math.min(4,S.ch.st)})`:''} and knock them back. Lose and nothing happens.<div class="btns"><button type="button" class="b fill" id="chok">Accept</button><button type="button" class="b" id="chno">Not now</button></div>`})():'';
-  if(!h){if(chalEl){chalEl.remove();chalEl=null}return}
-  if(!chalEl){chalEl=document.createElement('div');chalEl.className='chal';chalEl.setAttribute('role','status');$('stage').appendChild(chalEl);
+   :C.offer?(()=>{const o=C.offer;return `${flagSVG(rivFac(o.j),16)} <b>${esc(RIV[o.j])}</b>${o.grudge?' (<span class="rel en">enemy</span>)':''} dares you: <b>${fmt(o.goal)}</b> in ${o.dur/60} min. Win <b>${fmt(payout(o.grudge?1350:900)*(1+.25*Math.min(4,S.ch.st||0)))}</b>${(S.ch.st||0)?` (streak ×${1+.25*Math.min(4,S.ch.st)})`:''}. Losing costs nothing.<div class="btns"><button type="button" class="b fill" id="chok">Accept</button><button type="button" class="b" id="chno" aria-label="Not now">Not now</button></div>`})():'';
+  if(!h){if(chalEl){chalEl.remove();chalEl=null;drawOrder()}return}
+  if(!chalEl){chalEl=document.createElement('div');chalEl.className='chal';chalEl.setAttribute('role','status');$('order').before(chalEl);
     chalEl.addEventListener('click',e=>{const C=S.ch;if(e.target.id=='chok'&&C.offer){const o=C.offer;C.cur={j:o.j,goal:o.goal,grudge:o.grudge,base:S.life,end:Date.now()+o.dur*1000,dur:o.dur,pl:S.st.play||0};C.offer=null;sfx.level();toast('Stamp, buy machines and use boosts. Go!','Challenge on!');chalDraw();save()}
       else if(e.target.id=='chno'&&C.offer){C.offer=null;C.next=(S.st.play||0)+420;chalDraw()}})}
   if(chalEl._h!==h){chalEl._h=h;chalEl.innerHTML=h}
@@ -2369,7 +2371,8 @@ function drawOrder(){
     o.on?`<b>Order</b> · ${o.txt}<div class="bar"><i id="obar"></i></div><div class="tl"><span id="oprog"></span><span id="otime"></span></div>`:
     `<b>New order</b> · ${o.txt}<div class="or"><span>+${fmt(o.rew)}</span><button class="b fill" type="button" id="oacc">Accept</button><button class="b" type="button" id="oskip" aria-label="Skip order">Skip</button></div>`;
   }
-  const showO=!!o&&isU('ord')&&(o.on||!(S.mis&&S.mis.ready));$('order').hidden=!showO;$('goal').hidden=showO;
+  // one live slot beside Stamp: a rival's dare, else an order, else the current goal
+  const chOn=!!(S.ch&&(S.ch.offer||S.ch.cur))&&isU('chal'),showO=!!o&&isU('ord')&&(o.on||!(S.mis&&S.mis.ready));$('order').hidden=!showO||chOn;$('goal').hidden=showO||chOn;
   if(o&&o.on){const p=ordProg();$('obar').style.width=Math.min(100,100*p/o.goal)+'%';$('oprog').textContent=fmt(Math.min(p,o.goal))+' / '+fmt(o.goal);$('otime').textContent=fmtT((o.end-now)/1000)+' left'}
 }
 function checkOrder(){
@@ -2380,7 +2383,7 @@ function checkOrder(){
   if(ordProg()>=o.goal){earn(o.rew);S.st.rwO=(S.st.rwO||0)+o.rew;S.st.ord++;feverAdd(18);stkDrop(.15,'from an order');toast('+'+fmt(o.rew)+' widgets.','Order complete!');sfx.cash();bigWin($('order'));burst($('order'),40,CONF);bump();
     if(Math.random()<o.gold){const own=P.map((_,i)=>i).filter(i=>S.own[i]>0);if(own.length)rollRar(own[Math.random()*own.length|0],'Order bonus',15,1,0)}
     S.ord=null;S.ordNext=now+60000+Math.random()*60000}
-  else if(now>o.end){toast('Order missed. Another one is coming.');S.ord=null;S.ordNext=now+60000+Math.random()*60000}
+  else if(now>o.end){S.ord=null;S.ordNext=now+60000+Math.random()*60000}
 }
 $('order').addEventListener('click',e=>{
   if(e.target.id=='oacc'){const o=S.ord;o.on=true;o.end=Date.now()+o.time*1000;o.base=o.k=='make'?S.life:o.k=='stamp'?S.st.clk:S.own[o.j];refresh()}
@@ -5561,7 +5564,7 @@ function start(data){
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 // for tools/sim/econ.js: every price and rate, read straight from the game
 window.__tables=()=>({P:P.map(p=>[p[0],p[1],p[2]]),U:U.map(u=>[u.id,u.name,u.cost]),R:R.map(r=>[r[0],r[1],r[2],r[3],r[4]]),CH:CH.map(c=>[c.t,c.g.map(g=>g[0]+' ('+g[2]+')').join('; ')]),UNL:UNL.map(u=>[u.id,u.t,u.lv,u.gap,u.ret]),FX:FX.map(f=>[f.id,f.n,f.t,f.lvl,f.need?JSON.stringify(f.need):'',(f.par||[]).join('+')]),MS,TGATE,PEXP,FIRSTR});
-const BUILD='20261207130928';
+const BUILD='20261207131109';
 if(!window.claude&&'serviceWorker' in navigator&&location.protocol=='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{}));
 // Installed copies check for a newer build when opened or brought back, and reload themselves.
 if(!window.claude&&location.protocol=='https:'){
