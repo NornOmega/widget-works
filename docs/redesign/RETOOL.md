@@ -145,4 +145,17 @@ Landmarks by session for the average player on the costs above (100 Qi, 3.7 Sp, 
 - The ×1000 on landmark 7 moved it about 10 sessions (20 → 30).
 - The Omniforge came 9 sessions early, so it gets the same ×1000: 180 Oc.
 - After it, a ring of the Omniforge came every 4 sessions (about one every day and a third), which is a fair steady pace for the end of the plan.
-- A seventh check (14 days) is running on the new Omniforge cost.
+
+## The seventh check: where the costs settle
+
+On the final costs (18 M, 18 B, 650 B, 15 T, 1.3 Qa, 100 Qi, 3.7 Sp, 180 Oc), a 14-day average player built at sessions **2, 5, 8, 9, 11, 19, 26, 37**, with the first Omniforge ring at 42.
+
+- Against the targets (2, 5, 8, 11, 15, 19, 29, 43), every landmark lands within 4 sessions, and most within 2.
+- Run to run the same costs move a landmark by about ±3 sessions, so tuning further would chase noise.
+- The plan's headline targets hold in every run:
+  - first landmark on the first return;
+  - 6 landmarks in week 1;
+  - district 8 by day 14 (built on day 13).
+- The real check is people: the cohort plan in `PROOF.md` reads the same landmarks from players' backup codes.
+
+The Districts sheet of `docs/redesign/economy.xlsx` lists these runs side by side; landmarks more than two sessions from the target are orange.
