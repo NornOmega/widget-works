@@ -5286,6 +5286,20 @@ function doInc(i){const st=ST(),e=INC.find(x=>x.id==st.ipend);if(!e)return;const
   $('mbox').innerHTML=`<div id="tjr"><article class="letter"><header>${face(e.by,52)}<div><small>${esc(o[0])}</small><h3>${esc(e.t)}</h3></div></header><p>${esc(msg)}</p></article>${o[2]?`<p class="small">Hollowmere leans a little more towards the <b style="color:${REP[o[2]].c}">${REP[o[2]].n}</b>.</p>`:''}<div class="btns"><button type="button" class="b fill" id="jclose">Back to the Works</button></div></div>`}
 // the saga's heartbeat: expire effects, run challenges, show loot, fire dispatches
 let _docW=undefined;
+// for tools/sim/story.js: every story screen, as the player would read it. Letters are shown in their longest version across choices.
+window.__storyDump=()=>{const st=ST(),c0=st.c,r0=st.rep,out=[],W=t=>(String(t).replace(/<[^>]*>/g,' ').match(/[A-Za-z0-9'’]+/g)||[]).length;
+  const add=(kind,id,title,by,text,extra)=>out.push({kind,id,title,by,words:W(text),text:String(text),...(extra||{})});
+  INTRO.forEach((x,k)=>add('intro',k,x[1],'',x[2]));
+  TUT.forEach((x,k)=>add('tutorial',k,x.t,'pip',x.x));
+  CH.forEach((c,k)=>{let best='';for(const ch of [0,1,2])for(const rp of ['l','m','n']){st.c={};for(let j=0;j<14;j++)st.c[j]=ch;st.rep={l:0,m:0,n:0};st.rep[rp]=1;let t='';try{t=chText(k)}catch(e){t=c.x}if(t.length>best.length)best=t}
+    add('letter',k,c.t,c.by,best,{goals:c.g.map(g=>g[0]).join('; '),district:c.d})});
+  st.c=c0;st.rep=r0;
+  Object.entries(DEC).forEach(([k,d])=>add('decision',+k,'After chapter '+(+k+1),d.by,d.q+' '+d.o.map(o=>o[1]+'. '+o[2]+' '+o[4]).join(' ')));
+  INC.forEach(e=>{let x='';try{if(e.pre)e.pre();x=e.x()}catch(_){x='(depends on the moment)'}add('dispatch',e.id,e.t,e.by,x+' '+e.o.map(o=>o[0]+'. '+o[1]).join(' '),{gate:String(e.ok).replace(/\s+/g,' ').slice(0,120),twist:!!e.tw,repeats:!!e.rep})});
+  Object.entries(GUILD).forEach(([k,g])=>add('guild',k,g.n,g.by,g.hi));
+  UNL.forEach(u=>add('tip',u.id,u.t,'',u.x+' '+(u.s||[]).map(x=>x[0]+'. '+x[1]).join(' ')));
+  QP.forEach(q=>add('quest',q[0],q[1],'',q[1]));
+  return out};
 function sagaTick(){try{if(_MODZ!==null&&_MODZ!==zOn()){recalcMods();gates()}}catch(e){}const st=ST();if(st.tut<9)return;const now=Date.now();
   if((st.tmp||[]).some(t=>t.e<=now)){const gone=st.tmp.filter(t=>t.e<=now);st.tmp=st.tmp.filter(t=>t.e>now);recalcMods();gone.forEach(t=>toast('That effect has worn off.',t.t))}
   chalTick();
@@ -5414,7 +5428,7 @@ function start(data){
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 // for tools/sim/econ.js: every price and rate, read straight from the game
 window.__tables=()=>({P:P.map(p=>[p[0],p[1],p[2]]),U:U.map(u=>[u.id,u.name,u.cost]),R:R.map(r=>[r[0],r[1],r[2],r[3],r[4]]),CH:CH.map(c=>[c.t,c.g.map(g=>g[0]+' ('+g[2]+')').join('; ')]),UNL:UNL.map(u=>[u.id,u.t,u.lv,u.gap,u.ret]),FX:FX.map(f=>[f.id,f.n,f.t,f.lvl,f.need?JSON.stringify(f.need):'',(f.par||[]).join('+')]),MS,TGATE,PEXP,FIRSTR});
-const BUILD='20261207072112';
+const BUILD='20261207110507';
 if(!window.claude&&'serviceWorker' in navigator&&location.protocol=='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{}));
 // Installed copies check for a newer build when opened or brought back, and reload themselves.
 if(!window.claude&&location.protocol=='https:'){

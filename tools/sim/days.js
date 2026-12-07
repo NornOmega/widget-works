@@ -49,6 +49,8 @@ async function open(at,sv){const b=await chromium.launch();
     if(r.fac!=prev.fac&&r.fac)log(si,ss,'faction',r.fac);if(r.claims>prev.claims)log(si,ss,'claim',r.claims);
     if(r.ret>prev.ret)log(si,ss,'retool',r.ret);
     for(const k in r.sig)if(r.sig[k]!==prev.sig[k]&&r.seen.includes(k))log(si,ss,'use',k)}
+   // every window the player sees (letters, incidents, choices), for the story audit
+   if(r.ui.modal&&(!prev||prev.ui.modal!==r.ui.modal))log(si,ss,'window',r.ui.modal);
    if(r.ui.dec)log(si,ss,'decision',r.ui.dec);
    if(r.ui.stuck)log(si,ss,'stuck',r.ui.modal);
    if(r.zleak&&(!prev||prev.zleak!==r.zleak))log(si,ss,'zing-leak',r.zleak);
