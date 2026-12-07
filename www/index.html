@@ -1637,7 +1637,7 @@ const mmM=i=>S.mm&&S.mm.i==i&&S.mm.end>Date.now()?S.mm.x:1;
 let _gmC=null,_upA=null,_upL=-1,_upC={};
 const upN=i=>{if(_upA!==S.up||_upL!==S.up.length){_upA=S.up;_upL=S.up.length;_upC={};for(const id of S.up){const m=/^p(\d+)_/.exec(id);if(m)_upC[m[1]]=(_upC[m[1]]||0)+1}}return _upC[i]||0};
 const rateW=i=>(zinged(i)?10:1)*(bpRow(i)?5**bpRow(i):1)*mmM(i)*ibM(i)*P[i][2]*roleM(i)*boostOf(i)*msMul(i)*2**upN(i)*rarMul(i)*SY().mul[i]*resMul()*(_gmC??gm());
-window.__econ=()=>{const i=S.own.findIndex(n=>!n);return{i,cost:i<0?0:unit(i),cps:cps(),c:S.c}};
+window.__econ=()=>{const i=S.own.findIndex(n=>!n);return{i,cost:i<0?0:unit(i),cps:cps(),st:steady(),c:S.c,kinds:S.own.filter(n=>n>0).length,lvl:S.lvl,ch:S.story?S.story.ch:0,ret:S.st.ret||0,dn:S.daily?S.daily.n:0,own:S.own.reduce((a,n)=>a+n,0)}};
 const cps=mode=>{const top=_gmC==null,cm=_cm;if(top)_gmC=gm();_cm=mode||'';try{return P.reduce((a,p,i)=>a+(S.own[i]?S.own[i]*rate(i):0),0)}finally{if(top)_gmC=null;_cm=cm}};
 const stampRole=()=>{let s=0;for(const i of ROLEI.S)if(S.own[i]&&!inBack(i))s+=S.own[i]*rate(i);return s*(bpHas('stmp')?2:.5)};
 const clickUps=()=>S.up.filter(id=>id[0]=='c').length;
@@ -2283,6 +2283,8 @@ function checkChal(){
     const c=C.cur,got=S.life-c.base,pc=Math.min(100,100*got/c.goal);
     if(got>=c.goal){C.st=(C.st||0)+1;stkDrop(.6,'challenge prize');C.d=Math.min(2.4,(C.d||1.35)*1.08);const sb=1+.25*Math.min(4,C.st-1),v=payout(c.grudge?1350:900)*sb;feverAdd(30);earn(v);dentAdd(c.j,.96);if(c.grudge)relAdd(c.j,-1,'you beat them in a grudge match');C.w++;C.cur=null;C.next=pl0+480+Math.random()*300;
       const b=document.createElement('span');b.textContent='You beat '+RIV[c.j]+'!';banner(b,'+'+fmt(v)+' widgets'+(C.st>1?' · win streak '+C.st+' (×'+sb+')':'')+' · they lose 4% of their league score');sfx.level();setTimeout(sfx.cash,300);burst($('stage'),60,GOLDC,1.3);shake(5);chalDraw();save();return}
+    // the clock ran out while the player was away: call it off, and keep the streak
+    if(now>=c.end&&c.dur&&pl0-c.pl<c.dur*.8){C.cur=null;C.next=pl0+120;toast('The dare ran out while you were away, so it doesn\'t count'+((C.st||0)>1?'. Your '+C.st+'-win streak is safe':'')+'. Another rival will dare you soon.','Dare called off');chalDraw();return}
     if(now>=c.end){C.cur=null;C.next=pl0+480+Math.random()*300;C.d=Math.max(.9,(C.d||1.35)*.88);toast('You made '+Math.round(pc)+'% of the target. Nothing lost'+((C.st||0)>1?', but your '+C.st+'-win streak ends':'')+'. Another rival will dare you soon.','So close!');C.st=0;chalDraw();return}
     chalDraw();return;
   }
@@ -2300,7 +2302,7 @@ function chalDraw(){
    :C.offer?(()=>{const o=C.offer;return `${flagSVG(rivFac(o.j),16)} <b>${esc(RIV[o.j])}</b>${o.grudge?' (<span class="rel en">enemy</span>)':''} bets you can't make <b>${fmt(o.goal)}</b> widgets in <b>${o.dur/60} minutes</b>. Win ${fmt(payout(o.grudge?1350:900)*(1+.25*Math.min(4,S.ch.st||0)))} widgets${(S.ch.st||0)?` (win streak ${S.ch.st}: ×${1+.25*Math.min(4,S.ch.st)})`:''} and knock them back. Lose and nothing happens.<div class="btns"><button type="button" class="b fill" id="chok">Accept</button><button type="button" class="b" id="chno">Not now</button></div>`})():'';
   if(!h){if(chalEl){chalEl.remove();chalEl=null}return}
   if(!chalEl){chalEl=document.createElement('div');chalEl.className='chal';chalEl.setAttribute('role','status');$('stage').appendChild(chalEl);
-    chalEl.addEventListener('click',e=>{const C=S.ch;if(e.target.id=='chok'&&C.offer){const o=C.offer;C.cur={j:o.j,goal:o.goal,grudge:o.grudge,base:S.life,end:Date.now()+o.dur*1000};C.offer=null;sfx.level();toast('Stamp, buy machines and use boosts. Go!','Challenge on!');chalDraw();save()}
+    chalEl.addEventListener('click',e=>{const C=S.ch;if(e.target.id=='chok'&&C.offer){const o=C.offer;C.cur={j:o.j,goal:o.goal,grudge:o.grudge,base:S.life,end:Date.now()+o.dur*1000,dur:o.dur,pl:S.st.play||0};C.offer=null;sfx.level();toast('Stamp, buy machines and use boosts. Go!','Challenge on!');chalDraw();save()}
       else if(e.target.id=='chno'&&C.offer){C.offer=null;C.next=(S.st.play||0)+420;chalDraw()}})}
   if(chalEl._h!==h){chalEl._h=h;chalEl.innerHTML=h}
 }
@@ -5378,7 +5380,7 @@ function roleTick(dt,now){
 function tick(){
   const now=Date.now(),dt=(now-S.t)/1000;S.t=now;
   if(dt>5){const g=cps('away')/(boosted()?5:1)*Math.min(dt,awayCap())*(rd('night')?1:.5)*(1+(D().away+SY().away)/100+(famOn(5)?.5:0))*(1+fm('away'));S.shards+=shardRate()*Math.min(dt,awayCap());mastAdd(Math.min(dt,awayCap())*.5);zTick(Math.min(dt,awayCap()),dt);awayPause(dt*1000);if(g>0){if(dt>120&&$('modal').hidden)welcome(g,dt);else{earn(g);toast('Your machines made '+fmt(g)+' widgets.','While you were away')}}}
-  else if(dt>0){const v0=cps('live')*dt;earn(v0);roleTick(dt,now);S.st.play=(S.st.play||0)+dt;mastAdd(dt);S.st.made=(S.st.made||0)+v0;S.shards+=shardRate()*dt;zTick(dt,dt);if(rd('auto'))earn(baseClick()*3*dt)}
+  else if(dt>0){{const L=S.st.ses;if(L&&L.length)L[L.length-1][1]+=dt}const v0=cps('live')*dt;earn(v0);roleTick(dt,now);S.st.play=(S.st.play||0)+dt;mastAdd(dt);S.st.made=(S.st.made||0)+v0;S.shards+=shardRate()*dt;zTick(dt,dt);if(rd('auto'))earn(baseClick()*3*dt)}
   if(!crate&&now>nextCrate&&isU('crate'))spawnCrate();
 }
 function frame(t){
@@ -5398,17 +5400,21 @@ function frame(t){
   if(t-uiT>120){uiT=t;refresh()}
   requestAnimationFrame(frame);
 }
+// a short play log for playtests: when each session began and how many seconds were played (sent with the backup code)
+function sesMark(){const L=S.st.ses=S.st.ses||[],now=Date.now(),l=L[L.length-1];if(!l||now-(l[0]+l[1]*1000)>3e5)L.push([now,0]);if(L.length>300)L.splice(0,L.length-300)}
 function start(data){
   S=ok(data)?fix(data):(load()||def());
-  tick();applyFac();gates();refresh();storyBoot();checkUnlocks();requestAnimationFrame(frame);
+  sesMark();tick();applyFac();gates();refresh();storyBoot();checkUnlocks();requestAnimationFrame(frame);
   if(S.rebal){S.rebal=0;setTimeout(()=>toast('The economy was rebalanced: steeper tiers, machine roles and blueprints. Patents and lifetime totals were adjusted to match.','Factory update'),2500);save()}
   setInterval(()=>{tick();save();writeMe()},5000);
   initDb();
-  addEventListener('visibilitychange',()=>{if(document.hidden)save();else tick()});
+  addEventListener('visibilitychange',()=>{if(document.hidden)save();else{sesMark();tick()}});
   window.claude?.hot?.snapshot?.(()=>S);
 }
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
-const BUILD='20261207041252';
+// for tools/sim/econ.js: every price and rate, read straight from the game
+window.__tables=()=>({P:P.map(p=>[p[0],p[1],p[2]]),U:U.map(u=>[u.id,u.name,u.cost]),R:R.map(r=>[r[0],r[1],r[2],r[3],r[4]]),CH:CH.map(c=>[c.t,c.g.map(g=>g[0]+' ('+g[2]+')').join('; ')]),UNL:UNL.map(u=>[u.id,u.t,u.lv,u.gap,u.ret]),FX:FX.map(f=>[f.id,f.n,f.t,f.lvl,f.need?JSON.stringify(f.need):'',(f.par||[]).join('+')]),MS,TGATE,PEXP,FIRSTR});
+const BUILD='20261207042446';
 if(!window.claude&&'serviceWorker' in navigator&&location.protocol=='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{}));
 // Installed copies check for a newer build when opened or brought back, and reload themselves.
 if(!window.claude&&location.protocol=='https:'){
