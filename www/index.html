@@ -398,7 +398,13 @@ html,body{height:100%;overflow:hidden}
 .sndb{width:44px;height:44px}
 .lv{grid-column:1/-1;display:flex;align-items:center;justify-content:flex-start;gap:8px;font-size:12px;margin:0;color:#dfe5ff;white-space:nowrap}
 .lv .bar{flex:1 1 60px;width:auto;height:6px}
-#nextu{overflow:hidden;text-overflow:ellipsis;max-width:55%}
+#nextu{overflow:hidden;text-overflow:ellipsis;flex:1 1 0;min-width:0;max-width:none;position:relative;padding-bottom:3px;color:#fff4dc}
+.lv #lvl,.lv #facb,.lv #helpb,.lv #retb{flex:0 0 auto}.lv .bar{flex:0 1 110px!important;min-width:56px}
+#nextu.nucd{background:linear-gradient(90deg,#ffd45c var(--nf),#ffffff30 var(--nf)) 0 100%/100% 2px no-repeat}
+#nextu.soon{animation:nupulse .9s ease-in-out infinite;color:#ffe9a8}
+@keyframes nupulse{50%{opacity:.6}}
+@media(prefers-reduced-motion:reduce){#nextu.soon{animation:none}}
+#nextu small{font:inherit;opacity:.8}@media(max-width:520px){#nextu small{display:none}.lv .bar{flex-basis:84px!important}}
 .stage{position:relative;background:var(--sky,#43554f);border-radius:0;box-shadow:none;overflow:hidden}
 .fig{overflow:hidden}
 .fig::-webkit-scrollbar{display:none}
@@ -1010,6 +1016,22 @@ html[data-kit] .row.can{background:var(--kbt) 0 var(--kbp)/auto 11px repeat-x,va
 html[data-kit] .mbox{background:var(--orn) 10px 10px/30px 30px no-repeat,var(--orn) right 10px top 10px/30px 30px no-repeat,var(--kup) 0 100%/auto 24px repeat-x,var(--motif) 0 0/64px 64px,var(--paper) var(--card);padding-bottom:34px}
 html[data-kit] .tabs{background:var(--kup) 0 0/auto 16px repeat-x,var(--grain),linear-gradient(var(--w1),var(--w2))!important;padding-top:17px}
 @media(min-width:900px){html[data-kit] .tabs{background:var(--kdn) 0 100%/auto 16px repeat-x,var(--grain),linear-gradient(var(--w1),var(--w2))!important;padding-top:6px;padding-bottom:20px}}
+/* ===== READABILITY: every number and label clears 4.5:1 (tools/sim/contrast.js checks it) ===== */
+html .row .cost em,html .row.can .cost em,html .row.can:has(.bv) .cost em{color:inherit!important;opacity:1;text-shadow:0 1px 0 #000a,0 0 3px #0009}
+html[data-kit] .cost em,html[data-kit] .cost small{text-shadow:inherit!important}
+html .row .cost small{opacity:1;font-size:10.5px!important}
+html .row .sw small{opacity:1;font-weight:800;color:inherit;text-shadow:0 1px 0 var(--swh,#fff6),0 0 2px var(--swh,#fff8)}
+.row .sw .own{color:inherit!important;text-shadow:0 1px 0 var(--swh,#fff6)}
+.wname,.hud .wname{color:var(--mt)}
+#cps,.hud .rate,#lvl,#nextu{text-shadow:0 1px 2px #000c,0 0 3px #0009}
+.cost small{text-shadow:0 1px 0 #0007,0 0 3px #0006}
+.ctrl .mr,#mpr,.ctrl small.mr{color:color-mix(in srgb,var(--mute) 55%,var(--wink,#fff))!important}
+#perclick{opacity:1!important;text-shadow:0 1px 0 #0008,0 0 3px #0007}
+.fsum em{color:#0f6a38}
+html[data-kit] .row.can{background:var(--kbt) 0 var(--kbp)/auto 8px repeat-x,var(--card) var(--paper);padding-bottom:14px}
+html[data-kit] .row.can .cost,html[data-kit] .tabs button.on,html[data-kit] .seg button.on,html[data-kit] .subnav button.on{background:var(--kbt) 0 var(--kbp)/auto 7px repeat-x,var(--ktx) 0 0/40px 40px,var(--brassg)!important}
+html[data-kit] .row .cost,html[data-kit] .tabs button.on,html[data-kit] .seg button.on{text-shadow:0 1px 0 var(--mts),0 0 4px var(--mts)}
+.hud .wname{font-size:12.5px}
 /* ===== PHONE: a slimmer factory view and console so the panel underneath has real room ===== */
 @media(max-width:899px){
   .hud{padding-top:max(6px,env(safe-area-inset-top));padding-bottom:6px}
@@ -1505,7 +1527,18 @@ const fac=()=>fxById(S.fac);
 let _MOD={};
 // One place for every bonus that comes from your faction and the nations you lead.
 const fm=k=>_MOD[k]||0;
-function recalcMods(){const m={},add=(o,x=1)=>{for(const k in o)m[k]=(m[k]||0)+o[k]*x};const f=fac();if(f)add(f.mod);if(S.tr)(S.tr.hold||[]).forEach(k=>{if(!NAT[k])return;const st=natStar(k);add(NAT[k][3],[0,1,1.5,2][st]);add({cps:[0,.1,.2,.35][st]})});if(S.ops&&S.ops.own)add({cps:.05*S.ops.own.length});add({cps:.01*mastTotal()});if(typeof chBonus=='function')add({cps:chBonus()});try{add(storyMods())}catch(e){}_MOD=m}
+function recalcMods(){const m={},add=(o,x=1)=>{for(const k in o)m[k]=(m[k]||0)+o[k]*x};const f=fac();if(f)add(f.mod);if(S.tr)(S.tr.hold||[]).forEach(k=>{if(!NAT[k])return;const st=natStar(k);add(NAT[k][3],[0,1,1.5,2][st]);add({cps:[0,.1,.2,.35][st]})});if(S.ops&&S.ops.own)add({cps:.05*S.ops.own.length});add({cps:.01*mastTotal()});if(typeof chBonus=='function')add({cps:chBonus()});try{add(storyMods())}catch(e){}let zo=true;try{zo=zOn()}catch(e){}if(!zo){if(m.zing>0)m.cps=(m.cps||0)+m.zing*.2;delete m.zing;delete m.sus}_MOD=m;_MODZ=zo}
+let _MODZ=null;
+// ...and their text says so: Zing and suspicion clauses are dropped, a Zing speed-up reads as the output it gives now
+const ZRX=/Zing|suspicion|raid|back room|smuggl|the still/i;
+// whole sentences about Zing go too, until the still is lit
+function zSent(t){let zo=false;try{zo=zOn()}catch(e){}return zo||typeof t!='string'?t:t.split(/(?<=\.)\s+/).filter(x=>!ZRX.test(x)).join(' ')}
+function zTx(t){if(typeof t!='string'||!ZRX.test(t))return t;let zo=false;try{zo=zOn()}catch(e){}if(zo)return t;
+  t=t.replace(/([A-Za-z][A-Za-z ]*?) and Zing (\d+)% stronger/,'$1 $2% stronger, Zing $2% stronger');
+  const zOut=c=>{const m=c.match(/(\d+)% (?:faster|stronger)/),k=c.match(/(\d+)× (?:as fast|faster)/);return /twice/.test(c)?100:k?(+k[1]-1)*100:m?+m[1]:0};
+  const segs=t.split(' · ').map(seg=>{let out=0;const cl=seg.split(/,\s+/).filter(c=>{if(!ZRX.test(c)){const m=c.match(/^\+(\d+)% output$/);if(m){out+=+m[1];return false}return true}if(/^\s*Zing/i.test(c))out+=Math.round(zOut(c)*.2);return false});
+    if(out&&cl[0])cl[0]=cl[0][0].toLowerCase()+cl[0].slice(1);return (out?['+'+out+'% output']:[]).concat(cl).join(', ')}).filter(Boolean);
+  return segs.map((x,i)=>i?x:x[0].toUpperCase()+x.slice(1)).join(' · ')}
 // how long you've led a nation (in play time) sets its stars: 1 at once, 2 after 30 minutes, 3 after 2 hours
 const natStar=k=>{if(!S.tr||!(S.tr.hold||[]).includes(k))return 0;const t=(S.st.play||0)-((S.tr.hs||{})[k]??(S.st.play||0));return t>=7200?3:t>=1800?2:1};
 const stars=n=>'★'.repeat(n)+'☆'.repeat(3-n);
@@ -1609,33 +1642,33 @@ const unit=i=>(S.ib&&S.ib.sale&&S.ib.sale[1]>Date.now()?1-S.ib.sale[0]:1)*P[i][1
 const costN=(i,n)=>unit(i)*(1.15**n-1)/.15;
 const maxN=i=>Math.max(0,Math.floor(Math.log(S.c*.15/unit(i)+1)/Math.log(1.15)));
 const buyN=i=>mode=='max'?Math.max(1,maxN(i)):+mode;
-const earn=x=>{S.c+=x;S.life+=x};
+const earn=x=>{S.c+=x;S.life+=x;if(window.__ET)window.__ET(x)};// __ET: set only by tools/sim to see where widgets come from
 // Features arrive one at a time, in this order. Each needs a factory level AND some minutes of
 // play since the last one (gap), so nothing piles up on a new player.
 const UNL=[
  {id:'start',lv:0,gap:0,t:'Welcome to Widget Works',x:'Tap Stamp to make widgets.',el:'make',s:[['Buy machines','Spend widgets on machines. They make widgets for you, even while you\'re away.',null,'shop'],['Watch it grow','Your widgets are up here. New things unlock one at a time as you level up, and each comes with a quick tip.',null,'coins']]},
- {id:'ord',lv:2,gap:2,t:'Orders',x:'A customer wants something. Finish it before the timer runs out for a big reward.',el:'order'},
- {id:'fever',lv:3,gap:3,t:'Fever',x:'Stamping, buying and grabbing crates fills the ring around Stamp. When it\'s full: Fever! Everything runs ×3 for 20 seconds.',el:'make'},
- {id:'fac',lv:2,gap:3,t:'Factions',x:'Pick a side for your factory. Each faction has its own look, one strength and one weakness.',el:'facb',s:[['It changes who you face','Rivals on your flag are friendly. Rivals whose faction feuds with yours fight harder. Every real player on your flag gives you +5% output.',null,'facb'],['You can change your mind','Switching scraps some of your machines and then you wait 2 minutes before switching again.',null,'facb']]},
- {id:'crate',lv:4,gap:5,t:'Bonus crates',x:'Crates sometimes drop into your factory. Tap one before it disappears.'},
+ {id:'ord',lv:2,gap:1.5,t:'Orders',x:'A customer wants something. Finish it before the timer runs out for a big reward.',el:'order'},
+ {id:'fever',lv:3,gap:1.5,t:'Fever',x:'Stamping, buying and grabbing crates fills the ring around Stamp. When it\'s full: Fever! Everything runs ×3 for 20 seconds.',el:'make'},
+ {id:'fac',lv:1,gap:1,t:'Factions',x:'Pick a side for your factory. Each faction has its own look, one strength and one weakness.',el:'facb',s:[['It changes who you face','Rivals on your flag are friendly. Rivals whose faction feuds with yours fight harder. Every real player on your flag gives you +5% output.',null,'facb'],['You can change your mind','Switching scraps some of your machines and then you wait 2 minutes before switching again.',null,'facb']]},
+ {id:'crate',lv:4,gap:1.5,t:'Bonus crates',x:'Crates sometimes drop into your factory. Tap one before it disappears.'},
  {id:'stk',lv:4,gap:3,t:'Sticker album',x:'Stickers drop from crates, orders, Fever, challenges and more. Finish a set of 4 for +10% output for good.',tab:'c',s:[['Here\'s one to start','Your first sticker is on the house. Empty slots show what\'s left to find.','c']]},
- {id:'wheel',lv:5,gap:6,t:'Prize wheel',x:'Free spin every level and every 2 hours. Open Rewards up top to spin it.',el:'rewb'},
- {id:'daily',lv:5,gap:8,t:'Daily gifts',x:'Open Rewards up top once a day for a gift and three small quests. Missing a day never resets anything.',el:'rewb'},
- {id:'idea',lv:5,gap:7,t:'Bright ideas',x:'Every few minutes of play your engineers have an idea. Open Rewards up top and pick one of three boosts.',el:'rewb',s:[['Pick what helps you now','Cards can be common, rare or epic. Don\'t like your hand? You can shuffle once.',null,'rewb']]},
- {id:'res',lv:6,gap:10,t:'Research',x:'Start a project in the Lab (Boost tab). It finishes on its own, even while you\'re away, and boosts your whole factory.',tab:'r'},
- {id:'rar',lv:7,gap:12,t:'Rarities',x:'New machines can now roll a rarity. Rarer machines work faster.',tab:'a'},
- {id:'rush',lv:8,gap:15,t:'Stamp Rush',x:'Tap Stamp as fast as you can for 10 seconds. Beat your best score for a bigger prize.',el:'rushb'},
- {id:'lg',lv:9,gap:20,t:'Rival league',x:'Race other factories. Every time you pass one, you get a prize.',tab:'l'},
- {id:'chal',lv:9,gap:8,t:'Rival challenges',x:'Rivals will dare you to make lots of widgets fast. Accept, then stamp, buy and boost to beat the target.',s:[['Nothing to lose','Win for a big prize and to knock them back in the league. Lose or say no and you lose nothing. Enemies dare you more often, and pay more.']]},
+ {id:'wheel',lv:5,gap:2,t:'Prize wheel',x:'Free spin every level and every 2 hours. Open Rewards up top to spin it.',el:'rewb'},
+ {id:'daily',lv:5,gap:2,t:'Daily gifts',x:'Open Rewards up top once a day for a gift and three small quests. Missing a day never resets anything.',el:'rewb'},
+ {id:'idea',lv:5,gap:2,t:'Bright ideas',x:'Every few minutes of play your engineers have an idea. Open Rewards up top and pick one of three boosts.',el:'rewb',s:[['Pick what helps you now','Cards can be common, rare or epic. Don\'t like your hand? You can shuffle once.',null,'rewb']]},
+ {id:'res',lv:6,gap:2.5,t:'Research',x:'Start a project in the Lab (Boost tab). It finishes on its own, even while you\'re away, and boosts your whole factory.',tab:'r'},
+ {id:'rar',lv:7,gap:3,t:'Rarities',x:'New machines can now roll a rarity. Rarer machines work faster.',tab:'a'},
+ {id:'rush',lv:8,gap:3,t:'Stamp Rush',x:'Tap Stamp as fast as you can for 10 seconds. Beat your best score for a bigger prize.',el:'rushb'},
+ {id:'lg',lv:9,gap:3,t:'Rival league',x:'Race other factories. Every time you pass one, you get a prize.',tab:'l'},
+ {id:'chal',lv:9,gap:3,t:'Rival challenges',x:'Rivals will dare you to make lots of widgets fast. Accept, then stamp, buy and boost to beat the target.',s:[['Nothing to lose','Win for a big prize and to knock them back in the league. Lose or say no and you lose nothing. Enemies dare you more often, and pay more.']]},
  {id:'syn',lv:10,gap:25,t:'Links',x:'Link two machines so they help each other. Owning lots of one machine family gives a bonus too. Find it under Boost → Links.',tab:'s',s:[['Choose your links','You only get a few link slots, so the pairs you pick decide which machines grow fastest.','s']]},
- {id:'col',lv:11,gap:25,t:'Collection',x:'See all your machines and your one-of-a-kind specials here.',tab:'c'},
+ {id:'col',lv:11,gap:3,t:'Collection',x:'See all your machines and your one-of-a-kind specials here.',tab:'c'},
  {id:'trade',lv:12,gap:40,t:'Trade',x:'Ship widgets to other nations. Sell the most in a nation and you get its bonus. Find it under Rivals → Trade.',tab:'t',s:[['Pick your nations','You only get a few routes. Each nation wants different machines and gives a different bonus.','t'],['Markets power your factory','Every nation you lead adds +10% to all output. Keep the lead and it grows to +20% after 30 minutes and +35% after 2 hours of play.','t'],['No losses while away','You can only lose a #1 spot while you\'re playing. Nothing turns against you while you\'re gone.','t']]},
  {id:'ops',lv:16,gap:60,t:'Rivals fight back',x:'Rivals now try to steal your markets. If you see a spy in your factory, tap it!',tab:'t',s:[['Rivals remember','Sabotage a rival or catch their spy and they drop in the league for good, but they become your enemy. Sign a pact and they become friendly.','t'],['See your impact','Rivals → League lists your friends, enemies and the rivals you\'ve knocked back.','l']]},
  {id:'buy',lv:17,gap:30,t:'Takeovers',x:'Rivals behind you in the league can now be bought out. Each one you own gives +5% output for good.',tab:'t',s:[['They work for you now','Companies you own stop competing with you and sell for you in their home nations.','t']]},
  {id:'zing',lv:14,gap:10,t:'Something behind the boiler',x:'Pip has found a door nobody has opened in twenty years. What you do with what\'s behind it is up to you.'}];
 // run 1 is the core loop; deeper systems are rewards for retooling, one layer per retool
 const RETG={stk:1,syn:1,trade:1,zing:1,ops:2,buy:2};
-{const order=['start','ord','fac','crate','fever','wheel','daily','idea','res','rar','rush','lg','chal','col','stk','syn','trade','zing','ops','buy'];UNL.sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id))}
+{const order=['start','fac','ord','crate','fever','wheel','daily','idea','res','rar','rush','lg','chal','col','stk','syn','trade','zing','ops','buy'];UNL.sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id))}
 UNL.forEach(u=>{u.ret=RETG[u.id]||0;if(u.ret)u.gap=Math.min(u.gap,u.id=='fac'?0:u.id=='zing'?8:u.id=='trade'?5:3)});
 const earlyOn=(o,id)=>!!(o.story&&o.story.early&&o.story.early.includes(id));
 UNL.forEach(u=>u.req=o=>((o.lvl||0)>=u.lv&&((o.st&&o.st.ret)||0)>=u.ret)||(u.id=='col'&&o.gems&&o.gems.length>0)||(earlyOn(o,u.id)&&(o.lvl||0)>=Math.ceil(u.lv*.6)));
@@ -1784,7 +1817,7 @@ function refreshShop(){
     if(!show){r.className='row lock';r.disabled=true;$('rn'+i).textContent='???';$('rg'+i).textContent='';$('rd'+i).textContent=T==0?'Own one '+P[i-1][0]+' to discover it':'Own '+TGATE+' Tier '+T+' machines to open Tier '+(T+1)+' ('+Math.min(TGATE,tierSum(T-1))+'/'+TGATE+')';$('rc'+i).textContent='';$('ro'+i).innerHTML=IC('lock',18);$('mbw'+i).hidden=true;return}
     const n=buyN(i),c=costN(i,n),ok=S.c>=c,tier=best(i),gd=tier>=0;
     r.disabled=false;r.className='row'+(ok?' can':' no')+(gd?' gold':'')+(!ok&&cp>0&&(c-S.c)/cp<12?' almost':'');
-    $('sw'+i).style.background=mc(i);
+    {const e=$('sw'+i),c=mc(i);e.style.background=c;const k=swInk(c);e.style.color=k[0];e.style.setProperty('--swh',k[1])}
     {const ri=RINFO[ROLE[i]],h=`<span class="nmt">${esc(p[0])}</span><span class="role r${ROLE[i]}" data-inf="${i}" role="button" title="What does a ${ri[1]} do?">${IC(ri[0],12)}<span> ${ri[1]}</span></span>`+'';if(keys['rn'+i]!==h){keys['rn'+i]=h;$('rn'+i).innerHTML=h}}
     $('rg'+i).textContent=gd?'★ '+RAR[tier].n:'';$('rg'+i).style.color=gd?(tier==1?'#7f8aa6':tier==6?'#7a5ad0':RAR[tier].c):'';
     {const t=inBack(i)?'In the back room making Zing':(S.own[i]?fmt(S.own[i]*rate(i))+'/s · '+pctOf(S.own[i]*rate(i),cp):'Makes '+fmt(rate(i))+'/s each')+roleNote(i);if($('rd'+i).textContent!==t)$('rd'+i).textContent=t}r.title=p[4];
@@ -1840,7 +1873,7 @@ $('modal').addEventListener('click',e=>{if(!$('tmach'))return;const i=machI,b=e.
   if(e.target.id=='mzing'){if(!zinged(i)){if(S.zg.n<ZPOW){toast('You need '+ZPOW+' Zing. Send machines to the back room (Rivals → Trade) to brew it.','Not enough Zing');return}zingIt(i);machKey='';drawMach()}return}
   if(e.target.id=='mshow'){closeModal();scene.spotlight(i,2600);$('stage').scrollIntoView({behavior:reduce?'auto':'smooth',block:'nearest'});return}
   if(e.target.id=='mclose'||e.target.id=='modal')closeModal()});
-function openRoles(){const h=`<h2>Machine roles</h2><p>Every machine has a role. Mixing roles is how you build a strong factory.</p><div class="rlist">${Object.keys(RINFO).map(r=>{const ri=RINFO[r],ms=(ROLEI[r]||[]).filter(i=>visible(i));return `<div class="rbox r${r}"><b>${IC(ri[0],18)} ${ri[1]}</b><p>${ri[2]}</p><small>${ms.length?'Yours: '+ms.map(i=>esc(P[i][0])).join(', '):'You haven\'t found one yet.'}</small></div>`}).join('')}</div><p class="msl">Tip: tap any machine's icon or role tag for its full card.</p><div class="btns" style="justify-content:center"><button type="button" class="b fill" id="rlclose">Got it</button></div>`;
+function openRoles(){const h=`<h2>Machine roles</h2><p>Every machine has a role. Mixing roles is how you build a strong factory.</p><div class="rlist">${Object.keys(RINFO).map(r=>{const ri=RINFO[r],ms=(ROLEI[r]||[]).filter(i=>visible(i));return `<div class="rbox r${r}"><b>${IC(ri[0],18)} ${ri[1]}</b><p>${zSent(ri[2])}</p><small>${ms.length?'Yours: '+ms.map(i=>esc(P[i][0])).join(', '):'You haven\'t found one yet.'}</small></div>`}).join('')}</div><p class="msl">Tip: tap any machine's icon or role tag for its full card.</p><div class="btns" style="justify-content:center"><button type="button" class="b fill" id="rlclose">Got it</button></div>`;
   $('mbox').innerHTML='<div id="troles">'+h+'</div>';$('modal').hidden=false;sfx.tick()}
 $('rolesb').addEventListener('click',openRoles);
 $('autob').addEventListener('click',()=>{S.auto=!S.auto;if(S.auto&&!S.st.autoT){S.st.autoT=1;toast('Your foreman buys a new machine type as soon as you can afford it, then keeps buying the best-value machine. Tap again to stop.','Auto-buy on')}sfx.tick();refresh()});
@@ -2166,9 +2199,13 @@ function gates(){
   [['r','res'],['l','lg'],['c','col'],['s','syn'],['t','trade']].forEach(([t,id])=>{const b=subB(t),u=isU(id)||(t=='c'&&isU('stk'));b.hidden=!u;if(!u&&tab==t)goTab('m')});
   subVis();
   $('rewb').hidden=!(isU('wheel')||isU('daily')||isU('idea'));
-  const nx=nextU();
-  $('nextu').textContent=nx?'Next: '+nx.t+(nx.req(S)?' soon':nx.ret>(S.st.ret||0)?(nx.ret==1?' after you retool':' after retool '+nx.ret):' at level '+(nx.lv+1)):'';
+  nextUDraw();
 }
+// the next unlock, counting down: anticipation for the gap between new things
+function nextUDraw(){const e=$('nextu'),nx=nextU();if(!nx){if(e.textContent){e.textContent='';e.dataset.t=''}return}let t,f=0,soon=false;
+  if(nx.req(S)){const g=(earlyOn(S,nx.id)?Math.min(nx.gap,2):nx.gap)*60,left=Math.max(0,g-((S.st.play||0)-(S.unlAt??(S.st.play||0))));f=g?1-left/g:1;soon=left<=10;t=nx.t+(left>1?' in '+fmtT(left):' any moment')}
+  else t=nx.t+(nx.ret>(S.st.ret||0)?(nx.ret==1?' after you retool':' after retool '+nx.ret):' at level '+(nx.lv+1));
+  if(e.dataset.t!==t){e.dataset.t=t;e.innerHTML='<small>Next: </small>'+t;e.title='Next: '+t}e.style.setProperty('--nf',(f*100).toFixed(1)+'%');e.classList.toggle('soon',soon);e.classList.toggle('nucd',f>0)}
 
 
 /* ---------- bright ideas: every few minutes of play, pick one of three boosts ---------- */
@@ -2177,7 +2214,7 @@ const ideaWait=()=>300+Math.random()*180;
 function ideaPool(){
   const now=Date.now(),own=P.map((_,i)=>i).filter(i=>S.own[i]>0&&!inBack(i)),top=own.sort((a,b)=>S.own[b]*rate(b)-S.own[a]*rate(a)).slice(0,3),st=isU('lg')?standing(now):null,nx=st&&st.next&&st.next.bot?st.next.k:null;
   return [
-   ['cash',3,()=>true,k=>[`Cash in`,`Get ${fmt(payout([600,1200,2400][k]))} widgets right now (${[10,20,40][k]} minutes of output).`],k=>{const v=payout([600,1200,2400][k]);earn(v);return 'You got '+fmt(v)+' widgets.'}],
+   ['cash',3,()=>true,k=>[`Cash in`,`Get ${fmt(payout([180,360,720][k]))} widgets right now (${[3,6,12][k]} minutes of output).`],k=>{const v=payout([180,360,720][k]);earn(v);S.st.rwM=(S.st.rwM||0)+v;return 'You got '+fmt(v)+' widgets.'}],
    ['over',3,()=>top.length>0,k=>{const i=top[0];return [`Overclock`,`Your ${esc(pl(P[i][0]))} run ×${[4,7,12][k]} for 5 minutes.`]},k=>{const i=top[0];S.ib.m={i,x:[4,7,12][k],end:now+3e5};_SY=null;return pl(P[i][0])+' are overclocked!'}],
    ['sale',2,()=>true,k=>[`Fire sale`,`Every machine is ${[30,40,50][k]}% cheaper for 3 minutes.`],k=>{S.ib.sale=[[.3,.4,.5][k],now+18e4];return 'Go shopping!'}],
    ['fz',2,()=>true,k=>[`Hot hands`,`Stamps ×10 for ${[30,60,120][k]} seconds. Tap fast!`],k=>{S.frenzy=Math.max(S.frenzy,now)+[3e4,6e4,12e4][k];return 'Start stamping!'}],
@@ -2288,7 +2325,7 @@ function checkOrder(){
   const now=Date.now(),o=S.ord;
   if(!o){if(now>=S.ordNext)newOrder();return}
   if(!o.on)return;
-  if(ordProg()>=o.goal){earn(o.rew);S.st.ord++;feverAdd(18);stkDrop(.15,'from an order');toast('+'+fmt(o.rew)+' widgets.','Order complete!');sfx.cash();bigWin($('order'));burst($('order'),40,CONF);bump();
+  if(ordProg()>=o.goal){earn(o.rew);S.st.rwO=(S.st.rwO||0)+o.rew;S.st.ord++;feverAdd(18);stkDrop(.15,'from an order');toast('+'+fmt(o.rew)+' widgets.','Order complete!');sfx.cash();bigWin($('order'));burst($('order'),40,CONF);bump();
     if(Math.random()<o.gold){const own=P.map((_,i)=>i).filter(i=>S.own[i]>0);rollRar(own[Math.random()*own.length|0],'Order bonus',15,1,0)}
     S.ord=null;S.ordNext=now+60000+Math.random()*60000}
   else if(now>o.end){toast('Order missed. Another one is coming.');S.ord=null;S.ordNext=now+60000+Math.random()*60000}
@@ -2350,7 +2387,7 @@ $('goal').addEventListener('click',e=>{if(e.target.closest('#mswap')){const m=S.
   misBusy=true;const r=Math.random(),X=r<.01?10:r<.06?5:r<.26?2:1,stk=misStk(),sb=1+.05*Math.min(stk-1,10);b.disabled=true;
   const seq=[1,2,5,10,2,1,5,2,10,1,2,5];let k=0;const spin=()=>{if(k<seq.length&&!reduce){b.innerHTML='<b>×'+seq[k]+'</b>';tone(500+k*60,.04,'square',.03);k++;setTimeout(spin,55+k*6)}else land()};spin();
   function land(){misBusy=false;b.innerHTML='<b>×'+X+'</b>';
-  const v=misRew(m)*X*sb,big=misBig(m);earn(v);S.st.mis=(S.st.mis||0)+1;S.st.mStk=stk;S.st.mLast=Date.now();
+  const v=misRew(m)*X*sb,big=misBig(m);earn(v);S.st.rwM=(S.st.rwM||0)+v;S.st.mis=(S.st.mis||0)+1;S.st.mStk=stk;S.st.mLast=Date.now();
   if(X>=5){const s1=document.createElement('span');s1.textContent=X==10?'JACKPOT ×10!':'×5 MISSION!';banner(s1,'+'+fmt(v)+' widgets',true);sfx.gold();flash('#ffcf1f',.5);shake(8)}else if(X==2){sfx.crit()}
   flyFrom(b,big?40:24);burst(b,big?70:40,GOLDC,big?1.5:1.1);sfx.cash();setTimeout(sfx.level,140);shake(big?6:3);bump();buzz(25);
   const f=document.createElement('div');f.className='gainp';f.textContent=(X>1?'×'+X+' ':'')+'+'+fmt(v);const rc=b.getBoundingClientRect();f.style.left=rc.left+'px';f.style.top=(rc.top-10)+'px';document.body.appendChild(f);setTimeout(()=>f.remove(),1200);
@@ -2368,7 +2405,7 @@ function refreshHead(now){
   $('lvl').textContent='Level '+(S.lvl+1);$('lvb').style.width=Math.max(0,Math.min(1,x))*100+'%';
   const wb=$('wheelb');wb.classList.toggle('has',S.spins>0);wb.classList.toggle('none',S.spins<1);
   $('spinsl').textContent=S.spins>0?'×'+S.spins:'';wb.title=S.spins>0?S.spins+' spins ready':'Free spin in '+fmtT((S.freeAt-now)/1000);
-  drawMis();
+  drawMis();nextUDraw();
   {const r=rewState(now),e=$('rewn'),t=String(r.n);if(e.textContent!==t)e.textContent=t;e.hidden=!r.n;$('rewb').classList.toggle('has',r.n>0);if($('trew'))drawRew()}
   gDots();
 }
@@ -2525,7 +2562,7 @@ function refreshRace(now){
     const all=st.f.map(x=>({...x})).concat([{n:'Your factory',v:S.life,me:1,f:fac()}]).sort((a,b)=>b.v-a.v),mi=all.findIndex(x=>x.me);
     const lo2=Math.max(0,Math.min(mi-3,all.length-7));
     {const f=fac(),nr=near(),fr=nr.filter(friendly),en=nr.filter(enemy),dn=Object.keys(S.ops.dent||{}).map(Number).filter(k=>dentOf(k)<1).sort((a,b)=>dentOf(a)-dentOf(b)),hd=(S.tr&&S.tr.hold)||[],li=[];
-     if(f)li.push(`<b>${esc(f.n)}</b>: ${esc(f.up)}, but ${esc(f.dn)}.`);
+     if(f)li.push(`<b>${esc(f.n)}</b>: ${esc(zTx(f.up))}${zTx(f.dn)?', but '+esc(zTx(f.dn)):''}.`);
      if(_ally)li.push(`<b>${allyN()}</b> other player${allyN()==1?'':'s'} fly your flag: <b>+${Math.round(_ally*100)}%</b> output.`);else if(f&&fbState=='live')li.push('No other players fly your flag yet. Each one who does gives you +5% output.');
      if(isU('ops')&&(fr.length||en.length))li.push(`Rivals near you: ${fr.length?fr.map(j=>`<span class="rel fr">${esc(RIV[j])}</span>`).join(', ')+' friendly':''}${fr.length&&en.length?'; ':''}${en.length?en.map(j=>`<span class="rel en">${esc(RIV[j])}</span>`).join(', ')+(en.length==1?' is an enemy':' are enemies'):''}.`);
      if(dn.length)li.push('You knocked back '+dn.slice(0,3).map(k=>`<b>${esc(RIV[k])}</b> −${Math.round((1-dentOf(k))*100)}%`).join(', ')+' in the league.');
@@ -3250,7 +3287,7 @@ const scene=(()=>{
     const ph=m.ph,c=mc(i),raw='#a3abcf';
     if(ph>=.7&&ph<.84)return;
     const fresh=ph>=.84,u=fresh?0:Math.min(1,ph/.68),sIn=fresh?elastic((ph-.84)/.16):1,col=k=>mixC(raw,c,Math.max(0,Math.min(1,k)));
-    g.save();g.translate(56,-13);g.scale(sIn*1.2,sIn*1.2);g.lineCap='round';
+    g.save();if(i==0)g.translate(-WD[0]/2-30,-4);else g.translate(56,-13);g.scale(sIn*1.2,sIn*1.2);g.lineCap='round';
     switch(i){
     case 0:wg(8,u,col(u),u*t*1.5);break;
     case 1:if(ph<.58){g.fillStyle=raw;rr(-10,-3,20,6,3);g.fill()}else{const k=Math.min(1,(ph-.58)/.1);g.scale(1+(1-k)*.4,.5+.5*k);wg(8,1,c,0)}break;
@@ -3504,6 +3541,41 @@ const scene=(()=>{
   }
 
   /* ---------- mechanisms: one moving part per machine, bolted to its side; evolved machines grow a second ---------- */
+  /* ---------- machine art v2 (prototype: #1 Hand Crank) ----------
+     Style guide: one signature part per machine that says what it does and changes the outline;
+     a 3px ink outline round everything, like a sticker; a floor shadow and a rim light so it stands off the wall;
+     the faction keeps its body shape, material, colours and trim. */
+  const INK='#24160c';
+  function sigCrankBack(w,h,m,t,c){const dk=mix(c,'k',.5),lt=mix(c,'w',.55);
+    // feed hopper, wider than the body: what goes in
+    g.save();g.lineJoin='round';g.lineWidth=3;g.strokeStyle=INK;
+    const hb=-h+6,ht=-h-17,bw=w*.3,tw=w*.46;
+    g.fillStyle=dk;g.beginPath();g.moveTo(-bw,hb);g.lineTo(-tw,ht);g.lineTo(tw,ht);g.lineTo(bw,hb);g.closePath();g.fill();g.stroke();
+    g.fillStyle=lt;g.beginPath();g.moveTo(-bw+3,hb-2);g.lineTo(-tw+4,ht+3);g.lineTo(-tw*.35,ht+3);g.lineTo(-bw*.3,hb-2);g.closePath();g.globalAlpha=.55;g.fill();g.globalAlpha=1;
+    g.fillStyle=INK;g.beginPath();g.ellipse(0,ht+1,tw-4,4,0,0,7);g.fill();
+    // raw widget blanks peeking out of the hopper, jiggling with the work
+    const jig=Math.sin(m.ph*Math.PI*2)*1.2;[[-tw*.45,'#ffd45c'],[tw*.05,'#9fe3ff'],[tw*.5,'#ffb3c7']].forEach(([x,col],k)=>{g.fillStyle=col;g.strokeStyle=INK;g.lineWidth=2;g.beginPath();g.arc(x,ht-1+(k%2?jig:-jig),4.2,Math.PI,0);g.fill();g.stroke()});
+    // output chute on the left: what comes out
+    g.lineWidth=3;g.fillStyle=dk;g.beginPath();g.moveTo(-w/2+4,-h*.42);g.lineTo(-w/2-15,-h*.16);g.lineTo(-w/2-15,-h*.03);g.lineTo(-w/2+4,-h*.2);g.closePath();g.fill();g.stroke();
+    g.fillStyle=INK;g.beginPath();g.ellipse(-w/2-15,-h*.095,2.6,h*.07,0,0,7);g.fill();
+    g.restore()}
+  function sigCrankFront(w,h,m,t,c,st){const dk=mix(c,'k',.55),lt=mix(c,'w',.6);
+    // the crank: a big spoked wheel on the right side with a wooden handle, turning with every work cycle
+    const r=Math.min(h*.39,27),cx=w/2+8,cy=-h*.42,a=(m.ph||0)*Math.PI*2+t*.4;
+    g.save();g.lineJoin='round';g.lineCap='round';
+    g.fillStyle=INK;g.beginPath();g.arc(cx,cy,r+1.5,0,7);g.fill();
+    g.fillStyle=dk;g.beginPath();g.arc(cx,cy,r-1,0,7);g.fill();
+    g.strokeStyle=lt;g.lineWidth=3;g.beginPath();g.arc(cx,cy,r-3.5,-2.6,-1.1);g.stroke();
+    g.fillStyle=mix(c,'k',.75);g.beginPath();g.arc(cx,cy,r-6,0,7);g.fill();
+    g.strokeStyle=lt;g.lineWidth=3.2;for(let q=0;q<6;q++){const b=a+q*Math.PI/3;g.beginPath();g.moveTo(cx+Math.cos(b)*3,cy+Math.sin(b)*3);g.lineTo(cx+Math.cos(b)*(r-6),cy+Math.sin(b)*(r-6));g.stroke()}
+    if(st>=2){g.strokeStyle=KA;g.lineWidth=2.4;g.beginPath();g.arc(cx,cy,r-1.2,0,7);g.stroke()}
+    g.fillStyle=st>=1?KA:'#c9cfd9';g.strokeStyle=INK;g.lineWidth=2.5;g.beginPath();g.arc(cx,cy,st>=1?6:5,0,7);g.fill();g.stroke();
+    const hands=st>=3?[a,a+Math.PI]:[a];for(const a of hands){const kx=cx+Math.cos(a)*(r+3),ky=cy+Math.sin(a)*(r+3);
+    g.strokeStyle=INK;g.lineWidth=6;g.beginPath();g.moveTo(cx,cy);g.lineTo(kx,ky);g.stroke();g.strokeStyle='#c9cfd9';g.lineWidth=3;g.beginPath();g.moveTo(cx,cy);g.lineTo(kx,ky);g.stroke();
+    g.fillStyle='#c0763a';g.strokeStyle=INK;g.lineWidth=2.5;g.beginPath();g.ellipse(kx,ky,5.5,6.5,a,0,7);g.fill();g.stroke();g.fillStyle='#ffffffa0';g.beginPath();g.arc(kx-1.6,ky-2,1.6,0,7);g.fill()}
+    // a fresh widget pops out of the chute on each stamp
+    if(m.slam>.05){const u=1-m.slam;g.fillStyle='#ffd45c';g.strokeStyle=INK;g.lineWidth=2;g.beginPath();g.arc(-w/2-17-u*10,-h*.08+u*u*14,4.5,0,7);g.fill();g.stroke()}
+    g.restore()}
   function mech(k,s,w,h,m,t,c){
     const e=s*w/2,dk=mix(c,'k',.45),lt=mix(c,'w',.55),ink='#2b1a0e',ph=m.ph,hit=m.slam;
     const work=ph>.3&&ph<.7?(ph-.3)/.4:0;// builds up before the slam
@@ -3603,8 +3675,13 @@ const scene=(()=>{
     const tc=c;
     const chg=m.ph>.3&&m.ph<.7?sine((m.ph-.3)/.4):0;
     if(chg>.02&&!Q){const cg=g.createRadialGradient(0,-h/2,h*.2,0,-h/2,h*.85);cg.addColorStop(0,mix(c,'w',.5));cg.addColorStop(1,'transparent');g.globalAlpha=.5*chg;g.fillStyle=cg;g.beginPath();g.arc(0,-h/2,h*.85,0,7);g.fill();g.globalAlpha=1}
-    acc(i,m,w,h,tc,t*.6);
+    const V2=i==0;
+    if(V2)sigCrankBack(w,h,m,t,c);
+    if(!V2)acc(i,m,w,h,tc,t*.6);
     matFill(c,w,h,t,i,R);if(F)deco(F,i,w,h,t,R);
+    // v2: rim light along the top, a soft core shadow at the bottom, then the ink outline
+    if(V2){g.save();bodyP(w,h,R);g.clip();const sg=g.createLinearGradient(0,-h,0,0);sg.addColorStop(0,'#ffffff40');sg.addColorStop(.18,'#ffffff00');sg.addColorStop(.72,'#00000000');sg.addColorStop(1,'#00000038');g.fillStyle=sg;g.fillRect(-w/2,-h,w,h);g.restore();
+      g.save();g.strokeStyle=INK;g.lineWidth=3.2;g.lineJoin='round';bodyP(w,h,R);g.stroke();g.restore()}
     // rarity shows as a colored rim, a crown and sparkles; the machine keeps its faction look
     if(tier>=0){bodyP(w,h,R);g.strokeStyle=tier==5?`hsl(${(t*40)%360} 90% 60%)`:tier==6?'#c9b6ff':RAR[tier].c;g.lineWidth=3.2;g.stroke()}
     // machine details: seam, rivets, vent and a status light that follows the work cycle
@@ -3627,7 +3704,7 @@ const scene=(()=>{
       const zg=g.createRadialGradient(0,-h*.15,4,0,-h*.15,h*.8);zg.addColorStop(0,'#3aff8a66');zg.addColorStop(1,'transparent');g.fillStyle=zg;g.fillRect(-w/2,-h,w,h);g.restore();
       g.save();g.shadowColor='#3aff8a';g.shadowBlur=12;g.strokeStyle='#3aff8a';g.globalAlpha=.7+.3*Math.sin(t*3+i);g.lineWidth=2.5;bodyP(w,h,R);g.stroke();g.restore();
     }
-    mech(MMK[i],ms,w,h,m,t,c);if(st>=1)mech(MEC[(MEC.indexOf(MMK[i])+5)%MEC.length],-ms,w,h,m,t,c);
+    if(V2)sigCrankFront(w,h,m,t,c,st);else mech(MMK[i],ms,w,h,m,t,c);if(st>=1&&!V2)mech(MEC[(MEC.indexOf(MMK[i])+5)%MEC.length],-ms,w,h,m,t,c);
     evoFx(i,w,h,t,c,st);
     face(m,i,w,h,look,-1);
     if(bk){const fx=-w*.24,fy=-h-2;g.save();g.translate(fx,fy);g.scale(1.35,1.35);
@@ -3639,7 +3716,7 @@ const scene=(()=>{
     if(sealed){// raided: caution tape across the machine
       g.save();bodyP(w,h,R);g.clip();g.rotate(-.35);g.fillStyle='#ffc21a';g.fillRect(-w,-h*.55,w*2,13);g.fillStyle='#1b1b1b';for(let x=-w;x<w;x+=12){g.beginPath();g.moveTo(x,-h*.55);g.lineTo(x+6,-h*.55);g.lineTo(x+1,-h*.55+13);g.lineTo(x-5,-h*.55+13);g.fill()}g.restore()}
     if(m.qk&&m.qk.k=='yawn'){const e=Math.sin(Math.PI*m.qk.t)**2;if(e>.15){const er=Math.min(11,w*.13),my=-h*.56+er*1.75;g.fillStyle=tier==6?'#fff':'#2b1a0e';g.beginPath();g.ellipse(0,my,er*.55*e+1,er*.8*e+1,0,0,7);g.fill();g.fillStyle='#ff6f91';g.beginPath();g.ellipse(0,my+er*.4*e,er*.3*e,er*.2*e,0,0,7);g.fill()}}
-    accFront(i,m,w,h,t*.6);
+    if(!V2)accFront(i,m,w,h,t*.6);
     if(tier>=2){g.save();g.translate(0,-h-6);g.fillStyle=tier==2?'#ffc83d':tier==6?'#c9b6ff':tc;g.strokeStyle='#2b1a0e';g.lineWidth=2;g.beginPath();g.moveTo(-14,4);g.lineTo(-14,-8);g.lineTo(-7,-2);g.lineTo(0,-12);g.lineTo(7,-2);g.lineTo(14,-8);g.lineTo(14,4);g.closePath();g.fill();g.stroke();if(tier>=4){g.fillStyle='#fff';g.beginPath();g.arc(0,-2,3,0,7);g.fill()}g.restore()}
     if(tier>=1){const n=tier>=4?5:3;for(let k=0;k<n;k++){const a=t*1.5+k*6.28/n,s=(Math.sin(t*3+k*2)+1)/2;g.save();g.translate(Math.cos(a)*w*.6,-h*.5+Math.sin(a)*h*.5);g.rotate(t);g.scale(s,s);g.fillStyle=tier==6?'#c9b6ff':'#fff';g.beginPath();for(let q=0;q<8;q++){const rad=q%2?2:7,an=q/8*Math.PI*2;g.lineTo(Math.cos(an)*rad,Math.sin(an)*rad)}g.fill();g.restore()}}
     if(tier==6){g.strokeStyle='#c9b6ff';g.lineWidth=2;g.globalAlpha=.8;g.beginPath();g.ellipse(0,-h/2,w*.75,h*.2,Math.sin(t)*.3,0,7);g.stroke();g.globalAlpha=1}
@@ -3904,7 +3981,7 @@ function refresh(){
 $('make').addEventListener('click',()=>{
   heat=Math.min(1,heat+.06);
   const crit=Math.random()<(rd('crit')?.1:.04)+(D().crit+fm('crit'))/100;
-  const v=baseClick()*heatX()*(crit?10:1)*(frenzied()?10:1)+stampRole()*(crit?2:1);earn(v);if(ROLEI.S.some(i=>S.own[i]))scene.stamp();feverAdd(.7);crit?sfx.crit():sfx.click();S.st.clk++;if(crit)S.st.crit++;
+  const b0=baseClick(),hx=heatX(),sr=stampRole(),v=b0*hx*(crit?10:1)*(frenzied()?10:1)+sr*(crit?2:1);earn(v);{const T=S.st.tap=S.st.tap||{};T.n=(T.n||0)+v;T.base=(T.base||0)+b0;T.heat=(T.heat||0)+b0*(hx-1);T.crit=(T.crit||0)+(crit?b0*hx*9:0);T.fz=(T.fz||0)+(frenzied()?b0*hx*(crit?10:1)*9:0);T.role=(T.role||0)+sr*(crit?2:1)}if(ROLEI.S.some(i=>S.own[i]))scene.stamp();feverAdd(.7);crit?sfx.crit():sfx.click();S.st.clk++;if(crit)S.st.crit++;
   const nowc=performance.now();combo=nowc-lastClick<450?combo+1:1;lastClick=nowc;if(rush.phase=='go')rush.n++;
   const mk=$('make');if(!reduce){mk.animate([{transform:'scale(1)'},{transform:'scale(1.14,.84)',offset:.28},{transform:'scale(.93,1.08)',offset:.6},{transform:'scale(1)'}],{duration:280,easing:'ease-out'});
     const rg=document.createElement('div');rg.className='ring';rg.style.left=(mk.offsetLeft+mk.offsetWidth/2)+'px';rg.style.top=(mk.offsetTop+mk.offsetHeight/2)+'px';rg.style.width=rg.style.height=mk.offsetWidth+'px';rg.style.borderColor=crit?'#e0a400':'#ffcf1f';$('makew').appendChild(rg);setTimeout(()=>rg.remove(),520)}
@@ -3928,7 +4005,7 @@ $('shop').addEventListener('click',e=>{
   if(S.c<c||n<1)return;
   scene.spotlight(i,1600);const cp0=cps();S.c-=c;const first=S.own[i]==0,before=S.own[i],ts0=tierSum(tierOf(i));S.own[i]+=n;feverAdd(5);
   {const T=tierOf(i);if(T<9&&ts0<TGATE&&tierSum(T)>=TGATE){bpQueue(T+1)}if(T<9&&ts0<TGATE&&tierSum(T)>=TGATE)setTimeout(()=>{const b=document.createElement('span');b.textContent='Tier '+(T+2)+' is open!';banner(b,'Machines #'+((T+1)*5+1)+'–'+((T+1)*5+5)+' are here, each with its own role. Pick your path.',true);sfx.level();setTimeout(sfx.gold,200)},400)}
-  if(first){S.st.roles=S.st.roles||'';const r=ROLE[i];if(!S.st.roles.includes(r)){S.st.roles+=r;const ri=RINFO[r];setTimeout(()=>toast(ri[2],'New role: '+ri[1]),1200)}}
+  if(first){S.st.roles=S.st.roles||'';const r=ROLE[i];if(!S.st.roles.includes(r)){S.st.roles+=r;const ri=RINFO[r];setTimeout(()=>toast(zSent(ri[2]),'New role: '+ri[1]),1200)}}
   if(!first&&Math.random()<.04){const ex=Math.max(1,Math.round(n*(.2+Math.random()*.4)));S.own[i]+=ex;S.st.lucky=(S.st.lucky||0)+1;stkDrop(.4,'lucky build');setTimeout(()=>{toast('+'+ex+' free '+(ex==1?P[i][0]:pl(P[i][0]))+'!','Lucky build!');burst(r,50,GOLDC,1.3);sfx.gold()},150)}S.st.buy=(S.st.buy||0)+n;S.disc=Math.max(S.disc,i+1);lastBuy=i;keys.own='';if(!autoQuiet)sfx.buy();scene.happy(i);
   {const sb=before>=200?3:before>=100?2:before>=25?1:0,sa=scene.stg(i);if(sa>sb){scene.evolve(i);setTimeout(()=>{const b=document.createElement('span');b.textContent='★'.repeat(sa);banner(b,P[i][0]+' evolved! '+['','It grew a second gadget.','It glows now.','It is fully maxed out!'][sa],true);sfx.level()},250)}}
   const hit=MS.filter(m=>before<m&&S.own[i]>=m);flyFrom(r,4);if(hit.length){shake(4);flash('#fff',.35);const x=2**hit.length;toast(P[i][0]+' reached '+hit[hit.length-1]+'. Speed ×'+x+'!','Milestone');setTimeout(sfx.level,120);burst(r,40,GOLDC,1.2)}
@@ -4315,6 +4392,7 @@ let facArm='',facAsked=false;
 // and its guild family picks the lettering and frame texture.
 const hxc=h=>{h=h.replace('#','');if(h.length==3)h=[...h].map(c=>c+c).join('');return [0,2,4].map(k=>parseInt(h.slice(k,k+2),16))};
 const mixc=(a,b,t)=>{const A=hxc(a),B=hxc(b);return '#'+A.map((v,k)=>Math.round(v+(B[k]-v)*t).toString(16).padStart(2,'0')).join('')};
+const swInk=h=>{const L=hxc(h).map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4}),y=.2126*L[0]+.7152*L[1]+.0722*L[2];return y>.2?['#24160c','#ffffff70']:['#fffaf0','#00000090']};
 const lumc=h=>{const [r,g,b]=hxc(h);return (.299*r+.587*g+.114*b)/255};
 const huec=h=>{const [r,g,b]=hxc(h).map(v=>v/255),M=Math.max(r,g,b),m=Math.min(r,g,b),d=M-m;if(!d)return -1;const H=M==r?((g-b)/d+6)%6:M==g?(b-r)/d+2:(r-g)/d+4;return H*60};
 const satc=h=>{const c=hxc(h),M=Math.max(...c);return M?(M-Math.min(...c))/M:0};
@@ -4489,7 +4567,7 @@ function facCard(f,cur,first){
   const nm=ids=>ids.map(p=>{const q=fxById(p);return facOpen(q)||q.par.every(x=>facOpen(fxById(x)))?esc(q.n):'???'}).join(', ');
   const lin=first?'':`<span class="flin">${f.par.length?`From <span>${nm(f.par)}</span>`:'Founding faction'}${kids(f.id).length?` → leads to <span>${nm(kids(f.id).map(c=>c.id))}</span>`:''}</span>`;
   const st=first?'':`<span class="fst">${'★'.repeat(rk)}<i>${'★'.repeat(5-rk)}</i>${me&&rk<5?` <small>next star in ${mDur(MR[rk+1]-fxT(f.id))}</small>`:''}</span>`;
-  return `<div class="fac${me?' me':''}${open?'':' lock'}" id="fc-${f.id}" style="--fa:${f.ui[0]}">${flagSVG(f,48)}<div><b>${esc(f.n)}</b><small>${esc(f.m)}</small><span class="fup">+ ${f.up}</span><span class="fdn">− ${f.dn}</span>${st}${lin}${open?'':`<span class="freq">Needs ${facReq(f)}</span>`}${first?`<span class="fsw">${f.pal.map(c=>`<i style="background:${c}"></i>`).join('')}</span>`:''}${first||me?`<span class="fimp">${facImpact(f)}</span>`:''}</div>${act}</div>`;
+  return `<div class="fac${me?' me':''}${open?'':' lock'}" id="fc-${f.id}" style="--fa:${f.ui[0]}">${flagSVG(f,48)}<div><b>${esc(f.n)}</b><small>${esc(f.m)}</small><span class="fup">+ ${zTx(f.up)}</span>${zTx(f.dn)?`<span class="fdn">− ${zTx(f.dn)}</span>`:''}${st}${lin}${open?'':`<span class="freq">Needs ${facReq(f)}</span>`}${first?`<span class="fsw">${f.pal.map(c=>`<i style="background:${c}"></i>`).join('')}</span>`:''}${first||me?`<span class="fimp">${facImpact(f)}</span>`:''}</div>${act}</div>`;
 }
 // The tree drawn as a map: one column per tier, a line from every faction to the ones that grow from it.
 function facMap(cur){
@@ -4817,7 +4895,7 @@ function ending(){const t=repTop(),c=choice(9),kc=choice(12),gr=c==0?'Graves\'s 
 function showDecision(k,head){const d=DEC[k];if(!d)return;const P0=CAST[d.by];
   $('mbox').classList.add('wide');
   $('mbox').innerHTML=`<div id="tjr" class="chend">${head||''}<div id="tdec"><small class="eyebrow">A decision</small><article class="letter"><header>${face(d.by,52)}<div><small>${esc(P0.n)}</small><h3>${esc(CH[k].t)}</h3></div></header><p>${esc(d.q.replace(/\{F\}/g,worksName()))}</p></article>
-   <div class="decs">${d.o.map((o,i)=>`<button type="button" class="dec" data-dec="${i}" style="--rc:${REP[o[0]].c}"><b>${esc(o[1])}</b><span>${esc(o[2])}</span><em>${esc(o[4])}</em>${(()=>{const op=opensOf(o[3]);return op.length?`<u class="opens">Opens early: ${op.map(x=>esc(MKN[x])).join(', ')}</u>`:''})()}<i>${esc(REP[o[0]].n)}</i></button>`).join('')}</div>
+   <div class="decs">${d.o.map((o,i)=>`<button type="button" class="dec" data-dec="${i}" style="--rc:${REP[o[0]].c}"><b>${esc(o[1])}</b><span>${esc(o[2])}</span><em>${esc(zTx(o[4]))}</em>${(()=>{const op=opensOf(o[3]);return op.length?`<u class="opens">Opens early: ${op.map(x=>esc(MKN[x])).join(', ')}</u>`:''})()}<i>${esc(REP[o[0]].n)}</i></button>`).join('')}</div>
    <p class="small">Choices are for keeps. Each one leans you towards a way of running Hollowmere, and people will remember.</p></div></div>`;
   $('modal').hidden=false}
 function decide(k,i){const st=ST(),o=DEC[k].o[i];st.c=st.c||{};if(st.c[k]!=null)return;st.c[k]=i;repOf()[o[0]]++;st.pend=null;if(o[6])giveRelic(o[6]);earlyFrom(o[3]);
@@ -4921,7 +4999,7 @@ function relicDrop(){if(ST().ch>=2&&ST().tut>=9&&Math.random()<.03)giveRelic(nul
 // the loot reveal
 function showRelic(id){const r=RELICS[id],eq=relEq().includes(id);$('mbox').classList.add('wide');
   $('mbox').innerHTML=`<div id="trel" class="rar${r[1]}" style="--rk:${RARK[r[1]]}"><small class="eyebrow">You found a relic</small><div class="rshine">${relicSVG(id,140)}</div>
-   <b class="rkind">${RARN[r[1]]}</b><h2>${esc(r[0])}</h2><p class="rflav">${esc(r[5])}</p><p class="reff">${esc(r[4])}</p>
+   <b class="rkind">${RARN[r[1]]}</b><h2>${esc(r[0])}</h2><p class="rflav">${esc(r[5])}</p><p class="reff">${esc(zTx(r[4]))}</p>
    <p class="small">${eq?'Equipped. It works for you right now.':'Your relic slots are full. Swap it in from the cabinet in your journal.'}</p>
    <div class="btns"><button type="button" class="b fill" id="rok">${eq?'Splendid':'Open the cabinet'}</button></div></div>`;
   $('modal').hidden=false;sfx.level();setTimeout(()=>sfx.gold&&sfx.gold(),250);burst($('stage'),r[1]>=3?80:40,[RARK[r[1]],'#fff','#ffd36a'],1.2)}
@@ -5041,7 +5119,7 @@ function doInc(i){const st=ST(),e=INC.find(x=>x.id==st.ipend);if(!e)return;const
   $('mbox').innerHTML=`<div id="tjr"><article class="letter"><header>${face(e.by,52)}<div><small>${esc(o[0])}</small><h3>${esc(e.t)}</h3></div></header><p>${esc(msg)}</p></article>${o[2]?`<p class="small">Hollowmere leans a little more towards the <b style="color:${REP[o[2]].c}">${REP[o[2]].n}</b>.</p>`:''}<div class="btns"><button type="button" class="b fill" id="jclose">Back to the Works</button></div></div>`}
 // the saga's heartbeat: expire effects, run challenges, show loot, fire dispatches
 let _docW=undefined;
-function sagaTick(){const st=ST();if(st.tut<9)return;const now=Date.now();
+function sagaTick(){try{if(_MODZ!==null&&_MODZ!==zOn())recalcMods()}catch(e){}const st=ST();if(st.tut<9)return;const now=Date.now();
   if((st.tmp||[]).some(t=>t.e<=now)){const gone=st.tmp.filter(t=>t.e<=now);st.tmp=st.tmp.filter(t=>t.e>now);recalcMods();gone.forEach(t=>toast('That effect has worn off.',t.t))}
   chalTick();
   const d=docNow();if(_docW===undefined)_docW=d;else if(d!==_docW){_docW=d;recalcMods();if(d)toast(DOC[d][2],DOC[d][0]);else toast('No way of running Hollowmere leads any more, so your doctrine has lapsed.','Doctrine lapsed')}
@@ -5059,10 +5137,10 @@ $('modal').addEventListener('click',e=>{const b=e.target.closest('[data-inc]');i
 // the journal's new sections
 function sagaPanel(){const st=ST(),own=relOwn(),eq=relEq(),d=docNow(),ks=Object.keys(RELICS);
   const tm=(st.tmp||[]).filter(t=>t.e>Date.now());
-  return `${d?`<div class="doct"><small>Your doctrine</small><b>${esc(DOC[d][0])}</b><span>${esc(DOC[d][2])}</span></div>`:`<p class="ytitle small">Lead one reputation by two choices or more and you will adopt its doctrine, which changes how the whole Works runs.</p>`}
+  return `${d?`<div class="doct"><small>Your doctrine</small><b>${esc(DOC[d][0])}</b><span>${esc(zTx(DOC[d][2]))}</span></div>`:`<p class="ytitle small">Lead one reputation by two choices or more and you will adopt its doctrine, which changes how the whole Works runs.</p>`}
    ${tm.length?`<h4 class="obh">In effect right now</h4><ul class="decl">${tm.map(t=>`<li><b>${esc(t.t)}</b><em>${Math.ceil((t.e-Date.now())/6e4)} min left</em></li>`).join('')}</ul>`:''}
    <h4 class="obh" id="cab">Curio cabinet · ${eq.length}/${relSlots()} equipped · ${own.length}/${ks.length} found</h4>
-   <div class="cab">${ks.map(k=>{const r=RELICS[k],h=own.includes(k),on=eq.includes(k);return h?`<button type="button" class="rc${on?' on':''}" data-relic="${k}" style="--rk:${RARK[r[1]]}" title="${esc(r[0])}: ${esc(r[4])}">${relicSVG(k,46)}<b>${esc(r[0])}</b><span>${esc(r[4])}</span><i>${on?'Equipped':RARN[r[1]]}</i></button>`:`<div class="rc un">${relicSVG(k,46,1)}<b>Not yet found</b><span>${RARN[r[1]]}</span></div>`}).join('')}</div>`}
+   <div class="cab">${ks.map(k=>{const r=RELICS[k],h=own.includes(k),on=eq.includes(k);return h?`<button type="button" class="rc${on?' on':''}" data-relic="${k}" style="--rk:${RARK[r[1]]}" title="${esc(r[0])}: ${esc(zTx(r[4]))}">${relicSVG(k,46)}<b>${esc(r[0])}</b><span>${esc(zTx(r[4]))}</span><i>${on?'Equipped':RARN[r[1]]}</i></button>`:`<div class="rc un">${relicSVG(k,46,1)}<b>Not yet found</b><span>${RARN[r[1]]}</span></div>`}).join('')}</div>`}
 
 function checkDaily(){
   if(!isU('daily'))return;
@@ -5113,7 +5191,7 @@ function spawnCrate(){
     const own=P.map((_,i)=>i).filter(i=>S.own[i]>0);
     if(r<.08&&own.length)rollRar(own[Math.random()*own.length|0],'Found in a crate',25,1,0);
     else if(r<.5){S.boost=Date.now()+odDur(rd('coil')?40000:20000);toast('Everything runs ×5. Go go go!','Overdrive!')}
-    else{const v=Math.max(cps()*60,baseClick()*10,20);earn(v);bump();toast('+'+fmt(v)+' widgets from spare parts.','Bonus crate')}
+    else{const v=Math.max(cps()*30,baseClick()*10,20);earn(v);S.st.rwC=(S.st.rwC||0)+v;bump();toast('+'+fmt(v)+' widgets from spare parts.','Bonus crate')}
     b.remove();crate=null;nextCrate=Date.now()+crateGap();refresh();
   };
   $('stage').appendChild(b);crate=b;
@@ -5165,7 +5243,7 @@ function start(data){
   window.claude?.hot?.snapshot?.(()=>S);
 }
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
-const BUILD='20261207010838';
+const BUILD='20261207024539';
 if(!window.claude&&'serviceWorker' in navigator&&location.protocol=='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{}));
 // Installed copies check for a newer build when opened or brought back, and reload themselves.
 if(!window.claude&&location.protocol=='https:'){
