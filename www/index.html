@@ -678,7 +678,9 @@ button,canvas,.row{touch-action:manipulation}
 .wcard.can{animation:glowU 1s infinite alternate;box-shadow:inset 0 0 0 2px #c58f00,0 0 22px #ffcf1f88}
 #wonders{margin-top:20px}
 
-@media(max-width:480px){.row .ds{font-size:14px}.nm{font-size:16px!important}.row .cost b{font-size:16px}.row .cost em{font-size:13px}.row .mb{font-size:12px}.row .sw .own{font-size:18px}.fsum span{font-size:13px}#goal .mt{font-size:14px}}
+@media(max-width:480px){.row .ds{font-size:14px}.nm{font-size:16px!important}.row .cost b{font-size:16px}.row .cost em{font-size:13px}.row .mb{font-size:12px}
+/* rarity sits at the end of the progress line, so the machine name has its line to itself */
+.row .mb .gs{margin-left:auto;font-size:12px}.row .sw .own{font-size:18px}.fsum span{font-size:13px}#goal .mt{font-size:14px}}
 .mstk{font-style:normal;font:700 11px Barlow,sans-serif;color:#d0432a;margin-left:6px;letter-spacing:0}
 .mswap{float:right;border:0;background:var(--card);color:var(--cob);font:700 11px Barlow,sans-serif;border-radius:99px;padding:2px 8px;cursor:pointer;box-shadow:inset 0 0 0 1px var(--line);letter-spacing:0}
 #goal:not(.ready){cursor:pointer}
@@ -1832,7 +1834,7 @@ function drawFx(fdt){cx.clearRect(0,0,innerWidth,innerHeight);parts=parts.filter
 const CONF=['#ffcf1f','#ff4a2e','#36c5f0','#ffffff','#ff5fa2'],GOLDC=['#fff3b0','#ffcf1f','#e0a400','#ffffff'];
 
 /* ---------- shop ---------- */
-$('shop').innerHTML=P.map((p,i)=>(i%5==0?`<h4 class="tierh" id="th${i/5}"></h4>`:'')+`<button type="button" class="row" id="r${i}" data-i="${i}"><span class="sw" id="sw${i}" style="background:${p[3]}" title="About this machine"><small>#${i+1}</small><b class="own" id="ro${i}"></b></span><span class="rm"><span class="l1"><span class="nm" id="rn${i}"></span><span class="gs" id="rg${i}"></span></span><span class="ds" id="rd${i}"></span><span class="mb" id="mbw${i}"><span class="bar"><i id="mb${i}"></i></span><span id="mt${i}"></span></span><span class="zgo" id="rz${i}" data-z="${i}" role="button" hidden></span></span><span class="cost" id="rc${i}"></span></button>`).join('');
+$('shop').innerHTML=P.map((p,i)=>(i%5==0?`<h4 class="tierh" id="th${i/5}"></h4>`:'')+`<button type="button" class="row" id="r${i}" data-i="${i}"><span class="sw" id="sw${i}" style="background:${p[3]}" title="About this machine"><small>#${i+1}</small><b class="own" id="ro${i}"></b></span><span class="rm"><span class="l1"><span class="nm" id="rn${i}"></span></span><span class="ds" id="rd${i}"></span><span class="mb" id="mbw${i}"><span class="bar"><i id="mb${i}"></i></span><span id="mt${i}"></span><span class="gs" id="rg${i}"></span></span><span class="zgo" id="rz${i}" data-z="${i}" role="button" hidden></span></span><span class="cost" id="rc${i}"></span></button>`).join('');
 const pctOf=(v,t)=>{const q=100*v/(t||1);return (q<1&&q>0?'<1':Math.round(q))+'%'};
 const pctUp=(v,t)=>{const x=pctOf(v,t);return x[0]=='<'?'under 1%':'+'+x};
 // exactly what buying n of machine i would add, counting boosters, families, links and the variety bonus
@@ -5581,7 +5583,7 @@ function start(data){
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 // for tools/sim/econ.js: every price and rate, read straight from the game
 window.__tables=()=>({P:P.map(p=>[p[0],p[1],p[2]]),U:U.map(u=>[u.id,u.name,u.cost]),R:R.map(r=>[r[0],r[1],r[2],r[3],r[4]]),CH:CH.map(c=>[c.t,c.g.map(g=>g[0]+' ('+g[2]+')').join('; ')]),UNL:UNL.map(u=>[u.id,u.t,u.lv,u.gap,u.ret]),FX:FX.map(f=>[f.id,f.n,f.t,f.lvl,f.need?JSON.stringify(f.need):'',(f.par||[]).join('+')]),MS,TGATE,PEXP,FIRSTR});
-const BUILD='20261207170640';
+const BUILD='20261207171151';
 if(!window.claude&&'serviceWorker' in navigator&&location.protocol=='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{}));
 // Installed copies check for a newer build when opened or brought back, and reload themselves.
 if(!window.claude&&location.protocol=='https:'){

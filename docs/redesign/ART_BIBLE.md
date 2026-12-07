@@ -38,7 +38,7 @@ Two families, nine sizes.
 | 34 | the widget count |
 | 28 | window titles, banners on phones |
 | 22 | section heroes, big numbers in cards |
-| 18 | card titles, machine names |
+| 18 | card titles, machine names in windows (16 in shop rows, where they share a line with the rarity tag) |
 | 16 | body text in letters and windows |
 | 14 | body text in panels; buttons |
 | 13 | secondary lines under a title |
@@ -159,4 +159,5 @@ The squint test shows each screen in greyscale and blurred, the way an eye sees 
 - **Rivals**: much calmer. A wall of text became one race bar and one short list.
 - **Top half** (count, factory, Stamp, goal): reads well in both, the main number and Stamp first.
 - **Shop half**: still flat. Machine names, rates and the Buy column are all the same mid grey, so nothing leads the eye, and that's where the player decides.
-  - Next pass: machine names go to ink (`#2e1d10`) at 18, and the affordable Buy button gets the only full-strength brass on the panel.
+  - Names are already dark ink at 16. At 18 they get cut off on a phone ("Hand Cr…"), so size isn't the fix.
+  - Done in this pass: the rarity tag (★ Golden) moved off the name line to the end of the progress line, so the name stands alone and long names like "Conveyor Belt" fit. Only one thing per row is bright now: the Buy button when you can afford it.
