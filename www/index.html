@@ -1132,7 +1132,7 @@ html[data-kit] .row .cost,html[data-kit] .tabs button.on,html[data-kit] .seg but
   <section class="panel">
     <button type="button" class="pexp" id="pexp" aria-pressed="false"><i></i><span>More room</span></button>
     <nav class="tabs" role="tablist"><button type="button" data-g="m" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10l2-5h14l2 5v1a2.5 2.5 0 0 1-4.5 1.5A2.5 2.5 0 0 1 12 12a2.5 2.5 0 0 1-4.5.5A2.5 2.5 0 0 1 3 11z"/><path d="M5 14v6h14v-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg><span>Build</span><em class="gdot" hidden>!</em></button><button type="button" data-g="u"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6v2h-1v4.5l5.2 8.6A2 2 0 0 1 17.5 21h-11a2 2 0 0 1-1.7-2.9L10 9.5V5H9z"/></svg><span>Boost</span><em class="gdot" hidden>!</em></button><button type="button" data-g="w"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v3h3v2a5 5 0 0 1-4.3 5A5 5 0 0 1 13 15.9V18h3v3H8v-3h3v-2.1A5 5 0 0 1 8.3 13 5 5 0 0 1 4 8V6h3z"/></svg><span>Rivals</span><em class="gdot" hidden>!</em></button><button type="button" data-g="c"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10l4 6-9 12L3 9z"/></svg><span>Collection</span><em class="gdot" hidden>!</em></button></nav>
-    <div class="subnav" id="subnav" hidden><button type="button" data-t="m" class="on"><span>Machines</span></button><button type="button" data-t="r"><span>Lab</span><em id="rdot" hidden>!</em></button><button type="button" data-t="c"><span>Items</span><em id="shc">0</em></button><button type="button" data-t="s" hidden><span>Families</span><em id="sdot" hidden>!</em></button><button type="button" data-t="t" hidden><span id="ttl">Trade</span><em id="tdot" hidden>!</em></button><button type="button" data-t="l"><span>Rivals</span></button><button type="button" data-t="a"><span>Retool &amp; trophies</span><em id="acount">0</em></button></div>
+    <div class="subnav" id="subnav" hidden><button type="button" data-t="m" class="on"><span>Machines</span></button><button type="button" data-t="r"><span>Lab</span><em id="rdot" hidden>!</em></button><button type="button" data-t="c"><span>Collection</span><em id="shc">0</em></button><button type="button" data-t="s" hidden><span>Families</span><em id="sdot" hidden>!</em></button><button type="button" data-t="t" hidden><span id="ttl">Trade</span><em id="tdot" hidden>!</em></button><button type="button" data-t="l"><span>Rivals</span></button><button type="button" data-t="a"><span>Districts</span><em id="acount" hidden>0</em></button></div>
     <div class="pbody" id="pbody">
       <section id="tm">
         <div id="ups"></div>
@@ -1180,10 +1180,16 @@ html[data-kit] .row .cost,html[data-kit] .tabs button.on,html[data-kit] .seg but
       </section>
       <section id="tc" hidden>
         <div id="album"></div>
+        <h3 class="sec">Rarity collection</h3>
+        <p class="lead">Every machine you buy rolls for a rarity. Rarities never go away, even when you retool. Golden and up are one of a kind, with their own stats: see them below.</p>
+        <div class="rar" id="rarc"></div>
         <div class="shh"><svg width="40" height="40" viewBox="-20 -20 40 40" aria-hidden="true"><path d="M0-17L14-5L0 17L-14-5Z" fill="#9b5cff"/><path d="M0-17L14-5L0-1L-14-5Z" fill="#c9a6ff"/><path d="M0-17L-6-5L0-1Z" fill="#fff" opacity=".6"/></svg><div><div class="shn" id="shn">0 shards</div><small id="shr">Golden-or-better machines make Shards.</small></div><button type="button" class="b fill" id="massb" hidden>Mass gamble</button></div>
         <h3 class="sec">Your special machines</h3>
         <p class="lead">Golden-or-better machines are one of a kind. Spend Shards on them: <b>Reforge</b> rerolls the stats (you choose which to keep), <b>Overcharge</b> gambles for a higher rarity. Or tap Mass gamble to do lots at once.</p>
         <div class="gems" id="gems"></div>
+        <h3 class="sec">Trophies</h3>
+        <p class="lead">Every trophy adds +1% to everything your factory makes.</p>
+        <div class="ach" id="achs"></div>
         <h3 class="sec">Machine stats</h3>
         <p class="lead">What every machine type makes, and why.</p>
         <div id="mstats"></div>
@@ -1199,12 +1205,6 @@ html[data-kit] .row .cost,html[data-kit] .tabs button.on,html[data-kit] .seg but
         <p class="rtx" id="rtx"></p><div id="road"></div><button id="retool" class="b" type="button" disabled>Retool</button>
         <h3 class="sec" style="margin-top:16px">Backup</h3><p class="lead">Your factory is saved in this browser. Copy a backup code and keep it somewhere safe (notes, email). Paste it on any device to carry on.</p><div class="btns" style="margin-bottom:14px"><button type="button" class="b fill" id="bkcopy">Copy backup code</button><button type="button" class="b" id="bkload">Load a backup</button></div>
         <button id="wipe" class="b danger" type="button">Start over from scratch</button>
-        <h3 class="sec">Rarity collection</h3>
-        <p class="lead">Every machine you buy rolls for a rarity. Rarities never go away, even when you retool. Golden and up roll their own stats: see them in Collection.</p>
-        <div class="rar" id="rarc"></div>
-        <h3 class="sec">Trophies</h3>
-        <p class="lead">Every trophy adds +1% to everything your factory makes.</p>
-        <div class="ach" id="achs"></div>
         <p class="note">Progress saves in this browser. Retool resets machines, upgrades and widgets for patents (+10% output each); golden machines, research and trophies stay. Start over wipes everything, retools included.</p>
       </section>
     </div>
@@ -1882,7 +1882,7 @@ function refreshShop(){
   tierHeads();bestV=bv;
   {const a=$('autob'),on=(S.st.ret||0)>=1;a.hidden=!on;if(on){a.classList.toggle('on',!!S.auto);a.setAttribute('aria-pressed',String(!!S.auto));const t=S.auto?'Auto-buy: on':'Auto-buy: off';if(a.textContent!==t)a.textContent=t}}
 }
-function refreshWonders(){const el=$('wonders'),on=S.disc>=50||(S.wd||0)>0;el.hidden=!on;if(!on)return;const n=S.wd||0,c=wdCost(n),ok=S.c>=c,nm=WNAMES[n%10]+(n>=10?' '+['II','III','IV','V','VI','VII','VIII','IX','X'][Math.min(8,(n/10|0)-1)]:'');
+function refreshWonders(){const el=$('wonders'),on=(S.wd||0)>0;el.hidden=!on;if(!on)return;const n=S.wd||0,c=wdCost(n),ok=S.c>=c,nm=WNAMES[n%10]+(n>=10?' '+['II','III','IV','V','VI','VII','VIII','IX','X'][Math.min(8,(n/10|0)-1)]:'');
   const h=`<h3 class="sec">Clockwork Wonders</h3><p class="lead">You've built every machine. Wonders never end: each one makes <b>everything ×1.25 forever</b>, even through retools.${n?` Built so far: <b>${n}</b> (×${fmt(1.25**n)}).`:''}</p><button type="button" class="wcard${ok?' can':''}" id="wbuild"><span class="wi">${IC('columns',26)}</span><span><b>${esc(nm)}</b><small>Wonder ${n+1} · ×1.25 everything, forever</small></span><span class="wc"><b>${fmt(c)}</b><small>${ok?'Build it!':S.c>0&&cps()>0?'in '+fmtT((c-S.c)/cps()).replace(/ \d+s$/,''):''}</small></span></button>`;
   if(keys.wd!==h){keys.wd=h;el.innerHTML=h}}
 $('wonders').addEventListener('click',e=>{if(!e.target.closest('#wbuild'))return;const n=S.wd||0,c=wdCost(n);if(S.c<c)return;S.c-=c;S.wd=n+1;_SY=null;keys.wd='';
@@ -1958,7 +1958,7 @@ function checkLab(){if(S.rs.cur&&Date.now()>=S.rs.end){const r=R.find(x=>x[0]==S
 
 /* ---------- achievements ---------- */
 function refreshRarity(){
-  if(tab!='a')return;const key=S.rar.map(x=>x.join('')).join('|')+rd('lucky');if(key===keys.rar)return;keys.rar=key;
+  if(tab!='c')return;const key=S.rar.map(x=>x.join('')).join('|')+rd('lucky');if(key===keys.rar)return;keys.rar=key;
   $('rarc').innerHTML=RAR.map((R0,k)=>{const n=rcount(k),odds=Math.round(1/(R0.o*(rd('lucky')?2:1)));return `<div class="rc${n?' on':''}"><span class="rsw" style="background:${RSW[k]}"></span><span><b>${R0.n}</b><small>1 in ${odds.toLocaleString()} per roll · found ${n}</small><span>${R0.d}</span></span></div>`}).join('');
 }
 function drawAch(){
@@ -5563,7 +5563,7 @@ function start(data){
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 // for tools/sim/econ.js: every price and rate, read straight from the game
 window.__tables=()=>({P:P.map(p=>[p[0],p[1],p[2]]),U:U.map(u=>[u.id,u.name,u.cost]),R:R.map(r=>[r[0],r[1],r[2],r[3],r[4]]),CH:CH.map(c=>[c.t,c.g.map(g=>g[0]+' ('+g[2]+')').join('; ')]),UNL:UNL.map(u=>[u.id,u.t,u.lv,u.gap,u.ret]),FX:FX.map(f=>[f.id,f.n,f.t,f.lvl,f.need?JSON.stringify(f.need):'',(f.par||[]).join('+')]),MS,TGATE,PEXP,FIRSTR});
-const BUILD='20261207133722';
+const BUILD='20261207133844';
 if(!window.claude&&'serviceWorker' in navigator&&location.protocol=='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{}));
 // Installed copies check for a newer build when opened or brought back, and reload themselves.
 if(!window.claude&&location.protocol=='https:'){
