@@ -25,7 +25,7 @@ Every rate in a run is multiplied by the same M (patents, faction, stickers…) 
 - run length = T1(goal) / M;
 - output at time t = M × R1(t × M).
 
-One curve gives every district. The game's own multiplier at the start of run 1 (roles, boosters, rewards) was fitted to the simulator's first runs: **K = 2.8**, within 0.38 orders of magnitude for the average player.
+One curve gives every district. The game's own multiplier at the start of run 1 (roles, boosters, rewards) was first fitted to the old build's runs as K = 2.8. On the districts build the simulated average player made the first landmark (6.3 M) in 9 minutes, not 25, and the second (47 M) in 10, not 45: orders, crates and quests pay lump sums that grow with output, which the bare run leaves out. Refitted on those two runs: **K = 8** (7.8 from run 1, 8.4 from run 2).
 
 ## The finding
 
@@ -44,7 +44,7 @@ The old lifetime formula behaved like a ×10 or larger step. That's why a retool
 ## The rules now in the game
 
 - **A run's goal is its district's landmark.** The Clock Tower, the Lamplighters' Hall, the Market Hall, the Lighthouse, the Still House, the Exchange Dome, the Town Hall, the Omniforge. Building it is the retool. It can't happen sooner.
-- **Landmark costs** come from the model for run lengths of 25, 45, 60, 75, 90, 100, 110 and 120 minutes of active play: 6.3 M, 47 M, 400 M, 3 B, 35 B, 370 B, 3.3 T, 22 T. After the eighth, each ring of the Omniforge costs ×7 more.
+- **Landmark costs** come from the model for run lengths of 25, 45, 60, 75, 90, 100, 110 and 120 minutes of active play: 55 M, 1.2 B, 17 B, 300 B, 3.9 T, 27 T, 160 T, 960 T (with K = 8; the first cut, 6.3 M to 22 T, used K = 2.8 and ran about 3× too fast). After the eighth, each ring of the Omniforge costs ×7 more.
 - **Patents step the total to ×1.5 per district** (`10 × (1.5^d − 1)` in all). Earning more this run before building adds up to 20% more: a reason to stay longer, with a cap.
 - **Districts open the later systems**, one way to play at a time:
 

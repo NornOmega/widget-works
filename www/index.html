@@ -1710,7 +1710,7 @@ const potential=()=>Math.max(Math.floor(potF(S.life)),!(S.st.ret>0)&&S.life>=FIR
 // Patents step the whole factory to x1.5 per district (the first is the 'grand reopening', 5 patents), plus up to 20% more
 // for earning well past the landmark this run. Costs come from tools/sim/districts.py (run lengths 25 min growing to 2 h).
 const DIST=[['The Works','the Clock Tower','You rebuild the Works itself.'],['The Lane','the Lamplighters\' Hall','Rarities, research and the prize wheel.'],['The Market','the Market Hall','The rival league, rival dares and the sticker album.'],['The Docks','the Lighthouse','Ships from abroad: trade.'],['The Back Room','the Still House','Zing, from the old still behind the boiler.'],['The Exchange','the Exchange Dome','Rivals fight back, and you can take over their companies.'],['The Square','the Town Hall','The valley chooses its future.'],['The Omniforge','the Omniforge','The heart of Hollowmere.']];
-const LMB=[6.3e6,4.7e7,4e8,3e9,3.5e10,3.7e11,3.3e12,2.2e13];
+const LMB=[5.5e7,1.2e9,1.7e10,3e11,3.9e12,2.7e13,1.6e14,9.6e14];
 const dI=()=>S.dist||0;
 const dName=k=>k<8?DIST[k][0]:'The Omniforge, ring '+(k-6);
 const lmName=k=>k<8?DIST[k][1]:'Omniforge ring '+(k-6);
@@ -5546,7 +5546,7 @@ function start(data){
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 // for tools/sim/econ.js: every price and rate, read straight from the game
 window.__tables=()=>({P:P.map(p=>[p[0],p[1],p[2]]),U:U.map(u=>[u.id,u.name,u.cost]),R:R.map(r=>[r[0],r[1],r[2],r[3],r[4]]),CH:CH.map(c=>[c.t,c.g.map(g=>g[0]+' ('+g[2]+')').join('; ')]),UNL:UNL.map(u=>[u.id,u.t,u.lv,u.gap,u.ret]),FX:FX.map(f=>[f.id,f.n,f.t,f.lvl,f.need?JSON.stringify(f.need):'',(f.par||[]).join('+')]),MS,TGATE,PEXP,FIRSTR});
-const BUILD='20261207132654';
+const BUILD='20261207132756';
 if(!window.claude&&'serviceWorker' in navigator&&location.protocol=='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{}));
 // Installed copies check for a newer build when opened or brought back, and reload themselves.
 if(!window.claude&&location.protocol=='https:'){
