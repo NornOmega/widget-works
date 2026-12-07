@@ -1130,7 +1130,7 @@ html[data-kit] .row .cost,html[data-kit] .tabs button.on,html[data-kit] .seg but
   <section class="panel">
     <button type="button" class="pexp" id="pexp" aria-pressed="false"><i></i><span>More room</span></button>
     <nav class="tabs" role="tablist"><button type="button" data-g="m" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10l2-5h14l2 5v1a2.5 2.5 0 0 1-4.5 1.5A2.5 2.5 0 0 1 12 12a2.5 2.5 0 0 1-4.5.5A2.5 2.5 0 0 1 3 11z"/><path d="M5 14v6h14v-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg><span>Build</span><em class="gdot" hidden>!</em></button><button type="button" data-g="u"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6v2h-1v4.5l5.2 8.6A2 2 0 0 1 17.5 21h-11a2 2 0 0 1-1.7-2.9L10 9.5V5H9z"/></svg><span>Boost</span><em class="gdot" hidden>!</em></button><button type="button" data-g="w"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v3h3v2a5 5 0 0 1-4.3 5A5 5 0 0 1 13 15.9V18h3v3H8v-3h3v-2.1A5 5 0 0 1 8.3 13 5 5 0 0 1 4 8V6h3z"/></svg><span>Rivals</span><em class="gdot" hidden>!</em></button><button type="button" data-g="c"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10l4 6-9 12L3 9z"/></svg><span>Collection</span><em class="gdot" hidden>!</em></button></nav>
-    <div class="subnav" id="subnav" hidden><button type="button" data-t="m" class="on"><span>Machines</span></button><button type="button" data-t="r"><span>Lab</span><em id="rdot" hidden>!</em></button><button type="button" data-t="c"><span>Items</span><em id="shc">0</em></button><button type="button" data-t="s" hidden><span>Links</span><em id="sdot" hidden>!</em></button><button type="button" data-t="t" hidden><span id="ttl">Trade</span><em id="tdot" hidden>!</em></button><button type="button" data-t="l"><span>League</span></button><button type="button" data-t="a"><span>Retool &amp; trophies</span><em id="acount">0</em></button></div>
+    <div class="subnav" id="subnav" hidden><button type="button" data-t="m" class="on"><span>Machines</span></button><button type="button" data-t="r"><span>Lab</span><em id="rdot" hidden>!</em></button><button type="button" data-t="c"><span>Items</span><em id="shc">0</em></button><button type="button" data-t="s" hidden><span>Families</span><em id="sdot" hidden>!</em></button><button type="button" data-t="t" hidden><span id="ttl">Trade</span><em id="tdot" hidden>!</em></button><button type="button" data-t="l"><span>League</span></button><button type="button" data-t="a"><span>Retool &amp; trophies</span><em id="acount">0</em></button></div>
     <div class="pbody" id="pbody">
       <section id="tm">
         <div id="ups"></div>
@@ -1168,12 +1168,12 @@ html[data-kit] .row .cost,html[data-kit] .tabs button.on,html[data-kit] .seg but
         <div id="zing"></div>
       </section>
       <section id="ts" hidden>
-        <h3 class="sec">Links <span class="slots" id="slots"></span></h3>
-        <p class="lead">Link two machines (10 of each needed). Each link shows exactly what it adds. Slots are limited; rewire any time for free.</p>
-        <div id="links"></div>
         <h3 class="sec">Families</h3>
         <p class="lead">Own 10 of every machine in a family: the whole family runs ×1.5. Again at 25, 50 and 100. At 25 each, a bonus perk turns on too.</p>
         <div id="fams"></div>
+        <h3 class="sec">Links <span class="slots" id="slots"></span></h3>
+        <p class="lead">With 10 of each, two machines can be linked to help each other. Your engineers wire the best ones themselves, and you get another link every 7 machines.</p>
+        <div id="links"></div>
       </section>
       <section id="tc" hidden>
         <div id="album"></div>
@@ -1336,7 +1336,7 @@ const FAM=[
  ['Craft','#ff9f43',[21,22,28,36,43],'Every machine 10% cheaper'],
  ['Playroom','#ff4a4a',[10,26,34,40,47],'Rarity odds ×1.5'],
  ['Music','#2bb59a',[23,31,37,44,48],'Research 25% faster'],
- ['Dreams','#7a5ad0',[13,16,18,19,49],'+1 link slot']];
+ ['Dreams','#7a5ad0',[13,16,18,19,49],'One more link']];
 const famOf=P.map(()=>0);FAM.forEach((f,k)=>f[2].forEach(i=>famOf[i]=k));
 const FT=[10,25,50,100];
 // Links: [from, to, kind, value, name]. Wire a few into your limited slots and rewire any time.
@@ -1681,7 +1681,7 @@ const UNL=[
  {id:'rar',lv:6,gap:1.5,t:'Rarities',x:'New machines can now roll a rarity. Rarer machines work faster. You\'ll see the stars on their rows.',tab:'m',el:'shop',s:[['Your Collection','Every machine you own and every rare one you roll is kept in Collection, so you can see what you have found.','c',null]]},
  {id:'lg',lv:4,gap:1.5,t:'Rival league',x:'Race other factories. Every time you pass one, you get a prize.',tab:'l',s:[['Rivals will dare you','Now and then a rival bets you can\'t make lots of widgets fast. Accept, then stamp, buy and boost to win a big prize. Lose or say no and you lose nothing.']]},
  {id:'chal',lv:0,gap:0,t:'Rival challenges',x:'Rivals will dare you to make lots of widgets fast. Accept, then stamp, buy and boost to beat the target.',s:[['Nothing to lose','Win for a big prize and to knock them back in the league. Lose or say no and you lose nothing. Enemies dare you more often, and pay more.']]},
- {id:'syn',lv:8,gap:1.5,t:'Links',x:'Link two machines so they help each other. Owning lots of one machine family gives a bonus too. Find it under Boost → Links.',tab:'s',s:[['Choose your links','You only get a few link slots, so the pairs you pick decide which machines grow fastest.','s']]},
+ {id:'syn',lv:8,gap:1.5,t:'Families',x:'Owning lots of one machine family gives the whole family a bonus, and your engineers link machines that help each other. Find it under Boost → Families.',tab:'s',s:[['Grow whole families','Bring every machine in a family to 10 for ×1.5, then 25 for its perk. Links wire themselves as you go.','s']]},
  {id:'col',lv:0,gap:0,t:'Collection',x:'See all your machines and your one-of-a-kind specials here.',tab:'c'},
  {id:'trade',lv:9,gap:1.5,t:'Trade',x:'Ship widgets to other nations. Sell the most in a nation and you get its bonus. Find it under Rivals → Trade.',tab:'t',s:[['Pick your nations','You only get a few routes. Each nation wants different machines and gives a different bonus.','t'],['Markets power your factory','Every nation you lead adds +10% to all output. Keep the lead and it grows to +20% after 30 minutes and +35% after 2 hours of play.','t'],['No losses while away','You can only lose a #1 spot while you\'re playing. Nothing turns against you while you\'re gone.','t']]},
  {id:'ops',lv:16,gap:8,t:'Rivals fight back',x:'Rivals now try to steal your markets. If you see a spy in your factory, tap it!',tab:'t',s:[['Rivals remember','Sabotage a rival or catch their spy and they drop in the league for good, but they become your enemy. Sign a pact and they become friendly.','t'],['See your impact','Rivals → League lists your friends, enemies and the rivals you\'ve knocked back.','l']]},
@@ -4270,13 +4270,24 @@ function gainTxt(g,on){const bits=[];
   if(g.z>.005)bits.push(`+${g.z.toFixed(2)} Zing a minute`);
   return bits.length?`<span class="gnl">${on?'Adds':'Wiring adds'} ${bits.join(' · ')}</span>`:'';
 }
+// The engineers wire the links that add the most. Runs only when slots or live links change, or the factory grows by about a fifth.
+let awK='';
+function autoWire(){
+  if(!isU('syn'))return;const sl=slots();let n=0;for(const v of S.own)n+=v;
+  const live=LK.map((l,id)=>linkLive(l)&&S.disc>Math.max(l[0],l[1])?id:-1).filter(x=>x>=0);
+  const k=sl+'|'+live.join()+'|'+Math.round(Math.log2(n+1)*4);if(k===awK)return;awK=k;
+  const val=g=>g.w/(g.base||1)+g.k/(baseClick()||1)*.3+g.z*.01;
+  S.links=[];_SY=null;const sc=live.map(id=>[val(linkGain(id)),id]).filter(x=>x[0]>0).sort((x,y)=>y[0]-x[0]);
+  const pick=sc.slice(0,sl).map(x=>x[1]);
+  S.links=pick;_SY=null;
+}
 function refreshSyn(){
-  const sl=slots(),used=S.links.length,canWire=isU('syn')&&used<sl&&LK.some((l,id)=>!S.links.includes(id)&&linkLive(l)&&S.disc>Math.max(l[0],l[1]));
-  $('sdot').hidden=!canWire||tab=='s';
+  autoWire();const sl=slots(),used=S.links.length;
+  $('sdot').hidden=true;
   if(tab!='s')return;
   const sy=SY(),key=Math.round(Math.log10(steady()+1)*40)+'|'+S.zg.rig.join()+'|'+S.links.join()+'|'+sl+'|'+S.disc+'|'+LK.map(l=>linkLive(l)?1:0).join('')+'|'+sy.fam.join()+'|'+FAM.map(f=>Math.min(...f[2].map(i=>S.own[i]))).join()+'|'+S.links.map(id=>LK[id][2]=='feed'?Math.round(S.own[LK[id][0]]):0).join();
   if(key===keys.syn)return;keys.syn=key;
-  $('slots').textContent=used+' / '+sl+' slots';
+  $('slots').textContent=used+' of '+sl+' wired';
   const seen=LK.map((l,id)=>[l,id]).filter(([l])=>S.disc>Math.max(l[0],l[1]));
   seen.sort((a,b)=>(S.links.includes(b[1])-S.links.includes(a[1]))||(linkLive(b[0])-linkLive(a[0]))||(Math.max(b[0][0],b[0][1])-Math.max(a[0][0],a[0][1])));
   const hiddenN=LK.length-seen.length;
@@ -4285,8 +4296,8 @@ function refreshSyn(){
   let bestId=-1,bv=0;seen.forEach(([l,id])=>{if(!S.links.includes(id)&&G[id]&&val(G[id])>bv){bv=val(G[id]);bestId=id}});
   $('links').innerHTML=seen.map(([l,id])=>{const on=S.links.includes(id),live=linkLive(l),[a,b,t,v,n]=l;
     const st=on?(live?(t=='feed'?'Active: '+P[b][0]+' ×'+(1+v/100*S.own[a]).toFixed(2):'Active'):'Wired · waiting for 10 of each ('+S.own[a]+' / '+S.own[b]+')'):(live?'Ready to wire':'Needs 10 of each ('+S.own[a]+' / '+S.own[b]+')');
-    return `<div class="lk${on?' on':''}${on&&!live?' wait':''}"><span class="pair"><i style="background:${P[a][3]}"></i><b>+</b><i style="background:${P[b][3]}"></i></span><span><h4>${n}${id==bestId?' <span class="bv">Best pick</span>':''}</h4>${LKD[t](l)}${live?gainTxt(G[id],on)||(inBack(b)&&t=='feed'?'<span class="gnl">Its target is in the back room, so it adds Zing instead</span>':''):''}<span class="st">${st}</span></span><button type="button" class="b${on?'':' fill'}" data-lk="${id}"${!on&&used>=sl?' disabled':''}>${on?'Unwire':'Wire'}</button></div>`}).join('')+
-    (hiddenN?`<p class="lead">${hiddenN} more link${hiddenN>1?'s':''} to discover as you unlock new machines. You get another slot every 7 machines.</p>`:'');
+    if(!on)return '';return `<div class="lk${on?' on':''}${on&&!live?' wait':''}"><span class="pair"><i style="background:${P[a][3]}"></i><b>+</b><i style="background:${P[b][3]}"></i></span><span><h4>${n}${''}</h4>${LKD[t](l)}${live?gainTxt(G[id],on)||(inBack(b)&&t=='feed'?'<span class="gnl">Its target is in the back room, so it adds Zing instead</span>':''):''}<span class="st">${st}</span></span></div>`}).join('')+
+    (hiddenN?`<p class="lead">${hiddenN} more link${hiddenN>1?'s':''} to discover as you unlock new machines. </p>`:'')+(used?'':'<p class="lead">No links yet: they start when you own 10 each of two machines that fit together.</p>');
   $('fams').innerHTML=FAM.map((f,k)=>{const L=sy.fam[k],lo=Math.min(...f[2].map(i=>S.own[i])),nx=FT[L];
     const fo=f[2].reduce((a,i)=>a+S.own[i]*rate(i),0)/(boosted()?5:1)/(spiked()?2:1)/(fevOn()?3:1),now0=fo*(1-1/1.5**L),nxG=fo*.5,tot=steady()||1;
     return `<div class="fam"><div class="fh"><b style="color:${f[1]}">${f[0]}</b><span>${L?'×'+(1.5**L).toFixed(2)+' to the family':'No bonus yet'}</span></div>
@@ -5546,7 +5557,7 @@ function start(data){
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 // for tools/sim/econ.js: every price and rate, read straight from the game
 window.__tables=()=>({P:P.map(p=>[p[0],p[1],p[2]]),U:U.map(u=>[u.id,u.name,u.cost]),R:R.map(r=>[r[0],r[1],r[2],r[3],r[4]]),CH:CH.map(c=>[c.t,c.g.map(g=>g[0]+' ('+g[2]+')').join('; ')]),UNL:UNL.map(u=>[u.id,u.t,u.lv,u.gap,u.ret]),FX:FX.map(f=>[f.id,f.n,f.t,f.lvl,f.need?JSON.stringify(f.need):'',(f.par||[]).join('+')]),MS,TGATE,PEXP,FIRSTR});
-const BUILD='20261207132756';
+const BUILD='20261207132956';
 if(!window.claude&&'serviceWorker' in navigator&&location.protocol=='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{}));
 // Installed copies check for a newer build when opened or brought back, and reload themselves.
 if(!window.claude&&location.protocol=='https:'){
