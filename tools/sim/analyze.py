@@ -13,6 +13,8 @@ def gaps(ev,a,b):
 res={}
 for f in args:
     d=json.load(open(f));ev=d['ev'];k=d['kind'];end=d['MIN']*60;last=d['samp'][-1]
+    # a machine type is new only the first time it's owned (re-buying after a retool doesn't count)
+    hi=0;ev=[e for e in ev if e['k']!='machine' or (e['v']>hi and not (hi:=e['v'])==None)];d['ev']=ev
     out=[]
     fac=next((e['t'] for e in ev if e['k']=='unlock' and e['v']=='fac'),None)
     out.append(('T1 faction choice opens',mmss(fac) if fac is not None else 'never',k in('avg','lazy'),fac is not None and fac<=180))

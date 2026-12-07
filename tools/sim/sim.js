@@ -7,7 +7,7 @@ const kind=process.argv[2]||'avg',MIN=+(process.argv[3]||30),OUT=process.argv[4]
 const WWW=process.env.WWW||path.resolve(__dirname,'../../www');
 // taps a second, seconds between shopping trips, seconds between checks of missions and orders, and whether they bother with orders
 // try: how likely they are to follow 'Show me' and to answer the game's attention marks (a ! on a tab, the wiggling Rewards button)
-const {step,PASSIVE:PAS0,PL:PLS}=require('./bot.js');const PL=PLS[kind];
+const {step,PASSIVE:PAS0,PL:PLS}=require('./bot.js');const PL={...PLS[kind],ret:process.env.RET?1:0};
 // how each mechanic shows it was used: a value in the save that changes when the player does it (or, for passive ones, when it delivers)
 const PASSIVE=PAS0;
 (async()=>{const b=await chromium.launch();const errs=[];
