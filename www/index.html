@@ -2225,7 +2225,7 @@ function checkUnlocks(){
   const u=nextU();if(!u||!u.req(S)||tipOn||!$('modal').hidden)return;
   if(S.unlAt==null)S.unlAt=S.st.play||0;
   if((S.st.play||0)-S.unlAt<(earlyOn(S,u.id)?Math.min(u.gap,2):u.gap)*60)return;
-  if(u.id=='ord')S.ordNext=Math.min(S.ordNext||0,Date.now()+4000);S.seen.push(u.id);(WITH[u.id]||[]).forEach(w=>{if(!S.seen.includes(w))S.seen.push(w)});if(u.id=='fever'){S.fv=Math.max(S.fv||0,55);$('make').style.setProperty('--fv',S.fv)}S.unlAt=S.st.play||0;tipQ.push(u);if(u.id=='stk')setTimeout(()=>stkGive(stkPick(true),'A gift to start your album'),400);if(u.id=='wheel'){S.spins=Math.max(S.spins,1);S.freeAt=Date.now()+7200000}
+  if(u.id=='ord')S.ordNext=Math.min(S.ordNext||0,Date.now()+4000);S.seen.push(u.id);elog('U',u.id);(WITH[u.id]||[]).forEach(w=>{if(!S.seen.includes(w))S.seen.push(w)});if(u.id=='fever'){S.fv=Math.max(S.fv||0,55);$('make').style.setProperty('--fv',S.fv)}S.unlAt=S.st.play||0;tipQ.push(u);if(u.id=='stk')setTimeout(()=>stkGive(stkPick(true),'A gift to start your album'),400);if(u.id=='wheel'){S.spins=Math.max(S.spins,1);S.freeAt=Date.now()+7200000}
   gates();nextTip();
 }
 // each tip is a short lesson: the unlock itself, then a step or two. Skip ends it.
@@ -2233,7 +2233,7 @@ let tipK=0;
 const tipSteps=u=>[[u.t,u.x,u.tab,u.el]].concat(u.s||[]);
 function nextTip(){
   if(tipOn&&++tipK<tipSteps(tipOn).length){tipShow();return}
-  const u=tipQ.shift();tipOn=u||null;tipK=0;$('tip').hidden=!u;if(!u)return;
+  const u=tipQ.shift();tipOn=u||null;tipK=0;$('tip').hidden=!u;if(!u)return;elog('W','tip:'+u.id);
   if(u.id!='start'){sfx.ach();burst($('tipt'),24,CONF,.9)}
   tipShow();
 }
@@ -2385,7 +2385,7 @@ function checkOrder(){
   const now=Date.now(),o=S.ord;
   if(!o){if(now>=S.ordNext)newOrder();return}
   if(!o.on)return;
-  if(ordProg()>=o.goal){earn(o.rew);S.st.rwO=(S.st.rwO||0)+o.rew;S.st.ord++;feverAdd(18);stkDrop(.15,'from an order');toast('+'+fmt(o.rew)+' widgets.','Order complete!');sfx.cash();bigWin($('order'));burst($('order'),40,CONF);bump();
+  if(ordProg()>=o.goal){elog('O',o.k);earn(o.rew);S.st.rwO=(S.st.rwO||0)+o.rew;S.st.ord++;feverAdd(18);stkDrop(.15,'from an order');toast('+'+fmt(o.rew)+' widgets.','Order complete!');sfx.cash();bigWin($('order'));burst($('order'),40,CONF);bump();
     if(Math.random()<o.gold){const own=P.map((_,i)=>i).filter(i=>S.own[i]>0);if(own.length)rollRar(own[Math.random()*own.length|0],'Order bonus',15,1,0)}
     S.ord=null;S.ordNext=now+60000+Math.random()*60000}
   else if(now>o.end){S.ord=null;S.ordNext=now+60000+Math.random()*60000}
@@ -4183,7 +4183,7 @@ function refresh(){
 $('make').addEventListener('click',()=>{
   heat=Math.min(1,heat+.06);
   const crit=Math.random()<(rd('crit')?.1:.04)+(D().crit+fm('crit'))/100;
-  const b0=baseClick(),hx=heatX(),sr=stampRole(),v=b0*hx*(crit?10:1)*(frenzied()?10:1)+sr*(crit?2:1);earn(v);{const T=S.st.tap=S.st.tap||{};T.n=(T.n||0)+v;T.base=(T.base||0)+b0;T.heat=(T.heat||0)+b0*(hx-1);T.crit=(T.crit||0)+(crit?b0*hx*9:0);T.fz=(T.fz||0)+(frenzied()?b0*hx*(crit?10:1)*9:0);T.role=(T.role||0)+sr*(crit?2:1)}if(ROLEI.S.some(i=>S.own[i]))scene.stamp();feverAdd(.7);crit?sfx.crit():sfx.click();S.st.clk++;if(crit)S.st.crit++;
+  elog('T');const b0=baseClick(),hx=heatX(),sr=stampRole(),v=b0*hx*(crit?10:1)*(frenzied()?10:1)+sr*(crit?2:1);earn(v);{const T=S.st.tap=S.st.tap||{};T.n=(T.n||0)+v;T.base=(T.base||0)+b0;T.heat=(T.heat||0)+b0*(hx-1);T.crit=(T.crit||0)+(crit?b0*hx*9:0);T.fz=(T.fz||0)+(frenzied()?b0*hx*(crit?10:1)*9:0);T.role=(T.role||0)+sr*(crit?2:1)}if(ROLEI.S.some(i=>S.own[i]))scene.stamp();feverAdd(.7);crit?sfx.crit():sfx.click();S.st.clk++;if(crit)S.st.crit++;
   const nowc=performance.now();combo=nowc-lastClick<450?combo+1:1;lastClick=nowc;if(rush.phase=='go')rush.n++;if(fevOn())S.fevTaps=(S.fevTaps||0)+1;
   const mk=$('make');if(!reduce){mk.animate([{transform:'scale(1)'},{transform:'scale(1.14,.84)',offset:.28},{transform:'scale(.93,1.08)',offset:.6},{transform:'scale(1)'}],{duration:280,easing:'ease-out'});
     const rg=document.createElement('div');rg.className='ring';rg.style.left=(mk.offsetLeft+mk.offsetWidth/2)+'px';rg.style.top=(mk.offsetTop+mk.offsetHeight/2)+'px';rg.style.width=rg.style.height=mk.offsetWidth+'px';rg.style.borderColor=crit?'#e0a400':'#ffcf1f';$('makew').appendChild(rg);setTimeout(()=>rg.remove(),520)}
@@ -4205,7 +4205,7 @@ $('shop').addEventListener('click',e=>{
   if(r.disabled)return;
   const i=+r.dataset.i,n=buyN(i),c=costN(i,n);
   if(S.c<c||n<1)return;
-  scene.spotlight(i,1600);const cp0=cps();S.c-=c;const first=S.own[i]==0,before=S.own[i],ts0=tierSum(tierOf(i));S.own[i]+=n;feverAdd(5);
+  scene.spotlight(i,1600);const cp0=cps();S.c-=c;const first=S.own[i]==0,before=S.own[i],ts0=tierSum(tierOf(i));S.own[i]+=n;feverAdd(5);elog('B',i+'x'+n);
   {const T=tierOf(i);if(T<9&&ts0<TGATE&&tierSum(T)>=TGATE){bpQueue(T+1)}if(T<9&&ts0<TGATE&&tierSum(T)>=TGATE)setTimeout(()=>{const b=document.createElement('span');b.textContent='Tier '+(T+2)+' is open!';banner(b,'Machines #'+((T+1)*5+1)+'–'+((T+1)*5+5)+' are here, each with its own role. Pick your path.',true);sfx.level();setTimeout(sfx.gold,200)},400)}
   if(first){S.st.roles=S.st.roles||'';const r=ROLE[i];if(!S.st.roles.includes(r)){S.st.roles+=r;const ri=RINFO[r];setTimeout(()=>toast(zSent(ri[2]),'New role: '+ri[1]),1200)}}
   if(!first&&Math.random()<.04){const ex=Math.max(1,Math.round(n*(.2+Math.random()*.4)));S.own[i]+=ex;S.st.lucky=(S.st.lucky||0)+1;stkDrop(.4,'lucky build');setTimeout(()=>{toast('+'+ex+' free '+(ex==1?P[i][0]:pl(P[i][0]))+'!','Lucky build!');burst(r,50,GOLDC,1.3);sfx.gold()},150)}S.st.buy=(S.st.buy||0)+n;S.disc=Math.max(S.disc,i+1);lastBuy=i;keys.own='';if(!autoQuiet)sfx.buy();scene.happy(i);
@@ -4239,7 +4239,7 @@ const tabEl=t=>{const g=grpOf(t);return g==grpOf(tab)&&!$('subnav').hidden?subB(
 function subVis(){const g=grpOf(tab);document.querySelectorAll('.subnav [data-t]').forEach(x=>{x.classList.toggle('on',x.dataset.t==tab);x.classList.toggle('ing',GRP[g].includes(x.dataset.t))});
   $('subnav').hidden=GRP[g].filter(k=>!subB(k).hidden).length<2;
   document.querySelectorAll('.tabs [data-g]').forEach(x=>{x.hidden=GRP[x.dataset.g].every(k=>subB(k).hidden);x.classList.toggle('on',x.dataset.g==g)})}
-function goTab(t){if(!t||!$('t'+t))return;tab=t;if(t=='t'&&S.zg)S.zg.idleSeen=1;lastSub[grpOf(t)]=t;subVis();
+function goTab(t){if(!t||!$('t'+t))return;if(tab!==t)elog('V',t);tab=t;if(t=='t'&&S.zg)S.zg.idleSeen=1;lastSub[grpOf(t)]=t;subVis();
   ['m','r','a','l','c','s','t'].forEach(k=>$('t'+k).hidden=tab!=k);$('pbody').scrollTop=0;refresh()}
 document.querySelector('.tabs').addEventListener('click',e=>{
   const b=e.target.closest('[data-g]');if(!b)return;const g=b.dataset.g,vis=GRP[g].filter(k=>!subB(k).hidden);
@@ -4254,7 +4254,7 @@ $('retool').addEventListener('click',()=>{
   if(Date.now()>retoolArm){retoolArm=Date.now()+4000;rb.classList.add('warn');rb.textContent='Tap again to build '+lmName(dI())+' (+'+g+' patents)';return}
   retoolArm=0;
   if(isU('wheel'))S.spins+=2;
-  const keep={dist:dI()+1,born:S.born,passed:S.passed,rushBest:S.rushBest,rushAt:S.rushAt,pat:S.pat+g,auto:S.auto,wd:S.wd,bpat:S.bpat,lvl:S.lvl,spins:S.spins,freeAt:S.freeAt,life:S.life,rar:S.rar,gems:S.gems,shards:S.shards,seen:S.seen,lv2:1,ach:S.ach,st:{...S.st,ret:S.st.ret+1},links:S.links,cpow:0,disc:S.disc,daily:S.daily,quests:S.quests,fac:S.fac,facN:S.facN,facAt:S.facAt,facSw:S.facSw,fv:S.fv,stk:S.stk,idea:S.idea,ch:S.ch,ib:S.ib,facU:S.facU,fxm:S.fxm,fxk:S.fxk,story:S.story,tr:S.tr,zg:S.zg,ops:S.ops,unlAt:S.unlAt};
+  elog('R',dI()+1);const keep={dist:dI()+1,elog:S.elog,born:S.born,passed:S.passed,rushBest:S.rushBest,rushAt:S.rushAt,pat:S.pat+g,auto:S.auto,wd:S.wd,bpat:S.bpat,lvl:S.lvl,spins:S.spins,freeAt:S.freeAt,life:S.life,rar:S.rar,gems:S.gems,shards:S.shards,seen:S.seen,lv2:1,ach:S.ach,st:{...S.st,ret:S.st.ret+1},links:S.links,cpow:0,disc:S.disc,daily:S.daily,quests:S.quests,fac:S.fac,facN:S.facN,facAt:S.facAt,facSw:S.facSw,fv:S.fv,stk:S.stk,idea:S.idea,ch:S.ch,ib:S.ib,facU:S.facU,fxm:S.fxm,fxk:S.fxk,story:S.story,tr:S.tr,zg:S.zg,ops:S.ops,unlAt:S.unlAt};
   S={...def(),...keep,c:15,own:P.map((_,i)=>i<5?1:0)};
   keys={};gates();const b=document.createElement('span');b.textContent=dName(dI())+' is open';banner(b,'Output +'+S.pat*10+'% forever · your first crew stayed on');{const k=dI();if(k<8)setTimeout(()=>{const b2=document.createElement('span');b2.textContent='New in '+dName(k);banner(b2,DIST[k][2],true);sfx.gold()},2600)}{const hl=S.st.ret<=5?HALL[S.st.ret]:'';if(hl)setTimeout(()=>{const b3=document.createElement('span');b3.textContent='Your factory grew!';banner(b3,'New in the hall: '+hl.replace(/^\S+ /,''),true)},5200)}burst($('coins'),60,CONF,1.3);save();refresh();
 });
@@ -4817,7 +4817,7 @@ function drawFac(){
   $('mbox').innerHTML=`<div id="tfac"><h2>Faction tree</h2><p>Switch whenever you like: there's no waiting, just a small fee. Fly a faction to master it: stars come at 5 min, 20 min, 1 h, 3 h and 8 h (away time counts half). <b>Every star is +1% output forever</b>, and stars open the factions that grow from it.</p><p class="fmast">Your mastery: <b>${mt}★</b> · +${mt}% output · Switching costs <b>${fmt(swFee())}</b> widgets (two minutes of output)</p>${map}${body}<div class="btns"><button type="button" class="b" id="fclose">Close</button></div></div>`;
 }
 function setFac(f,sw){
-  const pv=S.fac;S.fac=f.id;S.facN=(S.facN||0)+1;keys={};applyFac();
+  const pv=S.fac;S.fac=f.id;elog('F',f.id);S.facN=(S.facN||0)+1;keys={};applyFac();
   $('mbox').classList.remove('wide');$('modal').hidden=true;
   const b=document.createElement('span');b.textContent=f.n;const fr=near().filter(j=>relBase(j)>=2).length,en=near().filter(j=>relBase(j)<=-2).length;banner(b,(fr||en)?`Near you: ${fr} friendly rival${fr==1?'':'s'}, ${en} enem${en==1?'y':'ies'}`:'Your factory flies a new flag');
   burst($('coins'),60,f.pal.concat(['#fff']),1.2);sfx.level();save();refresh();if(typeof writeMe=='function')writeMe(true);guildSwitch(pv);
@@ -4946,7 +4946,7 @@ function openJournal(sel,anchor){const st=ST(),k=sel??Math.min(st.ch,CH.length-1
   $('modal').hidden=false;if(anchor)setTimeout(()=>{const a=$(anchor);a&&a.scrollIntoView({block:'start'})},30)}
 const chHead=k=>`${townSVG(k+1,k)}<h2>${esc(CH[k].d)} is lit</h2><p class="small">+3% output forever</p>`;
 const letterTop=k=>`<h3>${esc(CH[k].t)}</h3><span>From ${esc(CAST[CH[k].by].n)}</span>`;
-function chFinish(){const st=ST(),k=st.ch,c=CH[k];st.ch++;chBase();st.bs=sesN();if(st.ch==2)vNote('smoke');recalcMods();
+function chFinish(){const st=ST(),k=st.ch,c=CH[k];st.ch++;elog('C',k+1);chBase();st.bs=sesN();if(st.ch==2)vNote('smoke');recalcMods();
   const v=Math.max(100,myRate()*600);S.c+=v;S.life+=v;if(isU('wheel'))S.spins++;
   sfx.level();burst($('storyb'),50,['#ffd36a','#fff','#ff9a3c'],1.2);
   const head=chHead(k);toast('+'+fmt(v)+' widgets'+(isU('wheel')?' and a free spin':'')+'.','Chapter '+st.ch+' complete');giveRelic(null,rndRar());
@@ -5514,7 +5514,20 @@ function spawnCrate(){
 
 /* ---------- loop & save ---------- */
 let saveLock=false;
-function save(){if(saveLock)return;S.t=Date.now();try{localStorage.setItem('widgetworks',JSON.stringify(S))}catch(e){}}
+/* ---------- event log: what a player did, second by second, carried in the backup code ----------
+   Each entry is "<seconds since the factory was born, base 36><code><detail>". Codes: S session start (detail: seconds away),
+   E session end, T stamps in that second, B machine bought (index x count), R landmark built (district), C chapter finished,
+   U feature unlocked, F faction chosen, O order delivered, W window opened, V tab viewed. The first 1,500 entries are kept for good
+   (the first-time funnel); after that the latest 4,500 roll. tools/sim/funnel.py reads backup codes. */
+let tapS=-1,tapN=0;
+function elog(code,det){
+  const L=S.elog||(S.elog={h:[],a:[]}),sec=Math.max(0,Math.floor((Date.now()-(S.born||Date.now()))/1000));
+  if(code=='T'){if(sec===tapS){tapN++;return}elogTaps();tapS=sec;tapN=1;return}
+  elogTaps();const e=sec.toString(36)+code+(det==null?'':String(det).replace(/[^\w.:-]/g,'').slice(0,24));
+  if(L.h.length<1500)L.h.push(e);else{L.a.push(e);if(L.a.length>4500)L.a.splice(0,L.a.length-4500)}
+}
+function elogTaps(){if(tapN<1)return;const n=tapN,t=tapS;tapN=0;const L=S.elog||(S.elog={h:[],a:[]}),e=t.toString(36)+'T'+n;if(L.h.length<1500)L.h.push(e);else{L.a.push(e);if(L.a.length>4500)L.a.splice(0,L.a.length-4500)}}
+function save(){if(saveLock)return;elogTaps();S.t=Date.now();try{localStorage.setItem('widgetworks',JSON.stringify(S))}catch(e){}}
 function ok(d){return d&&typeof d.c=='number'&&Array.isArray(d.own)&&d.own.length<=P.length&&Array.isArray(d.up)}
 function fix(d){const b=def();const o={...b,...d,dist:d.dist!=null?d.dist:(()=>{let k=0;while(k<7&&10*(1.5**(k+1)-1)<=(d.pat||0))k++;return Math.min(k,(d.st&&d.st.ret)||0)})(),st:{...b.st,...(d.st||{})},rs:{...b.rs,...(d.rs||{})}};o.own=o.own.slice();while(o.own.length<P.length)o.own.push(0);if(!Array.isArray(d.rar)){const gl=Array.isArray(d.gold)?d.gold:[];o.rar=P.map((_,i)=>[0,0,gl[i]||0,0,0,0,0])}while(o.rar.length<P.length)o.rar.push([0,0,0,0,0,0,0]);delete o.gold;if(!Array.isArray(d.gems)){o.gems=[];o.rar.forEach((r,i)=>{for(let k=2;k<7;k++)for(let n=0;n<r[k];n++)o.gems.push(mkGem(i,k))})}o.gems=o.gems.filter(g=>g&&g.i<P.length&&g.k>=2&&g.k<=6);if(!o.econ4){o.life=Math.min(o.life||0,1e15);o.pat=Math.min(o.pat||0,Math.floor((o.life/1e8)**.22));o.econ4=1;o.rebal=1}if(!o.econ3){const bestG={};let extra=0;for(const g of o.gems){const b=bestG[g.i];if(!b||g.k>b.k||(g.k==b.k&&g.q>b.q)){if(b)extra++;bestG[g.i]=g}else extra++}o.gems=Object.values(bestG);o.rar.forEach((r,i)=>{const lv=bestG[i]?-1:r[1]>0?1:r[0]>0?0:-1;r[0]=lv==0?1:0;r[1]=lv==1?1:0});o.shards=Math.min(300,(o.shards||0)+extra);o.econ3=1}if(typeof o.shards!='number')o.shards=0;syncRar(o);if(!Array.isArray(o.ach))o.ach=[];if(d.lvl==null||!d.lv2){o.lvl=lvOf(o.life);o.lv2=1}if(!Array.isArray(d.seen))o.seen=UNL.filter(u=>u.req(o)).map(u=>u.id);if(d.spins==null)o.spins=1;if(d.born==null){o.born=Date.now();}if(d.passed==null)o.passed=-1;if(d.econ!==2){o.pat=Math.min(o.pat,Math.floor((o.life/1e8)**.25));o.econ=2}if(!o.daily)o.daily={last:'',n:0};o.tr={...b.tr,...(d.tr||{})};o.zg={...b.zg,...(d.zg||{})};o.ops={...b.ops,...(d.ops||{})};if(!Array.isArray(o.links))o.links=[];o.links=o.links.filter(x=>Number.isInteger(x)&&LK[x]);if(!(o.disc>0)){let n=1;o.own.forEach((v,i)=>{if(v>0)n=i+1});o.disc=n}if(o.ordNext<Date.now()&&!o.ord)o.ordNext=Date.now()+30000;return o}
 function load(){try{const d=JSON.parse(localStorage.getItem('widgetworks'));return ok(d)?fix(d):null}catch(e){return null}}
@@ -5551,20 +5564,22 @@ function frame(t){
   requestAnimationFrame(frame);
 }
 // a short play log for playtests: when each session began and how many seconds were played (sent with the backup code)
-function sesMark(){const L=S.st.ses=S.st.ses||[],now=Date.now(),l=L[L.length-1];if(!l||now-(l[0]+l[1]*1000)>3e5)L.push([now,0]);if(L.length>300)L.splice(0,L.length-300)}
+function sesMark(){const L=S.st.ses=S.st.ses||[],now=Date.now(),l=L[L.length-1];if(!l||now-(l[0]+l[1]*1000)>3e5){elog('S',l?Math.round((now-(l[0]+l[1]*1000))/1000):0);L.push([now,0])}if(L.length>300)L.splice(0,L.length-300)}
 function start(data){
   S=ok(data)?fix(data):(load()||def());
   sesMark();tick();applyFac();gates();refresh();storyBoot();checkUnlocks();requestAnimationFrame(frame);
   if(S.rebal){S.rebal=0;setTimeout(()=>toast('The economy was rebalanced: steeper tiers, machine roles and blueprints. Patents and lifetime totals were adjusted to match.','Factory update'),2500);save()}
   setInterval(()=>{tick();save();writeMe()},5000);
   initDb();
-  addEventListener('visibilitychange',()=>{if(document.hidden)save();else{sesMark();tick()}});
+  addEventListener('visibilitychange',()=>{if(document.hidden){elog('E');save()}else{sesMark();tick()}});
+  // every window that opens goes in the event log, named by its first id or heading
+  new MutationObserver(()=>{if(!MOD.hidden){const b=$('mbox'),f=b.querySelector('[id]'),h=b.querySelector('h2');elog('W',(f&&f.id)||(h&&h.textContent)||'?')}}).observe(MOD,{attributes:true,attributeFilter:['hidden']});
   window.claude?.hot?.snapshot?.(()=>S);
 }
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 // for tools/sim/econ.js: every price and rate, read straight from the game
 window.__tables=()=>({P:P.map(p=>[p[0],p[1],p[2]]),U:U.map(u=>[u.id,u.name,u.cost]),R:R.map(r=>[r[0],r[1],r[2],r[3],r[4]]),CH:CH.map(c=>[c.t,c.g.map(g=>g[0]+' ('+g[2]+')').join('; ')]),UNL:UNL.map(u=>[u.id,u.t,u.lv,u.gap,u.ret]),FX:FX.map(f=>[f.id,f.n,f.t,f.lvl,f.need?JSON.stringify(f.need):'',(f.par||[]).join('+')]),MS,TGATE,PEXP,FIRSTR});
-const BUILD='20261207134658';
+const BUILD='20261207134930';
 if(!window.claude&&'serviceWorker' in navigator&&location.protocol=='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{}));
 // Installed copies check for a newer build when opened or brought back, and reload themselves.
 if(!window.claude&&location.protocol=='https:'){
