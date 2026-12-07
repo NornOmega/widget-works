@@ -110,7 +110,14 @@ Retooling stops being a ×2 button. Each run builds **one district of Hollowmere
 
 Nothing is lost by retooling that a player could feel as a punishment, and nothing happens while away.
 
-## What I need from you
+## Decisions (agreed)
+
+- Pillar: agreed as written.
+- Retool becomes districts: agreed.
+- Cuts agreed: levels, Links, five rival systems into one, plus every merge in the table.
+- **Factions stay at 40, with the tree, mastery and switch fee.** They are kept and polished under the art bible instead of cut. System count: 15 instead of 14.
+
+## What I asked
 
 1. Agree or change the pillar (fantasy, loop, three feelings).
 2. Agree or change the cut list. The big calls are **40 factions down to 8**, **levels gone**, **Links gone**, and **five rival systems into one**.

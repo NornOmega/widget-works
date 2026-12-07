@@ -1575,7 +1575,7 @@ const hexMix=(a,b,t)=>'#'+[1,3,5].map(k=>Math.round(parseInt(a.slice(k,k+2),16)*
 let _MC=null,_MCk=null;
 // A machine's body color: the faction's palette, with a hint of the machine's own color so each still looks different.
 const mc=i=>{const k=S.fac||'';if(k!==_MCk){_MCk=k;const f=fac();_MC=P.map((p,j)=>f?hexMix(f.pal[j%f.pal.length],p[3],.12):p[3])}return _MC[i]};
-const def=()=>({c:15,life:15,own:P.map((_,i)=>i?0:1),rar:P.map(()=>[0,0,0,0,0,0,0]),up:[],pat:0,t:Date.now(),boost:0,frenzy:0,bpat:0,lvl:0,spins:0,freeAt:Date.now()+7200000,born:Date.now(),passed:0,rushBest:0,rushAt:0,ach:[],st:{clk:0,crit:0,crate:0,gold:0,ret:0,ord:0,oc:0,asc:0,buy:0,spin:0,play:0},gems:[],shards:0,seen:[],lv2:1,rs:{done:[],cur:'',end:0},ord:null,ordNext:Date.now()+15000,links:[],disc:1,econ:2,daily:{last:'',n:0},quests:null,fac:'',facN:0,facU:null,tr:{r:{},camp:{},rc:{},zb:{},hold:[],nrc:0,ent:{},ev:{},nev:0,grace:0},zg:{rig:[],n:0,sus:0,off:0,spike:0,runs:0,val:0},ops:{sab:{},caught:{},pact:null,nc:0}});
+const def=()=>({c:15,life:15,own:P.map((_,i)=>i?0:1),rar:P.map(()=>[0,0,0,0,0,0,0]),up:[],pat:0,dist:0,runE:0,t:Date.now(),boost:0,frenzy:0,bpat:0,lvl:0,spins:0,freeAt:Date.now()+7200000,born:Date.now(),passed:0,rushBest:0,rushAt:0,ach:[],st:{clk:0,crit:0,crate:0,gold:0,ret:0,ord:0,oc:0,asc:0,buy:0,spin:0,play:0},gems:[],shards:0,seen:[],lv2:1,rs:{done:[],cur:'',end:0},ord:null,ordNext:Date.now()+15000,links:[],disc:1,econ:2,daily:{last:'',n:0},quests:null,fac:'',facN:0,facU:null,tr:{r:{},camp:{},rc:{},zb:{},hold:[],nrc:0,ent:{},ev:{},nev:0,grace:0},zg:{rig:[],n:0,sus:0,off:0,spike:0,runs:0,val:0},ops:{sab:{},caught:{},pact:null,nc:0}});
 let combo=0,lastClick=0,rush={phase:'idle',n:0,end:0};
 let S=def(),mode='1',tab='m',heat=0,crate=null,nextCrate=Date.now()+15000,spinning=false,wheelRot=0,beltX=0,retoolArm=0,lastBuy=-1,keys={};
 const has=id=>S.up.includes(id);
@@ -1657,7 +1657,7 @@ const unit=i=>(S.ib&&S.ib.sale&&S.ib.sale[1]>Date.now()?1-S.ib.sale[0]:1)*P[i][1
 const costN=(i,n)=>unit(i)*(1.15**n-1)/.15;
 const maxN=i=>Math.max(0,Math.floor(Math.log(S.c*.15/unit(i)+1)/Math.log(1.15)));
 const buyN=i=>mode=='max'?Math.max(1,maxN(i)):+mode;
-const earn=x=>{S.c+=x;S.life+=x;if(window.__ET)window.__ET(x)};// __ET: set only by tools/sim to see where widgets come from
+const earn=x=>{S.c+=x;S.life+=x;S.runE=(S.runE||0)+x;if(window.__ET)window.__ET(x)};// __ET: set only by tools/sim to see where widgets come from
 // Features arrive one at a time, in this order. Each needs a factory level AND some minutes of
 // play since the last one (gap), so nothing piles up on a new player.
 const UNL=[
@@ -1682,22 +1682,36 @@ const UNL=[
  {id:'buy',lv:17,gap:8,t:'Takeovers',x:'Rivals behind you in the league can now be bought out. Each one you own gives +5% output for good.',tab:'t',s:[['They work for you now','Companies you own stop competing with you and sell for you in their home nations.','t']]},
  {id:'zing',lv:5,gap:1.5,t:'Something behind the boiler',x:'Pip has found a door nobody has opened in twenty years. What you do with what\'s behind it is up to you.'}];
 // run 1 is the core loop; deeper systems are rewards for retooling, one layer per retool
-const RETG={ops:1,buy:2};
+// Districts: every retool builds the next district of Hollowmere, and each district opens a new way to play.
+// (number = landmarks built). Run 1 teaches the core loop; nothing here depends on levels.
+const RETG={rar:1,res:1,wheel:1,rush:1,lg:2,stk:2,syn:2,trade:3,zing:4,ops:5,buy:5};
 // opened together with another unlock, no tip of their own: daily gifts with the prize wheel, the collection with rarities
 const WITH={wheel:['daily','idea'],rar:['col'],lg:['chal']},WITHOF={daily:'wheel',idea:'wheel',col:'rar',chal:'lg'};
 {const order=['start','fac','ord','crate','fever','lg','zing','res','rar','rush','wheel','stk','syn','trade','idea','chal','daily','col','ops','buy'];UNL.sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id))}
 UNL.forEach(u=>{u.ret=RETG[u.id]||0});
 const earlyOn=(o,id)=>!!(o.story&&o.story.early&&o.story.early.includes(id));
-UNL.forEach(u=>u.req=o=>((o.lvl||0)>=u.lv&&((o.st&&o.st.ret)||0)>=u.ret)||(u.id=='col'&&o.gems&&o.gems.length>0)||(earlyOn(o,u.id)&&(o.lvl||0)>=Math.ceil(u.lv*.6)));
+UNL.forEach(u=>u.req=o=>(u.ret?(o.dist||0)>=u.ret:(o.lvl||0)>=u.lv)||(u.id=='col'&&o.gems&&o.gems.length>0)||(earlyOn(o,u.id)&&(u.ret?(o.dist||0)>=u.ret-1:(o.lvl||0)>=Math.ceil(u.lv*.6))));
 const ROAD=[[1,'Auto-buy',['ops']],[2,'',['buy']]];
 const HALL=['','Bunting in the hall','A great clock','Stained-glass windows','Gold-plated pipes','The GRAND WORKS sign'];
-function roadHTML(){const r=S.st.ret||0;return '<h3 class="sec" style="margin-top:14px">The road ahead</h3><p class="lead">Every retool opens a new part of the game.</p><div class="road">'+ROAD.map(([k,extra,ids])=>{const names=(extra?[extra]:[]).concat(ids.map(id=>UNL.find(u=>u.id==id).t));const done=r>=k;names.push(HALL[k]);return `<div class="rdst${done?' done':r+1==k?' nx':''}"><b>${done?'✓':k}</b><span><small>${k==1?'First retool':'Retool '+k}</small>${names.join(' · ')}</span></div>`}).join('')+[4,5].map(k=>`<div class="rdst${r>=k?' done':r+1==k?' nx':''}"><b>${r>=k?'✓':k}</b><span><small>Retool ${k}</small>${HALL[k]}</span></div>`).join('')+`<div class="rdst${(S.wd||0)>0?' done':''}"><b>${IC('columns',20)}</b><span><small>Build machine #50</small>Clockwork Wonders: endless, ×1.25 each</span></div>`+'</div>'}
+function roadHTML(){const d=S.dist||0;return '<h3 class="sec" style="margin-top:14px">The districts of Hollowmere</h3><p class="lead">Each landmark you build retools the Works and opens the next district, with something new to do.</p><div class="road">'+DIST.map((x,k)=>`<div class="rdst${k<d?' done':k==d?' nx':''}"><b>${k<d?'\u2713':k+1}</b><span><small>${x[0]}</small>${k<d?'Built '+x[1]:k==d?'Now: build '+x[1]+' for '+fmt(lmCost(k)):x[2]}</span></div>`).join('')+'</div>'}
 const roadNext=()=>{const r=S.st.ret||0,st=ROAD.find(x=>x[0]==r+1);return st?(st[1]?[st[1]]:[]).concat(st[2].map(id=>UNL.find(u=>u.id==id).t)).join(', '):''};
 const isU=id=>S.seen.includes(id);
 const PEXP=.2,FIRSTR=2e7;
 // the first retool is a guaranteed 'grand reopening' (5 patents = ×1.5) so every player learns it in their first session
 const potF=l=>{const a=l/1e8;return a<=1e10?a**PEXP:100*(a/1e10)**.16},potInv=p=>p<=100?p**(1/PEXP)*1e8:1e18*(p/100)**(1/.16);
 const potential=()=>Math.max(Math.floor(potF(S.life)),!(S.st.ret>0)&&S.life>=FIRSTR?5:0);
+// Each run builds one district. The run is finished when its landmark is built: that is the retool, and it can't come sooner.
+// Patents step the whole factory to x1.5 per district (the first is the 'grand reopening', 5 patents), plus up to 20% more
+// for earning well past the landmark this run. Costs come from tools/sim/districts.py (run lengths 25 min growing to 2 h).
+const DIST=[['The Works','the Clock Tower','You rebuild the Works itself.'],['The Lane','the Lamplighters\' Hall','Rarities, research, the prize wheel and Stamp Rush.'],['The Market','the Market Hall','The rival league, rival dares and the sticker album.'],['The Docks','the Lighthouse','Ships from abroad: trade.'],['The Back Room','the Still House','Zing, from the old still behind the boiler.'],['The Exchange','the Exchange Dome','Rivals fight back, and you can take over their companies.'],['The Square','the Town Hall','The valley chooses its future.'],['The Omniforge','the Omniforge','The heart of Hollowmere.']];
+const LMB=[6.3e6,4.7e7,4e8,3e9,3.5e10,3.7e11,3.3e12,2.2e13];
+const dI=()=>S.dist||0;
+const dName=k=>k<8?DIST[k][0]:'The Omniforge, ring '+(k-6);
+const lmName=k=>k<8?DIST[k][1]:'Omniforge ring '+(k-6);
+const lmCost=k=>k<8?LMB[k]:LMB[7]*7**(k-7);
+const patAt=k=>Math.round(10*(1.5**k-1));
+const patGain=()=>{const k=dI(),base=Math.max(1,patAt(k+1)-patAt(k)),e=S.runE||0,L=lmCost(k);return base+Math.floor(base*.2*Math.max(0,Math.min(1,Math.log10(Math.max(1,e/L)))))};
+const lmReady=()=>S.c>=lmCost(dI());
 const visible=i=>i==0||S.own[i]>0||S.rar[i].some(x=>x>0)||(tierOf(i)==0?S.own[i-1]>0:tierSum(tierOf(i)-1)>=TGATE);
 
 /* ---------- achievements ---------- */
@@ -2536,7 +2550,7 @@ function awayNews(){const n=[];
   if(S.rs&&S.rs.cur&&Date.now()>=S.rs.end)n.push('Research finished');
   if(isU('wheel')&&S.spins>0)n.push(S.spins+' free spin'+(S.spins>1?'s':'')+' waiting');
   if(isU('daily')&&typeof giftReady=='function'&&giftReady())n.push('Daily gift ready');
-  if(potential()-S.pat>=1)n.push('Retool ready');
+  if(lmReady())n.push('Landmark ready');
   return n.length?'<div class="anews">'+n.map(x=>`<span>${x}</span>`).join('')+'</div>':''}
 function welcome(g,dt){
   $('mbox').innerHTML=`<h2>Welcome back</h2><p>You were away for ${fmtT(dt)}. Your machines kept stamping:</p><div class="big" id="wbig">0</div><p>widgets</p>${awayNews()}<div class="btns" style="justify-content:center"><button type="button" class="b fill" id="wcol">Collect</button>${S.spins>0&&isU('wheel')?'<button type="button" class="b" id="wdbl">Double it · use 1 spin</button>':''}${AD.can('away')&&dt>300?'<button type="button" class="b ad" id="wad">▶ Watch an ad: ×3</button>':''}</div>`;
@@ -4153,11 +4167,15 @@ function refresh(){
   $('gcount').textContent=S.rar.reduce((a,r)=>a+r.reduce((x,y)=>x+y,0),0);refreshRarity();
   $('abonus').textContent='+'+S.ach.length+'%';
   $('pat').textContent=S.pat+' (+'+S.pat*10+'%)';
-  const g=potential()-S.pat,rb=$('retool');
-  {const f=(1+.1*(S.pat+Math.max(0,g)))/(1+.1*S.pat),show=g>=1&&f>=(S.st.ret?2:1.5),t='⟳ Retool: ×'+f.toFixed(1)+' output';const e=$('retb');e.hidden=!show;if(show&&!S.st.retHint&&$('modal').hidden&&!tipOn){S.st.retHint=1;setTimeout(()=>{if(tipOn||!$('modal').hidden){S.st.retHint=0;return}const b=document.createElement('span');b.textContent=S.st.ret?'Retool ready!':'Grand reopening!';banner(b,S.st.ret?'Your factory can now retool for ×'+f.toFixed(1)+' output':'Retool now for ×1.5 output forever, plus Auto-buy and new features. Tap the green button up top.',true);sfx.gold();e.classList.remove('glow');void e.offsetWidth;e.classList.add('glow')},400)}if(!show&&S.st.retHint&&g<1)S.st.retHint=0;if(show&&e.textContent!==t)e.textContent=t;
-   const x=g>=1?`Retooling now gives <b>+${fmt(g)} patents</b>: your whole factory runs <b>×${f.toFixed(2)}</b> forever. ${f>=(S.st.ret?2:1.5)?'<b>Good time to retool!</b> You will rebuild much faster than before.':'Waiting longer gives more patents. Most players retool once this reaches ×2.'} You keep levels, rarities, trophies, stickers, Auto-buy, and one of each of your first five machines. Other machines, upgrades, research and widgets start over.`+(roadNext()?` <b>This retool unlocks: ${roadNext()}.</b>`:''):(!(S.st.ret>0)?`Your first retool is a <b>Grand reopening</b>: once you've made ${fmt(FIRSTR)} widgets, it gives 5 patents (×1.5 output forever) and opens Auto-buy and new features. `:'')+`Retool resets your machines for <b>patents</b>: each one is +10% output forever.`;if($('rtx').innerHTML!==x)$('rtx').innerHTML=x;if(tab=='a'){const h=roadHTML();if(keys.road!==h){keys.road=h;$('road').innerHTML=h}}}
-  rb.disabled=g<1;
-  if(now>retoolArm){rb.classList.remove('warn');rb.textContent=g<1?'Retool unlocks at '+fmt(!(S.st.ret>0)?FIRSTR:potInv(S.pat+1))+' widgets made':'Retool for +'+fmt(g)+' patent'+(g>1?'s':'')}
+  const rb=$('retool');
+  {const k=dI(),L=lmCost(k),ready=S.c>=L,g=patGain(),f=(1+.1*(S.pat+g))/(1+.1*S.pat),e=$('retb'),t='\u2692 Build '+lmName(k);
+   e.hidden=!ready;
+   if(ready&&!S.st.retHint&&$('modal').hidden&&!tipOn){S.st.retHint=1;setTimeout(()=>{if(tipOn||!$('modal').hidden){S.st.retHint=0;return}const b=document.createElement('span');b.textContent=k?'Landmark ready!':'Grand reopening!';banner(b,'You can build '+lmName(k)+' and open '+dName(k+1)+': \u00d7'+f.toFixed(2)+' output forever',true);sfx.gold();e.classList.remove('glow');void e.offsetWidth;e.classList.add('glow')},400)}
+   if(!ready&&S.st.retHint)S.st.retHint=0;if(ready&&e.textContent!==t)e.textContent=t;
+   const x=`<b>${dName(k)}</b> is finished when you build <b>${lmName(k)}</b> for <b>${fmt(L)}</b> widgets${ready?'':` (you have ${fmt(S.c)})`}. Building it retools the Works and opens <b>${dName(k+1)}</b>: <b>+${fmt(g)} patents</b>, so everything runs <b>\u00d7${f.toFixed(2)}</b> forever. ${k+1<8?DIST[k+1][2]:'Another ring of the Omniforge.'} You keep levels, rarities, trophies, stickers, Auto-buy, and one of each of your first five machines. Other machines, upgrades, research and widgets start over. Earning more before you build adds up to 20% more patents.`;
+   if($('rtx').innerHTML!==x)$('rtx').innerHTML=x;if(tab=='a'){const h=roadHTML();if(keys.road!==h){keys.road=h;$('road').innerHTML=h}}
+   rb.disabled=!ready;
+   if(now>retoolArm){rb.classList.remove('warn');const bt=ready?'Build '+lmName(k)+' \u00b7 '+fmt(L):'Build '+lmName(k)+' at '+fmt(L)+' widgets';if(rb.textContent!==bt)rb.textContent=bt}}
   const key=S.own.join()+S.rar.map(x=>x.join('')).join('|');if(key!=keys.own){keys.own=key;scene.sync()}
   if(reduce)scene.draw();
   refreshShop();refreshWonders();refreshUps();drawOrder();drawAch();refreshLab();refreshColl(now);refreshSyn();refreshTrade();
@@ -4233,13 +4251,13 @@ $('subnav').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if
 // a red dot on a group when something inside it wants attention
 function gDots(){document.querySelectorAll('.tabs [data-g]').forEach(x=>{const on=x.dataset.g!=grpOf(tab)&&GRP[x.dataset.g].some(k=>{const e=subB(k).querySelector('em');return e&&!e.hidden&&e.textContent=='!'});const d=x.querySelector('.gdot');if(d.hidden==on)d.hidden=!on})}
 $('retool').addEventListener('click',()=>{
-  const g=potential()-S.pat;if(g<1)return;
+  if(!lmReady())return;const g=patGain();
   const rb=$('retool');
-  if(Date.now()>retoolArm){retoolArm=Date.now()+4000;rb.classList.add('warn');rb.textContent='Tap again to retool for +'+g+' patents';return}
+  if(Date.now()>retoolArm){retoolArm=Date.now()+4000;rb.classList.add('warn');rb.textContent='Tap again to build '+lmName(dI())+' (+'+g+' patents)';return}
   retoolArm=0;
-  const keep={born:S.born,passed:S.passed,rushBest:S.rushBest,rushAt:S.rushAt,pat:S.pat+g,auto:S.auto,wd:S.wd,bpat:S.bpat,lvl:S.lvl,spins:S.spins,freeAt:S.freeAt,life:S.life,rar:S.rar,gems:S.gems,shards:S.shards,seen:S.seen,lv2:1,ach:S.ach,st:{...S.st,ret:S.st.ret+1},links:S.links,cpow:0,disc:S.disc,daily:S.daily,quests:S.quests,fac:S.fac,facN:S.facN,facAt:S.facAt,facSw:S.facSw,fv:S.fv,stk:S.stk,idea:S.idea,ch:S.ch,ib:S.ib,facU:S.facU,fxm:S.fxm,fxk:S.fxk,story:S.story,tr:S.tr,zg:S.zg,ops:S.ops,unlAt:S.unlAt};
+  const keep={dist:dI()+1,born:S.born,passed:S.passed,rushBest:S.rushBest,rushAt:S.rushAt,pat:S.pat+g,auto:S.auto,wd:S.wd,bpat:S.bpat,lvl:S.lvl,spins:S.spins,freeAt:S.freeAt,life:S.life,rar:S.rar,gems:S.gems,shards:S.shards,seen:S.seen,lv2:1,ach:S.ach,st:{...S.st,ret:S.st.ret+1},links:S.links,cpow:0,disc:S.disc,daily:S.daily,quests:S.quests,fac:S.fac,facN:S.facN,facAt:S.facAt,facSw:S.facSw,fv:S.fv,stk:S.stk,idea:S.idea,ch:S.ch,ib:S.ib,facU:S.facU,fxm:S.fxm,fxk:S.fxk,story:S.story,tr:S.tr,zg:S.zg,ops:S.ops,unlAt:S.unlAt};
   S={...def(),...keep,c:15,own:P.map((_,i)=>i<5?1:0)};
-  keys={};gates();const b=document.createElement('span');b.textContent='Factory retooled';banner(b,'Output +'+S.pat*10+'% forever · your first crew stayed on');{const nw=ROAD.find(x=>x[0]==S.st.ret);if(nw)setTimeout(()=>{const b2=document.createElement('span');b2.textContent='New features!';banner(b2,(nw[1]?[nw[1]]:[]).concat(nw[2].map(id=>UNL.find(u=>u.id==id).t)).join(' · ')+' unlock as you play',true);sfx.gold()},2600)}{const hl=S.st.ret<=5?HALL[S.st.ret]:'';if(hl)setTimeout(()=>{const b3=document.createElement('span');b3.textContent='Your factory grew!';banner(b3,'New in the hall: '+hl.replace(/^\S+ /,''),true)},ROAD.some(x=>x[0]==S.st.ret)?5200:2600)}burst($('coins'),60,CONF,1.3);save();refresh();
+  keys={};gates();const b=document.createElement('span');b.textContent=dName(dI())+' is open';banner(b,'Output +'+S.pat*10+'% forever · your first crew stayed on');{const k=dI();if(k<8)setTimeout(()=>{const b2=document.createElement('span');b2.textContent='New in '+dName(k);banner(b2,DIST[k][2],true);sfx.gold()},2600)}{const hl=S.st.ret<=5?HALL[S.st.ret]:'';if(hl)setTimeout(()=>{const b3=document.createElement('span');b3.textContent='Your factory grew!';banner(b3,'New in the hall: '+hl.replace(/^\S+ /,''),true)},5200)}burst($('coins'),60,CONF,1.3);save();refresh();
 });
 
 /* ---------- synergy tab ---------- */
@@ -5487,7 +5505,7 @@ function spawnCrate(){
 let saveLock=false;
 function save(){if(saveLock)return;S.t=Date.now();try{localStorage.setItem('widgetworks',JSON.stringify(S))}catch(e){}}
 function ok(d){return d&&typeof d.c=='number'&&Array.isArray(d.own)&&d.own.length<=P.length&&Array.isArray(d.up)}
-function fix(d){const b=def();const o={...b,...d,st:{...b.st,...(d.st||{})},rs:{...b.rs,...(d.rs||{})}};o.own=o.own.slice();while(o.own.length<P.length)o.own.push(0);if(!Array.isArray(d.rar)){const gl=Array.isArray(d.gold)?d.gold:[];o.rar=P.map((_,i)=>[0,0,gl[i]||0,0,0,0,0])}while(o.rar.length<P.length)o.rar.push([0,0,0,0,0,0,0]);delete o.gold;if(!Array.isArray(d.gems)){o.gems=[];o.rar.forEach((r,i)=>{for(let k=2;k<7;k++)for(let n=0;n<r[k];n++)o.gems.push(mkGem(i,k))})}o.gems=o.gems.filter(g=>g&&g.i<P.length&&g.k>=2&&g.k<=6);if(!o.econ4){o.life=Math.min(o.life||0,1e15);o.pat=Math.min(o.pat||0,Math.floor((o.life/1e8)**.22));o.econ4=1;o.rebal=1}if(!o.econ3){const bestG={};let extra=0;for(const g of o.gems){const b=bestG[g.i];if(!b||g.k>b.k||(g.k==b.k&&g.q>b.q)){if(b)extra++;bestG[g.i]=g}else extra++}o.gems=Object.values(bestG);o.rar.forEach((r,i)=>{const lv=bestG[i]?-1:r[1]>0?1:r[0]>0?0:-1;r[0]=lv==0?1:0;r[1]=lv==1?1:0});o.shards=Math.min(300,(o.shards||0)+extra);o.econ3=1}if(typeof o.shards!='number')o.shards=0;syncRar(o);if(!Array.isArray(o.ach))o.ach=[];if(d.lvl==null||!d.lv2){o.lvl=lvOf(o.life);o.lv2=1}if(!Array.isArray(d.seen))o.seen=UNL.filter(u=>u.req(o)).map(u=>u.id);if(d.spins==null)o.spins=1;if(d.born==null){o.born=Date.now();}if(d.passed==null)o.passed=-1;if(d.econ!==2){o.pat=Math.min(o.pat,Math.floor((o.life/1e8)**.25));o.econ=2}if(!o.daily)o.daily={last:'',n:0};o.tr={...b.tr,...(d.tr||{})};o.zg={...b.zg,...(d.zg||{})};o.ops={...b.ops,...(d.ops||{})};if(!Array.isArray(o.links))o.links=[];o.links=o.links.filter(x=>Number.isInteger(x)&&LK[x]);if(!(o.disc>0)){let n=1;o.own.forEach((v,i)=>{if(v>0)n=i+1});o.disc=n}if(o.ordNext<Date.now()&&!o.ord)o.ordNext=Date.now()+30000;return o}
+function fix(d){const b=def();const o={...b,...d,dist:d.dist!=null?d.dist:(()=>{let k=0;while(k<7&&10*(1.5**(k+1)-1)<=(d.pat||0))k++;return Math.min(k,(d.st&&d.st.ret)||0)})(),st:{...b.st,...(d.st||{})},rs:{...b.rs,...(d.rs||{})}};o.own=o.own.slice();while(o.own.length<P.length)o.own.push(0);if(!Array.isArray(d.rar)){const gl=Array.isArray(d.gold)?d.gold:[];o.rar=P.map((_,i)=>[0,0,gl[i]||0,0,0,0,0])}while(o.rar.length<P.length)o.rar.push([0,0,0,0,0,0,0]);delete o.gold;if(!Array.isArray(d.gems)){o.gems=[];o.rar.forEach((r,i)=>{for(let k=2;k<7;k++)for(let n=0;n<r[k];n++)o.gems.push(mkGem(i,k))})}o.gems=o.gems.filter(g=>g&&g.i<P.length&&g.k>=2&&g.k<=6);if(!o.econ4){o.life=Math.min(o.life||0,1e15);o.pat=Math.min(o.pat||0,Math.floor((o.life/1e8)**.22));o.econ4=1;o.rebal=1}if(!o.econ3){const bestG={};let extra=0;for(const g of o.gems){const b=bestG[g.i];if(!b||g.k>b.k||(g.k==b.k&&g.q>b.q)){if(b)extra++;bestG[g.i]=g}else extra++}o.gems=Object.values(bestG);o.rar.forEach((r,i)=>{const lv=bestG[i]?-1:r[1]>0?1:r[0]>0?0:-1;r[0]=lv==0?1:0;r[1]=lv==1?1:0});o.shards=Math.min(300,(o.shards||0)+extra);o.econ3=1}if(typeof o.shards!='number')o.shards=0;syncRar(o);if(!Array.isArray(o.ach))o.ach=[];if(d.lvl==null||!d.lv2){o.lvl=lvOf(o.life);o.lv2=1}if(!Array.isArray(d.seen))o.seen=UNL.filter(u=>u.req(o)).map(u=>u.id);if(d.spins==null)o.spins=1;if(d.born==null){o.born=Date.now();}if(d.passed==null)o.passed=-1;if(d.econ!==2){o.pat=Math.min(o.pat,Math.floor((o.life/1e8)**.25));o.econ=2}if(!o.daily)o.daily={last:'',n:0};o.tr={...b.tr,...(d.tr||{})};o.zg={...b.zg,...(d.zg||{})};o.ops={...b.ops,...(d.ops||{})};if(!Array.isArray(o.links))o.links=[];o.links=o.links.filter(x=>Number.isInteger(x)&&LK[x]);if(!(o.disc>0)){let n=1;o.own.forEach((v,i)=>{if(v>0)n=i+1});o.disc=n}if(o.ordNext<Date.now()&&!o.ord)o.ordNext=Date.now()+30000;return o}
 function load(){try{const d=JSON.parse(localStorage.getItem('widgetworks'));return ok(d)?fix(d):null}catch(e){return null}}
 let uiT=0,chkT=0,lastF=performance.now();
 function roleTick(dt,now){
@@ -5535,7 +5553,7 @@ function start(data){
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 // for tools/sim/econ.js: every price and rate, read straight from the game
 window.__tables=()=>({P:P.map(p=>[p[0],p[1],p[2]]),U:U.map(u=>[u.id,u.name,u.cost]),R:R.map(r=>[r[0],r[1],r[2],r[3],r[4]]),CH:CH.map(c=>[c.t,c.g.map(g=>g[0]+' ('+g[2]+')').join('; ')]),UNL:UNL.map(u=>[u.id,u.t,u.lv,u.gap,u.ret]),FX:FX.map(f=>[f.id,f.n,f.t,f.lvl,f.need?JSON.stringify(f.need):'',(f.par||[]).join('+')]),MS,TGATE,PEXP,FIRSTR});
-const BUILD='20261207125053';
+const BUILD='20261207130621';
 if(!window.claude&&'serviceWorker' in navigator&&location.protocol=='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{}));
 // Installed copies check for a newer build when opened or brought back, and reload themselves.
 if(!window.claude&&location.protocol=='https:'){
