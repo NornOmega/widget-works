@@ -1582,7 +1582,7 @@ const hexMix=(a,b,t)=>'#'+[1,3,5].map(k=>Math.round(parseInt(a.slice(k,k+2),16)*
 let _MC=null,_MCk=null;
 // A machine's body color: the faction's palette, with a hint of the machine's own color so each still looks different.
 const mc=i=>{const k=S.fac||'';if(k!==_MCk){_MCk=k;const f=fac();_MC=P.map((p,j)=>f?hexMix(f.pal[j%f.pal.length],p[3],.12):p[3])}return _MC[i]};
-const def=()=>({c:15,life:15,own:P.map((_,i)=>i?0:1),rar:P.map(()=>[0,0,0,0,0,0,0]),up:[],pat:0,dist:0,econ3:1,econ4:1,rebal:1,runE:0,t:Date.now(),boost:0,frenzy:0,bpat:0,lvl:0,spins:0,freeAt:Date.now()+7200000,born:Date.now(),passed:0,rushBest:0,rushAt:0,ach:[],st:{clk:0,crit:0,crate:0,gold:0,ret:0,ord:0,oc:0,asc:0,buy:0,spin:0,play:0},gems:[],shards:0,seen:[],lv2:1,rs:{done:[],cur:'',end:0},ord:null,ordNext:Date.now()+15000,links:[],disc:1,econ:2,daily:{last:'',n:0},quests:null,fac:'',facN:0,facU:null,tr:{r:{},camp:{},rc:{},zb:{},hold:[],nrc:0,ent:{},ev:{},nev:0,grace:0},zg:{rig:[],n:0,sus:0,off:0,spike:0,runs:0,val:0},ops:{sab:{},caught:{},pact:null,nc:0}});
+const def=()=>({c:15,life:15,own:P.map((_,i)=>i?0:1),rar:P.map(()=>[0,0,0,0,0,0,0]),up:[],pat:0,dist:0,econ3:1,econ4:1,runE:0,t:Date.now(),boost:0,frenzy:0,bpat:0,lvl:0,spins:0,freeAt:Date.now()+7200000,born:Date.now(),passed:0,rushBest:0,rushAt:0,ach:[],st:{clk:0,crit:0,crate:0,gold:0,ret:0,ord:0,oc:0,asc:0,buy:0,spin:0,play:0},gems:[],shards:0,seen:[],lv2:1,rs:{done:[],cur:'',end:0},ord:null,ordNext:Date.now()+15000,links:[],disc:1,econ:2,daily:{last:'',n:0},quests:null,fac:'',facN:0,facU:null,tr:{r:{},camp:{},rc:{},zb:{},hold:[],nrc:0,ent:{},ev:{},nev:0,grace:0},zg:{rig:[],n:0,sus:0,off:0,spike:0,runs:0,val:0},ops:{sab:{},caught:{},pact:null,nc:0}});
 let combo=0,lastClick=0,rush={phase:'idle',n:0,end:0};
 let S=def(),mode='1',tab='m',heat=0,crate=null,nextCrate=Date.now()+15000,spinning=false,wheelRot=0,beltX=0,retoolArm=0,lastBuy=-1,keys={};
 const has=id=>S.up.includes(id);
@@ -1796,14 +1796,15 @@ const music=(()=>{let on=true;try{on=localStorage.getItem('ww-music')!=='0'}catc
 window.music=music;
 
 /* ---------- effects: toasts, banner, particles ---------- */
-// messages queue up and show one at a time, so each one gets noticed
-let tq=[],tBusy=0;
-function toast(m,title){if(tq.some(x=>x[0]==m&&x[1]==title))return;tq.push([m,title]);if(tq.length>4)tq.splice(0,tq.length-4);if(!tBusy)nextT()}
-function nextT(){const it=tq.shift();if(!it){tBusy=0;return}tBusy=1;const [m,title]=it,t=document.createElement('div');t.className='tst'+(title?' a':'');if(title){const b=document.createElement('b');b.textContent=title;t.appendChild(b)}t.appendChild(document.createTextNode(m));$('toasts').prepend(t);
-  const d=(title?3600:2600)*(tq.length>1?.65:1);setTimeout(()=>{t.classList.add('out');setTimeout(()=>{t.remove();nextT()},260)},d)}
-let bq=[],bBusy=0;
-function banner(big,small,top){top?bq.unshift([big,small]):bq.push([big,small]);if(bq.length>4)bq.length=4;if(!bBusy)nextB()}
-function nextB(){const it=bq.shift();if(!it){bBusy=0;return}bBusy=1;const b=$('banner');b.innerHTML='';b.append(it[0]);const s=document.createElement('small');s.textContent=it[1];b.append(s);b.classList.remove('on');void b.offsetWidth;b.classList.add('on');setTimeout(nextB,bq.length?1700:2500)}
+// one queue for every message: toasts and banners show one at a time, never on top of each other.
+// Banners (big moments) go ahead of waiting toasts; at most 4 of each wait.
+let mq=[],mBusy=0,mCur=null;const bannerOn=()=>!!(mCur&&mCur.k=='b');
+function toast(m,title){if(mq.some(x=>x.k=='t'&&x.m==m&&x.title==title))return;mq.push({k:'t',m,title});const ts=mq.filter(x=>x.k=='t');if(ts.length>4)mq.splice(mq.indexOf(ts[0]),1);if(!mBusy)nextM()}
+function banner(big,small,top){const it={k:'b',big,small},j=mq.findIndex(x=>x.k=='t');top?mq.unshift(it):j<0?mq.push(it):mq.splice(j,0,it);const bs=mq.filter(x=>x.k=='b');if(bs.length>4)mq.splice(mq.lastIndexOf(bs[4]),1);if(!mBusy)nextM()}
+function nextM(){const it=mq.shift();mCur=it||null;if(!it){mBusy=0;return}mBusy=1;const left=mq.length;
+  if(it.k=='b'){const b=$('banner');b.innerHTML='';b.append(it.big);const s=document.createElement('small');s.textContent=it.small;b.append(s);b.classList.remove('on');void b.offsetWidth;b.classList.add('on');setTimeout(nextM,2650);return}
+  const t=document.createElement('div');t.className='tst'+(it.title?' a':'');if(it.title){const b=document.createElement('b');b.textContent=it.title;t.appendChild(b)}t.appendChild(document.createTextNode(it.m));$('toasts').prepend(t);
+  const d=(it.title?3600:2600)*(left>1?.65:1);setTimeout(()=>{t.classList.add('out');setTimeout(()=>{t.remove();nextM()},260)},d)}
 function bump(){const c=$('coins');c.classList.remove('bump');void c.offsetWidth;c.classList.add('bump')}
 const bigWin=(el,n)=>{flyFrom(el,n||25);shake(5);flash('#ffcf1f',.35)};
 const fx=$('fx'),cx=fx.getContext('2d');let parts=[];
@@ -2059,7 +2060,7 @@ function bpDeal(T){const pool=bpPool(),pick=[];
   S.bpo={T,ids:pick.map(b=>b[0])};S.bpAt=Date.now()+3200;save();setTimeout(openBp,3300)}
 // what a card would add right now, measured by trying it
 function bpImpact(id,T){const c0=cps('live')+stampRole()*3;S.bp=S.bp||[];S.bp.push(id=='row'?'row:'+T:id);_SY=null;_bbK=-1;const c1=cps('live')+stampRole()*3;S.bp.pop();_SY=null;_bbK=-1;return c0>0?c1/c0-1:0}
-function openBp(){const o=S.bpo;if(!o||!$('modal').hidden||Date.now()<(S.bpAt||0)||bBusy)return;
+function openBp(){const o=S.bpo;if(!o||!$('modal').hidden||Date.now()<(S.bpAt||0)||bannerOn())return;
   if(o.ids.some(id=>!bpOk(id))){const keep=o.ids.filter(bpOk),pool=bpPool(keep).filter(b=>b[0]!='row'||!keep.includes('row'));while(keep.length<3&&pool.length)keep.push(pool.splice(Math.random()*pool.length|0,1)[0][0]);o.ids=keep;save()}
   const TC=[['Common','#36c5f0'],['Rare','#9b5cff'],['Epic','#ff7a1f']];
   const cards=o.ids.map((id,n)=>{const b=BPS.find(x=>x[0]==id),im=bpImpact(id,o.T),txt=id=='row'?'Tier '+(o.T+1)+' machines (#'+(o.T*5+1)+'–'+(o.T*5+5)+') make ×5.':b[3];
@@ -2218,7 +2219,7 @@ let tipQ=[],tipOn=null;
 const onLadder=u=>!WITHOF[u.id]||earlyOn(S,u.id);
 const nextU=()=>UNL.find(u=>onLadder(u)&&!isU(u.id)&&u.req(S))||UNL.find(u=>onLadder(u)&&!isU(u.id));
 function checkUnlocks(){
-  if(!tipOn&&tipQ.length&&$('modal').hidden&&$('tip').hidden){nextTip();return}
+  if(!tipOn&&tipQ.length&&$('modal').hidden&&$('tip').hidden&&!bannerOn()){nextTip();return}
   if(S.bpWait!=null&&!S.bpo&&(S.st.play||0)>=600){const T=S.bpWait;S.bpWait=null;bpDeal(T)}
   if(S.story&&S.story.tut<9)return;
   const u=nextU();if(!u||!u.req(S)||tipOn||!$('modal').hidden)return;
@@ -5563,7 +5564,7 @@ function start(data){
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 // for tools/sim/econ.js: every price and rate, read straight from the game
 window.__tables=()=>({P:P.map(p=>[p[0],p[1],p[2]]),U:U.map(u=>[u.id,u.name,u.cost]),R:R.map(r=>[r[0],r[1],r[2],r[3],r[4]]),CH:CH.map(c=>[c.t,c.g.map(g=>g[0]+' ('+g[2]+')').join('; ')]),UNL:UNL.map(u=>[u.id,u.t,u.lv,u.gap,u.ret]),FX:FX.map(f=>[f.id,f.n,f.t,f.lvl,f.need?JSON.stringify(f.need):'',(f.par||[]).join('+')]),MS,TGATE,PEXP,FIRSTR});
-const BUILD='20261207133844';
+const BUILD='20261207134658';
 if(!window.claude&&'serviceWorker' in navigator&&location.protocol=='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{}));
 // Installed copies check for a newer build when opened or brought back, and reload themselves.
 if(!window.claude&&location.protocol=='https:'){
