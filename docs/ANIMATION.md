@@ -74,4 +74,4 @@ With reduced motion on, machines hold a still pose with the signature part at re
 
 ## Review
 
-Each machine gets a contact sheet: 8 frames across one cycle in 6 factions, plus the 40px thumbnails. These are made with `tools/sim/sheet.js` and kept in `docs/sim/`.
+Each machine gets a contact sheet: 8 frames across one cycle in 6 factions, plus the 40px thumbnails. These are made with `tools/sim/sheet.js` and kept in `docs/sim/` (`machines_1-5.jpg` for the first five).
