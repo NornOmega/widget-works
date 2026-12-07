@@ -35,7 +35,9 @@ Written before any tuning for long-term play. `days.js` plays 14 days of session
 
 The night between days is longer than the gaps (about 12 to 16 hours).
 
-A **gain** means steady output up at least 5% since the last gain: a purchase, an upgrade, or research landing. Temporary boosts (Fever, ads, crates) don't count.
+A **gain** means steady output up at least 5% since the last gain: a purchase, an upgrade, or research landing. Temporary boosts (Fever, ads, crates) don't count. A **new thing** is an unlock, a chapter, a faction, finished research, or a machine type never owned before (buying one back after a retool doesn't count).
+
+T18 first said 5 machine types. Since the first five now survive a retool, that became trivially true, so it was raised to 10 before the after-runs were judged.
 
 | # | Target | Players | Limit |
 |---|--------|---------|-------|
@@ -43,6 +45,6 @@ A **gain** means steady output up at least 5% since the last gain: a purchase, a
 | T15 | Longest wait for a gain inside a session, counting from the start and up to the end | average, lazy | at most half the session, in every session |
 | T16 | At least one decision (a choice window, research, a link, a trade route, a Zing dose, a faction) and one new thing (an unlock, a new machine, a chapter, a faction) | average | every session to day 7 |
 | T17 | The last 2 minutes of a session hold a high: a level, a claimed mission or order, a gain, or something new | average | at least 80% of sessions |
-| T18 | The first retool happens on day 1, and after it, getting back to 5 machine types takes less than half the time it took the first time | average | day 1 |
+| T18 | The first retool happens on day 1, and after it, getting back to 10 machine types takes less than half the time it took the first time | average | day 1 |
 | T19 | Something new still appears on day 14. The content runway (days until the last chapter, faction and machine at this pace) is reported | average | day 14 |
 | T20 | No streak, decay or loss for being away: across every gap, nothing goes down (widgets, machines, patents, the daily-gift count), and missed days cost nothing | all | never |

@@ -41,22 +41,25 @@ for R in runs:
     # T17: the last 2 minutes hold a high
     hi = [s for s in ses if any(e['k'] in HIGH and e['ss'] >= s['len'] - 120 for e in by[s['si']])]
     out.append(('T17 sessions ending on a high (last 2 min)', f"{len(hi)} of {len(ses)} ({100 * len(hi) / max(1, len(ses)):.0f}%)", k == 'avg', len(hi) >= .8 * len(ses)))
-    # T18: first retool on day 1, and back to 5 machine types in under half the first time
+    # T18: first retool on day 1, and back to 10 machine types in under half the first time
+    # (10, because the first five survive a retool, so 5 would prove nothing)
     rt = next((e for e in ev if e['k'] == 'retool'), None)
-    m5 = next((e['g'] for e in ev if e['k'] == 'rebuy' and e['v'] >= 5), None)
+    m10 = next((x['g'] for x in R['samp'] if x['kinds'] >= 10), None)
     if rt:
-        back = next((e['g'] for e in ev if e['k'] == 'machine' and e['g'] > rt['g'] and e['v'] >= 5), None)
-        txt = f"day {rt['d'] + 1} after {mmss(rt['g'])} of play; 5 machine types took {mmss(m5) if m5 else '?'} the first time, {mmss(back - rt['g']) if back else 'not reached'} after"
-        ok = rt['d'] == 0 and back is not None and m5 and back - rt['g'] < m5 / 2
+        back = next((x['g'] for x in R['samp'] if x['g'] > rt['g'] and x['ret'] >= 1 and x['kinds'] >= 10), None)
+        txt = f"day {rt['d'] + 1} after {mmss(rt['g'])} of play; 10 machine types took {mmss(m10) if m10 else '?'} the first time, {mmss(back - rt['g']) if back else 'not reached'} after"
+        ok = rt['d'] == 0 and back is not None and m10 and back - rt['g'] < m10 / 2
     else: txt, ok = 'no retool in 14 days', False
     out.append(('T18 first retool on day 1, and a speed-up after it', txt, k == 'avg', ok))
     # T19: something new on the last day; content runway
     last = max(s['d'] for s in ses); nl = sum(1 for s in ses if s['d'] == last for e in by[s['si']] if e['k'] in NEW)
     S = R['samp']; fin = S[-1]; wk2 = [x for x in S if x['d'] >= last - 6]
-    rate = lambda key: (wk2[-1][key] - wk2[0][key]) / max(1e-9, (wk2[-1]['d'] - wk2[0]['d']) or 1)
+    # machine types by the most ever owned (a retool drops the count, not the progress)
+    mx = lambda key, xs: max((x[key] for x in xs), default=0)
+    rate = lambda key: (mx(key, wk2) - mx(key, [x for x in S if x['g'] < wk2[0]['g']])) / max(1, wk2[-1]['d'] - wk2[0]['d'] + 1)
     run = []
     for key, tot, nm in (('kinds', 50, 'machine types'), ('ch', 14, 'chapters')):
-        r = rate(key); left = tot - fin[key]
+        r = rate(key); fin = {key: mx(key, S)}; left = tot - fin[key]
         run.append(f"{nm} {fin[key]}/{tot}, " + ('all done' if left <= 0 else (f"{left / r:.0f} more days at {r:.2f}/day" if r > 0 else 'none in the last week')))
     R['_runway'] = run
     out.append(('T19 something new on the last day', f"{nl} new things on day {last + 1}. Runway: " + '; '.join(run), k == 'avg', nl > 0))
