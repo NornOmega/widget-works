@@ -1130,7 +1130,7 @@ html[data-kit] .row .cost,html[data-kit] .tabs button.on,html[data-kit] .seg but
   <section class="panel">
     <button type="button" class="pexp" id="pexp" aria-pressed="false"><i></i><span>More room</span></button>
     <nav class="tabs" role="tablist"><button type="button" data-g="m" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10l2-5h14l2 5v1a2.5 2.5 0 0 1-4.5 1.5A2.5 2.5 0 0 1 12 12a2.5 2.5 0 0 1-4.5.5A2.5 2.5 0 0 1 3 11z"/><path d="M5 14v6h14v-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg><span>Build</span><em class="gdot" hidden>!</em></button><button type="button" data-g="u"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6v2h-1v4.5l5.2 8.6A2 2 0 0 1 17.5 21h-11a2 2 0 0 1-1.7-2.9L10 9.5V5H9z"/></svg><span>Boost</span><em class="gdot" hidden>!</em></button><button type="button" data-g="w"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v3h3v2a5 5 0 0 1-4.3 5A5 5 0 0 1 13 15.9V18h3v3H8v-3h3v-2.1A5 5 0 0 1 8.3 13 5 5 0 0 1 4 8V6h3z"/></svg><span>Rivals</span><em class="gdot" hidden>!</em></button><button type="button" data-g="c"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10l4 6-9 12L3 9z"/></svg><span>Collection</span><em class="gdot" hidden>!</em></button></nav>
-    <div class="subnav" id="subnav" hidden><button type="button" data-t="m" class="on"><span>Machines</span></button><button type="button" data-t="r"><span>Lab</span><em id="rdot" hidden>!</em></button><button type="button" data-t="c"><span>Items</span><em id="shc">0</em></button><button type="button" data-t="s" hidden><span>Families</span><em id="sdot" hidden>!</em></button><button type="button" data-t="t" hidden><span id="ttl">Trade</span><em id="tdot" hidden>!</em></button><button type="button" data-t="l"><span>League</span></button><button type="button" data-t="a"><span>Retool &amp; trophies</span><em id="acount">0</em></button></div>
+    <div class="subnav" id="subnav" hidden><button type="button" data-t="m" class="on"><span>Machines</span></button><button type="button" data-t="r"><span>Lab</span><em id="rdot" hidden>!</em></button><button type="button" data-t="c"><span>Items</span><em id="shc">0</em></button><button type="button" data-t="s" hidden><span>Families</span><em id="sdot" hidden>!</em></button><button type="button" data-t="t" hidden><span id="ttl">Trade</span><em id="tdot" hidden>!</em></button><button type="button" data-t="l"><span>Rivals</span></button><button type="button" data-t="a"><span>Retool &amp; trophies</span><em id="acount">0</em></button></div>
     <div class="pbody" id="pbody">
       <section id="tm">
         <div id="ups"></div>
@@ -1156,6 +1156,7 @@ html[data-kit] .row .cost,html[data-kit] .tabs button.on,html[data-kit] .seg but
         <div class="imp" id="impact"></div>
         <h3 class="sec">Rival league</h3>
         <div class="lad" id="ladder"></div>
+        <div id="rivops"></div>
         <h3 class="sec">Faction war</h3>
         <div class="lad" id="fwar"></div>
         <h3 class="sec">Friends board</h3>
@@ -1683,9 +1684,9 @@ const UNL=[
  {id:'chal',lv:0,gap:0,t:'Rival challenges',x:'Rivals will dare you to make lots of widgets fast. Accept, then stamp, buy and boost to beat the target.',s:[['Nothing to lose','Win for a big prize and to knock them back in the league. Lose or say no and you lose nothing. Enemies dare you more often, and pay more.']]},
  {id:'syn',lv:8,gap:1.5,t:'Families',x:'Owning lots of one machine family gives the whole family a bonus, and your engineers link machines that help each other. Find it under Boost → Families.',tab:'s',s:[['Grow whole families','Bring every machine in a family to 10 for ×1.5, then 25 for its perk. Links wire themselves as you go.','s']]},
  {id:'col',lv:0,gap:0,t:'Collection',x:'See all your machines and your one-of-a-kind specials here.',tab:'c'},
- {id:'trade',lv:9,gap:1.5,t:'Trade',x:'Ship widgets to other nations. Sell the most in a nation and you get its bonus. Find it under Rivals → Trade.',tab:'t',s:[['Pick your nations','You only get a few routes. Each nation wants different machines and gives a different bonus.','t'],['Markets power your factory','Every nation you lead adds +10% to all output. Keep the lead and it grows to +20% after 30 minutes and +35% after 2 hours of play.','t'],['No losses while away','You can only lose a #1 spot while you\'re playing. Nothing turns against you while you\'re gone.','t']]},
- {id:'ops',lv:16,gap:8,t:'Rivals fight back',x:'Rivals now try to steal your markets. If you see a spy in your factory, tap it!',tab:'t',s:[['Rivals remember','Sabotage a rival or catch their spy and they drop in the league for good, but they become your enemy. Sign a pact and they become friendly.','t'],['See your impact','Rivals → League lists your friends, enemies and the rivals you\'ve knocked back.','l']]},
- {id:'buy',lv:17,gap:8,t:'Takeovers',x:'Rivals behind you in the league can now be bought out. Each one you own gives +5% output for good.',tab:'t',s:[['They work for you now','Companies you own stop competing with you and sell for you in their home nations.','t']]},
+ {id:'trade',lv:9,gap:1.5,t:'Trade',x:'Ship widgets to other nations. Sell the most in a nation and you get its bonus. Find it under Boost → Trade.',tab:'t',s:[['Pick your nations','You only get a few routes. Each nation wants different machines and gives a different bonus.','t'],['Markets power your factory','Every nation you lead adds +10% to all output. Keep the lead and it grows to +20% after 30 minutes and +35% after 2 hours of play.','t'],['No losses while away','You can only lose a #1 spot while you\'re playing. Nothing turns against you while you\'re gone.','t']]},
+ {id:'ops',lv:16,gap:8,t:'Rivals fight back',x:'Rivals now try to steal your markets. If you see a spy in your factory, tap it! Find them under Rivals.',tab:'l',s:[['Rivals remember','Sabotage a rival or catch their spy and they drop in the league for good, but they become your enemy. Sign a pact and they become friendly.','t'],['See your impact','Rivals → League lists your friends, enemies and the rivals you\'ve knocked back.','l']]},
+ {id:'buy',lv:17,gap:8,t:'Takeovers',x:'Rivals behind you in the league can now be bought out. Each one you own gives +5% output for good. Find them under Rivals.',tab:'l',s:[['They work for you now','Companies you own stop competing with you and sell for you in their home nations.','t']]},
  {id:'zing',lv:5,gap:1.5,t:'Something behind the boiler',x:'Pip has found a door nobody has opened in twenty years. What you do with what\'s behind it is up to you.'}];
 // run 1 is the core loop; deeper systems are rewards for retooling, one layer per retool
 // Districts: every retool builds the next district of Hollowmere, and each district opens a new way to play.
@@ -1916,7 +1917,7 @@ function drawMach(){const i=machI,el=$('tmach');if(!el||i<0)return;const p=P[i],
 }
 $('modal').addEventListener('click',e=>{if(!$('tmach'))return;const i=machI,b=e.target.closest('[data-mb]');
   if(b){if(b.disabled)return;const m0=mode;mode=b.dataset.mb;$('r'+i).click();mode=m0;burst(b,24,[mc(i),'#ffcf1f','#fff']);machKey='';drawMach();refresh();return}
-  if(e.target.id=='mzing'){if(!zinged(i)){if(S.zg.n<ZPOW){toast('You need '+ZPOW+' Zing. Send machines to the back room (Rivals → Trade) to brew it.','Not enough Zing');return}zingIt(i);machKey='';drawMach()}return}
+  if(e.target.id=='mzing'){if(!zinged(i)){if(S.zg.n<ZPOW){toast('You need '+ZPOW+' Zing. Send machines to the back room to brew it.','Not enough Zing');return}zingIt(i);machKey='';drawMach()}return}
   if(e.target.id=='mshow'){closeModal();scene.spotlight(i,2600);$('stage').scrollIntoView({behavior:reduce?'auto':'smooth',block:'nearest'});return}
   if(e.target.id=='mclose'||e.target.id=='modal')closeModal()});
 function openRoles(){const h=`<h2>Machine roles</h2><p>Every machine has a role. Mixing roles is how you build a strong factory.</p><div class="rlist">${Object.keys(RINFO).map(r=>{const ri=RINFO[r],ms=(ROLEI[r]||[]).filter(i=>visible(i));return `<div class="rbox r${r}"><b>${IC(ri[0],18)} ${ri[1]}</b><p>${zSent(ri[2])}</p><small>${ms.length?'Yours: '+ms.map(i=>esc(P[i][0])).join(', '):'You haven\'t found one yet.'}</small></div>`}).join('')}</div><p class="msl">Tip: tap any machine's icon or role tag for its full card.</p><div class="btns" style="justify-content:center"><button type="button" class="b fill" id="rlclose">Got it</button></div>`;
@@ -2246,8 +2247,8 @@ $('tipsk').onclick=()=>{tipK=1e9;nextTip()};
 $('tipgo').onclick=()=>{const u=tipOn;if(!u)return;const [,,tb,el]=tipSteps(u)[tipK];if(tb)goTab(tb);if(tb||el){const e=el?$(el):$('t'+tb);if(e){e.scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'});if(el){e.classList.remove('tiphl');void e.offsetWidth;e.classList.add('tiphl');setTimeout(()=>e.classList.remove('tiphl'),6000)}}}nextTip()};
 function gates(){
   $('wheelb').hidden=!isU('wheel');$('ideab').hidden=!isU('idea');$('facb').hidden=!isU('fac');$('dayb').hidden=!isU('daily');$('rushb').hidden=true;$('rkb').hidden=!isU('lg');
-  [['r','res'],['l','lg'],['c','col'],['s','syn'],['t','trade']].forEach(([t,id])=>{const b=subB(t),u=isU(id)||(t=='c'&&isU('stk'))||(t=='t'&&(zOn()||isU('ops')));b.hidden=!u;if(!u&&tab==t)goTab('m')});
-  {const l=$('ttl'),t=isU('trade')?'Trade':zOn()?'Back room':'Rivals';if(l.textContent!==t)l.textContent=t}
+  [['r','res'],['l','lg'],['c','col'],['s','syn'],['t','trade']].forEach(([t,id])=>{const b=subB(t),u=isU(id)||(t=='c'&&isU('stk'))||(t=='t'&&zOn());b.hidden=!u;if(!u&&tab==t)goTab('m')});
+  {const l=$('ttl'),t=isU('trade')?'Trade':'Back room';if(l.textContent!==t)l.textContent=t}
   subVis();
   $('rewb').hidden=!(isU('wheel')||isU('daily')||isU('idea'));
   nextUDraw();
@@ -4194,7 +4195,7 @@ $('make').addEventListener('click',()=>{
 $('shop').addEventListener('pointerover',e=>{const r=e.target.closest('.row');if(r&&e.pointerType=='mouse'&&!r.classList.contains('lock'))scene.spotlight(+r.dataset.i,1600)});
 $('shop').addEventListener('click',e=>{
   const r=e.target.closest('.row');if(!r)return;
-  {const z=e.target.closest('.zgo');if(z){e.stopPropagation();const i=+z.dataset.z;if(zinged(i))return;if(S.zg.n<ZPOW){toast('You need '+ZPOW+' Zing. Send machines to the back room (Rivals → Trade) to brew it.','Not enough Zing');return}zingIt(i);return}}
+  {const z=e.target.closest('.zgo');if(z){e.stopPropagation();const i=+z.dataset.z;if(zinged(i))return;if(S.zg.n<ZPOW){toast('You need '+ZPOW+' Zing. Send machines to the back room to brew it.','Not enough Zing');return}zingIt(i);return}}
   if(e.target.closest('.sw,[data-inf]')&&visible(+r.dataset.i)){openMach(+r.dataset.i);return}
   if(r.disabled)return;
   const i=+r.dataset.i,n=buyN(i),c=costN(i,n);
@@ -4567,7 +4568,7 @@ function sabotage(j){
 function pact(j){if((S.ops.pact&&S.ops.pact.end>Date.now())||!pactOk(j))return;S.ops.pact={j,end:Date.now()+864e5};relAdd(j,2,'you signed a pact');toast(RIV[j]+' won\'t send spies or run ads against you, and you both sell 10% more where you meet. Lasts a day of play, and they stay friendly after.','Pact signed');save();keys.tr='';refresh()}
 
 function refreshTrade(){
-  if(tab!='t')return;const now=Date.now(),rs=routes(),cap=routeCap(),zon=zOn(),ops=isU('ops');
+  if(tab!='t'&&tab!='l')return;let rh='';const now=Date.now(),rs=routes(),cap=routeCap(),zon=zOn(),ops=isU('ops');
   const tl=ms=>fmtT(Math.max(0,ms/1000)).replace(/ \d+s$/,''),r0=v=>fmt(v<10?v:Math.round(v*.98/1)*1);
   const nat=NAT.map((N,k)=>{
     const on=S.tr.r[k]!=null,y=youS(k),rv=comps(k).map(j=>[j,rivS(j,k)]),tot=y+rv.reduce((a,x)=>a+x[1],0)||1,lead=(S.tr.hold||[]).includes(k);
@@ -4587,7 +4588,7 @@ function refreshTrade(){
   if(!isU('trade'))h=zon?'<p class="lead">Smuggling opens with Trade. Until then, brew Zing here and spend it on your machines.</p>':'';
   if(ops){
     const rivs=[...new Set(rs.flatMap(comps))];const pa=S.ops.pact&&S.ops.pact.end>now?S.ops.pact:null;
-    h+=`<h3 class="sec">Rivals</h3><p class="lead"><b>Hurt them</b> (sabotage, spike, catch their spies) and they fall back for good but become enemies. <b>Pact</b> and they become friends who leave you alone. <b>Buy</b> rivals you've passed for +5% output each.</p>`+
+    rh+=`<h3 class="sec">Take them on</h3><p class="lead"><b>Hurt them</b> (sabotage, spike, catch their spies) and they fall back for good but become enemies. <b>Pact</b> and they become friends who leave you alone. <b>Buy</b> rivals you've passed for +5% output each.</p>`+
       (own.length?`<h3 class="sec">Your companies</h3>`+own.map(j=>`<div class="lr op"><span>${flagSVG(rivFac(j),22)}</span><span><b>${esc(RIV[j])}</b><small>Owned by you · +5% output · sells for you in ${homes(j).map(k=>esc(NAT[k][0])).join(', ')}</small></span></div>`).join('')+`<h3 class="sec">Competitors</h3>`:'')+
       (rivs.length?rivs.map(j=>{const f=rivFac(j),sab=(S.ops.sab[j]||0)>now,me=pa&&pa.j==j,ok=pactOk(j),sc=sabCost(j);return `<div class="lr op"><span>${flagSVG(f,22)}</span><span><b>${esc(RIV[j])}</b>${friendly(j)||enemy(j)?' <small style="display:inline">'+relTag(j)+'</small>':''}<small style="display:block">Makes ${fmt(rivOut(j))}/s${sab?' · sabotaged '+tl(S.ops.sab[j]-now):''}${me?' · pact '+tl(pa.end-now):''}</small><details class="more" data-k="r${j}"><summary>Details</summary><small>${relWhy(j)?esc(relWhy(j)[0].toUpperCase()+relWhy(j).slice(1))+'. ':''}${esc(f.n)} faction, ${temperName(j)}. Sells in ${homes(j).map(k=>esc(NAT[k][0])).join(', ')}. Best at ${FAM[spec(j)][0]} machines.</small></details></span><span class="acts"><button type="button" class="b" data-sab="${j}"${S.c<sc||me||sab?' disabled':''}>Sabotage (${Math.round(sabChance(j)*100)}%) · ${fmt(sc)}</button><button type="button" class="b" data-pact="${j}"${pa||!ok?' disabled':''}>${ok?'Pact':enemy(j)?'Pact (enemy)':'Pact (they refuse)'}</button>${zon?`<button type="button" class="b zb" data-dose="${j}"${S.zg.n<10||((S.ops.dosed||{})[j]||0)>now?' disabled':''}>${((S.ops.dosed||{})[j]||0)>now?'Spiked '+tl(S.ops.dosed[j]-now):'Spike · 10 Zing'}</button>`:''}${isU('buy')?`<button type="button" class="b fill" data-buy="${j}"${!buyOk(j)||S.c<buyCost(j)?' disabled':''}>${buyOk(j)?'Buy · '+fmt(buyCost(j)):rivVal(j,now)>=S.life?'Buy (pass them first)':'Buy (8 max)'}</button>`:''}</span></div>`}).join(''):'<p class="lead">Open a route to meet your rivals.</p>');
   }
@@ -4599,10 +4600,11 @@ function refreshTrade(){
       <div class="zs"><div><b>${Math.floor(S.zg.n)}</b>/${ZCAP} Zing<small>${rigOn()?(zr>0?'+'+zr.toFixed(1)+' a minute':'Send a machine below to start'):'Raided! Back room shut for '+tl(S.zg.off-now)}</small></div><div class="susw"><span>Suspicion ${Math.round(S.zg.sus)}/100</span><div class="sus"><i style="width:${Math.round(S.zg.sus)}%"></i></div></div><button type="button" class="b zb" id="bribe"${S.zg.n<15||S.zg.sus<1?' disabled':''}>Bribe police: −30 suspicion · 15 Zing</button><button type="button" class="b zb" id="spike"${S.zg.n<sc||spiked()?' disabled':''}>${spiked()?'Factory ×3: '+tl(S.zg.spike-now)+' left':'Use '+sc+' Zing: factory ×3 for 3 min'}</button></div>`+zNext()+
       rigs.map(i=>{const on=S.zg.rig.includes(i);return `<div class="lr op"><span class="sw" style="background:${mc(i)}"></span><span><b>${esc(P[i][0])}</b><small>${on?'In the back room · '+(ZK*S.own[i]*(1+i/12)*Math.sqrt(SY().mul[i])*(1+fm('zing'))*60).toFixed(1)+' Zing a minute':S.own[i]<10?'Own 10 to use it ('+S.own[i]+' now)':'Making widgets · would give up '+fmt(S.own[i]*rateW(i))+'/s'}</small></span><span class="acts"><button type="button" class="b${on?'':' zb'}" data-rig="${i}"${!on&&S.own[i]<10?' disabled':''}>${on?'Back to making widgets':'Send to back room'}</button></span></div>`}).join('');
   }
-  if(h!==keys.tr){keys.tr=h;const sc=$('pbody').scrollTop,op=[...$('nats').querySelectorAll('details[open]')].map(d=>d.dataset.k);$('nats').innerHTML=h;op.forEach(k=>{const d=$('nats').querySelector(`details[data-k="${k}"]`);if(d)d.open=true});$('pbody').scrollTop=sc}
+  if(rh!==keys.rv){keys.rv=rh;$('rivops').innerHTML=rh}
+  if(tab=='t'&&h!==keys.tr){keys.tr=h;const sc=$('pbody').scrollTop,op=[...$('nats').querySelectorAll('details[open]')].map(d=>d.dataset.k);$('nats').innerHTML=h;op.forEach(k=>{const d=$('nats').querySelector(`details[data-k="${k}"]`);if(d)d.open=true});$('pbody').scrollTop=sc}
 }
-$('tt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;if(b.id=='zbest'){zingIt(+d.zi);keys.tr='';return}
-  if(d.route!=null)toggleRoute(+d.route);else if(d.camp!=null)campaign(+d.camp);else if(d.smug!=null)smuggle(+d.smug);else if(d.sab!=null)sabotage(+d.sab);else if(d.pact!=null)pact(+d.pact);else if(d.rig!=null)rig(+d.rig);else if(b.id=='spike')spike();else if(b.id=='zreopen'){S.zg.dec='on';recalcMods();toast('The back room is open. Send machines there to brew Zing.','The still is back');sfx.level();save();keys.tr='';refresh()}else if(b.id=='bribe')bribe();else if(d.dose!=null)dose(+d.dose);else if(d.buy!=null)takeover(+d.buy)});
+['tt','tl'].forEach(id=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;if(b.id=='zbest'){zingIt(+d.zi);keys.tr='';return}
+  if(d.route!=null)toggleRoute(+d.route);else if(d.camp!=null)campaign(+d.camp);else if(d.smug!=null)smuggle(+d.smug);else if(d.sab!=null)sabotage(+d.sab);else if(d.pact!=null)pact(+d.pact);else if(d.rig!=null)rig(+d.rig);else if(b.id=='spike')spike();else if(b.id=='zreopen'){S.zg.dec='on';recalcMods();toast('The back room is open. Send machines there to brew Zing.','The still is back');sfx.level();save();keys.tr='';refresh()}else if(b.id=='bribe')bribe();else if(d.dose!=null)dose(+d.dose);else if(d.buy!=null)takeover(+d.buy)}));
 
 /* ---------- factions screen ---------- */
 let facArm='',facAsked=false;
@@ -5557,7 +5559,7 @@ function start(data){
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 // for tools/sim/econ.js: every price and rate, read straight from the game
 window.__tables=()=>({P:P.map(p=>[p[0],p[1],p[2]]),U:U.map(u=>[u.id,u.name,u.cost]),R:R.map(r=>[r[0],r[1],r[2],r[3],r[4]]),CH:CH.map(c=>[c.t,c.g.map(g=>g[0]+' ('+g[2]+')').join('; ')]),UNL:UNL.map(u=>[u.id,u.t,u.lv,u.gap,u.ret]),FX:FX.map(f=>[f.id,f.n,f.t,f.lvl,f.need?JSON.stringify(f.need):'',(f.par||[]).join('+')]),MS,TGATE,PEXP,FIRSTR});
-const BUILD='20261207132956';
+const BUILD='20261207133124';
 if(!window.claude&&'serviceWorker' in navigator&&location.protocol=='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{}));
 // Installed copies check for a newer build when opened or brought back, and reload themselves.
 if(!window.claude&&location.protocol=='https:'){
