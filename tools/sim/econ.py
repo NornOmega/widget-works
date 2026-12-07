@@ -7,6 +7,14 @@ from openpyxl.styles import Font, PatternFill, Alignment
 from openpyxl.utils import get_column_letter
 
 E = json.load(open(sys.argv[1])); OUT = sys.argv[2]; RUNS = [json.load(open(f)) for f in sys.argv[3:]]
+for R in RUNS:  # runs made before 'rebuy' existed: every rise in machine types was logged as 'machine'
+    if not any(e['k'] == 'rebuy' for e in R['ev']):
+        best = 0
+        for e in list(R['ev']):
+            if e['k'] == 'machine':
+                e['k'] = 'rebuy'
+                if e['v'] > best: best = e['v']; R['ev'].append({**e, 'k': 'machine'})
+        R['ev'].sort(key=lambda e: e['g'])
 WALL = PatternFill('solid', fgColor='F8CBAD'); WARN = PatternFill('solid', fgColor='FFE699'); HEAD = PatternFill('solid', fgColor='3A2A1A')
 wb = Workbook(); wb.remove(wb.active)
 
@@ -97,12 +105,21 @@ if RUNS:
         k = R['kind']; S = R['samp']
         for s in R['ses']:
             sm = [x for x in S if x['si'] == s['si']]
-            gains = [e['ss'] for e in R['ev'] if e['si'] == s['si'] and e['k'] in ('gain', 'machine')]
+            gains = [e['ss'] for e in R['ev'] if e['si'] == s['si'] and e['k'] in ('gain', 'machine', 'rebuy')]
             pts = [0] + sorted(set(gains)) + [s['len']]; w = max(b - a for a, b in zip(pts, pts[1:]))
             nx = [x['nx'] for x in sm if x.get('nx') is not None]
             st = sm[-1] if sm else {}
             srows.append([k, s['d'] + 1, s['k'] + 1, s['len'] / 60, s['gapH'], len(gains), w, w / s['len'], st.get('kinds'), st.get('lvl'), st.get('ret'), st.get('st'), min(nx) if nx else None, dur(min(nx)) if nx else ''])
             if w > s['len'] / 2: walls.append(('Session', f"{k} day {s['d'] + 1} session {s['k'] + 1}", f"waited {w} s of a {s['len']} s session for a gain; {st.get('kinds')} machine types, next type {dur(min(nx)) if nx else '?'} away"))
+        # droughts: two or more sessions in a row with nothing new at all
+        NEWK = ('unlock', 'machine', 'chapter', 'faction', 'research'); run = []
+        for s in R['ses'] + [None]:
+            has = s is not None and any(e['si'] == s['si'] and e['k'] in NEWK for e in R['ev'])
+            if s is not None and not has: run.append(s); continue
+            if len(run) >= 2:
+                sm = [x for x in S if x['si'] == run[-1]['si']]
+                walls.append(('Drought', f"{k} day {run[0]['d'] + 1} session {run[0]['k'] + 1} to day {run[-1]['d'] + 1} session {run[-1]['k'] + 1}", f"{len(run)} sessions in a row with nothing new; stuck at {sm[-1]['kinds']} machine types, level {sm[-1]['lvl'] + 1}, chapter {sm[-1]['ch']}; ended by " + ('a retool' if s and any(e['si'] == s['si'] and e['k'] == 'retool' for e in R['ev']) else 'the next purchase' if s else 'the end of the run')))
+            run = []
     sheet('Sessions (simulated)', ['Player', 'Day', 'Session', 'Minutes', 'Hours away before', 'Gains', 'Longest wait for a gain (s)', 'Wait ÷ session', 'Machine types', 'Level', 'Retools', 'Output/s', 'Next new machine type (s of income)', 'Next type'],
           srows, 'Every simulated session. Orange = the wait for a gain was more than half the session (T15).', [8, 5, 8, 8, 10, 7, 12, 10, 10, 7, 8, 12, 16, 12],
           lambda row: WALL if row[7] > .5 else None)

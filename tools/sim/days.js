@@ -24,7 +24,7 @@ for(let d=0;d<DAYS;d++){if(SCH.skip.includes(d))continue;let t=DAY0+d*864e5+rnd(
    Math.random=(s=>()=>((s=(s*1664525+1013904223)>>>0)/4294967296))(Date.now()%1e9);
 });
  await ctx.clock.install({time:plan[0].at});await ctx.clock.pauseAt(plan[0].at);
- const ev=[],samp=[],ses=[];let g=0,prev=null,endEc=null;
+ const ev=[],samp=[],ses=[];let g=0,prev=null,endEc=null,best=0;
  const log=(si,ss,k,v)=>ev.push({g,si,ss,d:plan[si].d,k,v});
  for(let si=0;si<plan.length;si++){const P0=plan[si];
   if(si)await ctx.clock.setSystemTime(P0.at);
@@ -37,11 +37,13 @@ for(let d=0;d<DAYS;d++){if(SCH.skip.includes(d))continue;let t=DAY0+d*864e5+rnd(
   for(let ss=0;ss<P0.len;ss++,g++){
    // one second in ten jumps: each jump runs every timer that falls due once, so the game sees 10 frames a second
    for(let j=0;j<10;j++)await q.clock.fastForward(100);
-   const r=await q.evaluate(step,[PL,g]);if(!r||!r.ec)continue;const e=r.ec;
+   // back from a break, a player spends what piled up straight away, then settles into their usual pace
+   const r=await q.evaluate(step,[ss<20?{...PL,shop:1}:PL,g]);if(!r||!r.ec)continue;const e=r.ec;
    // a meaningful gain: steady output up 5% since the last one (a purchase, an upgrade, research landing)
    if(e.st<mark)mark=e.st;if(e.st>=mark*1.05&&e.st>0){log(si,ss,'gain',+(e.st/Math.max(mark,1e-9)).toFixed(3));mark=e.st}
    if(prev){for(const u of r.seen)if(!prev.seen.includes(u))log(si,ss,'unlock',u);
-    if(r.lvl>prev.lvl)log(si,ss,'level',r.lvl+1);if(r.ch>prev.ch)log(si,ss,'chapter',r.ch);if(e.kinds>prev.ec.kinds)log(si,ss,'machine',e.kinds);
+    if(r.lvl>prev.lvl)log(si,ss,'level',r.lvl+1);if(r.ch>prev.ch)log(si,ss,'chapter',r.ch);if(e.kinds>prev.ec.kinds)log(si,ss,'rebuy',e.kinds);if(e.kinds>best){if(best)log(si,ss,'machine',e.kinds);best=e.kinds}
+    if(r.rsd>prev.rsd)log(si,ss,'research',r.rsd);
     if(r.fac!=prev.fac&&r.fac)log(si,ss,'faction',r.fac);if(r.claims>prev.claims)log(si,ss,'claim',r.claims);
     if(r.ret>prev.ret)log(si,ss,'retool',r.ret);
     for(const k in r.sig)if(r.sig[k]!==prev.sig[k]&&r.seen.includes(k))log(si,ss,'use',k)}
