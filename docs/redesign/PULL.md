@@ -54,7 +54,7 @@ Things we cut or will not add: login streaks that reset, energy that caps play, 
 Windows the game opens by itself (letters, relics, notes) wait for a **40-second breather** after any window closes. Banners never cover a window, and toasts queue one at a time.
 
 Simulated first session, before and after: **20 windows → 16**, and the first four minutes went from 17 back to back to a steady spread from 0.7 to 6.5 minutes.
-Still too many in a first session: Curio and Heirloom relic reveals, journal reopens, chapter letters. Next: relic reveals become toasts until chapter 3.
+Since then, Curios always arrive as a note at the top, and Heirlooms do until chapter 3; only rarer relics open the full reveal. Journal reopens and chapter letters are the windows left to thin.
 
 ## The event log
 
