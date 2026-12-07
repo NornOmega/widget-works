@@ -404,6 +404,7 @@ html,body{height:100%;overflow:hidden}
 #nextu.soon{animation:nupulse .9s ease-in-out infinite;color:#ffe9a8}
 @keyframes nupulse{50%{opacity:.6}}
 @media(prefers-reduced-motion:reduce){#nextu.soon{animation:none}}
+.lv #lvl{min-width:0;flex:0 1 auto!important;overflow:hidden;text-overflow:ellipsis;font-weight:700}.lv .bar.full i{background:linear-gradient(#7dffb5,#16a37a)!important;animation:lmglow 1.2s ease-in-out infinite alternate}@keyframes lmglow{to{filter:brightness(1.35)}}@media(prefers-reduced-motion:reduce){.lv .bar.full i{animation:none}}
 #nextu small{font:inherit;opacity:.8}@media(max-width:520px){#nextu small{display:none}.lv .bar{flex-basis:84px!important}}
 .stage{position:relative;background:var(--sky,#43554f);border-radius:0;box-shadow:none;overflow:hidden}
 .fig{overflow:hidden}
@@ -682,6 +683,7 @@ button,canvas,.row{touch-action:manipulation}
 .bkta{width:100%;min-height:110px;border-radius:12px;border:1.5px solid var(--line);background:var(--soft);color:var(--ink);font:12px ui-monospace,monospace;padding:8px;word-break:break-all;resize:vertical}
 .volp{position:fixed;z-index:60;top:calc(env(safe-area-inset-top) + 62px);right:10px;width:250px;background:var(--card,#fff);color:var(--ink,#2b1a0e);border-radius:16px;padding:12px 14px;box-shadow:0 10px 30px #0005}
 .volp>b{display:block;font-size:15px;margin-bottom:6px}
+.vtog{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 8px}.vtog button{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:10px;background:#2b1a0e;color:#fff;font:700 13px Barlow,sans-serif}.vtog button svg{width:16px;height:16px}.vtog button[aria-pressed=false]{opacity:.55}.vtog button:focus-visible{outline:2px solid #b8801c;outline-offset:2px}
 .volp label{display:grid;grid-template-columns:58px 1fr 34px;align-items:center;gap:8px;font-size:13px;font-weight:700;margin:6px 0}
 .volp input{width:100%;accent-color:#b8801c;height:28px}
 .volp output{text-align:right;font-variant-numeric:tabular-nums;font-size:12px;opacity:.8}
@@ -1103,11 +1105,11 @@ html[data-kit] .row .cost,html[data-kit] .tabs button.on,html[data-kit] .seg but
       <button type="button" id="wheelb" class="wheelb legacy" aria-label="Prize wheel"><svg viewBox="-12 -12 24 24" width="24" height="24" aria-hidden="true"><circle r="11" fill="#2b1a0e"/><path d="M0 0L0-10A10 10 0 0 1 8.7-5Z" fill="#ff5a3c"/><path d="M0 0L8.7-5A10 10 0 0 1 8.7 5Z" fill="#fff"/><path d="M0 0L8.7 5A10 10 0 0 1 0 10Z" fill="#3cc9f0"/><path d="M0 0L0 10A10 10 0 0 1-8.7 5Z" fill="#ff6fb5"/><path d="M0 0L-8.7 5A10 10 0 0 1-8.7-5Z" fill="#fff"/><path d="M0 0L-8.7-5A10 10 0 0 1 0-10Z" fill="#b38cff"/><circle r="3" fill="#2b1a0e"/></svg><span id="spinsl"></span></button>
       <button type="button" id="mus" class="sndb" aria-label="Music" aria-pressed="true"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5V5l11-2v12.5" stroke="#fff" stroke-width="2" fill="none" stroke-linejoin="round"/><circle cx="6.5" cy="17.5" r="2.8" fill="#fff"/><circle cx="17.5" cy="15.5" r="2.8" fill="#fff"/></svg></button>
       <button type="button" id="snd" class="sndb" aria-label="Sound" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#fff"/><path id="sndw" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button>
-      <button type="button" id="volb" class="sndb" aria-label="Volume" aria-expanded="false" aria-controls="volp"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v18M12 3v18M18 3v18" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".55"/><circle cx="6" cy="15" r="2.6" fill="#fff"/><circle cx="12" cy="8" r="2.6" fill="#fff"/><circle cx="18" cy="13" r="2.6" fill="#fff"/></svg></button>
+      <button type="button" id="volb" class="sndb" aria-label="Settings" aria-expanded="false" aria-controls="volp"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v18M12 3v18M18 3v18" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".55"/><circle cx="6" cy="15" r="2.6" fill="#fff"/><circle cx="12" cy="8" r="2.6" fill="#fff"/><circle cx="18" cy="13" r="2.6" fill="#fff"/></svg></button>
     </div>
     <div class="lv"><button type="button" id="facb" class="facb" hidden aria-label="Your faction"></button><span id="lvl">Level 1</span><div class="bar"><i id="lvb"></i></div><span id="nextu"></span><button type="button" id="retb" class="retb" hidden></button><button type="button" id="helpb" class="helpb" aria-label="How everything works">?</button></div>
   <div class="wname" id="wname" hidden></div></header>
-  <div id="volp" class="volp" hidden role="dialog" aria-label="Volume"><b>Volume</b>
+  <div id="volp" class="volp" hidden role="dialog" aria-label="Settings"><b>Settings</b><div class="vtog" id="vtog"></div>
     <label><span>Master</span><input type="range" min="0" max="100" data-v="ma" aria-label="Master volume"><output></output></label>
     <label><span>Music</span><input type="range" min="0" max="100" data-v="mu" aria-label="Music volume"><output></output></label>
     <label><span>Sounds</span><input type="range" min="0" max="100" data-v="sf" aria-label="Sound effects volume"><output></output></label>
@@ -1568,7 +1570,7 @@ function mastAdd(sec){const f=fac();if(!f||!(sec>0))return;S.fxm=S.fxm||{};const
 const parOk=f=>f.par.every(p=>fxRank(p)>=RQ[f.t]);
 const facReady=f=>S.lvl>=f.lvl&&needMet(f.need)&&parOk(f);
 const facOpen=f=>f.t==1||(S.fxk||[]).includes(f.id);
-const facReq=f=>[S.lvl<f.lvl?`Level ${f.lvl+1}`:'',...f.par.map(p=>{const q=fxById(p),ok=fxRank(p)>=RQ[f.t];return `${ok?'✓ ':''}${'★'.repeat(RQ[f.t])} ${esc(q.n)}${ok?'':` (${fxRank(p)}/${RQ[f.t]})`}`}),f.need&&!needMet(f.need)?esc(f.need.t):''].filter(Boolean).join(' · ');
+const facReq=f=>[S.lvl<f.lvl?madeTxt(f.lvl).replace(/^after /,'Make '):'',...f.par.map(p=>{const q=fxById(p),ok=fxRank(p)>=RQ[f.t];return `${ok?'✓ ':''}${'★'.repeat(RQ[f.t])} ${esc(q.n)}${ok?'':` (${fxRank(p)}/${RQ[f.t]})`}`}),f.need&&!needMet(f.need)?esc(f.need.t):''].filter(Boolean).join(' · ');
 const rivFac=k=>FX[(k*7+3)%FX.length];
 const flagSVG=(f,w)=>f?`<svg class="flag" viewBox="0 0 30 20" width="${w}" height="${Math.round(w*2/3)}" aria-hidden="true">${f.flag}</svg>`:'';
 const hexMix=(a,b,t)=>'#'+[1,3,5].map(k=>Math.round(parseInt(a.slice(k,k+2),16)*(1-t)+parseInt(b.slice(k,k+2),16)*t).toString(16).padStart(2,'0')).join('');
@@ -1591,6 +1593,9 @@ const nextMs=i=>MS.find(m=>m>S.own[i]);
 const frenzied=()=>S.frenzy>Date.now();
 const lvX=l=>{const x=2*Math.log10(Math.max(l,1)/10);return x<=24?x:24+(x-24)*.8};
 const lvOf=l=>Math.max(0,Math.floor(lvX(l)));
+// Levels are no longer shown: an old level requirement reads as the widgets you need to have made
+const lifeFor=L=>{const x=L<=24?L:24+(L-24)/.8;return 10*10**(x/2)};
+const madeTxt=L=>'after '+fmt(Math.ceil(lifeFor(L)/10**Math.floor(Math.log10(lifeFor(L))))*10**Math.floor(Math.log10(lifeFor(L))))+' widgets made';
 const RAR=[
  {n:'Uncommon',c:'#cd7f32',o:.06,m:.1,d:'+10% to this machine'},
  {n:'Rare',c:'#9aa6c4',o:.02,m:.25,d:'+25% to this machine'},
@@ -1661,13 +1666,13 @@ const earn=x=>{S.c+=x;S.life+=x;S.runE=(S.runE||0)+x;if(window.__ET)window.__ET(
 // Features arrive one at a time, in this order. Each needs a factory level AND some minutes of
 // play since the last one (gap), so nothing piles up on a new player.
 const UNL=[
- {id:'start',lv:0,gap:0,t:'Welcome to Widget Works',x:'Tap Stamp to make widgets.',el:'make',s:[['Buy machines','Spend widgets on machines. They make widgets for you, even while you\'re away.',null,'shop'],['Watch it grow','Your widgets are up here. New things unlock one at a time as you level up, and each comes with a quick tip.',null,'coins']]},
+ {id:'start',lv:0,gap:0,t:'Welcome to Widget Works',x:'Tap Stamp to make widgets.',el:'make',s:[['Buy machines','Spend widgets on machines. They make widgets for you, even while you\'re away.',null,'shop'],['Watch it grow','Your widgets are up here. New things unlock one at a time as your factory grows, and each comes with a quick tip.',null,'coins']]},
  {id:'ord',lv:2,gap:1.5,t:'Orders',x:'A customer wants something. Finish it before the timer runs out for a big reward.',el:'order'},
  {id:'fever',lv:3,gap:1.5,t:'Fever',x:'Stamping, buying and grabbing crates fills the ring around Stamp. It\'s already half full: keep stamping and when it\'s full, Fever! Everything runs ×3 for 20 seconds.',el:'make'},
  {id:'fac',lv:1,gap:0.25,t:'Factions',x:'Pick a side for your factory. Each faction has its own look, one strength and one weakness.',el:'facb',s:[['It changes who you face','Rivals on your flag are friendly. Rivals whose faction feuds with yours fight harder. Every real player on your flag gives you +5% output.',null,'facb'],['You can change your mind','Switching scraps some of your machines and then you wait 2 minutes before switching again.',null,'facb']]},
  {id:'crate',lv:3,gap:1.5,t:'Bonus crates',x:'Crates sometimes drop into your factory. Tap one before it disappears.'},
  {id:'stk',lv:8,gap:1.5,t:'Sticker album',x:'Stickers drop from crates, orders, Fever, challenges and more. Finish a set of 4 for +10% output for good.',tab:'c',s:[['Here\'s one to start','Your first sticker is on the house. Empty slots show what\'s left to find.','c']]},
- {id:'wheel',lv:7,gap:1.5,t:'Rewards',x:'Open Rewards up top: a prize wheel with a free spin every level and every 2 hours, plus a gift and three small quests each day. Missing a day resets nothing.',el:'rewb',s:[['Bright ideas','Every few minutes your engineers have an idea. It shows up in Rewards as three boosts: pick the one that helps you now. You can shuffle once.',null,'rewb']]},
+ {id:'wheel',lv:7,gap:1.5,t:'Rewards',x:'Open Rewards up top: a prize wheel with a free spin every 2 hours and two with every landmark you build, plus a gift and three small quests each day. Missing a day resets nothing.',el:'rewb',s:[['Bright ideas','Every few minutes your engineers have an idea. It shows up in Rewards as three boosts: pick the one that helps you now. You can shuffle once.',null,'rewb']]},
  {id:'daily',lv:0,gap:0,t:'Daily gifts',x:'Open Rewards up top once a day for a gift and three small quests. Missing a day never resets anything.',el:'rewb'},
  {id:'idea',lv:0,gap:0,t:'Bright ideas',x:'Every few minutes of play your engineers have an idea. Open Rewards up top and pick one of three boosts.',el:'rewb',s:[['Pick what helps you now','Cards can be common, rare or epic. Don\'t like your hand? You can shuffle once.',null,'rewb']]},
  {id:'res',lv:6,gap:1.5,t:'Research',x:'Start a project in the Lab (Boost tab). It finishes on its own, even while you\'re away, and boosts your whole factory.',tab:'r'},
@@ -2249,7 +2254,7 @@ function gates(){
 // the next unlock, counting down: anticipation for the gap between new things
 function nextUDraw(){const e=$('nextu'),nx=nextU();if(!nx){if(e.textContent){e.textContent='';e.dataset.t=''}return}let t,f=0,soon=false;
   if(nx.req(S)){const g=(earlyOn(S,nx.id)?Math.min(nx.gap,2):nx.gap)*60,left=Math.max(0,g-((S.st.play||0)-(S.unlAt??(S.st.play||0))));f=g?1-left/g:1;soon=left<=10;t=nx.t+(left>1?' in '+fmtT(left):' any moment')}
-  else t=nx.t+(nx.ret>(S.st.ret||0)?(nx.ret==1?' after you retool':' after retool '+nx.ret):' at level '+(nx.lv+1));
+  else t=nx.t+(nx.ret>dI()?' in '+dName(nx.ret):' '+madeTxt(nx.lv));
   if(e.dataset.t!==t){e.dataset.t=t;e.innerHTML='<small>Next: </small>'+t;e.title='Next: '+t}e.style.setProperty('--nf',(f*100).toFixed(1)+'%');e.classList.toggle('soon',soon);e.classList.toggle('nucd',f>0)}
 
 
@@ -2444,12 +2449,13 @@ $('goal').addEventListener('click',e=>{if(e.target.closest('#mswap')){const m=S.
 /* ---------- level, goal, wheel ---------- */
 function checkLevel(){
   const now=Date.now(),L=lvOf(S.life);
-  if(L>S.lvl){const g=L-S.lvl;S.lvl=L;const ws=isU('wheel');if(ws)S.spins+=g;const b=document.createElement('span');b.textContent='Level '+(L+1)+'!';banner(b,ws?'+'+g+' prize wheel spin'+(g>1?'s':''):'Your factory is growing');sfx.level();burst($('rewb'),40,CONF,1.2);shake(5);flash('#fff',.45)}
+  if(L>S.lvl)S.lvl=L;
   if(now>=S.freeAt&&isU('wheel')){S.spins++;S.freeAt=now+spinGap();toast('Your free spin is ready.','Prize wheel')}
 }
 function refreshHead(now){
-  const x=lvX(S.life)-S.lvl;
-  $('lvl').textContent='Level '+(S.lvl+1);$('lvb').style.width=Math.max(0,Math.min(1,x))*100+'%';
+  {const k=dI(),L=lmCost(k),f=Math.max(0,Math.min(1,S.c/L)),t=dName(k)+' \u00b7 '+lmName(k).replace(/^the /,'');
+   if($('lvl').textContent!==t){$('lvl').textContent=t;$('lvl').title='This run builds '+lmName(k)+' ('+fmt(L)+' widgets). Building it opens '+dName(k+1)+'.'}
+   $('lvb').style.width=(f*100).toFixed(1)+'%';$('lvb').parentNode.classList.toggle('full',f>=1)}
   const wb=$('wheelb');wb.classList.toggle('has',S.spins>0);wb.classList.toggle('none',S.spins<1);
   $('spinsl').textContent=S.spins>0?'×'+S.spins:'';wb.title=S.spins>0?S.spins+' spins ready':'Free spin in '+fmtT((S.freeAt-now)/1000);
   drawMis();nextUDraw();
@@ -2573,6 +2579,7 @@ $('snd').classList.toggle('off',muted);$('sndw').style.display=muted?'none':'';
 const volUI=()=>{document.querySelectorAll('#volp input').forEach(x=>{const v=Math.round(VOL[x.dataset.v]*100);x.value=v;x.nextElementSibling.textContent=v});$('volsong').textContent=music.on?'Now playing: '+music.name():'Music is off. Tap ♪ to turn it on.'};
 document.querySelectorAll('#volp input').forEach(x=>x.addEventListener('input',()=>{setVol(x.dataset.v,x.value/100);x.nextElementSibling.textContent=x.value}));
 document.querySelectorAll('#volp input').forEach(x=>x.addEventListener('change',()=>{if(x.dataset.v!='mu')sfx.buy()}));
+{const row=$('vtog');for(const [id,l] of [['mus','Music'],['snd','Sounds'],['helpb','How it all works']]){const b=$(id);if(!b)continue;b.className='';const sp=document.createElement('span');sp.textContent=l;if(id=='helpb')b.textContent='';b.append(sp);row.append(b)}}
 $('volb').addEventListener('click',e=>{e.stopPropagation();const p=$('volp');p.hidden=!p.hidden;$('volb').setAttribute('aria-expanded',String(!p.hidden));if(!p.hidden)volUI()});
 document.addEventListener('pointerdown',e=>{const p=$('volp');if(!p.hidden&&!p.contains(e.target)&&e.target.closest('#volb')==null){p.hidden=true;$('volb').setAttribute('aria-expanded','false')}});
 const musUI=()=>{$('mus').classList.toggle('off',!music.on);$('mus').setAttribute('aria-pressed',String(music.on))};musUI();
@@ -2615,7 +2622,7 @@ function refreshRace(now){
      if(dn.length)li.push('You knocked back '+dn.slice(0,3).map(k=>`<b>${esc(RIV[k])}</b> −${Math.round((1-dentOf(k))*100)}%`).join(', ')+' in the league.');
      if(hd.length)li.push(`You're #1 in ${hd.map(k=>'<b>'+esc(NAT[k][0])+'</b>').join(', ')}: ${hd.map(k=>esc(NAT[k][2])).join(', ')}.`);
      const ih=li.length?`<h4>Your choices so far</h4><ul>${li.map(x=>'<li>'+x+'</li>').join('')}</ul>`:'';if(ih!==keys.imp){keys.imp=ih;$('impact').innerHTML=ih;$('impact').hidden=!ih}}
-    $('ladder').innerHTML=all.slice(lo2,lo2+7).map((x,j)=>`<div class="lr${x.me?' me':x.id?' fr':''}"><span class="n">#${lo2+j+1}</span><span><b>${flagSVG(x.f,18)}${esc(x.n)}</b><small>${x.me?'You · level '+(S.lvl+1):x.id?'Friend'+(x.f&&fac()&&x.f.id==fac().id?' · <span class="rel fr">your flag</span>':''):(x.k!=null&&owned(x.k)?'<span class="rel fr">Owned by you</span>':'Computer rival')+(isU('ops')&&x.k!=null&&(friendly(x.k)||enemy(x.k))?' · '+relTag(x.k):'')+(x.k!=null&&dentOf(x.k)<1?' · knocked back '+Math.round((1-dentOf(x.k))*100)+'%':'')}${x.f?' · '+esc(x.f.n):''}</small></span><span class="v">${fmt(x.v)}</span></div>`).join('');
+    $('ladder').innerHTML=all.slice(lo2,lo2+7).map((x,j)=>`<div class="lr${x.me?' me':x.id?' fr':''}"><span class="n">#${lo2+j+1}</span><span><b>${flagSVG(x.f,18)}${esc(x.n)}</b><small>${x.me?'You · '+dName(dI()):x.id?'Friend'+(x.f&&fac()&&x.f.id==fac().id?' · <span class="rel fr">your flag</span>':''):(x.k!=null&&owned(x.k)?'<span class="rel fr">Owned by you</span>':'Computer rival')+(isU('ops')&&x.k!=null&&(friendly(x.k)||enemy(x.k))?' · '+relTag(x.k):'')+(x.k!=null&&dentOf(x.k)<1?' · knocked back '+Math.round((1-dentOf(x.k))*100)+'%':'')}${x.f?' · '+esc(x.f.n):''}</small></span><span class="v">${fmt(x.v)}</span></div>`).join('');
     const war=FX.map(f=>{const mem=all.filter(x=>x.f&&x.f.id==f.id);return {f,n:mem.length,best:mem.length?Math.max(...mem.map(x=>x.v)):0,me:mem.some(x=>x.me)}}).filter(x=>x.n).sort((a,b)=>b.best-a.best);
     $('fwar').innerHTML=war.map((w,j)=>`<div class="lr${w.me?' me':''}"><span class="n">#${j+1}</span><span><b>${flagSVG(w.f,18)}${esc(w.f.n)}</b><small>${w.n} factor${w.n>1?'ies':'y'}${w.me?' · yours':''}</small></span><span class="v">${fmt(w.best)}</span></div>`).join('')+(fac()?'':'<p class="lead">Pick a faction with the flag button up top to fight for one.</p>');
     const fl=friends.slice().sort((a,b)=>b.life-a.life);
@@ -4172,7 +4179,7 @@ function refresh(){
    e.hidden=!ready;
    if(ready&&!S.st.retHint&&$('modal').hidden&&!tipOn){S.st.retHint=1;setTimeout(()=>{if(tipOn||!$('modal').hidden){S.st.retHint=0;return}const b=document.createElement('span');b.textContent=k?'Landmark ready!':'Grand reopening!';banner(b,'You can build '+lmName(k)+' and open '+dName(k+1)+': \u00d7'+f.toFixed(2)+' output forever',true);sfx.gold();e.classList.remove('glow');void e.offsetWidth;e.classList.add('glow')},400)}
    if(!ready&&S.st.retHint)S.st.retHint=0;if(ready&&e.textContent!==t)e.textContent=t;
-   const x=`<b>${dName(k)}</b> is finished when you build <b>${lmName(k)}</b> for <b>${fmt(L)}</b> widgets${ready?'':` (you have ${fmt(S.c)})`}. Building it retools the Works and opens <b>${dName(k+1)}</b>: <b>+${fmt(g)} patents</b>, so everything runs <b>\u00d7${f.toFixed(2)}</b> forever. ${k+1<8?DIST[k+1][2]:'Another ring of the Omniforge.'} You keep levels, rarities, trophies, stickers, Auto-buy, and one of each of your first five machines. Other machines, upgrades, research and widgets start over. Earning more before you build adds up to 20% more patents.`;
+   const x=`<b>${dName(k)}</b> is finished when you build <b>${lmName(k)}</b> for <b>${fmt(L)}</b> widgets${ready?'':` (you have ${fmt(S.c)})`}. Building it retools the Works and opens <b>${dName(k+1)}</b>: <b>+${fmt(g)} patents</b>, so everything runs <b>\u00d7${f.toFixed(2)}</b> forever. ${k+1<8?DIST[k+1][2]:'Another ring of the Omniforge.'} You keep rarities, trophies, stickers, Auto-buy, and one of each of your first five machines. Other machines, upgrades, research and widgets start over. Earning more before you build adds up to 20% more patents.`;
    if($('rtx').innerHTML!==x)$('rtx').innerHTML=x;if(tab=='a'){const h=roadHTML();if(keys.road!==h){keys.road=h;$('road').innerHTML=h}}
    rb.disabled=!ready;
    if(now>retoolArm){rb.classList.remove('warn');const bt=ready?'Build '+lmName(k)+' \u00b7 '+fmt(L):'Build '+lmName(k)+' at '+fmt(L)+' widgets';if(rb.textContent!==bt)rb.textContent=bt}}
@@ -4255,6 +4262,7 @@ $('retool').addEventListener('click',()=>{
   const rb=$('retool');
   if(Date.now()>retoolArm){retoolArm=Date.now()+4000;rb.classList.add('warn');rb.textContent='Tap again to build '+lmName(dI())+' (+'+g+' patents)';return}
   retoolArm=0;
+  if(isU('wheel'))S.spins+=2;
   const keep={dist:dI()+1,born:S.born,passed:S.passed,rushBest:S.rushBest,rushAt:S.rushAt,pat:S.pat+g,auto:S.auto,wd:S.wd,bpat:S.bpat,lvl:S.lvl,spins:S.spins,freeAt:S.freeAt,life:S.life,rar:S.rar,gems:S.gems,shards:S.shards,seen:S.seen,lv2:1,ach:S.ach,st:{...S.st,ret:S.st.ret+1},links:S.links,cpow:0,disc:S.disc,daily:S.daily,quests:S.quests,fac:S.fac,facN:S.facN,facAt:S.facAt,facSw:S.facSw,fv:S.fv,stk:S.stk,idea:S.idea,ch:S.ch,ib:S.ib,facU:S.facU,fxm:S.fxm,fxk:S.fxk,story:S.story,tr:S.tr,zg:S.zg,ops:S.ops,unlAt:S.unlAt};
   S={...def(),...keep,c:15,own:P.map((_,i)=>i<5?1:0)};
   keys={};gates();const b=document.createElement('span');b.textContent=dName(dI())+' is open';banner(b,'Output +'+S.pat*10+'% forever · your first crew stayed on');{const k=dI();if(k<8)setTimeout(()=>{const b2=document.createElement('span');b2.textContent='New in '+dName(k);banner(b2,DIST[k][2],true);sfx.gold()},2600)}{const hl=S.st.ret<=5?HALL[S.st.ret]:'';if(hl)setTimeout(()=>{const b3=document.createElement('span');b3.textContent='Your factory grew!';banner(b3,'New in the hall: '+hl.replace(/^\S+ /,''),true)},5200)}burst($('coins'),60,CONF,1.3);save();refresh();
@@ -4850,9 +4858,9 @@ const CH=[
  {t:'The Key Turns',d:'The Works',by:'mabel',x:'If you\'re reading this, the Works is yours. I\'m sorry I couldn\'t hand you the key myself.\n\nHollowmere has been dark for twenty years. Every lamp in this valley once ran on our widgets.\n\nOld Crank is still in the hall. Wake it up. A town relights one lamp at a time.',
   g:[['Stamp 10 widgets',()=>S.st.clk,10],['Own 3 Hand Cranks',()=>S.own[0],3],['Build a Stamp Press',()=>S.own[1],1]]},
  {t:'First Light',d:'Lamplighter Lane',by:'pip',x:'Boss! The street outside just flickered. Lamplighter Lane, first time in twenty years! Folk are peeking out of their windows.\n\nGet a few different machines humming and the lamps will stay lit.\n\nFunny thing: someone up in the tower on the hill is watching us through a telescope.',
-  g:[['Own 4 kinds of machine',kinds,4],['Reach level 3',lvlN,3]]},
+  g:[['Own 4 kinds of machine',kinds,4],['Make 250 widgets in all',()=>S.life,250]]},
  {t:'Open for Business',d:'Market Square',by:'odette',x:'I\'m Odette Lark, mayor of a town most people have forgotten. I saw your chimney smoke this morning and nearly dropped my tea.\n\nThe market needs widgets for its scales and shutters. Keep building and Market Square opens again.',
-  g:[['Own 25 machines',ownT,25],['Reach level 5',lvlN,5]]},
+  g:[['Own 25 machines',ownT,25],['Make 2,500 widgets in all',()=>S.life,2500]]},
  {t:'The Tram Line',d:'Tramway',by:'odette',tz:'Odette writes about the old tram depot.',x:'The tram depot still has its cars, just no power. If the Works can make heavy parts, the line can run from the market to the river again.\n\nOdd thing: the old timetable\'s last stop is Graves Tower.',
   g:[G.ord(1),G.buy(20)]},
  {t:'A Knock at the Gate',d:'The Clocktower',by:'graves',tz:'An envelope in very expensive ink.',x:'Silas Graves, Graves Consolidated. I have kept this valley quiet for twenty years.\n\nI will buy the Works. Not your widgets: your floor. Name your price.',
@@ -5553,7 +5561,7 @@ function start(data){
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 // for tools/sim/econ.js: every price and rate, read straight from the game
 window.__tables=()=>({P:P.map(p=>[p[0],p[1],p[2]]),U:U.map(u=>[u.id,u.name,u.cost]),R:R.map(r=>[r[0],r[1],r[2],r[3],r[4]]),CH:CH.map(c=>[c.t,c.g.map(g=>g[0]+' ('+g[2]+')').join('; ')]),UNL:UNL.map(u=>[u.id,u.t,u.lv,u.gap,u.ret]),FX:FX.map(f=>[f.id,f.n,f.t,f.lvl,f.need?JSON.stringify(f.need):'',(f.par||[]).join('+')]),MS,TGATE,PEXP,FIRSTR});
-const BUILD='20261207130732';
+const BUILD='20261207130928';
 if(!window.claude&&'serviceWorker' in navigator&&location.protocol=='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{}));
 // Installed copies check for a newer build when opened or brought back, and reload themselves.
 if(!window.claude&&location.protocol=='https:'){
