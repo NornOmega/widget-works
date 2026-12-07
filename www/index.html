@@ -5437,7 +5437,10 @@ function sagaTick(){try{if(_MODZ!==null&&_MODZ!==zOn()){recalcMods();gates()}}ca
   chalTick();
   const d=docNow();if(_docW===undefined)_docW=d;else if(d!==_docW){_docW=d;recalcMods();if(d)toast(DOC[d][2],DOC[d][0]);else toast('No way of running Hollowmere leads any more, so your doctrine has lapsed.','Doctrine lapsed')}
   const free=$('modal').hidden&&!tipOn&&!spinning&&!document.body.classList.contains('show')&&breather();if(!free)return;
-  if(st.lq&&st.lq.length){showRelic(st.lq.shift());save();return}
+  // common finds arrive as a note at the top (Curios always, Heirlooms until chapter 3); rarer ones get the full reveal
+  while(st.lq&&st.lq.length){const id=st.lq[0],r=RELICS[id];if(!r){st.lq.shift();continue}
+    if(r[1]<=1||(r[1]==2&&(st.ch||0)<3)){st.lq.shift();toast(r[0]+': '+zTx(r[4])+(relEq().includes(id)?'. Equipped.':'. In your cabinet.'),'You found '+(r[1]<=1?'a Curio':'an Heirloom'));save();continue}
+    showRelic(st.lq.shift());save();return}
   if(st.ipend){const e=INC.find(x=>x.id==st.ipend);if(e){showInc(e);return}st.ipend=null}
   // Graves's notes: one as the session's beat, or one every 10 minutes of play, so they spread over the days
   vWatch();{const cs=(S.st.ses||[]).slice(-1)[0],pl=S.st.play||0;if(st.pend==null&&st.vq&&st.vq.length&&cs&&cs[1]>=40&&(st.bs!==sesN()||pl-(st.np??-1e9)>=600)){st.np=pl;showNote(st.vq.shift());save();return}}
@@ -5583,7 +5586,7 @@ function start(data){
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 // for tools/sim/econ.js: every price and rate, read straight from the game
 window.__tables=()=>({P:P.map(p=>[p[0],p[1],p[2]]),U:U.map(u=>[u.id,u.name,u.cost]),R:R.map(r=>[r[0],r[1],r[2],r[3],r[4]]),CH:CH.map(c=>[c.t,c.g.map(g=>g[0]+' ('+g[2]+')').join('; ')]),UNL:UNL.map(u=>[u.id,u.t,u.lv,u.gap,u.ret]),FX:FX.map(f=>[f.id,f.n,f.t,f.lvl,f.need?JSON.stringify(f.need):'',(f.par||[]).join('+')]),MS,TGATE,PEXP,FIRSTR});
-const BUILD='20261207174931';
+const BUILD='20261207175333';
 if(!window.claude&&'serviceWorker' in navigator&&location.protocol=='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{}));
 // Installed copies check for a newer build when opened or brought back, and reload themselves.
 if(!window.claude&&location.protocol=='https:'){
