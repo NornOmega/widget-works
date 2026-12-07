@@ -4954,7 +4954,7 @@ function chFinish(){const st=ST(),k=st.ch,c=CH[k];st.ch++;elog('C',k+1);chBase()
 function checkStory(){const st=ST();if(st.tut<9)return;if(st.pend==null){const m=missingDec();if(m!=null)st.pend=m}if(st.pend!=null||st.ch>=CH.length)return;
   // one chapter at a time: if the next one is already done, its letter waits a minute so each is a moment of its own
   if(!st.gb)chBase();const c=CH[st.ch];c.g.forEach((g,i)=>{if(!(st.gd||[])[i]&&g[1]()>=g[2])(st.gd=st.gd||[])[i]=1});
-  if(chDoneK(st.ch)&&postOK()&&$('modal').hidden&&!tipOn&&!spinning&&(S.st.play||0)-(st.chAt??-1e9)>=60){st.chAt=S.st.play||0;chFinish()}}
+  if(chDoneK(st.ch)&&postOK()&&$('modal').hidden&&!tipOn&&!spinning&&breather()&&(S.st.play||0)-(st.chAt??-1e9)>=60){st.chAt=S.st.play||0;chFinish()}}
 $('modal').addEventListener('click',e=>{if(!$('tjr'))return;
   if(e.target.id=='jclose'||e.target.id=='modal'){closeModal();return}
   const b=e.target.closest('[data-ch]');if(b){openJournal(+b.dataset.ch);sfx.tick()}});
@@ -5434,7 +5434,7 @@ function sagaTick(){try{if(_MODZ!==null&&_MODZ!==zOn()){recalcMods();gates()}}ca
   if((st.tmp||[]).some(t=>t.e<=now)){const gone=st.tmp.filter(t=>t.e<=now);st.tmp=st.tmp.filter(t=>t.e>now);recalcMods();gone.forEach(t=>toast('That effect has worn off.',t.t))}
   chalTick();
   const d=docNow();if(_docW===undefined)_docW=d;else if(d!==_docW){_docW=d;recalcMods();if(d)toast(DOC[d][2],DOC[d][0]);else toast('No way of running Hollowmere leads any more, so your doctrine has lapsed.','Doctrine lapsed')}
-  const free=$('modal').hidden&&!tipOn&&!spinning&&!document.body.classList.contains('show');if(!free)return;
+  const free=$('modal').hidden&&!tipOn&&!spinning&&!document.body.classList.contains('show')&&breather();if(!free)return;
   if(st.lq&&st.lq.length){showRelic(st.lq.shift());save();return}
   if(st.ipend){const e=INC.find(x=>x.id==st.ipend);if(e){showInc(e);return}st.ipend=null}
   // Graves's notes: one as the session's beat, or one every 10 minutes of play, so they spread over the days
@@ -5519,7 +5519,9 @@ let saveLock=false;
    E session end, T stamps in that second, B machine bought (index x count), R landmark built (district), C chapter finished,
    U feature unlocked, F faction chosen, O order delivered, W window opened, V tab viewed. The first 1,500 entries are kept for good
    (the first-time funnel); after that the latest 4,500 roll. tools/sim/funnel.py reads backup codes. */
-let tapS=-1,tapN=0;
+let tapS=-1,tapN=0,modClosedAt=-1e9;
+// windows the game opens by itself (letters, relics, notes) wait for 40 s of play after any window closes
+const breather=()=>(S.st.play||0)-modClosedAt>=40;
 function elog(code,det){
   const L=S.elog||(S.elog={h:[],a:[]}),sec=Math.max(0,Math.floor((Date.now()-(S.born||Date.now()))/1000));
   if(code=='T'){if(sec===tapS){tapN++;return}elogTaps();tapS=sec;tapN=1;return}
@@ -5573,13 +5575,13 @@ function start(data){
   initDb();
   addEventListener('visibilitychange',()=>{if(document.hidden){elog('E');save()}else{sesMark();tick()}});
   // every window that opens goes in the event log, named by its first id or heading
-  new MutationObserver(()=>{if(!MOD.hidden){const b=$('mbox'),f=b.querySelector('[id]'),h=b.querySelector('h2');elog('W',(f&&f.id)||(h&&h.textContent)||'?')}}).observe(MOD,{attributes:true,attributeFilter:['hidden']});
+  let modOpen=!MOD.hidden;new MutationObserver(()=>{if(MOD.hidden===!modOpen)return;modOpen=!MOD.hidden;if(!modOpen)modClosedAt=S.st.play||0;else{const b=$('mbox'),f=b.querySelector('[id]'),h=b.querySelector('h2');elog('W',(f&&f.id)||(h&&h.textContent)||'?')}}).observe(MOD,{attributes:true,attributeFilter:['hidden']});
   window.claude?.hot?.snapshot?.(()=>S);
 }
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 // for tools/sim/econ.js: every price and rate, read straight from the game
 window.__tables=()=>({P:P.map(p=>[p[0],p[1],p[2]]),U:U.map(u=>[u.id,u.name,u.cost]),R:R.map(r=>[r[0],r[1],r[2],r[3],r[4]]),CH:CH.map(c=>[c.t,c.g.map(g=>g[0]+' ('+g[2]+')').join('; ')]),UNL:UNL.map(u=>[u.id,u.t,u.lv,u.gap,u.ret]),FX:FX.map(f=>[f.id,f.n,f.t,f.lvl,f.need?JSON.stringify(f.need):'',(f.par||[]).join('+')]),MS,TGATE,PEXP,FIRSTR});
-const BUILD='20261207134930';
+const BUILD='20261207141513';
 if(!window.claude&&'serviceWorker' in navigator&&location.protocol=='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{}));
 // Installed copies check for a newer build when opened or brought back, and reload themselves.
 if(!window.claude&&location.protocol=='https:'){
