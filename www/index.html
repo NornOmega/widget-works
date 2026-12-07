@@ -1579,7 +1579,7 @@ const hexMix=(a,b,t)=>'#'+[1,3,5].map(k=>Math.round(parseInt(a.slice(k,k+2),16)*
 let _MC=null,_MCk=null;
 // A machine's body color: the faction's palette, with a hint of the machine's own color so each still looks different.
 const mc=i=>{const k=S.fac||'';if(k!==_MCk){_MCk=k;const f=fac();_MC=P.map((p,j)=>f?hexMix(f.pal[j%f.pal.length],p[3],.12):p[3])}return _MC[i]};
-const def=()=>({c:15,life:15,own:P.map((_,i)=>i?0:1),rar:P.map(()=>[0,0,0,0,0,0,0]),up:[],pat:0,dist:0,runE:0,t:Date.now(),boost:0,frenzy:0,bpat:0,lvl:0,spins:0,freeAt:Date.now()+7200000,born:Date.now(),passed:0,rushBest:0,rushAt:0,ach:[],st:{clk:0,crit:0,crate:0,gold:0,ret:0,ord:0,oc:0,asc:0,buy:0,spin:0,play:0},gems:[],shards:0,seen:[],lv2:1,rs:{done:[],cur:'',end:0},ord:null,ordNext:Date.now()+15000,links:[],disc:1,econ:2,daily:{last:'',n:0},quests:null,fac:'',facN:0,facU:null,tr:{r:{},camp:{},rc:{},zb:{},hold:[],nrc:0,ent:{},ev:{},nev:0,grace:0},zg:{rig:[],n:0,sus:0,off:0,spike:0,runs:0,val:0},ops:{sab:{},caught:{},pact:null,nc:0}});
+const def=()=>({c:15,life:15,own:P.map((_,i)=>i?0:1),rar:P.map(()=>[0,0,0,0,0,0,0]),up:[],pat:0,dist:0,econ3:1,econ4:1,rebal:1,runE:0,t:Date.now(),boost:0,frenzy:0,bpat:0,lvl:0,spins:0,freeAt:Date.now()+7200000,born:Date.now(),passed:0,rushBest:0,rushAt:0,ach:[],st:{clk:0,crit:0,crate:0,gold:0,ret:0,ord:0,oc:0,asc:0,buy:0,spin:0,play:0},gems:[],shards:0,seen:[],lv2:1,rs:{done:[],cur:'',end:0},ord:null,ordNext:Date.now()+15000,links:[],disc:1,econ:2,daily:{last:'',n:0},quests:null,fac:'',facN:0,facU:null,tr:{r:{},camp:{},rc:{},zb:{},hold:[],nrc:0,ent:{},ev:{},nev:0,grace:0},zg:{rig:[],n:0,sus:0,off:0,spike:0,runs:0,val:0},ops:{sab:{},caught:{},pact:null,nc:0}});
 let combo=0,lastClick=0,rush={phase:'idle',n:0,end:0};
 let S=def(),mode='1',tab='m',heat=0,crate=null,nextCrate=Date.now()+15000,spinning=false,wheelRot=0,beltX=0,retoolArm=0,lastBuy=-1,keys={};
 const has=id=>S.up.includes(id);
@@ -1587,7 +1587,7 @@ const rd=id=>S.rs.done.includes(id);
 const boosted=()=>S.boost>Date.now();
 const fevOn=()=>(S.fevEnd||0)>Date.now();
 function feverAdd(x){if(!isU('fever')||fevOn())return;S.fv=Math.min(100,(S.fv||0)+x*(bpHas('fev')?2:1));
-  if(S.fv>=100){S.fv=0;S.st.fev=(S.st.fev||0)+1;S.fevEnd=Date.now()+20000;S.fevBase=S.life;document.body.classList.add('fever');const b=document.createElement('span');b.textContent='FEVER!';banner(b,'Everything runs ×3 for 20 seconds',true);sfx.level();setTimeout(sfx.gold,200);buzz([40,30,40,30,80]);burst($('make'),70,['#ff3d9a','#ffcf1f','#36c5f0','#7dffb0','#fff'],1.4);shake(6)}
+  if(S.fv>=100){S.fv=0;S.st.fev=(S.st.fev||0)+1;S.fevEnd=Date.now()+20000;S.fevBase=S.life;S.fevTaps=0;document.body.classList.add('fever');const b=document.createElement('span');b.textContent='FEVER!';banner(b,'Everything runs ×3 for 20 seconds',true);sfx.level();setTimeout(sfx.gold,200);buzz([40,30,40,30,80]);burst($('make'),70,['#ff3d9a','#ffcf1f','#36c5f0','#7dffb0','#fff'],1.4);shake(6)}
   $('make').style.setProperty('--fv',S.fv)}
 const MS=[25,50,100,200,300,400,500];
 const msMul=i=>(bpHas('ms3')?3:2)**MS.filter(m=>S.own[i]>=m).length;
@@ -1679,7 +1679,6 @@ const UNL=[
  {id:'idea',lv:0,gap:0,t:'Bright ideas',x:'Every few minutes of play your engineers have an idea. Open Rewards up top and pick one of three boosts.',el:'rewb',s:[['Pick what helps you now','Cards can be common, rare or epic. Don\'t like your hand? You can shuffle once.',null,'rewb']]},
  {id:'res',lv:6,gap:1.5,t:'Research',x:'Start a project in the Lab (Boost tab). It finishes on its own, even while you\'re away, and boosts your whole factory.',tab:'r'},
  {id:'rar',lv:6,gap:1.5,t:'Rarities',x:'New machines can now roll a rarity. Rarer machines work faster. You\'ll see the stars on their rows.',tab:'m',el:'shop',s:[['Your Collection','Every machine you own and every rare one you roll is kept in Collection, so you can see what you have found.','c',null]]},
- {id:'rush',lv:7,gap:1.5,t:'Stamp Rush',x:'Tap Stamp as fast as you can for 10 seconds. Beat your best score for a bigger prize.',el:'rushb'},
  {id:'lg',lv:4,gap:1.5,t:'Rival league',x:'Race other factories. Every time you pass one, you get a prize.',tab:'l',s:[['Rivals will dare you','Now and then a rival bets you can\'t make lots of widgets fast. Accept, then stamp, buy and boost to win a big prize. Lose or say no and you lose nothing.']]},
  {id:'chal',lv:0,gap:0,t:'Rival challenges',x:'Rivals will dare you to make lots of widgets fast. Accept, then stamp, buy and boost to beat the target.',s:[['Nothing to lose','Win for a big prize and to knock them back in the league. Lose or say no and you lose nothing. Enemies dare you more often, and pay more.']]},
  {id:'syn',lv:8,gap:1.5,t:'Links',x:'Link two machines so they help each other. Owning lots of one machine family gives a bonus too. Find it under Boost → Links.',tab:'s',s:[['Choose your links','You only get a few link slots, so the pairs you pick decide which machines grow fastest.','s']]},
@@ -1691,10 +1690,10 @@ const UNL=[
 // run 1 is the core loop; deeper systems are rewards for retooling, one layer per retool
 // Districts: every retool builds the next district of Hollowmere, and each district opens a new way to play.
 // (number = landmarks built). Run 1 teaches the core loop; nothing here depends on levels.
-const RETG={rar:1,res:1,wheel:1,rush:1,lg:2,stk:2,syn:2,trade:3,zing:4,ops:5,buy:5};
+const RETG={rar:1,res:1,wheel:1,lg:2,stk:2,syn:2,trade:3,zing:4,ops:5,buy:5};
 // opened together with another unlock, no tip of their own: daily gifts with the prize wheel, the collection with rarities
 const WITH={wheel:['daily','idea'],rar:['col'],lg:['chal']},WITHOF={daily:'wheel',idea:'wheel',col:'rar',chal:'lg'};
-{const order=['start','fac','ord','crate','fever','lg','zing','res','rar','rush','wheel','stk','syn','trade','idea','chal','daily','col','ops','buy'];UNL.sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id))}
+{const order=['start','fac','ord','crate','fever','lg','zing','res','rar','wheel','stk','syn','trade','idea','chal','daily','col','ops','buy'];UNL.sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id))}
 UNL.forEach(u=>{u.ret=RETG[u.id]||0});
 const earlyOn=(o,id)=>!!(o.story&&o.story.early&&o.story.early.includes(id));
 UNL.forEach(u=>u.req=o=>(u.ret?(o.dist||0)>=u.ret:(o.lvl||0)>=u.lv)||(u.id=='col'&&o.gems&&o.gems.length>0)||(earlyOn(o,u.id)&&(u.ret?(o.dist||0)>=u.ret-1:(o.lvl||0)>=Math.ceil(u.lv*.6))));
@@ -1710,7 +1709,7 @@ const potential=()=>Math.max(Math.floor(potF(S.life)),!(S.st.ret>0)&&S.life>=FIR
 // Each run builds one district. The run is finished when its landmark is built: that is the retool, and it can't come sooner.
 // Patents step the whole factory to x1.5 per district (the first is the 'grand reopening', 5 patents), plus up to 20% more
 // for earning well past the landmark this run. Costs come from tools/sim/districts.py (run lengths 25 min growing to 2 h).
-const DIST=[['The Works','the Clock Tower','You rebuild the Works itself.'],['The Lane','the Lamplighters\' Hall','Rarities, research, the prize wheel and Stamp Rush.'],['The Market','the Market Hall','The rival league, rival dares and the sticker album.'],['The Docks','the Lighthouse','Ships from abroad: trade.'],['The Back Room','the Still House','Zing, from the old still behind the boiler.'],['The Exchange','the Exchange Dome','Rivals fight back, and you can take over their companies.'],['The Square','the Town Hall','The valley chooses its future.'],['The Omniforge','the Omniforge','The heart of Hollowmere.']];
+const DIST=[['The Works','the Clock Tower','You rebuild the Works itself.'],['The Lane','the Lamplighters\' Hall','Rarities, research and the prize wheel.'],['The Market','the Market Hall','The rival league, rival dares and the sticker album.'],['The Docks','the Lighthouse','Ships from abroad: trade.'],['The Back Room','the Still House','Zing, from the old still behind the boiler.'],['The Exchange','the Exchange Dome','Rivals fight back, and you can take over their companies.'],['The Square','the Town Hall','The valley chooses its future.'],['The Omniforge','the Omniforge','The heart of Hollowmere.']];
 const LMB=[6.3e6,4.7e7,4e8,3e9,3.5e10,3.7e11,3.3e12,2.2e13];
 const dI=()=>S.dist||0;
 const dName=k=>k<8?DIST[k][0]:'The Omniforge, ring '+(k-6);
@@ -2018,7 +2017,7 @@ function drawAlbum(){
   if(!isU('stk')){$('album').innerHTML='';return}
   const key=JSON.stringify(S.stk||{});if(key===keys.album)return;keys.album=key;
   const n=setsDone(),got=STK.filter(x=>stkHave(x.id)).length;
-  $('album').innerHTML=`<h3 class="sec">Sticker album <span class="slots">${got}/${STK.length}</span></h3><p class="lead">Stickers drop from crates, orders, Fever, challenges, Stamp Rush, spies and more. Each finished set gives <b>+10% output</b> for good, and a full album adds <b>+25%</b> more. Now: <b>+${Math.round((stkMul()-1)*100)}%</b>.</p><div class="album">`+
+  $('album').innerHTML=`<h3 class="sec">Sticker album <span class="slots">${got}/${STK.length}</span></h3><p class="lead">Stickers drop from crates, orders, Fever, challenges, spies and more. Each finished set gives <b>+10% output</b> for good, and a full album adds <b>+25%</b> more. Now: <b>+${Math.round((stkMul()-1)*100)}%</b>.</p><div class="album">`+
    STS.map((st,k)=>`<div class="aset${setDone(k)?' done':''}" style="--sc:${st[1]}"><div class="ah"><b>${st[0]}</b><span>${setDone(k)?'★ +10% output':STK.filter(x=>x.set==k&&stkHave(x.id)).length+'/4'}</span></div><div class="ast">${STK.filter(x=>x.set==k).map(x=>stkHave(x.id)?`<span class="stk${x.shiny?' sh':''}" title="${x.n}">${IC(x.e,26)}${stkHave(x.id)>1?`<i>×${stkHave(x.id)}</i>`:''}</span>`:`<span class="stk no" title="Not found yet">?</span>`).join('')}</div></div>`).join('')+`</div>`;
 }
 
@@ -2086,7 +2085,7 @@ function refreshColl(now){
     const sr=shardRate();
     $('massb').hidden=!S.gems.length||S.shards<4;
     $('shn').textContent=Math.floor(S.shards)+' Shard'+(Math.floor(S.shards)==1?'':'s');
-    $('shr').textContent=sr&&S.gems.length?'+1 every '+fmtT(1/sr)+' from your special machines. Crates and Stamp Rush drop more.':'Find a Golden-or-better machine and it will start making Shards.';
+    $('shr').textContent=sr&&S.gems.length?'+1 every '+fmtT(1/sr)+' from your special machines. Crates and Fever drop more.':'Find a Golden-or-better machine and it will start making Shards.';
     const gs=S.gems.slice().sort((a,b)=>b.k-a.k||gq(b)-gq(a));
     $('gems').innerHTML=gs.length?gs.map(g=>gemHTML(g,1)).join(''):`<p class="lead">No special machines yet. Each purchase has about a 1 in ${Math.round(1/(RAR[2].o*(rd('lucky')?2:1)))} chance to come out Golden or better. Crates, orders and the prize wheel give lucky rolls too.</p>`;
   }
@@ -2246,7 +2245,7 @@ $('tipok').onclick=()=>nextTip();
 $('tipsk').onclick=()=>{tipK=1e9;nextTip()};
 $('tipgo').onclick=()=>{const u=tipOn;if(!u)return;const [,,tb,el]=tipSteps(u)[tipK];if(tb)goTab(tb);if(tb||el){const e=el?$(el):$('t'+tb);if(e){e.scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'});if(el){e.classList.remove('tiphl');void e.offsetWidth;e.classList.add('tiphl');setTimeout(()=>e.classList.remove('tiphl'),6000)}}}nextTip()};
 function gates(){
-  $('wheelb').hidden=!isU('wheel');$('ideab').hidden=!isU('idea');$('facb').hidden=!isU('fac');$('dayb').hidden=!isU('daily');$('rushb').hidden=!isU('rush');$('rkb').hidden=!isU('lg');
+  $('wheelb').hidden=!isU('wheel');$('ideab').hidden=!isU('idea');$('facb').hidden=!isU('fac');$('dayb').hidden=!isU('daily');$('rushb').hidden=true;$('rkb').hidden=!isU('lg');
   [['r','res'],['l','lg'],['c','col'],['s','syn'],['t','trade']].forEach(([t,id])=>{const b=subB(t),u=isU(id)||(t=='c'&&isU('stk'))||(t=='t'&&(zOn()||isU('ops')));b.hidden=!u;if(!u&&tab==t)goTab('m')});
   {const l=$('ttl'),t=isU('trade')?'Trade':zOn()?'Back room':'Rivals';if(l.textContent!==t)l.textContent=t}
   subVis();
@@ -2418,7 +2417,13 @@ function misNew(skip){const n=(S.st.mis||0)+1;let m=null;for(let k=skip?1:0;k<MR
 function misProg(m){return m.k=='ms'||m.k=='new'?S.own[m.j]:m.k=='stamp'?S.st.clk-m.base:m.k=='cps'?cps():m.k=='up'?S.up.length-m.base:m.k=='mo'?(S.st.mo||0)-m.base:0}
 const misBig=m=>m.n%5==0;
 const misRew=m=>payout(misBig(m)?300:60+Math.min(m.n,20)*4);
+// One goal at a time beside Stamp: the open chapter's next goal first; missions fill the gaps between chapters
+function chGoalNow(){const st=S.story;if(!st||st.tut<9||st.pend!=null||st.chal||st.ch>=CH.length)return null;const c=CH[st.ch],i=c.g.findIndex((_,k)=>!gOk(st.ch,k));if(i<0)return null;const g=c.g[i];return {k:st.ch,i,t:g[0],v:Math.max(0,g[1]()),n:g[2],left:c.g.length-c.g.filter((_,k)=>gOk(st.ch,k)).length}}
 function drawMis(){
+  {const cg=chGoalNow(),sb=$('storyb'),g=$('goal');sb.hidden=!!cg;g.classList.toggle('chg',!!cg);
+   if(cg){const key='ch|'+cg.k+'|'+cg.i;if(key!==keys.mis){keys.mis=key;g.classList.remove('ready','big');
+      g.innerHTML=`<span class="mn">Chapter ${cg.k+1} \u00b7 ${esc(CH[cg.k].t)}${cg.left>1?` <i class="mstk">${cg.left} goals left</i>`:''}</span><span class="mt">Ch. ${cg.k+1}: ${esc(cg.t)}</span><span class="gt"><span class="bar"><i id="mbar"></i></span><small id="mpr"></small></span><small class="mr">Lights ${esc(CH[cg.k].d)}</small>`}
+     $('mbar').style.width=Math.min(100,cg.v/cg.n*100)+'%';const t=fmt(Math.min(cg.v,cg.n))+' / '+fmt(cg.n);if($('mpr').textContent!==t)$('mpr').textContent=t;return}}
   if(!S.mis||S.mis.v!==1||S.mis.n!==(S.st.mis||0)+1)misNew();
   const m=S.mis,p=misProg(m),pc=Math.min(1,p/m.goal),ready=!!m.ready||pc>=1,g=$('goal');
   if(ready&&!m.ready){m.ready=1;sfx.ach();burst(g,24,GOLDC,.8)}
@@ -2436,7 +2441,7 @@ function misGo(m){const fl=el=>{if(!el)return;el.scrollIntoView({behavior:reduce
   if(m.k=='ms'||m.k=='new'){goTab('m');fl($('r'+m.j))}else if(m.k=='up'){goTab('m');fl(document.querySelector('#ups .up')||$('ups'))}else if(m.k=='stamp')fl($('make'));
   else if(m.k=='cps'){goTab('m');fl(document.querySelector('.row.can .bv')?.closest('.row')||document.querySelector('.row.can'))}else if(m.k=='mo')toast('Watch the factory: when a machine shows a ! bubble, tap it quickly.','Machine moments')}
 let misBusy=false;
-$('goal').addEventListener('click',e=>{if(e.target.closest('#mswap')){const m=S.mis;if(m){misNew(m.k);S.mis.n=m.n;sfx.tick();refresh()}return}
+$('goal').addEventListener('click',e=>{if($('goal').classList.contains('chg')){sfx.tick();openJournal();return}if(e.target.closest('#mswap')){const m=S.mis;if(m){misNew(m.k);S.mis.n=m.n;sfx.tick();refresh()}return}
   const b=e.target.closest('#mclaim');if(!b){if(S.mis&&!e.target.closest('button'))misGo(S.mis);return}const m=S.mis;if(misBusy||!m||!m.ready&&misProg(m)<m.goal)return;
   // the payout rolls: usually ×1, sometimes double, rarely ×5 or a ×10 jackpot
   misBusy=true;const r=Math.random(),X=r<.01?10:r<.06?5:r<.26?2:1,stk=misStk(),sb=1+.05*Math.min(stk-1,10);b.disabled=true;
@@ -2682,31 +2687,8 @@ function writeMe(force){
   ref.set({life:S.life,lvl:S.lvl,rush:S.rushBest||0,fac:S.fac||''}).then(()=>{lastLifeW=S.life}).catch(e=>{if(e&&e.code=='invalid_argument')noWrite=true}).finally(()=>{writing=false;lastW=Date.now()});
 }
 
-/* ---------- stamp rush ---------- */
+/* ---------- countdown text ---------- */
 function cdNum(t){const d=document.createElement('div');d.className='cd';d.textContent=t;$('makew').appendChild(d);setTimeout(()=>d.remove(),800)}
-$('rushb').addEventListener('click',()=>{
-  if(rush.phase!='idle'||Date.now()<S.rushAt)return;
-  rush={phase:'count',n:0,end:0};
-  [3,2,1].forEach((n,k)=>setTimeout(()=>{cdNum(n);tone(440,.12,'square',.06)},k*800));
-  setTimeout(()=>{cdNum('GO!');tone(880,.25,'square',.07);rush.phase='go';rush.n=0;rush.end=Date.now()+10000},2400);
-});
-function rushTick(){
-  const b=$('rushb'),now=Date.now();
-  if(rush.phase=='go'){b.className='b rushb go';b.textContent=((rush.end-now)/1000).toFixed(1)+'s · '+rush.n;if(now>=rush.end)endRush();return}
-  b.className='b rushb';
-  if(rush.phase=='count'){b.textContent='Ready…';b.disabled=true;return}
-  const w=S.rushAt-now;b.disabled=w>0;b.textContent=w>0?'Rush in '+fmtT(w/1000):'Stamp Rush';b.title=S.rushBest?'Best: '+S.rushBest+' stamps':'Tap as fast as you can for 10 seconds';
-}
-function endRush(){
-  const n=rush.n;rush={phase:'idle',n:0,end:0};S.rushAt=Date.now()+180000;
-  const best=n>S.rushBest,old=S.rushBest;if(best)S.rushBest=n;
-  const v=Math.max(baseClick()*n*2,cps()/(boosted()?5:1)*n,n*3);earn(v);if(n>=20)stkDrop(.3,'from Stamp Rush');const shg=S.gems.length?Math.floor(n/40):0;S.shards+=shg;
-  const fb=fbState=='live'?friends.filter(f=>f.id!==myId&&f.rush>0).sort((a,b)=>b.rush-a.rush)[0]:null;
-  $('mbox').innerHTML=`<h2>Stamp Rush</h2><div class="big">${n} stamps</div><p>${best?(old?'New personal best! Old best: '+old:'First record set!'):'Personal best: '+S.rushBest}</p>${fb?`<p>Top friend: ${esc(names[fb.id]||'A friend')} with ${fb.rush}</p>`:''}<p>Reward: <b>+${fmt(v)} widgets</b>${shg?' and <b>'+shg+' Shards</b>':''}</p><div class="btns"><button type="button" class="b fill" id="rclose">Collect</button></div>`;
-  $('modal').hidden=false;
-  $('rclose').onclick=()=>{flyFrom($('rclose'),30);sfx.cash();$('modal').hidden=true};
-  if(best){sfx.gold();shake(6);if(!reduce)for(let k=0;k<3;k++)setTimeout(()=>burst($('mbox'),40,CONF,1.4),k*250);writeMe(true)}else sfx.cash();
-}
 
 /* ---------- scene: living toy factory on canvas ---------- */
 const scene=(()=>{
@@ -4196,7 +4178,7 @@ $('make').addEventListener('click',()=>{
   heat=Math.min(1,heat+.06);
   const crit=Math.random()<(rd('crit')?.1:.04)+(D().crit+fm('crit'))/100;
   const b0=baseClick(),hx=heatX(),sr=stampRole(),v=b0*hx*(crit?10:1)*(frenzied()?10:1)+sr*(crit?2:1);earn(v);{const T=S.st.tap=S.st.tap||{};T.n=(T.n||0)+v;T.base=(T.base||0)+b0;T.heat=(T.heat||0)+b0*(hx-1);T.crit=(T.crit||0)+(crit?b0*hx*9:0);T.fz=(T.fz||0)+(frenzied()?b0*hx*(crit?10:1)*9:0);T.role=(T.role||0)+sr*(crit?2:1)}if(ROLEI.S.some(i=>S.own[i]))scene.stamp();feverAdd(.7);crit?sfx.crit():sfx.click();S.st.clk++;if(crit)S.st.crit++;
-  const nowc=performance.now();combo=nowc-lastClick<450?combo+1:1;lastClick=nowc;if(rush.phase=='go')rush.n++;
+  const nowc=performance.now();combo=nowc-lastClick<450?combo+1:1;lastClick=nowc;if(rush.phase=='go')rush.n++;if(fevOn())S.fevTaps=(S.fevTaps||0)+1;
   const mk=$('make');if(!reduce){mk.animate([{transform:'scale(1)'},{transform:'scale(1.14,.84)',offset:.28},{transform:'scale(.93,1.08)',offset:.6},{transform:'scale(1)'}],{duration:280,easing:'ease-out'});
     const rg=document.createElement('div');rg.className='ring';rg.style.left=(mk.offsetLeft+mk.offsetWidth/2)+'px';rg.style.top=(mk.offsetTop+mk.offsetHeight/2)+'px';rg.style.width=rg.style.height=mk.offsetWidth+'px';rg.style.borderColor=crit?'#e0a400':'#ffcf1f';$('makew').appendChild(rg);setTimeout(()=>rg.remove(),520)}
   flyFrom(mk,crit?10:2);
@@ -5538,7 +5520,7 @@ function frame(t){
   if(shownC==null||reduce)shownC=S.c;else{const d=S.c-shownC;shownC=Math.abs(d)<.05||Math.abs(d)<S.c*1e-6?S.c:shownC+d*Math.min(1,fdt*9)}
   $('coins').textContent=fmt(shownC);
   if(performance.now()-lastClick>800&&$('combo').textContent)$('combo').textContent='';
-  rushTick();
+
   if(!reduce){
     scene.step(fdt);
     // behind an open window the floor still moves, at a third of the rate, so the window answers taps first
@@ -5546,7 +5528,7 @@ function frame(t){
     if(parts.length)drawFx(fdt);else if(parts.drawn){cx.clearRect(0,0,innerWidth,innerHeight)}
     parts.drawn=parts.length>0;
   }
-  if(t-chkT>500){chkT=t;if(S.bpo&&$('modal').hidden&&!spinning)openBp();checkUnlocks();checkLab();checkOrder();checkAch();checkLevel();checkLeague();checkDaily();checkFac();checkTrade();checkOps();checkIdea();checkChal();checkStory();drawStory();if(!fevOn()&&document.body.classList.contains('fever')){document.body.classList.remove('fever');const m=S.life-(S.fevBase||S.life);S.st.fevers=(S.st.fevers||0)+1;if(m>0){const b=document.createElement('span');b.textContent='+'+fmt(m);banner(b,'Fever made you '+fmt(m)+' widgets!');sfx.cash();flyFrom($('make'),24)}stkDrop(.4,'Fever prize')}$('make').style.setProperty('--fv',S.fv||0)}
+  if(t-chkT>500){chkT=t;if(S.bpo&&$('modal').hidden&&!spinning)openBp();checkUnlocks();checkLab();checkOrder();checkAch();checkLevel();checkLeague();checkDaily();checkFac();checkTrade();checkOps();checkIdea();checkChal();checkStory();drawStory();if(!fevOn()&&document.body.classList.contains('fever')){document.body.classList.remove('fever');const m=S.life-(S.fevBase||S.life);S.st.fevers=(S.st.fevers||0)+1;const n=S.fevTaps||0,best=n>(S.rushBest||0)&&n>=10;if(n){const v=Math.max(baseClick()*n*2,n*3);earn(v)}if(best)S.rushBest=n;S.fevTaps=0;if(m>0){const b=document.createElement('span');b.textContent='+'+fmt(m+(n?Math.max(baseClick()*n*2,n*3):0));banner(b,(n?n+' stamps'+(best?' \u00b7 your best Fever yet!':' (best '+S.rushBest+')')+' \u00b7 ':'')+'Fever made you '+fmt(m)+' widgets',true);(best?sfx.gold:sfx.cash)();flyFrom($('make'),24);if(best){burst($('make'),50,GOLDC,1.3);if(typeof writeMe=='function')writeMe(true)}}stkDrop(n>=20?.55:.4,'Fever prize')}$('make').style.setProperty('--fv',S.fv||0)}
   if(t-uiT>(MOD.hidden?120:400)){uiT=t;refresh()}
   requestAnimationFrame(frame);
 }
@@ -5564,7 +5546,7 @@ function start(data){
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 // for tools/sim/econ.js: every price and rate, read straight from the game
 window.__tables=()=>({P:P.map(p=>[p[0],p[1],p[2]]),U:U.map(u=>[u.id,u.name,u.cost]),R:R.map(r=>[r[0],r[1],r[2],r[3],r[4]]),CH:CH.map(c=>[c.t,c.g.map(g=>g[0]+' ('+g[2]+')').join('; ')]),UNL:UNL.map(u=>[u.id,u.t,u.lv,u.gap,u.ret]),FX:FX.map(f=>[f.id,f.n,f.t,f.lvl,f.need?JSON.stringify(f.need):'',(f.par||[]).join('+')]),MS,TGATE,PEXP,FIRSTR});
-const BUILD='20261207131109';
+const BUILD='20261207132654';
 if(!window.claude&&'serviceWorker' in navigator&&location.protocol=='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{}));
 // Installed copies check for a newer build when opened or brought back, and reload themselves.
 if(!window.claude&&location.protocol=='https:'){
