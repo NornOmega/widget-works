@@ -9,7 +9,8 @@ The model, on the M=1 curve from runmodel.py (a run with multiplier M is the M=1
 - an absence of H hours adds Ka * 1.5^d * rate_at(t) * min(H, 8) * 3600 widgets, which moves the run to where that
   many more widgets have been made                                                   (Ka: away pay, fitted)
 - the landmark of district d is built once the run reaches t1(L_d)
-- d is the district; patents step the multiplier x1.5 per district
+- d is the district; patents step the multiplier x1.5 per district, and the game's own boosts grow by g per district too
+  (research, rarities, stickers, relics and away perks open district by district: fitted g)
 
 Usage: python3 sessions.py econ.json [kind=avg] [days=7]            plan with the costs in the game (read from LMB)
        import sessions; sessions.play(E, LMB, kind, days, K, Ka)  -> list of (session index, district built)"""
@@ -34,9 +35,9 @@ def schedule(kind, days):
             ln = round(between(s['len']) * 60); plan.append((d, t, ln)); t += ln + between(s['gap']) * 3600
     return plan
 
-def lm_cost(LMB, k): return LMB[k] if k < 8 else LMB[7] * 7 ** (k - 7)
+def lm_cost(LMB, k): return LMB[k] if k < 8 else min(1e300, LMB[7] * 7.0 ** min(k - 7, 300))
 
-def play(E, LMB, kind='avg', days=7, K=8.0, Ka=0.45, m=None, step=1.5):
+def play(E, LMB, kind='avg', days=7, K=8.0, Ka=0.45, m=None, step=1.5, g=1.0):
     m = m or runmodel.Model(E, 1.5)
     ts, lifes = m.ts, m.lifes
     life_at = lambda t: lifes[max(0, bisect.bisect_right(ts, t) - 1)] + m.rate_at(t) * (t - ts[max(0, bisect.bisect_right(ts, t) - 1)])
@@ -47,12 +48,12 @@ def play(E, LMB, kind='avg', days=7, K=8.0, Ka=0.45, m=None, step=1.5):
     for si, (day, at, ln) in enumerate(plan):
         if prev_end is not None:
             H = min((at - prev_end) / 3600, 8.0)
-            t = t_of_life(life_at(t) + Ka * step ** d * m.rate_at(t) * H * 3600)
+            t = t_of_life(life_at(t) + Ka * (step * g) ** d * m.rate_at(t) * H * 3600)
         left = float(ln)
-        while left > 0:
+        while left > 0 and d < 12:
             if t >= need:  # build at once, start the next district
                 built.append((si, d + 1, ln - left)); d += 1; t = 0.0; need = m.t1(lm_cost(LMB, d)); continue
-            v = K * step ** d; dt = min(left, (need - t) / v); t += v * dt; left -= dt
+            v = K * (step * g) ** d; dt = min(left, (need - t) / v); t += v * dt; left -= dt
             if left <= 1e-9 and t >= need - 1e-9: built.append((si, d + 1, ln)); d += 1; t = 0.0; need = m.t1(lm_cost(LMB, d))
         prev_end = at + ln
     return built, plan

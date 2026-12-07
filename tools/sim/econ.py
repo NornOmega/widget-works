@@ -128,7 +128,7 @@ try:
     import sessions, fit_lmb, retool as _rt
     import os; WWWI = os.path.join(os.environ.get('WWW') or os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../www'), 'index.html')
     LMB = sessions.lmb_from_game(WWWI)
-    model = {k: {dd: si + 1 for si, dd, _ in sessions.play(E, LMB, k, 14, fit_lmb.K, fit_lmb.KA)[0]} for k in ('fast', 'avg', 'lazy')}
+    model = {k: {dd: si + 1 for si, dd, _ in sessions.play(E, LMB, k, 14, fit_lmb.K, fit_lmb.KA, g=fit_lmb.G)[0]} for k in ('fast', 'avg', 'lazy')}
     meas = {}
     for R in RUNS:
         for e in R['ev']:
@@ -137,7 +137,7 @@ try:
     drows = [[d + 1, NM[d], LMB[d], fit_lmb.TARGET[d] + 1] + sum([[model[k].get(d + 1), meas.get(k, {}).get(d + 1)] for k in ('fast', 'avg', 'lazy')], []) for d in range(8)]
     sheet('Districts', ['District', 'Landmark', 'Cost', 'Target session (avg)', 'Fast: model', 'Fast: simulated', 'Average: model', 'Average: simulated', 'Lazy: model', 'Lazy: simulated'], drows,
           'The session each landmark is built in. Model: tools/sim/sessions.py plays the run curve on the simulator\'s own session plan, with away pay '
-          f'(K={fit_lmb.K}, Ka={fit_lmb.KA}); costs from tools/sim/fit_lmb.py. Orange = a simulated landmark more than one session from the model.',
+          f'(K={fit_lmb.K}, Ka={fit_lmb.KA}, growth {fit_lmb.G} per district); costs from tools/sim/fit_lmb.py. Orange = a simulated landmark more than one session from the model.',
           [9, 18, 12, 12, 10, 10, 10, 10, 10, 10],
           lambda row: WALL if any(row[i] is not None and row[i + 1] is not None and abs(row[i] - row[i + 1]) > 1 for i in (4, 6, 8)) else None)
 except Exception as ex:

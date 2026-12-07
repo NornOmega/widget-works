@@ -44,7 +44,7 @@ The old lifetime formula behaved like a ×10 or larger step. That's why a retool
 ## The rules now in the game
 
 - **A run's goal is its district's landmark.** The Clock Tower, the Lamplighters' Hall, the Market Hall, the Lighthouse, the Still House, the Exchange Dome, the Town Hall, the Omniforge. Building it is the retool. It can't happen sooner.
-- **Landmark costs** come from the session model below: 15 M, 2.4 B, 10 B, 65 B, 1.5 T, 8.7 T, 2.4 Qa, 42 Qa. After the eighth, each ring of the Omniforge costs ×7 more.
+- **Landmark costs** come from the session model below: 18 M, 18 B, 650 B, 15 T, 1.3 Qa, 32 Qa, 37 Qi, 1.8 Sx. After the eighth, each ring of the Omniforge costs ×7 more.
 - **Patents step the total to ×1.5 per district** (`10 × (1.5^d − 1)` in all). Earning more this run before building adds up to 20% more: a reason to stay longer, with a cap.
 - **Districts open the later systems**, one way to play at a time:
 
@@ -68,22 +68,22 @@ The first two simulator checks missed badly. With the 25–120 minute plan (firs
 
 Away pay, not active minutes, sets how fast districts go. A plan in minutes of active play can't be met by any cost: run 1 can't fill a 25-minute first session that is only 9 minutes long.
 
-**The session model** (`tools/sim/sessions.py`) plays the run curve on the exact session plan `days.js` uses: active play moves the run along at K × 1.5^d, an absence adds Ka × 1.5^d × output × hours, and the landmark is built once the run reaches it. K = 6 and Ka = 0.5 reproduce both simulator runs to within one session (first cut: landmarks at sessions 2, 3, 4 in the model against 2, 3, 5 simulated; second cut: session 2 in both). Four events can't pin both numbers exactly, which is why Ka is taken from the direct measurement above.
+**The session model** (`tools/sim/sessions.py`) plays the run curve on the exact session plan `days.js` uses: active play moves the run along at K × (1.5 g)^d, an absence adds Ka × (1.5 g)^d × output × hours, and the landmark is built once the run reaches it. The first fit (K = 6, Ka = 0.5, no growth) matched the first two simulator runs, but the third run (costs 15 M to 42 Qa) went much faster: six landmarks by session 9, where that model said session 19. Opening a district also opens research, rarities, stickers, relics and away perks, so the game's own boosts grow district by district on top of patents; one absence in district 6 paid 3.7 B against an output of 83 K/s, six times the flat rate. Adding a growth factor g per district and fitting all nine simulated landmarks from the three runs gives **K = 6, Ka = 0.8, g = 1.5**, with every landmark within one session (the misses are sessions 3, 4 and 7 against 4, 5 and 8). So the real step per district is ×2.25, not ×1.5.
 
 **Costs** (`tools/sim/fit_lmb.py`) are solved one at a time so the average player builds each landmark at a target session:
 
 | Landmark | Target session (avg, 3 a day) | Day | Cost |
 |---|---|---|---|
-| Clock Tower | 2: the first return | 1 | 15 M |
-| Lamplighters' Hall | 5 | 2 | 2.4 B |
-| Market Hall | 8 | 3 | 10 B |
-| Lighthouse | 11 | 4 | 65 B |
-| Still House | 15 | 5 | 1.5 T |
-| Exchange Dome | 19 | 7 | 8.7 T |
-| Town Hall | 29 | 10 | 2.4 Qa |
-| Omniforge | 43 | 15 | 42 Qa |
+| Clock Tower | 2: the first return | 1 | 18 M |
+| Lamplighters' Hall | 5 | 2 | 18 B |
+| Market Hall | 8 | 3 | 650 B |
+| Lighthouse | 11 | 4 | 15 T |
+| Still House | 15 | 5 | 1.3 Qa |
+| Exchange Dome | 19 | 7 | 32 Qa |
+| Town Hall | 29 | 10 | 37 Qi |
+| Omniforge | 43 | 15 | 1.8 Sx |
 
-The model then gives fast 6, average 6 and lazy 4 landmarks in week 1, and 8, 7 and 6 by day 14.
+The model then gives fast 6, average 6 and lazy 4 landmarks in week 1, and 9, 7 and 6 by day 14. A fourth simulator run on these costs is the check; the third run keeps going on the old costs as an out-of-sample test of the fitted model.
 
 **What changed in the targets.** "First run in the first session" became **"first landmark on the first return"**: the first absence turns into the reason to come back, and nothing is lost while away. "District 7 of 8 by day 14" became **district 8 by day 14** for the average player: six landmarks in week 1 (the week-1 target) and a district-7 wall of over a week can't both hold, and the wall is worse.
 
@@ -98,4 +98,4 @@ The model then gives fast 6, average 6 and lazy 4 landmarks in week 1, and 8, 7 
 | By day 14 | the average player in district 8 | simulator |
 | Model vs simulator | each landmark within one session of the model | the Districts sheet marks any landmark further off in orange |
 
-The third simulator check (an average player for 7 days on these costs) is running; its landmarks go in the Districts sheet against the session model.
+The fourth simulator check (an average player for 7 days on these costs) is running; its landmarks go in the Districts sheet against the session model.
