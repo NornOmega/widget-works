@@ -1637,6 +1637,7 @@ const mmM=i=>S.mm&&S.mm.i==i&&S.mm.end>Date.now()?S.mm.x:1;
 let _gmC=null,_upA=null,_upL=-1,_upC={};
 const upN=i=>{if(_upA!==S.up||_upL!==S.up.length){_upA=S.up;_upL=S.up.length;_upC={};for(const id of S.up){const m=/^p(\d+)_/.exec(id);if(m)_upC[m[1]]=(_upC[m[1]]||0)+1}}return _upC[i]||0};
 const rateW=i=>(zinged(i)?10:1)*(bpRow(i)?5**bpRow(i):1)*mmM(i)*ibM(i)*P[i][2]*roleM(i)*boostOf(i)*msMul(i)*2**upN(i)*rarMul(i)*SY().mul[i]*resMul()*(_gmC??gm());
+window.__econ=()=>{const i=S.own.findIndex(n=>!n);return{i,cost:i<0?0:unit(i),cps:cps(),c:S.c}};
 const cps=mode=>{const top=_gmC==null,cm=_cm;if(top)_gmC=gm();_cm=mode||'';try{return P.reduce((a,p,i)=>a+(S.own[i]?S.own[i]*rate(i):0),0)}finally{if(top)_gmC=null;_cm=cm}};
 const stampRole=()=>{let s=0;for(const i of ROLEI.S)if(S.own[i]&&!inBack(i))s+=S.own[i]*rate(i);return s*(bpHas('stmp')?2:.5)};
 const clickUps=()=>S.up.filter(id=>id[0]=='c').length;
@@ -4194,7 +4195,7 @@ function goTab(t){if(!t||!$('t'+t))return;tab=t;if(t=='t'&&S.zg)S.zg.idleSeen=1;
   ['m','r','a','l','c','s','t'].forEach(k=>$('t'+k).hidden=tab!=k);$('pbody').scrollTop=0;refresh()}
 document.querySelector('.tabs').addEventListener('click',e=>{
   const b=e.target.closest('[data-g]');if(!b)return;const g=b.dataset.g,vis=GRP[g].filter(k=>!subB(k).hidden);
-  goTab(vis.includes(lastSub[g])?lastSub[g]:vis[0]);sfx.tick();
+  const hot=vis.find(k=>{const m=subB(k).querySelector('em');return m&&!m.hidden&&m.textContent=='!'});goTab(hot&&grpOf(tab)!=g?hot:vis.includes(lastSub[g])?lastSub[g]:vis[0]);sfx.tick();
 });
 $('subnav').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b)goTab(b.dataset.t)});
 // a red dot on a group when something inside it wants attention
@@ -5407,7 +5408,7 @@ function start(data){
   window.claude?.hot?.snapshot?.(()=>S);
 }
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
-const BUILD='20261207035718';
+const BUILD='20261207041223';
 if(!window.claude&&'serviceWorker' in navigator&&location.protocol=='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{}));
 // Installed copies check for a newer build when opened or brought back, and reload themselves.
 if(!window.claude&&location.protocol=='https:'){

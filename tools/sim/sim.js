@@ -62,7 +62,7 @@ const PASSIVE=['lg','rar','stk'];
        if(s%P.look==0){clickFirst('#mclaim');clickFirst('#mswap');if(Math.random()<P.ord)clickFirst('#oacc');clickFirst('.crate');clickFirst('#chok')}}
    }
    const L=window.lvOf?0:0;
-   return {play:Math.round(S.st.play||0),lvl:S.lvl,c:S.c,life:S.life,made:S.st.made||0,rwM:(S.st.rwM||0)+(S.st.rwC||0),rwO:S.st.rwO||0,zleak:(!(S.seen.includes('zing')&&S.zg&&S.zg.dec=='on'))&&(()=>{const m=document.body.innerText.match(/[^\n]{0,40}\bZing\b[^\n]{0,40}/);return m?m[0]:''})(),cps:0,seen:S.seen.slice(),ch:S.story&&S.story.ch,tut:S.story&&S.story.tut,fac:S.fac||'',mis:S.st.mis||0,ord:S.st.ord||0,own:S.own.filter(x=>x>0).length,ret:S.st.ret||0,unlAt:S.unlAt,ui:out,
+   return {play:Math.round(S.st.play||0),lvl:S.lvl,c:S.c,life:S.life,made:S.st.made||0,rwM:(S.st.rwM||0)+(S.st.rwC||0),rwO:S.st.rwO||0,zleak:(!(S.seen.includes('zing')&&S.zg&&S.zg.dec=='on'))&&(()=>{const m=document.body.innerText.match(/[^\n]{0,40}\bZing\b[^\n]{0,40}/);return m?m[0]:''})(),cps:0,seen:S.seen.slice(),ch:S.story&&S.story.ch,tut:S.story&&S.story.tut,fac:S.fac||'',mis:S.st.mis||0,ord:S.st.ord||0,own:S.own.filter(x=>x>0).length,nx:window.__econ?(e=>e.i<0?0:Math.max(0,(e.cost-e.c)/Math.max(e.cps,1e-9)))(window.__econ()):null,ret:S.st.ret||0,unlAt:S.unlAt,ui:out,
     sig:{fac:S.fac||'',ord:(S.st.ord||0)+'/'+(S.ord&&S.ord.on?1:0),crate:S.st.crate||0,fever:S.st.fevers||0,lg:S.passed||0,zing:(S.zg.dec||'')+(S.zg.n||0)+'/'+(S.zg.runs||0),
      res:(S.rs.done||[]).length+(S.rs.cur||''),rar:S.rar.reduce((a,r)=>a+r.slice(1).reduce((x,y)=>x+y,0),0),rush:S.rushAt||0,idea:S.st.ideas||0,
      chal:S.ch?JSON.stringify([S.ch.cur&&S.ch.cur.end,S.ch.won,S.ch.n]):'',stk:S.stk?JSON.stringify(S.stk).length:0,wheel:S.st.spin||0,daily:S.daily.n||0,
@@ -76,7 +76,7 @@ const PASSIVE=['lg','rar','stk'];
   if(r.ui.modal&&(!prev||prev.ui.modal!==r.ui.modal)){log(s,'window',r.ui.modal);if(process.env.SHOTS){fs.mkdirSync(process.env.SHOTS,{recursive:true});await q.screenshot({path:path.join(process.env.SHOTS,String(s).padStart(5,'0')+'.png')})}}
   if(r.ui.stuck)log(s,'stuck',r.ui.modal);
   if(r.zleak&&(!prev||prev.zleak!==r.zleak))log(s,'zing-leak',r.zleak);
-  if(s%10==0)samp.push({t:s,play:r.play,lvl:r.lvl,c:r.c,life:r.life,made:r.made,rwM:r.rwM,rwO:r.rwO});
+  if(s%10==0)samp.push({t:s,play:r.play,lvl:r.lvl,c:r.c,life:r.life,made:r.made,rwM:r.rwM,rwO:r.rwO,nx:r.nx,own:r.own});
   prev=r}
  const eb=await q.evaluate(()=>window.__EB);
  const st=await q.evaluate(()=>JSON.stringify(window.__S()));fs.writeFileSync(OUT.replace(/\.json$/,'_save.json'),st);
