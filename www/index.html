@@ -2729,7 +2729,7 @@ const scene=(()=>{
   try{new IntersectionObserver(es=>{seen=es[es.length-1].isIntersecting}).observe(cv)}catch(e){}
   window.__perfQ=()=>({spr:SPR,q:Q,ema:+ema.toFixed(1)});
   // test hooks for contact sheets: hold machine i at a point in its work cycle, and where it sits on screen
-  window.__mpose=(i,ph,slam)=>{const m=M[i];if(!m)return;if(ph==null){m.hold=0;return}m.hold=1;m.ph=ph;m.slam=slam||0;SPR=1};
+  window.__mpose=(i,ph,slam)=>{const m=M[i];if(!m)return;if(ph==null){m.hold=0;return}m.hold=1;M.forEach(x=>x.say=null);m.ph=ph;m.slam=slam||0;SPR=1};
   window.__mbox=i=>{const p=pos(i),r=cv.getBoundingClientRect(),sc=DS/(cv.width/(cv.clientWidth||cv.width));return {x:r.left+(offX+p.x)*sc,y:r.top+(offY+p.y)*sc,w:WD[i]*sc,h:HT[i]*sc,sc}};
   function perf(ms){FN++;ema+=(ms-ema)*.05;
     // first let the machines refresh less often; only then lower the resolution
@@ -3286,7 +3286,7 @@ const scene=(()=>{
   const say=(i,txt)=>{M[i].say={txt:txt||LINES[i][Math.random()*LINES[i].length|0],t:0}};
   function persona(dt){
     chatAt-=dt;
-    if(chatAt<=0){chatAt=5+Math.random()*5;const own=[];for(let i=0;i<shown;i++)if(S.own[i]&&!M[i].say)own.push(i);if(own.length)say(own[Math.random()*own.length|0],Math.random()<.35?STEAM[Math.random()*STEAM.length|0]:null)}
+    if(chatAt<=0){chatAt=5+Math.random()*5;const own=[];for(let i=0;i<shown;i++)if(S.own[i]&&!M[i].say&&!M.some(x=>x.hold))own.push(i);if(own.length)say(own[Math.random()*own.length|0],Math.random()<.35?STEAM[Math.random()*STEAM.length|0]:null)}
     for(let i=0;i<shown;i++){const m=M[i];if(!S.own[i])continue;
       if(m.say){m.say.t+=dt;if(m.say.t>2.8)m.say=null}
       if(m.glance>0)m.glance-=dt;
@@ -5408,7 +5408,7 @@ function start(data){
   window.claude?.hot?.snapshot?.(()=>S);
 }
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
-const BUILD='20261207041223';
+const BUILD='20261207041252';
 if(!window.claude&&'serviceWorker' in navigator&&location.protocol=='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{}));
 // Installed copies check for a newer build when opened or brought back, and reload themselves.
 if(!window.claude&&location.protocol=='https:'){
