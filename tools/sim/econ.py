@@ -123,6 +123,24 @@ if RUNS:
     sheet('Sessions (simulated)', ['Player', 'Day', 'Session', 'Minutes', 'Hours away before', 'Gains', 'Longest wait for a gain (s)', 'Wait ÷ session', 'Machine types', 'Level', 'Retools', 'Output/s', 'Next new machine type (s of income)', 'Next type'],
           srows, 'Every simulated session. Orange = the wait for a gain was more than half the session (T15).', [8, 5, 8, 8, 10, 7, 12, 10, 10, 7, 8, 12, 16, 12],
           lambda row: WALL if row[7] > .5 else None)
+# --- districts: the retool plan from the run model, next to what the simulated players did ------------------------------------
+try:
+    import districts, retool as _rt
+    PL = districts.plan(E, 2.8, 1.5)
+    meas = {}
+    for R in RUNS:
+        for r in _rt.runs_from(R):
+            meas.setdefault(R['kind'], {})[r['ret']] = (r['g'] - (r['start'] or 0)) / 60
+    drows = [[r['d'], r['name'], r['minutes'], r['M'], r['L'], r['catch'] / 60 if r['catch'] else None, r['share']] +
+             [meas.get(k, {}).get(r['d']) for k in ('fast', 'avg', 'lazy')] for r in PL]
+    sheet('Districts', ['District', 'Name', 'Target run (active min)', 'Multiplier in run (model)', 'Landmark cost (model)', 'Catch-up (min)', 'Catch-up ÷ run',
+                        'Fast: run (min)', 'Average: run (min)', 'Lazy: run (min)'], drows,
+          'Each run builds one landmark. Model: a run with multiplier M is the M=1 run played M times faster, so run length = T1(landmark)/M '
+          '(tools/sim/runmodel.py, fitted K=2.8 to the simulator). Patents step the multiplier x1.5 per district. Orange = a simulated run more than 15% off its target.',
+          [9, 16, 12, 14, 14, 12, 12, 12, 14, 12],
+          lambda row: WALL if any(v is not None and abs(v - row[2]) > .15 * row[2] for v in row[7:10]) else None)
+except Exception as ex:
+    import traceback; traceback.print_exc()
 sheet('Walls', ['Where', 'What', 'Why'], walls, 'Everything marked as a wall, from the price math and from the simulated players.', [10, 36, 90])
 wb.move_sheet('Walls', offset=-len(wb.sheetnames) + 1)
 wb.save(OUT); print('wrote', OUT, len(walls), 'walls marked')
