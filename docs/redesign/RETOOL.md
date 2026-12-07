@@ -44,7 +44,7 @@ The old lifetime formula behaved like a ×10 or larger step. That's why a retool
 ## The rules now in the game
 
 - **A run's goal is its district's landmark.** The Clock Tower, the Lamplighters' Hall, the Market Hall, the Lighthouse, the Still House, the Exchange Dome, the Town Hall, the Omniforge. Building it is the retool. It can't happen sooner.
-- **Landmark costs** come from the session model below: 18 M, 18 B, 650 B, 15 T, 1.3 Qa, 32 Qa, 37 Qi, 1.8 Sx. After the eighth, each ring of the Omniforge costs ×7 more.
+- **Landmark costs** come from the session model below: 18 M, 18 B, 650 B, 15 T, 1.3 Qa, 1 Qi, 3.7 Sx, 180 Sx (the last three set from the simulator: see below). After the eighth, each ring of the Omniforge costs ×7 more.
 - **Patents step the total to ×1.5 per district** (`10 × (1.5^d − 1)` in all). Earning more this run before building adds up to 20% more: a reason to stay longer, with a cap.
 - **Districts open the later systems**, one way to play at a time:
 
@@ -79,9 +79,9 @@ Away pay, not active minutes, sets how fast districts go. A plan in minutes of a
 | Market Hall | 8 | 3 | 650 B |
 | Lighthouse | 11 | 4 | 15 T |
 | Still House | 15 | 5 | 1.3 Qa |
-| Exchange Dome | 19 | 7 | 32 Qa |
-| Town Hall | 29 | 10 | 37 Qi |
-| Omniforge | 43 | 15 | 1.8 Sx |
+| Exchange Dome | 19 | 7 | 1 Qi (was 32 Qa) |
+| Town Hall | 29 | 10 | 3.7 Sx (was 37 Qi) |
+| Omniforge | 43 | 15 | 180 Sx (was 1.8 Sx) |
 
 The model then gives fast 6, average 6 and lazy 4 landmarks in week 1, and 9, 7 and 6 by day 14. A fourth simulator run on these costs is the check; the third run keeps going on the old costs as an out-of-sample test of the fitted model.
 
@@ -98,4 +98,22 @@ The model then gives fast 6, average 6 and lazy 4 landmarks in week 1, and 9, 7 
 | By day 14 | the average player in district 8 | simulator |
 | Model vs simulator | each landmark within one session of the model | the Districts sheet marks any landmark further off in orange |
 
-The fourth simulator check (an average player for 7 days on these costs) is running; its landmarks go in the Districts sheet against the session model.
+## The fourth simulator check, and the fix it called for
+
+The average player, for 7 days on the costs above. Landmarks by session:
+
+| Landmark | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
+|---|---|---|---|---|---|---|---|
+| Target | 2 | 5 | 8 | 11 | 15 | 19 | 29 |
+| Session model | 2 | 5 | 8 | 11 | 15 | 19 | after day 7 |
+| Simulator | 2 | 6 | 8 | 10 | 15 | **16** | **21** |
+
+- **Landmarks 1–5** land within one session of the target and the model. The model holds there.
+- **Landmarks 6 and 7** come 3 and 8 sessions early. In district 6 a run reached 1.8×10¹⁴ a second within 4 minutes:
+  - away pay bought several machine types at once;
+  - each new type multiplied output by up to ×13.
+- So late runs are steep right up to their wall, and the smooth model can't see that. No single growth term (g from 1.5 to 2.0) fits both the early and the late districts.
+- The bot also gets stuck on a few windows (the daily Today card, the prize wheel), so one run's late timing is noisy.
+
+**Fix.** Landmark 6 now costs 1 Qi (was 32 Qa) and landmark 7 3.7 Sx (was 37 Qi). Runs grow about ×30 a session at that stage, so that is about 3 and 8 sessions more. The Omniforge stays one ×50 step above: 180 Sx.
+These two costs are set from the simulator, not the model. A fifth simulator run on them is the check.
