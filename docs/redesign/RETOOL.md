@@ -44,13 +44,13 @@ The old lifetime formula behaved like a ×10 or larger step. That's why a retool
 ## The rules now in the game
 
 - **A run's goal is its district's landmark.** The Clock Tower, the Lamplighters' Hall, the Market Hall, the Lighthouse, the Still House, the Exchange Dome, the Town Hall, the Omniforge. Building it is the retool. It can't happen sooner.
-- **Landmark costs** come from the model for run lengths of 25, 45, 60, 75, 90, 100, 110 and 120 minutes of active play: 55 M, 1.2 B, 17 B, 300 B, 3.9 T, 27 T, 160 T, 960 T (with K = 8; the first cut, 6.3 M to 22 T, used K = 2.8 and ran about 3× too fast). After the eighth, each ring of the Omniforge costs ×7 more.
+- **Landmark costs** come from the session model below: 15 M, 2.4 B, 10 B, 65 B, 1.5 T, 8.7 T, 2.4 Qa, 42 Qa. After the eighth, each ring of the Omniforge costs ×7 more.
 - **Patents step the total to ×1.5 per district** (`10 × (1.5^d − 1)` in all). Earning more this run before building adds up to 20% more: a reason to stay longer, with a cap.
 - **Districts open the later systems**, one way to play at a time:
 
 | District | Opens |
 |---|---|
-| Lane | rarities, research, the prize wheel, Stamp Rush |
+| Lane | rarities, research, the prize wheel |
 | Market | the rival league, dares, stickers |
 | Docks | trade |
 | Back Room | Zing |
@@ -58,15 +58,44 @@ The old lifetime formula behaved like a ×10 or larger step. That's why a retool
 
 - **Old saves** start in the district their patents already pay for (capped at the Omniforge), and keep every patent. Nothing is taken away.
 
+## Sessions and away pay: what really sets the pace
+
+The first two simulator checks missed badly. With the 25–120 minute plan (first with K = 2.8, then refitted to K = 8), the average player built the first landmark **at the start of session 2**, both times, whatever it cost within reason. The reason is in the simulator's own numbers:
+
+- the average player plays three sessions a day of 8–12 minutes, 4–7 hours apart;
+- each absence pays **0.45× steady output per hour away** (median of 13 measured gaps; range 0.16–1.0), up to 8 hours;
+- so one absence pays **10–16 times** what a whole session of active play makes.
+
+Away pay, not active minutes, sets how fast districts go. A plan in minutes of active play can't be met by any cost: run 1 can't fill a 25-minute first session that is only 9 minutes long.
+
+**The session model** (`tools/sim/sessions.py`) plays the run curve on the exact session plan `days.js` uses: active play moves the run along at K × 1.5^d, an absence adds Ka × 1.5^d × output × hours, and the landmark is built once the run reaches it. K = 6 and Ka = 0.5 reproduce both simulator runs to within one session (first cut: landmarks at sessions 2, 3, 4 in the model against 2, 3, 5 simulated; second cut: session 2 in both). Four events can't pin both numbers exactly, which is why Ka is taken from the direct measurement above.
+
+**Costs** (`tools/sim/fit_lmb.py`) are solved one at a time so the average player builds each landmark at a target session:
+
+| Landmark | Target session (avg, 3 a day) | Day | Cost |
+|---|---|---|---|
+| Clock Tower | 2: the first return | 1 | 15 M |
+| Lamplighters' Hall | 5 | 2 | 2.4 B |
+| Market Hall | 8 | 3 | 10 B |
+| Lighthouse | 11 | 4 | 65 B |
+| Still House | 15 | 5 | 1.5 T |
+| Exchange Dome | 19 | 7 | 8.7 T |
+| Town Hall | 29 | 10 | 2.4 Qa |
+| Omniforge | 43 | 15 | 42 Qa |
+
+The model then gives fast 6, average 6 and lazy 4 landmarks in week 1, and 8, 7 and 6 by day 14.
+
+**What changed in the targets.** "First run in the first session" became **"first landmark on the first return"**: the first absence turns into the reason to come back, and nothing is lost while away. "District 7 of 8 by day 14" became **district 8 by day 14** for the average player: six landmarks in week 1 (the week-1 target) and a district-7 wall of over a week can't both hold, and the wall is worse.
+
 ## Targets and how they're checked
 
 | | Target | Check |
 |---|---|---|
-| First run | 20–30 min, in the first session | simulator, `retool.py` |
-| Later runs | at least 30 min of active play; 45–120 min from district 3 | simulator |
+| First landmark | on the first return (session 2) | simulator, `retool.py` |
+| Later landmarks | every 3–4 sessions in week 1, then slower | simulator |
 | Catch-up | 30–60% of the run | model; simulator |
 | Retools in week 1 | fast about 8, average about 6, lazy about 3 | simulator |
-| By day 14 | the average player in district 7 of 8 | simulator |
-| Model vs simulator | run lengths within 15% | the Districts sheet marks any run more than 15% off in orange |
+| By day 14 | the average player in district 8 | simulator |
+| Model vs simulator | each landmark within one session of the model | the Districts sheet marks any landmark further off in orange |
 
-The first simulator check (an average player for 7 days on the districts build) is running. Its numbers go in the Districts sheet. Landmark costs will be adjusted once if they miss, then re-checked.
+The third simulator check (an average player for 7 days on these costs) is running; its landmarks go in the Districts sheet against the session model.

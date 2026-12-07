@@ -125,20 +125,21 @@ if RUNS:
           lambda row: WALL if row[7] > .5 else None)
 # --- districts: the retool plan from the run model, next to what the simulated players did ------------------------------------
 try:
-    import districts, retool as _rt
-    PL = districts.plan(E, 8, 1.5)
+    import sessions, fit_lmb, retool as _rt
+    import os; WWWI = os.path.join(os.environ.get('WWW') or os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../www'), 'index.html')
+    LMB = sessions.lmb_from_game(WWWI)
+    model = {k: {dd: si + 1 for si, dd, _ in sessions.play(E, LMB, k, 14, fit_lmb.K, fit_lmb.KA)[0]} for k in ('fast', 'avg', 'lazy')}
     meas = {}
     for R in RUNS:
-        for r in _rt.runs_from(R):
-            meas.setdefault(R['kind'], {})[r['ret']] = (r['g'] - (r['start'] or 0)) / 60
-    drows = [[r['d'], r['name'], r['minutes'], r['M'], r['L'], r['catch'] / 60 if r['catch'] else None, r['share']] +
-             [meas.get(k, {}).get(r['d']) for k in ('fast', 'avg', 'lazy')] for r in PL]
-    sheet('Districts', ['District', 'Name', 'Target run (active min)', 'Multiplier in run (model)', 'Landmark cost (model)', 'Catch-up (min)', 'Catch-up ÷ run',
-                        'Fast: run (min)', 'Average: run (min)', 'Lazy: run (min)'], drows,
-          'Each run builds one landmark. Model: a run with multiplier M is the M=1 run played M times faster, so run length = T1(landmark)/M '
-          '(tools/sim/runmodel.py, fitted K=8 to the simulator). Patents step the multiplier x1.5 per district. Orange = a simulated run more than 15% off its target.',
-          [9, 16, 12, 14, 14, 12, 12, 12, 14, 12],
-          lambda row: WALL if any(v is not None and abs(v - row[2]) > .15 * row[2] for v in row[7:10]) else None)
+        for e in R['ev']:
+            if e['k'] == 'retool': meas.setdefault(R['kind'], {})[e['v']] = e['si'] + 1
+    NM = ['Clock Tower', "Lamplighters' Hall", 'Market Hall', 'Lighthouse', 'Still House', 'Exchange Dome', 'Town Hall', 'Omniforge']
+    drows = [[d + 1, NM[d], LMB[d], fit_lmb.TARGET[d] + 1] + sum([[model[k].get(d + 1), meas.get(k, {}).get(d + 1)] for k in ('fast', 'avg', 'lazy')], []) for d in range(8)]
+    sheet('Districts', ['District', 'Landmark', 'Cost', 'Target session (avg)', 'Fast: model', 'Fast: simulated', 'Average: model', 'Average: simulated', 'Lazy: model', 'Lazy: simulated'], drows,
+          'The session each landmark is built in. Model: tools/sim/sessions.py plays the run curve on the simulator\'s own session plan, with away pay '
+          f'(K={fit_lmb.K}, Ka={fit_lmb.KA}); costs from tools/sim/fit_lmb.py. Orange = a simulated landmark more than one session from the model.',
+          [9, 18, 12, 12, 10, 10, 10, 10, 10, 10],
+          lambda row: WALL if any(row[i] is not None and row[i + 1] is not None and abs(row[i] - row[i + 1]) > 1 for i in (4, 6, 8)) else None)
 except Exception as ex:
     import traceback; traceback.print_exc()
 sheet('Walls', ['Where', 'What', 'Why'], walls, 'Everything marked as a wall, from the price math and from the simulated players.', [10, 36, 90])
