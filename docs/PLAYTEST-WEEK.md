@@ -12,7 +12,7 @@ The 15-minute playtest (`PLAYTEST.md`) shows whether a first session works. This
 
 Don't remind them to play. Reminders would make the "do they come back" answer meaningless.
 
-The code holds their factory, plus a short log of when each session started and how long it lasted. Nothing else: no name, no device details. Tell them that.
+The code holds their factory, plus a short log of when each session started and how long it lasted. It also holds any name they typed into the game (their factory or league name), but nothing about their phone or who they are. Tell them that.
 
 ## What they send
 
