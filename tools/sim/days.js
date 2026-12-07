@@ -15,21 +15,23 @@ let seed={fast:11,avg:22,lazy:33}[kind];const rnd=()=>((seed=(seed*1664525+10139
 const DAY0=new Date('2026-12-07T08:00:00').getTime(),plan=[];
 for(let d=0;d<DAYS;d++){if(SCH.skip.includes(d))continue;let t=DAY0+d*864e5+rnd()*36e5;
  for(let k=0;k<SCH.n;k++){const len=Math.round(between(SCH.len)*60*SCALE);plan.push({d,k,at:t,len});t+=len*1000+between(SCH.gap)*36e5}}
-(async()=>{const b=await chromium.launch();const errs=[];
+// Each session gets a fresh browser, and the save is carried over, as a phone keeps its storage.
+// (One browser for all 14 days slowed down session by session.)
+async function open(at,sv){const b=await chromium.launch();
  const ctx=await b.newContext({viewport:{width:390,height:844},reducedMotion:'reduce'});
  await ctx.route('http://ww.test/**',r=>{const p=new URL(r.request().url()).pathname;r.fulfill({path:WWW+(p=='/'?'/index.html':p)})});
  await ctx.route(/fonts\.g|mus\/|firebase|gstatic|googlesyndication/,r=>r.abort());
- await ctx.addInitScript(()=>{window.claude={hot:{snapshot:f=>{window.__S=f}}};
+ await ctx.addInitScript(sv=>{window.claude={hot:{snapshot:f=>{window.__S=f}}};
    // a different but repeatable dice roll each session
    Math.random=(s=>()=>((s=(s*1664525+1013904223)>>>0)/4294967296))(Date.now()%1e9);
-});
- await ctx.clock.install({time:plan[0].at});await ctx.clock.pauseAt(plan[0].at);
- const ev=[],samp=[],ses=[];let g=0,prev=null,endEc=null,best=0;
+   if(sv&&!sessionStorage.x){sessionStorage.x=1;localStorage.setItem('widgetworks',sv)}},sv);
+ await ctx.clock.install({time:at});await ctx.clock.pauseAt(at);
+ const q=await ctx.newPage();await q.goto('http://ww.test/');await q.clock.runFor(500);return {b,q}}
+(async()=>{const errs=[];
+ const ev=[],samp=[],ses=[];let g=0,prev=null,endEc=null,best=0,sv=null;
  const log=(si,ss,k,v)=>ev.push({g,si,ss,d:plan[si].d,k,v});
  for(let si=0;si<plan.length;si++){const P0=plan[si];
-  if(si)await ctx.clock.setSystemTime(P0.at);
-  const q=await ctx.newPage();q.on('pageerror',e=>errs.push(`day ${P0.d+1}: ${e.message}`));
-  await q.goto('http://ww.test/');await q.clock.runFor(500);
+  const {b,q}=await open(P0.at,sv);q.on('pageerror',e=>errs.push(`day ${P0.d+1}: ${e.message}`));
   const gapH=si?(P0.at-plan[si-1].at-plan[si-1].len*1000)/36e5:0;
   const start=await q.evaluate(()=>window.__econ&&window.__econ());
   ses.push({si,d:P0.d,k:P0.k,len:P0.len,gapH:+gapH.toFixed(2),g0:g,before:endEc,start});
@@ -52,9 +54,10 @@ for(let d=0;d<DAYS;d++){if(SCH.skip.includes(d))continue;let t=DAY0+d*864e5+rnd(
    if(r.zleak&&(!prev||prev.zleak!==r.zleak))log(si,ss,'zing-leak',r.zleak);
    if(ss%10==0)samp.push({g,si,d:P0.d,ss,st:e.st,c:e.c,kinds:e.kinds,lvl:e.lvl,ch:e.ch,ret:e.ret,pat:r.pat,nx:r.nx,own:e.own});
    prev=r}
-  await q.evaluate(()=>save());endEc=await q.evaluate(()=>window.__econ());await q.close();
-  if(si%6==5)console.log(kind,'day',P0.d+1,'session',P0.k+1,'play',Math.round(g/60),'min')}
- const save=await (async()=>{const q=await ctx.newPage();await q.goto('http://ww.test/');await q.clock.runFor(500);const s=await q.evaluate(()=>JSON.stringify(window.__S()));await q.close();return s})();
- fs.writeFileSync(OUT.replace(/\.json$/,'_save.json'),save);
+  await q.evaluate(()=>save());endEc=await q.evaluate(()=>window.__econ());sv=await q.evaluate(()=>localStorage.getItem('widgetworks'));await b.close();
+  // written after every session, so a long run can be read before it ends
+  fs.writeFileSync(OUT.replace(/\.json$/,'_part.json'),JSON.stringify({kind,DAYS,SCH,ses,ev,samp,errs},null,0));
+  if(si%3==2)console.log(kind,'day',P0.d+1,'session',P0.k+1,'play',Math.round(g/60),'min')}
+ fs.writeFileSync(OUT.replace(/\.json$/,'_save.json'),sv);
  fs.writeFileSync(OUT,JSON.stringify({kind,DAYS,SCH,ses,ev,samp,errs},null,0));
- console.log(kind,'done',ses.length,'sessions',Math.round(g/60),'min played',errs.length,'errors');await b.close()})();
+ console.log(kind,'done',ses.length,'sessions',Math.round(g/60),'min played',errs.length,'errors')})();
