@@ -44,7 +44,7 @@ The old lifetime formula behaved like a ×10 or larger step. That's why a retool
 ## The rules now in the game
 
 - **A run's goal is its district's landmark.** The Clock Tower, the Lamplighters' Hall, the Market Hall, the Lighthouse, the Still House, the Exchange Dome, the Town Hall, the Omniforge. Building it is the retool. It can't happen sooner.
-- **Landmark costs** come from the session model below: 18 M, 18 B, 650 B, 15 T, 1.3 Qa, 1 Qi, 3.7 Sx, 180 Sx (the last three set from the simulator: see below). After the eighth, each ring of the Omniforge costs ×7 more.
+- **Landmark costs** come from the session model below: 18 M, 18 B, 650 B, 15 T, 1.3 Qa, 100 Qi, 3.7 Sp, 180 Sp (the last three set from the simulator: see below). After the eighth, each ring of the Omniforge costs ×7 more.
 - **Patents step the total to ×1.5 per district** (`10 × (1.5^d − 1)` in all). Earning more this run before building adds up to 20% more: a reason to stay longer, with a cap.
 - **Districts open the later systems**, one way to play at a time:
 
@@ -79,9 +79,9 @@ Away pay, not active minutes, sets how fast districts go. A plan in minutes of a
 | Market Hall | 8 | 3 | 650 B |
 | Lighthouse | 11 | 4 | 15 T |
 | Still House | 15 | 5 | 1.3 Qa |
-| Exchange Dome | 19 | 7 | 1 Qi (was 32 Qa) |
-| Town Hall | 29 | 10 | 3.7 Sx (was 37 Qi) |
-| Omniforge | 43 | 15 | 180 Sx (was 1.8 Sx) |
+| Exchange Dome | 19 | 7 | 100 Qi (was 32 Qa) |
+| Town Hall | 29 | 10 | 3.7 Sp (was 37 Qi) |
+| Omniforge | 43 | 15 | 180 Sp (was 1.8 Sx) |
 
 The model then gives fast 6, average 6 and lazy 4 landmarks in week 1, and 9, 7 and 6 by day 14. A fourth simulator run on these costs is the check; the third run keeps going on the old costs as an out-of-sample test of the fitted model.
 
@@ -117,3 +117,15 @@ The average player, for 7 days on the costs above. Landmarks by session:
 
 **Fix.** Landmark 6 now costs 1 Qi (was 32 Qa) and landmark 7 3.7 Sx (was 37 Qi). Runs grow about ×30 a session at that stage, so that is about 3 and 8 sessions more. The Omniforge stays one ×50 step above: 180 Sx.
 These two costs are set from the simulator, not the model. A fifth simulator run on them is the check.
+
+## The fifth check
+
+On landmark 6 at 1 Qi and landmark 7 at 3.7 Sx, the same average player built landmarks at sessions **2, 5, 7, 8, 13, 16, 20**.
+
+- **Noise.** Landmarks 3–5 cost the same as in the fourth check but came 1–2 sessions earlier, so one run is good to about ±2 sessions.
+- **Raising cost ×30 to ×100 barely moved landmarks 6 and 7.**
+  - In district 7 a run grows about ×3000 in its first full session, then hits its wall and grows about ×4 a session.
+  - One night away (about ×10) then breaks through.
+  - So a cost a little past the wall is reached a session later, not three.
+- **Now:** landmark 6 is 100 Qi and landmark 7 3.7 Sp (×1000), with the Omniforge ×50 above (180 Sp).
+- **Sixth check:** two runs of the same build side by side, to measure the noise as well as the timing.
