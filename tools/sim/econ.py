@@ -132,14 +132,15 @@ try:
     meas = {}
     for R in RUNS:
         for e in R['ev']:
-            if e['k'] == 'retool': meas.setdefault(R['kind'], {})[e['v']] = e['si'] + 1
+            if e['k'] == 'retool': meas.setdefault(R['kind'], {}).setdefault(e['v'], []).append(e['si'] + 1)
     NM = ['Clock Tower', "Lamplighters' Hall", 'Market Hall', 'Lighthouse', 'Still House', 'Exchange Dome', 'Town Hall', 'Omniforge']
-    drows = [[d + 1, NM[d], LMB[d], fit_lmb.TARGET[d] + 1] + sum([[model[k].get(d + 1), meas.get(k, {}).get(d + 1)] for k in ('fast', 'avg', 'lazy')], []) for d in range(8)]
+    drows = [[d + 1, NM[d], LMB[d], fit_lmb.TARGET[d] + 1] + sum([[model[k].get(d + 1), ', '.join(map(str, meas.get(k, {}).get(d + 1, []))) or None] for k in ('fast', 'avg', 'lazy')], []) for d in range(8)]
     sheet('Districts', ['District', 'Landmark', 'Cost', 'Target session (avg)', 'Fast: model', 'Fast: simulated', 'Average: model', 'Average: simulated', 'Lazy: model', 'Lazy: simulated'], drows,
           'The session each landmark is built in. Model: tools/sim/sessions.py plays the run curve on the simulator\'s own session plan, with away pay '
-          f'(K={fit_lmb.K}, Ka={fit_lmb.KA}, growth {fit_lmb.G} per district); costs from tools/sim/fit_lmb.py. Orange = a simulated landmark more than one session from the model.',
+          f'(K={fit_lmb.K}, Ka={fit_lmb.KA}, growth {fit_lmb.G} per district); costs 1-5 from tools/sim/fit_lmb.py, 6-8 set from simulator runs (late runs break through their wall with one night of away pay, which the model cannot see). '
+          'Several simulated runs are listed side by side. Orange = an average-player run more than two sessions from the target.',
           [9, 18, 12, 12, 10, 10, 10, 10, 10, 10],
-          lambda row: WALL if any(row[i] is not None and row[i + 1] is not None and abs(row[i] - row[i + 1]) > 1 for i in (4, 6, 8)) else None)
+          lambda row: WALL if row[7] and any(abs(int(x) - row[3]) > 2 for x in str(row[7]).split(', ')) else None)
 except Exception as ex:
     import traceback; traceback.print_exc()
 sheet('Walls', ['Where', 'What', 'Why'], walls, 'Everything marked as a wall, from the price math and from the simulated players.', [10, 36, 90])
