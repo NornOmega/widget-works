@@ -2959,7 +2959,7 @@ const scene=(()=>{
       if(c.length&&!document.hidden&&$('modal').hidden&&!(S.story&&S.story.tut<9)){const i=c[Math.random()*c.length|0];M[i].mo=clock+MOT;sfx.click();if(!S.st.moT){S.st.moT=1;setTimeout(()=>toast('A machine has a ! over it. Tap it quickly for a surprise bonus!','Machine moment'),300)}}}belt=(belt+dt*bs())%40;
     const now=performance.now();
     for(let i=0;i<shown;i++){
-      const m=M[i];m.happy=Math.max(0,m.happy-dt);m.boing=Math.max(0,m.boing-dt*1.4);m.pop=Math.min(1,m.pop+dt*1.6);
+      const m=M[i];m.happy=Math.max(0,m.happy-dt);m.boing=Math.max(0,m.boing-dt*1.4);if(m.nd>0){m.nd-=dt;if(m.nd<=0)m.boing=Math.max(m.boing,.32)}m.pop=Math.min(1,m.pop+dt*1.6);
       if(now>m.blinkAt){m.blink=1;m.blinkAt=now+1800+Math.random()*4200}
       m.blink=Math.max(0,m.blink-dt*7);
       if(zinged(i)&&Math.random()<dt*14){const q=pos(i);puffs.push({x:q.x+(Math.random()-.5)*WD[i],y:q.y-Math.random()*HT[i],r:2.5,vx:(Math.random()-.5)*40,vy:-60,a:1,c:Math.random()<.5?'#3aff8a':'#b8ffde',sp:1})}
@@ -4146,9 +4146,11 @@ const scene=(()=>{
   function lucky(i,x){const m=M[i],q=pos(i);m.lk2=clock+.5;if(x>=3){m.happy=1.4;m.boing=1;spark(q.x,q.y-HT[i]-14,'#ffcf1f',x>=6?20:10,x>=6?220:150);if(x>=6)puffs.push({x:q.x,y:q.y-HT[i]-34,r:1,vx:0,vy:-26,a:1.4,c:'#ffcf1f',txt:'JACKPOT!'})}else if(x<1){m.blink=.5}}
   function zingFx(i){const m=M[i],q=pos(i);m.pop=0;m.happy=3;m.boing=1.5;for(let k=0;k<3;k++)puffs.push({x:q.x,y:q.y-HT[i]/2,r:12+k*12,vx:0,vy:0,a:1,c:'#3aff8a',ring:1,grow:160});spark(q.x,q.y-HT[i]/2,'#3aff8a',30,260);puffs.push({x:q.x,y:q.y-HT[i]-30,r:1,vx:0,vy:-24,a:1.5,c:'#3aff8a',txt:'ZING ×10!'})}
   function stampHit(){for(const i of ROLEI.S)if(S.own[i]&&i<shown){const m=M[i];m.slam=Math.max(m.slam,.7);m.boing=Math.max(m.boing,.5)}}
+  // every tap sends a small wave across the floor, nearest machines first, so the whole factory answers the Stamp
+  function tapWave(){for(let i=0;i<shown;i++)if(S.own[i]){const m=M[i];if(m.boing<.2)m.nd=.02+(i%cols)*.035+Math.floor(i/cols)*.05}}
   function evolve(i){const m=M[i],p=pos(i);m.pop=0;m.happy=2;for(let k=0;k<3;k++)puffs.push({x:p.x,y:p.y-HT[i]/2,r:14+k*10,vx:0,vy:0,a:.9,c:k%2?'#fff':'#ffcf1f',ring:1,grow:120});spark(p.x,p.y-HT[i],'#ffcf1f',20,220)}
   layout();
-  return {step,draw,sync,happy,flash,layout,spotlight,evolve,stg,perf,visibleNow,due,get half(){return HALF},batch,lucky,stamp:stampHit,zing:zingFx,get q(){return Q},get spr(){return SPR},set spr(v){SPR=v}};
+  return {step,draw,sync,happy,flash,layout,spotlight,evolve,stg,perf,visibleNow,due,get half(){return HALF},batch,lucky,stamp:stampHit,wave:tapWave,zing:zingFx,get q(){return Q},get spr(){return SPR},set spr(v){SPR=v}};
 })();
 
 /* ---------- refresh ---------- */
@@ -4182,13 +4184,18 @@ function refresh(){
 }
 
 /* ---------- actions ---------- */
+// The Stamp answers on the frame the finger lands (pointerdown), not when it lifts; the sums happen on click.
+// The full interface refresh is left to the frame loop (every 120 ms) so a tap never waits for it.
+let mkDown=-1e9;
+function mkPress(crit){const mk=$('make');if(!reduce){mk.animate([{transform:'scale(1)'},{transform:'scale(1.14,.84)',offset:.28},{transform:'scale(.93,1.08)',offset:.6},{transform:'scale(1)'}],{duration:280,easing:'ease-out'});
+    const rg=document.createElement('div');rg.className='ring';rg.style.left=(mk.offsetLeft+mk.offsetWidth/2)+'px';rg.style.top=(mk.offsetTop+mk.offsetHeight/2)+'px';rg.style.width=rg.style.height=mk.offsetWidth+'px';rg.style.borderColor=crit?'#e0a400':'#ffcf1f';$('makew').appendChild(rg);setTimeout(()=>rg.remove(),520);scene.wave()}}
+$('make').addEventListener('pointerdown',()=>{mkDown=performance.now();mkPress(false)});
 $('make').addEventListener('click',()=>{
   heat=Math.min(1,heat+.06);
   const crit=Math.random()<(rd('crit')?.1:.04)+(D().crit+fm('crit'))/100;
   elog('T');const b0=baseClick(),hx=heatX(),sr=stampRole(),v=b0*hx*(crit?10:1)*(frenzied()?10:1)+sr*(crit?2:1);earn(v);{const T=S.st.tap=S.st.tap||{};T.n=(T.n||0)+v;T.base=(T.base||0)+b0;T.heat=(T.heat||0)+b0*(hx-1);T.crit=(T.crit||0)+(crit?b0*hx*9:0);T.fz=(T.fz||0)+(frenzied()?b0*hx*(crit?10:1)*9:0);T.role=(T.role||0)+sr*(crit?2:1)}if(ROLEI.S.some(i=>S.own[i]))scene.stamp();feverAdd(.7);crit?sfx.crit():sfx.click();S.st.clk++;if(crit)S.st.crit++;
   const nowc=performance.now();combo=nowc-lastClick<450?combo+1:1;lastClick=nowc;if(rush.phase=='go')rush.n++;if(fevOn())S.fevTaps=(S.fevTaps||0)+1;
-  const mk=$('make');if(!reduce){mk.animate([{transform:'scale(1)'},{transform:'scale(1.14,.84)',offset:.28},{transform:'scale(.93,1.08)',offset:.6},{transform:'scale(1)'}],{duration:280,easing:'ease-out'});
-    const rg=document.createElement('div');rg.className='ring';rg.style.left=(mk.offsetLeft+mk.offsetWidth/2)+'px';rg.style.top=(mk.offsetTop+mk.offsetHeight/2)+'px';rg.style.width=rg.style.height=mk.offsetWidth+'px';rg.style.borderColor=crit?'#e0a400':'#ffcf1f';$('makew').appendChild(rg);setTimeout(()=>rg.remove(),520)}
+  const mk=$('make');if(performance.now()-mkDown>350)mkPress(crit);
   flyFrom(mk,crit?10:2);
   if(crit){shake(4);flash('#ffcf1f',.3);buzz(20)}
   if(combo>=5){$('combo').innerHTML=`×${combo}<small>combo</small>`;if(!reduce)$('combo').animate([{transform:'scale(1.5)'},{transform:'scale(1)'}],{duration:180,easing:'cubic-bezier(.3,1.6,.5,1)'});$('combo').style.fontSize=Math.min(40,18+combo/3)+'px'}
@@ -4197,7 +4204,7 @@ $('make').addEventListener('click',()=>{
   f.style.left=(2+Math.random()*14)+'%';f.style.top='10%';$('makew').appendChild(f);setTimeout(()=>f.remove(),900);
   burst($('make'),crit?26:6,crit?GOLDC:['#ffcf1f','#ff4a2e','#fff'],crit?1.3:.7);
   if(crit)bump();
-  refresh();
+  uiT=Math.min(uiT,performance.now()-60);
 });
 $('shop').addEventListener('pointerover',e=>{const r=e.target.closest('.row');if(r&&e.pointerType=='mouse'&&!r.classList.contains('lock'))scene.spotlight(+r.dataset.i,1600)});
 $('shop').addEventListener('click',e=>{
@@ -5586,7 +5593,7 @@ function start(data){
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 // for tools/sim/econ.js: every price and rate, read straight from the game
 window.__tables=()=>({P:P.map(p=>[p[0],p[1],p[2]]),U:U.map(u=>[u.id,u.name,u.cost]),R:R.map(r=>[r[0],r[1],r[2],r[3],r[4]]),CH:CH.map(c=>[c.t,c.g.map(g=>g[0]+' ('+g[2]+')').join('; ')]),UNL:UNL.map(u=>[u.id,u.t,u.lv,u.gap,u.ret]),FX:FX.map(f=>[f.id,f.n,f.t,f.lvl,f.need?JSON.stringify(f.need):'',(f.par||[]).join('+')]),MS,TGATE,PEXP,FIRSTR});
-const BUILD='20261208053738';
+const BUILD='20261208054303';
 if(!window.claude&&'serviceWorker' in navigator&&location.protocol=='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{}));
 // Installed copies check for a newer build when opened or brought back, and reload themselves.
 if(!window.claude&&location.protocol=='https:'){

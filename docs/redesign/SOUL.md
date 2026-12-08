@@ -108,3 +108,20 @@ The landmark capture found a second problem: the "Grand reopening!" banner lays 
 ### The genre side by side
 
 Recording a well-loved idle game here was blocked: the network allows only a few hosts, and the game's site refused automated visits. So this comparison is a five-minute job on a phone, in `PROOF.md`: screen-record the first tap, first buy and first big milestone in 2–3 idle games you like, and in ours, then step through them frame by frame.
+
+## 6. Game feel (first fix)
+
+The Stamp now:
+- answers on the frame your finger lands (pointerdown), not when you lift it;
+- sends a small wave across the floor so every machine you own bobs, nearest first;
+- no longer runs the whole interface refresh before it can paint. The frame loop does that within 60 ms instead.
+
+| | Before | After |
+|---|---|---|
+| Stamp reacts | 94 ms | 57 ms (includes the capture's own delay) |
+| Missed frames after a tap | 127–211 ms hitch | none (one 33 ms frame) |
+| Factory reacts | never | wave, 20–200 ms |
+
+![One tap after the fix](feel_tap_after.jpg)
+
+With reduced motion, the tap still pays and counts, with no ring and no wave.
