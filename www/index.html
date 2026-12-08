@@ -108,7 +108,7 @@ main{padding-top:24px;padding-bottom:40px}
 @keyframes up{0%{transform:scale(.4);opacity:0}14%{transform:scale(1.3);opacity:1}28%{transform:scale(1)}100%{transform:translateY(-90px) scale(.9);opacity:0}}
 .ring{position:absolute;border-radius:50%;border:5px solid var(--yel);pointer-events:none;transform:translate(-50%,-50%);animation:ring .5s ease-out forwards}
 @keyframes ring{from{transform:translate(-50%,-50%) scale(.85);opacity:1}to{transform:translate(-50%,-50%) scale(1.7);opacity:0;border-width:1px}}
-#combo{position:absolute;right:14px;top:12px;font:400 22px var(--fd);color:var(--tom);pointer-events:none;text-align:right;line-height:1}
+#combo{display:none;position:absolute;right:14px;top:12px;font:700 15px Barlow,sans-serif;color:var(--mute);opacity:.85;pointer-events:none;text-align:right;line-height:1}
 #combo small{display:block;font:700 12px Barlow,sans-serif;color:var(--mute)}
 .b{min-height:44px;border-radius:99px;border:2px solid var(--cob);background:transparent;font-weight:700;cursor:pointer;padding:6px 16px}
 .b.fill{background:var(--cob);color:#ffffff;box-shadow:0 4px 0 var(--deep)}
@@ -243,7 +243,7 @@ h3.sec{font:400 18px var(--fd);margin:0 0 12px}
 @keyframes tin{from{transform:translateY(-24px);opacity:0}}
 #banner{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:11;pointer-events:none;text-align:center;font:400 clamp(28px,6vw,56px)/1.05 var(--fd);color:var(--yel);text-shadow:0 4px 0 #7a4f1c,0 8px 30px #000000aa;width:90%;isolation:isolate}
 #banner small{display:block;font:700 18px Barlow,sans-serif;color:#ffffff;text-shadow:0 2px 8px #000000}
-#banner.on{animation:ban 2.6s ease-out forwards}
+#banner.on{animation:ban 2.6s ease-out forwards;background:#1a0e05;border:3px solid var(--brass);border-radius:18px;padding:16px 18px 14px;box-shadow:var(--sd2);width:min(90%,420px)}
 #banner:empty::before{display:none}
 #banner::before{content:"";position:absolute;left:50%;top:50%;width:560px;height:560px;margin:-280px 0 0 -280px;border-radius:50%;z-index:-1;background:repeating-conic-gradient(#ffcf1f55 0 9deg,transparent 9deg 18deg);-webkit-mask:radial-gradient(closest-side,#000000 25%,transparent);mask:radial-gradient(closest-side,#000000 25%,transparent);animation:rays 7s linear infinite}
 @keyframes rays{to{transform:rotate(360deg)}}
@@ -434,7 +434,7 @@ html,body{height:100%;overflow:hidden}
 .mini .bar{flex:1;height:6px;min-width:40px}
 .mini b{color:var(--ink);font-size:12px}
 .rushb{width:auto;margin:0 0 0 auto;min-height:30px;padding:1px 12px;font-size:11px;white-space:nowrap}
-#combo{right:12px;top:8px;font-size:18px}
+#combo{right:12px;top:8px;font-size:14px}
 .panel{display:flex;flex-direction:column;min-height:0;background:var(--card);padding:0;border-radius:0;box-shadow:none}
 .pbody{flex:1;min-height:0;overflow-y:auto;padding:12px 12px 20px;overscroll-behavior:contain}
 .tabs{order:2;display:flex;margin:0;padding:4px 6px calc(env(safe-area-inset-bottom) + 4px);gap:2px;border-top:1px solid var(--line);background:var(--card);overflow:visible}
@@ -740,6 +740,7 @@ button,canvas,.row{touch-action:manipulation}
 /* the first-day walkthrough */
 #tutb{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:150;width:min(440px,calc(100vw - 24px));display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start;padding:16px 16px 12px;border-radius:16px;background:#000000;color:#f4ead4;box-shadow:var(--sd2)}
 #tutb.top{top:max(16px,env(safe-area-inset-top));bottom:auto}#tutb small{display:block;font:700 11px Barlow,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:#c9ad82;padding-right:70px}
+#tutb.min{grid-template-columns:1fr;padding:7px 12px;cursor:pointer;left:auto;right:8px;transform:none;width:auto;max-width:62vw;top:max(58px,calc(env(safe-area-inset-top) + 50px));bottom:auto;border-radius:12px}#tutb.min>svg,#tutb.min>img,#tutb.min .face,#tutb.min p,#tutb.min small,#tutb.min .tsk{display:none}#tutb.min>div{display:flex;gap:10px;align-items:baseline}#tutb.min b{font-size:14px}#tutb.min em{font-size:13px}#tutb.min.away em::after{content:' \00b7 back';font:700 13px Barlow,sans-serif;color:#ffcf1f}
 #tutb b{display:block;font:400 18px var(--fd);margin:2px 0}#tutb p{margin:0 0 8px;font-size:14px;line-height:1.45}#tutb em{font-style:normal;font-weight:700;color:#ffcf1f}
 #tutb .b{padding:8px 16px;min-height:0}#tutb .tsk{position:absolute;top:10px;right:12px;background:none;border:0;color:#f4ead4;opacity:.55;font:700 12px Barlow,sans-serif;cursor:pointer}
 .tuthl{position:relative;z-index:140;outline:3px solid #ffcf1f!important;outline-offset:3px;animation:tuth 1.4s ease-in-out infinite!important}@keyframes tuth{0%,100%{outline-color:#ffcf1f}50%{outline-color:#ffcf1f55}}
@@ -4198,7 +4199,7 @@ $('make').addEventListener('click',()=>{
   const mk=$('make');if(performance.now()-mkDown>350)mkPress(crit);
   flyFrom(mk,crit?10:2);
   if(crit){shake(4);flash('#ffcf1f',.3);buzz(20)}
-  if(combo>=5){$('combo').innerHTML=`×${combo}<small>combo</small>`;if(!reduce)$('combo').animate([{transform:'scale(1.5)'},{transform:'scale(1)'}],{duration:180,easing:'cubic-bezier(.3,1.6,.5,1)'});$('combo').style.fontSize=Math.min(40,18+combo/3)+'px'}
+  if(combo>=5){$('combo').innerHTML=`×${combo}<small>combo</small>`;if(!reduce)$('combo').animate([{transform:'scale(1.5)'},{transform:'scale(1)'}],{duration:180,easing:'cubic-bezier(.3,1.6,.5,1)'});$('combo').style.fontSize=Math.min(19,14+combo/25)+'px'}
   if([25,50,100,200,400].includes(combo)){const f2=document.createElement('div');f2.className='fl crit';f2.style.fontSize='26px';f2.textContent='COMBO '+combo+'!';f2.style.left='4%';f2.style.top='0%';$('makew').appendChild(f2);setTimeout(()=>f2.remove(),900);sfx.level();shake(3);burst(mk,30,GOLDC,1.2)}
   const f=document.createElement('div');f.className='fl'+(crit?' crit':'');f.textContent=(crit?'CRIT +':'+')+fmt(v);
   f.style.left=(2+Math.random()*14)+'%';f.style.top='10%';$('makew').appendChild(f);setTimeout(()=>f.remove(),900);
@@ -5000,7 +5001,7 @@ const TUT=[
  {el:'coins',t:'Widgets',x:'Every stamp makes widgets. They\'re how the whole valley pays its way, and how you pay for everything here.'},
  {el:'r0',t:'A second crank',x:'Machines make widgets on their own, even while you\'re away. Buy another Hand Crank from the list.',need:()=>S.own[0]>=2},
  {el:'cps',t:'The hum of the hall',x:'This is what your machines make every second. More machines, more hum.'},
- {el:'r1',t:'The Stamp Press',x:'Save up for a Stamp Press. Stamping speeds things up while you wait. Each new machine opens the next one in the list.',need:()=>S.own[1]>=1},
+ {el:'r1',t:'The Stamp Press',x:'Save up for a Stamp Press. Stamping speeds things up while you wait. Each new machine opens the next one in the list.',need:()=>S.own[1]>=1,prog:()=>fmt(Math.min(S.c,unit(1)))+' / '+fmt(unit(1))},
  {el:'goal',t:'Jobs for the day',x:'I\'ll pin small jobs here. Finish them for extra widgets.'},
  {el:'storyb',t:'Your journal',x:'Mabel\'s journal. Every chapter you finish lights up another part of Hollowmere. Let\'s light the Works first.'}];
 function tutShow(){const st=ST(),s=TUT[st.tut];document.body.classList.toggle('tut',!!s);document.querySelectorAll('.tuthl').forEach(e=>e.classList.remove('tuthl'));
@@ -5008,10 +5009,15 @@ function tutShow(){const st=ST(),s=TUT[st.tut];document.body.classList.toggle('t
   if(!b){b=document.createElement('div');b.id='tutb';b.setAttribute('role','status');document.body.appendChild(b)}
   const tg=$(s.el);if(tg){tg.classList.add('tuthl');tg.scrollIntoView({block:'nearest',behavior:'smooth'})}
   b.innerHTML=`${face('pip',44)}<div><small>${esc(CAST.pip.n)} · step ${st.tut+1} of ${TUT.length}</small><b>${esc(s.t)}</b><p>${esc(s.x)}</p>${s.need?`<em id="tutp">${s.prog?s.prog():''}</em>`:'<button type="button" class="b fill" id="tutok">Got it</button>'}</div><button type="button" class="tsk" id="tutsk">Skip tour</button>`;
-  const r=tg&&tg.getBoundingClientRect();b.classList.toggle('top',!!r&&r.top>innerHeight*.55)}
+  const r=tg&&tg.getBoundingClientRect();b.classList.toggle('top',!!r&&r.top>innerHeight*.55);b.classList.remove('min');b.dataset.at=Date.now()}
 function tutTick(){const st=ST();if(st.tut>=TUT.length||st.tut>=9||!$('tutb'))return;const s=TUT[st.tut];
   if(s.need&&s.need()){st.tut++;sfx.buy();tutShow();return}
-  if(s.prog&&$('tutp'))$('tutp').textContent=s.prog()}
+  if(s.prog&&$('tutp'))$('tutp').textContent=s.prog();
+  // a step that waits for you (saving up) folds down to one line at the bottom after a few seconds, so Pip never sits over the factory;
+  // if you wandered to another tab, the line takes you back
+  const b=$('tutb');if(s.need&&!b.classList.contains('min')&&Date.now()-(+b.dataset.at||0)>6000){b.classList.add('min');b.classList.remove('top')}
+  if(b.classList.contains('min')){const away=typeof tab!='undefined'&&tab!='m';b.classList.toggle('away',away)}}
+document.addEventListener('click',e=>{const b=e.target.closest('#tutb.min');if(!b||e.target.closest('#tutsk'))return;if(typeof tab!='undefined'&&tab!='m')goTab('m');b.classList.remove('min','away');b.dataset.at=Date.now()});
 document.addEventListener('click',e=>{if(e.target.id=='tutok'){ST().tut++;sfx.tick();tutShow()}else if(e.target.id=='tutsk'){ST().tut=TUT.length;tutShow()}});
 setInterval(tutTick,250);
 function storyBoot(){const st=ST();
@@ -5593,7 +5599,7 @@ function start(data){
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 // for tools/sim/econ.js: every price and rate, read straight from the game
 window.__tables=()=>({P:P.map(p=>[p[0],p[1],p[2]]),U:U.map(u=>[u.id,u.name,u.cost]),R:R.map(r=>[r[0],r[1],r[2],r[3],r[4]]),CH:CH.map(c=>[c.t,c.g.map(g=>g[0]+' ('+g[2]+')').join('; ')]),UNL:UNL.map(u=>[u.id,u.t,u.lv,u.gap,u.ret]),FX:FX.map(f=>[f.id,f.n,f.t,f.lvl,f.need?JSON.stringify(f.need):'',(f.par||[]).join('+')]),MS,TGATE,PEXP,FIRSTR});
-const BUILD='20261208054303';
+const BUILD='20261208055003';
 if(!window.claude&&'serviceWorker' in navigator&&location.protocol=='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{}));
 // Installed copies check for a newer build when opened or brought back, and reload themselves.
 if(!window.claude&&location.protocol=='https:'){

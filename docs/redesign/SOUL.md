@@ -125,3 +125,9 @@ The Stamp now:
 ![One tap after the fix](feel_tap_after.jpg)
 
 With reduced motion, the tap still pays and counts, with no ring and no wave.
+
+## 3. Tells removed so far
+
+- **Combo counter:** gone. It was the loudest thing on screen. The heat multiplier already shows how hot your tapping is; "COMBO 25!" still pops as a reward.
+- **Banner over the goal:** big announcements now sit on their own dark plate with a brass rim, so they can't lay text over other text.
+- **Pip's waiting step:** a tutorial step that waits for you to save up folds down to a small chip after six seconds, showing progress (e.g. "The Stamp Press 10 / 33"), and sits over the news ticker instead of the factory. Tap it to open it again. From another tab, it brings you back to the factory.
