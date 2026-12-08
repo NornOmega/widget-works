@@ -2,6 +2,52 @@
 
 The art bible made the game consistent. Consistent isn't the same as having character. This pass gives the game an authored identity and real game feel, starting from raw recordings rather than summaries.
 
+## 1. Direction
+
+**Whose world this is.** A small family widget works on a rainy night, kept going by a grandmother who believes in you, where every machine you build is a little character that joins the floor.
+
+### Mood board (physical things, not other games)
+
+Photos couldn't be fetched from here, so the board is written down. Each line is what we take from it.
+
+| Reference | What we take |
+|---|---|
+| Brass odometers and mechanical counters | The coin counter is a row of rolling brass digits, not a number in a pill |
+| Walnut workbenches, worn at the edges | Panels are wood and paper, with drawn ink outlines; no CSS gradients |
+| Enamel shop signs | Flat, bold colour with a thick dark outline, and a single shine stroke |
+| Tin wind-up toys | Machines are chunky, with faces; they bob and clunk |
+| Old toy-factory photos at night | A dark warm room, lamp pools, lit windows, rain outside |
+| Luggage tags and parcel paper | Goals and orders hang on paper tags, slightly rotated |
+| Hand-lettered price cards | One card says what to build next, with a short line of voice |
+
+Colours stay inside the art bible's 38: wall `#3a2418`, night `#0b1030`, window light `#ffd36a`, brass `#e3b45c`, paper `#fbf3df`, ink `#2a1608`, stamp red `#d0432a`.
+
+### The target frame
+
+![Key art](keyart.jpg)
+
+Drawn as code (`tools/design/keyart.py`) so every shape can move into the game. What it changes from the current screen:
+- The factory is the screen: about two-thirds of the height instead of 15%.
+- The intro's night, rain and lamplight carry into play.
+- Unbuilt machines sit under dust sheets with a tag, instead of "?" slots.
+- The shop becomes one card: the next thing to build, its price and one line of character. Everything else goes in a drawer ("All machines").
+- Mabel talks from the corner in her own handwriting-style type.
+- Tapping Stamp makes the machines react ("THUNK!"); widgets ride the belt into a crate pile that grows.
+
+### Shape language
+
+| Who | Shapes | Why |
+|---|---|---|
+| Us (the player's Works, Mabel, Stamp) | Round, soft corners, chunky, warm | Friendly, safe, home |
+| Machines | Boxy bodies with round eyes and a smile | Sturdy and loyal; a face makes each one a character |
+| Rivals (Graves and co.) | Spiky, angular, tall and thin, cold colours | You read "opponent" before reading a word |
+
+### Greyscale check
+
+![Colour and greyscale](keyart_grey.jpg)
+
+In grey, the frame still reads in three layers: dark wall and windows (value ~60), mid-tone machines (~105), and light controls (Stamp label, counter and card, ~230). The things you press are the brightest things on screen; the room is the darkest.
+
 ## 2. Raw material (recorded before anything changed)
 
 Tools, all in `tools/design/`:
