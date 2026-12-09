@@ -10,12 +10,12 @@ const LENGTH_INFO = { 5: "about 3 min", 10: "about 5 min", 15: "about 8 min" };
 
 // Storage and URL changes can be refused (private browsing, sandboxed frames): never fatal.
 const ls = {
-  get(k) { try { return ls.get(k); } catch { return null; } },
-  set(k, v) { try { ls.set(k, v); } catch { /* not kept */ } },
-  del(k) { try { ls.del(k); } catch { /* nothing to remove */ } },
+  get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch { /* not kept */ } },
+  del(k) { try { localStorage.removeItem(k); } catch { /* nothing to remove */ } },
 };
 function setPath(p) {
-  try { setPath(p); } catch { /* address bar not ours */ }
+  try { history.replaceState(null, "", p); } catch { /* address bar not ours */ }
 }
 
 const store = {
