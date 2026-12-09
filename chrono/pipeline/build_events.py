@@ -1,0 +1,240 @@
+"""Step 3: turn raw Wikidata statements into dated game events.
+
+An event is one datable moment with one unambiguous definition: "Death of Cleopatra",
+not "Cleopatra". Each carries a conservative day interval (POLICY.md), the statements
+it came from, a familiarity score, and wording for the card and the reveal.
+
+Output: data/events.jsonl.gz plus a rejection log so every exclusion is explainable.
+"""
+from __future__ import annotations
+
+import gzip
+import json
+import math
+import re
+import sys
+from collections import Counter
+from pathlib import Path
+
+from .chronology import (
+    JULIAN, HEDGES, PRESENT_YEAR, DatedEvent, DateStatement, WikidataTime, astronomical_to_label,
+    jdn, jdn_to_year_float, midpoint, years_to_days,
+)
+from .domains import domain_of, resolve
+
+ROOT = Path(__file__).resolve().parent.parent
+RAW = ROOT / "data" / "raw"
+
+MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August",
+          "September", "October", "November", "December"]
+
+# (property, domain) -> card kicker. Missing pairs are not turned into events.
+# "?" suffix marks wording that a human must confirm before the event goes live.
+KICKERS: dict[str, dict[str, str]] = {
+    "P569": {"human": "Birth of"},
+    "P570": {"human": "Death of"},
+    "P585": {"occurrence": "", "spaceflight": "", "other": "?"},
+    "P580": {"occurrence": "Start of", "polity": "Start of", "organization": "Start of", "other": "Start of?"},
+    "P582": {"occurrence": "End of", "polity": "End of", "organization": "End of", "other": "End of?"},
+    "P571": {"structure": "Construction of", "settlement": "Founding of", "polity": "Founding of",
+             "organization": "Founding of", "work": "Creation of", "invention": "Invention of",
+             "occurrence": "Start of", "other": "Origin of?"},
+    "P576": {"structure": "Destruction of", "polity": "Dissolution of", "organization": "Dissolution of"},
+    "P577": {"screen_or_record": "Release of", "work": "Publication of", "other": "Publication of?"},
+    "P575": {"invention": "Invention of", "discovery": "Discovery of", "other": "Discovery of?"},
+    "P1619": {"structure": "Opening of", "other": "Opening of?"},
+    "P1191": {"work": "Premiere of", "other": "Premiere of?"},
+    "P619": {"spaceflight": "Launch of", "other": "Launch of?"},
+}
+
+CONSTRUCTION_ALLOWANCE_YEARS = 15  # inception of a structure may mean start or completion
+NOT_AN_EVENT = re.compile(r"^(History|Timeline|List|Outline|Index) of ")
+SHORT_EVENT_DAYS = 366  # start/end closer than this are one event, not two
+MAX_WIDTH_FLOOR_YEARS = 10
+MAX_WIDTH_FRACTION = 0.06
+
+
+def parse_time(snak: dict) -> WikidataTime | None:
+    if snak.get("snaktype") != "value" or snak.get("datatype") != "time":
+        return None
+    v = snak["datavalue"]["value"]
+    if v.get("precision", 0) > 11:
+        v = {**v, "precision": 11}
+    # 1 January at day precision is usually a year entered with the wrong precision
+    # (POLICY.md section 2). Treating it as the whole year only widens the interval.
+    if v["precision"] == 11 and v["time"].endswith("-01-01T00:00:00Z"):
+        v = {**v, "precision": 9}
+    return WikidataTime(v["time"], v["precision"], v["calendarmodel"], v.get("before", 0), v.get("after", 0))
+
+
+def parse_statements(stmts: list[dict]) -> list[DateStatement]:
+    out = []
+    for s in stmts:
+        t = parse_time(s["mainsnak"])
+        if t is None:
+            continue
+        q = s.get("qualifiers", {})
+        earliest = next((parse_time(x) for x in q.get("P1319", []) if parse_time(x)), None)
+        latest = next((parse_time(x) for x in q.get("P1326", []) if parse_time(x)), None)
+        hedges = tuple(sorted({HEDGES[x["datavalue"]["value"]["id"]] for x in q.get("P1480", [])
+                               if x.get("snaktype") == "value" and x["datavalue"]["value"]["id"] in HEDGES}))
+        out.append(DateStatement(t, s.get("rank", "normal"), earliest, latest, hedges))
+    return out
+
+
+def years_ago_label(years: float) -> str:
+    if years >= 1e9:
+        return f"{years / 1e9:.1f} billion years ago".replace(".0 ", " ")
+    if years >= 1e6:
+        return f"{years / 1e6:.0f} million years ago" if years >= 1e7 else f"{years / 1e6:.1f} million years ago"
+    return f"{round(years, -3):,.0f} years ago"
+
+
+def date_label(ev: DatedEvent, iv: tuple[int, int], merged: bool = False) -> str:
+    """How the reveal screen states the date. Day/month dates stay in their source
+    calendar (historians write 15 March 44 BCE, Julian), with 'c.' wherever the
+    interval is wider than the stated value."""
+    head = ev.headline()
+    t = head.value
+    mid_year = jdn_to_year_float(midpoint(iv))
+    if PRESENT_YEAR - mid_year > 10000:
+        return "c. " + years_ago_label(PRESENT_YEAR - mid_year)
+    hist_y, m, d = t.parts()
+    year_txt = astronomical_to_label(t.astronomical_year())
+    if t.precision < 9:
+        year_txt = astronomical_to_label(round(mid_year))
+    width_years = (iv[1] - iv[0]) / 365.2425
+    circa = t.precision < 9 or width_years > 2.5 or bool(ev.hedges())
+    if circa:
+        return "c. " + year_txt
+    old_style = " (O.S.)" if t.calendar == JULIAN and t.astronomical_year() >= 1582 else ""
+    if merged and iv[1] - iv[0] > 1:
+        # A merged short event (start/end within a year): give the span, not one end.
+        lo_y = jdn_to_year_float(iv[0]); hi_y = jdn_to_year_float(iv[1] - 1)
+        if math.floor(lo_y) == math.floor(hi_y) and t.precision >= 10 and m:
+            return f"{MONTHS[m - 1]} {year_txt}{old_style}" if hi_y - lo_y < 0.09 else year_txt
+        return year_txt if math.floor(lo_y) == math.floor(hi_y) else \
+            f"{astronomical_to_label(math.floor(lo_y))}–{astronomical_to_label(math.floor(hi_y))}"
+    if t.precision >= 11 and m and d:
+        return f"{d} {MONTHS[m - 1]} {year_txt}{old_style}"
+    if t.precision == 10 and m:
+        return f"{MONTHS[m - 1]} {year_txt}{old_style}"
+    return year_txt
+
+
+def main() -> None:
+    seeds = {}
+    with gzip.open(RAW / "seeds.jsonl.gz", "rt", encoding="utf-8") as f:
+        for line in f:
+            s = json.loads(line)
+            seeds[s["qid"]] = s
+    entities = []
+    with gzip.open(RAW / "entities.jsonl.gz", "rt", encoding="utf-8") as f:
+        for line in f:
+            entities.append(json.loads(line))
+
+    classes = set()
+    for e in entities:
+        for s in e["claims"].get("P31", []):
+            if s["mainsnak"].get("snaktype") == "value":
+                classes.add(s["mainsnak"]["datavalue"]["value"]["id"])
+    print(f"resolving {len(classes)} classes", file=sys.stderr)
+    cache = resolve(classes)
+
+    events, rejects = [], Counter()
+    reject_log = []
+    now_jdn = jdn(PRESENT_YEAR, 1, 1)
+    for e in entities:
+        label = e.get("label")
+        seed = seeds.get(e["id"], {})
+        if not label or re.fullmatch(r"Q\d+", label):
+            rejects["no English label"] += 1
+            continue
+        if NOT_AN_EVENT.match(e.get("enwiki") or label):
+            rejects["overview article, not an event"] += 1
+            continue
+        p31 = [s["mainsnak"]["datavalue"]["value"]["id"] for s in e["claims"].get("P31", [])
+               if s["mainsnak"].get("snaktype") == "value"]
+        domain = domain_of(p31, cache)
+        stmts = {p: parse_statements(v) for p, v in e["claims"].items() if p in KICKERS}
+        stmts = {p: v for p, v in stmts.items() if any(s.rank != "deprecated" for s in v)}
+        sources = {p: [p] for p in stmts}
+
+        # Short events with start/end (a battle lasting three days) become one event.
+        merged_point = None
+        if "P580" in stmts and "P582" in stmts:
+            s_iv = DatedEvent(stmts["P580"]).interval()
+            e_iv = DatedEvent(stmts["P582"]).interval()
+            if e_iv[1] - s_iv[0] <= SHORT_EVENT_DAYS:
+                merged_point = stmts.get("P585", []) + stmts.pop("P580") + stmts.pop("P582")
+                sources["P585"] = [p for p in ("P585", "P580", "P582") if p in sources]
+                stmts.pop("P585", None)
+            else:
+                stmts.pop("P585", None)  # a long war has no single 'point in time'
+        if merged_point:
+            stmts["P585"] = merged_point
+
+        for prop, sts in stmts.items():
+            kicker = KICKERS[prop].get(domain)
+            if kicker is None:
+                rejects[f"no wording for {prop}/{domain}"] += 1
+                continue
+            needs_review = kicker.endswith("?")
+            kicker = kicker.rstrip("?")
+            ev = DatedEvent(sts)
+            iv = ev.interval()
+            if kicker == "Construction of":
+                allowance = years_to_days(CONSTRUCTION_ALLOWANCE_YEARS)
+                iv = (iv[0] - allowance, iv[1] + allowance)
+            mid_year = jdn_to_year_float(midpoint(iv))
+            age = max(PRESENT_YEAR - mid_year, 1.0)
+            width = (iv[1] - iv[0]) / 365.2425
+            reason = None
+            if iv[0] > now_jdn:
+                reason = "in the future"
+            elif width > max(MAX_WIDTH_FLOOR_YEARS, MAX_WIDTH_FRACTION * age):
+                reason = "interval too wide (vague or conflicting sources)"
+            if reason:
+                rejects[reason] += 1
+                reject_log.append({"qid": e["id"], "prop": prop, "label": label, "reason": reason,
+                                   "width_years": round(width, 1)})
+                continue
+            events.append({
+                "id": f"{e['id']}:{prop}",
+                "qid": e["id"],
+                "prop": prop,
+                "props": sources[prop],
+                "kicker": kicker,
+                "name": e.get("enwiki") or label,  # English title: familiar and disambiguated
+                "description": e.get("description"),
+                "domain": domain,
+                "lo": iv[0], "hi": iv[1],
+                "year": round(mid_year, 2),
+                "width_years": round(width, 2),
+                "date_label": date_label(ev, iv, merged=len(sources[prop]) > 1),
+                "hedges": sorted(ev.hedges()),
+                "conflicting": len({s.value.time for s in ev.usable()}) > 1,
+                "needs_review": needs_review,
+                "familiarity": e.get("sitelink_count", 0),  # language editions covering it
+                "level": seed.get("level"),
+                "lists": seed.get("lists", []),
+                "enwiki": e.get("enwiki"),
+                "sitelinks": e.get("sitelink_count", 0),
+                "source": f"https://www.wikidata.org/wiki/{e['id']}#{prop}",
+                "lastrevid": e.get("lastrevid"),
+            })
+    events.sort(key=lambda ev: ev["lo"])
+    with gzip.open(ROOT / "data" / "events.jsonl.gz", "wt", encoding="utf-8") as f:
+        for ev in events:
+            f.write(json.dumps(ev, ensure_ascii=False) + "\n")
+    with gzip.open(ROOT / "data" / "events_rejected.jsonl.gz", "wt", encoding="utf-8") as f:
+        for r in reject_log:
+            f.write(json.dumps(r, ensure_ascii=False) + "\n")
+    print(f"{len(events)} events from {len(entities)} entities", file=sys.stderr)
+    for r, n in rejects.most_common(25):
+        print(f"  rejected {n:6d}  {r}", file=sys.stderr)
+    print("  by kicker:", Counter(ev["kicker"] or "(event)" for ev in events).most_common(), file=sys.stderr)
+
+
+if __name__ == "__main__":
+    main()
