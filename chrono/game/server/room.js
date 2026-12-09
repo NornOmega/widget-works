@@ -11,7 +11,7 @@
 
 import { score } from "./scoring.js";
 
-const SCALE = Number(process.env.TIMING_SCALE ?? 1) || 1;
+const SCALE = Number(globalThis.process?.env?.TIMING_SCALE ?? 1) || 1;
 const ms = (n) => Math.round(n * SCALE);
 
 export const TIMING = {

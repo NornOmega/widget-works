@@ -65,3 +65,10 @@ HTTPS, and the client connects over `wss:` automatically. `/healthz` reports roo
 deck size.
 
 Fonts: Inter and Source Serif 4, SIL Open Font License (`public/fonts/OFL.txt`).
+
+## Offline solo page
+
+`artifact/` builds a version of solo mode that runs entirely in the browser with no server.
+It is the same client and room code, with `artifact/net.js` in place of `public/net.js`, and a
+19,000-question deck sampled evenly across difficulty (`node artifact/build.mjs`). It is used
+to share a playable demo as a single page.

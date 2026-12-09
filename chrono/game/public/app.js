@@ -8,8 +8,18 @@ const COLORS = ["#C2410C", "#0F766E", "#1D4ED8", "#7C3AED", "#BE185D", "#15803D"
   "#B45309", "#0369A1", "#4D7C0F", "#9F1239", "#6D28D9", "#475569"];
 const LENGTH_INFO = { 5: "about 3 min", 10: "about 5 min", 15: "about 8 min" };
 
+// Storage and URL changes can be refused (private browsing, sandboxed frames): never fatal.
+const ls = {
+  get(k) { try { return ls.get(k); } catch { return null; } },
+  set(k, v) { try { ls.set(k, v); } catch { /* not kept */ } },
+  del(k) { try { ls.del(k); } catch { /* nothing to remove */ } },
+};
+function setPath(p) {
+  try { setPath(p); } catch { /* address bar not ours */ }
+}
+
 const store = {
-  name: localStorage.getItem("cc.name") ?? "",
+  name: ls.get("cc.name") ?? "",
   session: readJSON("cc.session"),
   settings: readJSON("cc.settings") ?? { rounds: 10, deck: "classic" },
   state: null,
@@ -33,11 +43,13 @@ if (store.session) store.screen = "room";
 
 const net = new Net({ onMessage, onStatus });
 net.connect();
-fetch("/healthz").then((r) => r.json()).then((j) => { store.questions = j.questions; if (store.screen === "home") rerender(); }).catch(() => {});
+(net.offline ? net.ready.then((d) => d.size) : fetch("healthz").then((r) => r.json()).then((j) => j.questions))
+  .then((n) => { store.questions = n; if (store.screen === "home") rerender(); })
+  .catch(() => {});
 
 function readJSON(key) {
   try {
-    return JSON.parse(localStorage.getItem(key));
+    return JSON.parse(ls.get(key));
   } catch {
     return null;
   }
@@ -45,8 +57,8 @@ function readJSON(key) {
 
 function saveSession(s) {
   store.session = s;
-  if (s) localStorage.setItem("cc.session", JSON.stringify(s));
-  else localStorage.removeItem("cc.session");
+  if (s) ls.set("cc.session", JSON.stringify(s));
+  else ls.del("cc.session");
 }
 
 function onStatus(s) {
@@ -61,7 +73,7 @@ function onMessage(msg) {
       store.busy = false;
       saveSession({ code: msg.code, token: msg.token, mode: msg.mode });
       store.screen = "room";
-      if (msg.mode === "party") history.replaceState(null, "", `/${msg.code}`);
+      if (msg.mode === "party") setPath(`/${msg.code}`);
       return;
     case "state":
       store.state = msg.state;
@@ -72,7 +84,7 @@ function onMessage(msg) {
       store.state = null;
       if (store.screen === "room") {
         store.screen = codeInPath ? "join" : "home";
-        toast("That game has ended.");
+        if (!net.offline) toast("That game has ended.");
         render();
       }
       return;
@@ -81,7 +93,7 @@ function onMessage(msg) {
       saveSession(null);
       store.state = null;
       store.screen = "home";
-      history.replaceState(null, "", "/");
+      setPath("/");
       if (msg.reason) toast(msg.reason);
       releaseWakeLock();
       return render();
@@ -249,7 +261,7 @@ async function confirmLeave() {
   saveSession(null);
   store.state = null;
   store.screen = "home";
-  history.replaceState(null, "", "/");
+  setPath("/");
   render();
 }
 
@@ -321,7 +333,7 @@ function requireName(input) {
     return null;
   }
   store.name = name;
-  localStorage.setItem("cc.name", name);
+  ls.set("cc.name", name);
   return name;
 }
 
@@ -331,9 +343,9 @@ function homeScreen() {
   const nameInput = h("input", {
     id: "name", class: "field", maxLength: 16, value: store.name, placeholder: "Your name",
     autocomplete: "nickname", autocapitalize: "words", spellcheck: false, enterkeyhint: "done",
-    oninput: (e) => localStorage.setItem("cc.name", (store.name = e.target.value)),
+    oninput: (e) => ls.set("cc.name", (store.name = e.target.value)),
   });
-  const best = Number(localStorage.getItem("cc.best") ?? 0);
+  const best = Number(ls.get("cc.best") ?? 0);
   const create = (mode) => {
     const name = requireName(nameInput);
     if (!name || store.busy) return;
@@ -346,6 +358,13 @@ function homeScreen() {
       h("h1", { class: "display" }, "Which happened ", h("em", null, "closer"), " in time?"),
       h("p", { class: "lede" }, "Each round names one famous moment and two others. Pick the one nearer to it in time. Right answers score, fast right answers score more."),
       example()),
+    net.offline ? h("section", { class: "home-actions" },
+      h("label", { class: "label", for: "name" }, "Your name"),
+      nameInput,
+      h("button", { class: "btn primary split", type: "button", onclick: () => create("solo") },
+        h("span", null, "Play solo"),
+        h("span", { class: "btn-meta" }, best ? `Best ${fmt.points(best)}` : "Endless, three lives")),
+      h("p", { class: "muted small center" }, "Party games, where friends join on their own phones, run on the game server.")) :
     h("section", { class: "home-actions" },
       h("label", { class: "label", for: "name" }, "Your name"),
       nameInput,
@@ -403,7 +422,7 @@ function joinScreen() {
   };
   const el = h("main", { class: "screen join" },
     h("header", { class: "topbar plain" },
-      h("button", { class: "iconbtn", type: "button", "aria-label": "Back", onclick: () => { store.screen = "home"; history.replaceState(null, "", "/"); render(); } }, icon("back")),
+      h("button", { class: "iconbtn", type: "button", "aria-label": "Back", onclick: () => { store.screen = "home"; setPath("/"); render(); } }, icon("back")),
       h("div", { class: "topbar-mid" }), h("div")),
     h("h1", { class: "title" }, "Join a game"),
     h("p", { class: "lede" }, "Ask the host for the four-letter code on their screen."),
@@ -487,7 +506,7 @@ function lobbyScreen() {
 function changeSettings(partial) {
   const next = { ...store.state.settings, ...partial };
   store.settings = next;
-  localStorage.setItem("cc.settings", JSON.stringify(next));
+  ls.set("cc.settings", JSON.stringify(next));
   net.send({ t: "settings", ...next });
 }
 
@@ -859,9 +878,9 @@ function reviewItem(r, s, solo) {
 
 function maybeSaveBest(s, quiet = false) {
   const score = me(s)?.score ?? 0;
-  const best = Number(localStorage.getItem("cc.best") ?? 0);
+  const best = Number(ls.get("cc.best") ?? 0);
   if (score > best) {
-    localStorage.setItem("cc.best", String(score));
+    ls.set("cc.best", String(score));
     return !quiet;
   }
   return false;
@@ -870,7 +889,7 @@ function maybeSaveBest(s, quiet = false) {
 function soloFinalScreen() {
   const s = store.state;
   const history = s.final.history;
-  const prevBest = Number(localStorage.getItem("cc.best") ?? 0);
+  const prevBest = Number(ls.get("cc.best") ?? 0);
   const newBest = maybeSaveBest(s);
   const mine = me(s);
   const missed = history.filter((r) => !r.picks[s.you]?.correct);
