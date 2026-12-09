@@ -21,6 +21,7 @@ from .chronology import (
     jdn, jdn_to_year_float, midpoint, years_to_days,
 )
 from .domains import domain_of, resolve
+from .context import context_line
 from .wording import agree, kind_of, predicate, subject
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -85,7 +86,7 @@ def bar(kicker: str, domain: str) -> float:
 
 
 YEARISH = re.compile(r"\b(\d{3,4})s?\b")
-ERA_WORDS = re.compile(r"\b(BCE?|AD|CE|century|centuries|millenni\w*|decade|era\b|years? ago)", re.I)
+ERA_WORDS = re.compile(r"\b(?:BCE?|AD|CE)\b|\b(?i:century|centuries|millenni\w*|decades?|era|years? ago)\b")
 
 
 def _leaks(text: str, year: float, window: int = 60) -> bool:
@@ -116,14 +117,8 @@ def display(name: str, description: str | None, year: float) -> dict | None:
             tag = None
     if _leaks(title, year, window=10):
         return None
-    sub = description or ""
-    sub = re.sub(r"\s*\([^()]*\d[^()]*\)", "", sub)            # "(1929–2021)"
-    sub = re.sub(r"^(c\. )?\d{3,4}s?( BCE?| AD| CE)? ", "", sub)     # "1997 film by ..."
-    sub = sub.strip(" ,;")
-    if not sub or _leaks(sub, year) or len(sub) > 90:
-        sub = None
-    else:
-        sub = sub[0].upper() + sub[1:]
+    # Who or what it is, and where; dates cut out (pipeline/context.py).
+    sub = context_line(description, lambda text: _leaks(text, year))
     return {"title": title, "tag": tag, "subtitle": sub}
 
 
@@ -161,6 +156,27 @@ DISASTER_WORDS = re.compile(r"Flight \d|crash|explosion|disaster|sinking|collaps
 # Editorial decision: nothing in the game mentions Gaza (card title, label or description).
 EXCLUDED_TOPICS = re.compile(r"gaza", re.I)
 RECENT_CONFLICT_AFTER = 2001  # wars begun since then are ongoing or contested
+# Not party-game material at any date: true crime about private people (serial killers, murder
+# and kidnapping cases), sex offenders, pornography, shock videos, memes. Assassinations of public
+# figures stay, and so do films and books whose names mention murder or sex.
+TRUE_CRIME = re.compile(r"serial killer|spree killer|mass murderer|\bmurderer\b|sex offender|child molester|"
+                        r"pedophil|paedophil|pornograph|adult film|scat|fetish|murder (?:victim|suspect|case)|"
+                        r"kidnap(?:ping)? victim|homicides|series of (?:murders|kidnappings|killings)|"
+                        r"shock (?:site|video)|internet meme|creepypasta|mass suicide|attempted murder|"
+                        r"child murder", re.I)
+TRUE_CRIME_TITLE = re.compile(r"^(?:Murder|Murders|Killing|Kidnapping|Abduction|Disappearance) of\b|"
+                              r"\b(?:murders|killings|kidnappings?|stabbing|abduction)$", re.I)
+HISTORY_NOT_TRUE_CRIME = {"Murder of the Romanov family"}
+WORK_DESC = re.compile(r"\b(?:film|novel|book|television|tv series|album|song|play|musical|video game|"
+                       r"(?:book|film|novel|comic|anime|web|television|tv|drama|crime) series)\b", re.I)
+
+
+def true_crime(name: str, description: str | None) -> bool:
+    if name in HISTORY_NOT_TRUE_CRIME or WORK_DESC.search(description or ""):
+        return False
+    return bool(TRUE_CRIME.search(description or "") or TRUE_CRIME_TITLE.search(name))
+
+
 CONFLICT_WORDS = re.compile(r"\bwar\b|invasion|conflict|insurgency|offensive|intifada|occupation", re.I)
 BLOCKLIST = ROOT / "data" / "editorial" / "blocklist.tsv"
 # P575 is used too loosely to word or trust automatically: only editor-listed items, with their verb.
@@ -270,6 +286,7 @@ MUST_KEEP = [
     # world events
     "Battle of Hastings", "French Revolution", "Boston Tea Party", "Black Death", "Fall of the Berlin Wall",
     "Battle of Waterloo", "Gunpowder Plot", "Cuban Missile Crisis", "Apollo 11",
+    "Assassination of Abraham Lincoln", "Assassination of Archduke Franz Ferdinand",
     # disasters
     "Chernobyl disaster", "Sinking of the Titanic", "Space Shuttle Challenger disaster", "Hindenburg disaster",
     "Great Fire of London",
@@ -278,12 +295,14 @@ MUST_KEEP = [
     # films, books, music, games, art
     "Titanic (1997 film)", "Star Wars (film)", "The Godfather", "Nineteen Eighty-Four",
     "Harry Potter and the Philosopher's Stone", "Pride and Prejudice", "The Great Gatsby",
-    "Thriller (album)", "Super Mario Bros.", "Mona Lisa",
+    "Thriller (album)", "Super Mario Bros.", "Mona Lisa", "Murder on the Orient Express",
 ]
 MUST_DROP = ["Heavy metal music", "Aztecs", "Pope", "American Airlines Flight 11", "Taiwan",
              "Murder of George Floyd", "Gaza war", "Dark web",
              "Abu Ghraib torture and prisoner abuse", "Unit 731",
-             "Israeli–Palestinian conflict", "Hamas", "First Intifada"]
+             "Israeli–Palestinian conflict", "Hamas", "First Intifada",
+             "Ted Bundy", "Jeffrey Dahmer", "Pornhub", "2 Girls 1 Cup", "Ariel Castro kidnappings",
+             "Murder of Sylvia Likens", "Jimmy Savile", "Trollface"]
 MUST_NOT_MATCH = EXCLUDED_TOPICS
 
 
@@ -388,6 +407,8 @@ def main() -> None:
             reason = None
             if iv[0] > now_jdn:
                 reason = "in the future"
+            elif true_crime(e.get("enwiki") or label, e.get("description")):
+                reason = "true crime, sexual or shock content (content policy)"
             elif mid_year >= SENSITIVE_AFTER and (domain == "violence" or SENSITIVE_WORDS.search(e.get("enwiki") or label)):
                 reason = f"mass-casualty violence after {SENSITIVE_AFTER} (content policy)"
             elif mid_year >= RECENT_DISASTER_AFTER and (domain == "disaster" or DISASTER_WORDS.search(e.get("enwiki") or label)):

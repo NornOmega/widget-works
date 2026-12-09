@@ -244,7 +244,7 @@ def main() -> int:
             for tok in re.findall(r"\d+", text):
                 if 3 <= len(tok) <= 4 and abs(int(tok) - mid) <= window:
                     problems.append(f"{eid}: displayed text '{shown}' contains {tok}, near its own date")
-        if re.search(r"\b(BC|BCE|AD|century|millennium|years ago)\b", shown, re.I):
+        if re.search(r"\b(BC|BCE|AD)\b|\b(?i:century|millennium|years ago)\b", shown):
             problems.append(f"{eid}: displayed text '{shown}' names an era")
         stats["events checked"] += 1
 

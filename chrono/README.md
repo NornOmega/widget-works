@@ -45,9 +45,9 @@ cost nothing. The rules every question meets are in [docs/POLICY.md](docs/POLICY
 | | |
 |---|---|
 | Topics: Vital Articles (49,753) + famous events pulled by class from Wikidata (30,680): films, books, albums, games, paintings, buildings, disasters, wars, revolutions, discoveries, launches, World Cups | 50,036 with a date |
-| Dated events built (each worded as a plain sentence) | 45,100 |
-| Classic / Buff cards (see [docs/FAMILIARITY.md](docs/FAMILIARITY.md)) | 1,544 / 4,286 |
-| **Questions**: Classic / Buff | **51,651** / 62,863 |
+| Dated events built (each worded as a plain sentence) | 45,601 |
+| Classic / Buff cards (see [docs/FAMILIARITY.md](docs/FAMILIARITY.md)) | 1,542 / 4,299 |
+| **Questions**: Classic / Buff | **51,489** / 63,428 |
 | Independent checker (dates, answers, familiarity tiers, person limit, excluded topics, no date giveaways in card text) | **PASS**, 0 problems |
 | Cross-check vs Wikidata Query Service | 0 disagreements |
 | Tests (calendar properties, two implementations, checker mutation tests) | 26 passing |

@@ -133,7 +133,16 @@ def test_display_hides_the_year():
     assert display("1994 FIFA World Cup", "football tournament", 1994.5) is None
     d = display("Christopher Plummer", "Canadian actor (1929–2021)", 2021.1)
     assert d["subtitle"] == "Canadian actor"
+    # The date is cut out of the description; who or what it is, and where, stay.
     d = display("Confucius", "5th-century BCE Chinese philosopher", -478)
-    assert d["subtitle"] is None
+    assert d["subtitle"] == "Chinese philosopher"
+    d = display("John F. Kennedy", "president of the United States from 1961 to 1963 (1917–1963)", 1963.9)
+    assert d["subtitle"] == "President of the United States"
+    d = display("Battle of the Little Bighorn", "June 1876 battle of the Great Sioux War", 1876.5)
+    assert d["subtitle"] == "Battle of the Great Sioux War"
+    d = display("Haymarket affair", "aftermath of a bombing at a labor demonstration on Tuesday, May 4, 1886", 1886.3)
+    assert d["subtitle"] == "Aftermath of a bombing at a labor demonstration"
+    assert display("Ad Astra", "science fiction film by James Gray", 2019.7)["subtitle"] == "Science fiction film by James Gray"
+    assert display("Battle of Hastings", "battle which occurred on 14 October 1066", 1066.8)["subtitle"] is None
     # A number far from the date is not a giveaway.
     assert display("2001: A Space Odyssey (film)", "1968 film by Stanley Kubrick", 1968.3)["title"] == "2001: A Space Odyssey"

@@ -107,6 +107,11 @@ Cameron" becomes "Film by James Cameron"); a card whose title itself carries the
 ("1994 FIFA World Cup") is dropped. The checker re-tests every displayed string: no number
 within 10 years of the date in a title, or 60 years in a tag or subtitle, and no era words.
 
+The subtitle says who or what the thing is, and where ("President of the United States",
+"Plane crash in the Netherlands"). Dates in the description are cut out rather than the whole
+line dropped ("president of the United States from 1961 to 1963" becomes "President of the
+United States"; `pipeline/context.py`). Only if something still points at the date is it dropped.
+
 ## Discoveries and inventions
 
 Wikidata's "time of discovery or invention" is used loosely and is sometimes wrong (internal
@@ -119,3 +124,11 @@ Synthesis, Identification, Rediscovery or Creation (shown as "was devised").
 At the user's direction nothing mentioning Gaza is in the game. The editorial blocklist also
 removes the wider Israeli–Palestinian and Arab–Israeli conflict (its wars, uprisings,
 organisations and leaders), as the same topic under other names.
+
+## True crime, sexual and shock content
+
+A party game is no place for serial killers, murder and kidnapping cases about private people,
+sex offenders, pornography, shock videos or internet memes, at any date. These are dropped by
+description and title (`true_crime()` in `build_events.py`). Assassinations of public figures
+("Assassination of Abraham Lincoln") and the killing of the Romanov family stay, as history; so
+do films and books whose names mention murder or sex ("Murder on the Orient Express").
