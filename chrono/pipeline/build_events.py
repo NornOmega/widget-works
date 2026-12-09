@@ -83,6 +83,49 @@ def bar(kicker: str, domain: str) -> float:
     return FAMILIARITY_BAR.get(kicker, 1.0)
 
 
+YEARISH = re.compile(r"\b(\d{3,4})s?\b")
+ERA_WORDS = re.compile(r"\b(BCE?|AD|CE|century|centuries|millenni\w*|decade|era\b|years? ago)", re.I)
+
+
+def _leaks(text: str, year: float, window: int = 60) -> bool:
+    """Does the text give away when the event happened? A number near it, or an era word.
+
+    Titles get a narrow window: "2001: A Space Odyssey" (1968) or "Blade Runner 2049" (2017)
+    are famous names, not giveaways. Tags and subtitles get a wide one.
+    """
+    if ERA_WORDS.search(text):
+        return True
+    return any(abs(int(m) - year) <= window for m in YEARISH.findall(text))
+
+
+def display(name: str, description: str | None, year: float) -> dict | None:
+    """What the card shows a player: title, a short tag from the disambiguator, and a subtitle.
+
+    Wikipedia titles disambiguate with years ("Titanic (1997 film)") and Wikidata descriptions
+    often start with one ("1997 film by James Cameron"); either would give the answer away.
+    Returns None when the title itself carries the date ("1994 FIFA World Cup").
+    """
+    title, tag = name, None
+    m = re.fullmatch(r"(.+?) \(([^()]+)\)", name)
+    if m:
+        title, tag = m.group(1), m.group(2)
+        tag = re.sub(r"^\d{3,4}s? ", "", tag)
+        tag = re.sub(r"\b\d{3,4}s?\b", "", tag).strip(" ,–-") or None
+        if tag and _leaks(tag, year):
+            tag = None
+    if _leaks(title, year, window=10):
+        return None
+    sub = description or ""
+    sub = re.sub(r"\s*\([^()]*\d[^()]*\)", "", sub)            # "(1929–2021)"
+    sub = re.sub(r"^(c\. )?\d{3,4}s?( BCE?| AD| CE)? ", "", sub)     # "1997 film by ..."
+    sub = sub.strip(" ,;")
+    if not sub or _leaks(sub, year) or len(sub) > 90:
+        sub = None
+    else:
+        sub = sub[0].upper() + sub[1:]
+    return {"title": title, "tag": tag, "subtitle": sub}
+
+
 def category(kicker: str, domain: str, prop: str) -> str:
     """What kind of card this is, for balancing the mix of questions."""
     if prop in ("P569", "P570"):
@@ -95,7 +138,9 @@ def category(kicker: str, domain: str, prop: str) -> str:
         return "screen"
     if domain == "work":
         return "books_art"
-    if domain in ("invention", "discovery", "spaceflight") or kicker in ("Invention of", "Discovery of", "Launch of"):
+    if domain in ("invention", "discovery", "spaceflight") or kicker in ("Invention of", "Discovery of", "Launch of", "Proposal of",
+                                                                       "Synthesis of", "Identification of",
+                                                                       "Rediscovery of"):
         return "science"
     if domain in ("polity", "settlement", "organization"):
         return "states_orgs"
@@ -117,6 +162,17 @@ EXCLUDED_TOPICS = re.compile(r"gaza", re.I)
 RECENT_CONFLICT_AFTER = 2001  # wars begun since then are ongoing or contested
 CONFLICT_WORDS = re.compile(r"\bwar\b|invasion|conflict|insurgency|offensive|intifada|occupation", re.I)
 BLOCKLIST = ROOT / "data" / "editorial" / "blocklist.tsv"
+# P575 is used too loosely to word or trust automatically: only editor-listed items, with their verb.
+DISCOVERIES = ROOT / "data" / "editorial" / "discoveries.tsv"
+
+
+def load_discoveries() -> dict[str, str]:
+    out = {}
+    for line in DISCOVERIES.read_text(encoding="utf-8").splitlines():
+        if line.strip() and not line.startswith("#"):
+            qid, wording = line.split("\t")[:2]
+            out[qid] = wording
+    return out
 BIRTHS_BEFORE = 1900  # births are history only for historical figures; no celebrity birthdays  # readers/day after the bar  # start/end closer than this are one event, not two
 MAX_WIDTH_FLOOR_YEARS = 10
 MAX_WIDTH_FRACTION = 0.06
@@ -225,7 +281,8 @@ MUST_KEEP = [
 ]
 MUST_DROP = ["Heavy metal music", "Aztecs", "Pope", "American Airlines Flight 11", "Taiwan",
              "Murder of George Floyd", "Gaza war", "Dark web",
-             "Abu Ghraib torture and prisoner abuse", "Unit 731"]
+             "Abu Ghraib torture and prisoner abuse", "Unit 731",
+             "Israeli–Palestinian conflict", "Hamas", "First Intifada"]
 MUST_NOT_MATCH = EXCLUDED_TOPICS
 
 
@@ -256,6 +313,7 @@ def main() -> None:
             if line.strip() and not line.startswith("#"):
                 qid, reason = line.split("\t", 1)
                 blocked[qid] = reason
+    discoveries = load_discoveries()
     events, rejects = [], Counter()
     reject_log = []
     now_jdn = jdn(PRESENT_YEAR, 1, 1)
@@ -306,6 +364,11 @@ def main() -> None:
 
         for prop, sts in stmts.items():
             kicker = KICKERS[prop].get(domain)
+            if prop == "P575":
+                kicker = discoveries.get(e["id"])
+                if kicker is None:
+                    rejects["discovery/invention date not on the editor's list"] += 1
+                    continue
             if kicker is None:
                 rejects[f"no wording for {prop}/{domain}"] += 1
                 continue
@@ -332,6 +395,9 @@ def main() -> None:
                 reason = f"birth after {BIRTHS_BEFORE} (celebrity birthday, not history)"
             elif width > max(MAX_WIDTH_FLOOR_YEARS, MAX_WIDTH_FRACTION * age):
                 reason = "interval too wide (vague or conflicting sources)"
+            shown = display(e.get("enwiki") or label, e.get("description"), mid_year)
+            if not reason and shown is None:
+                reason = "title gives away the date"
             if reason:
                 rejects[reason] += 1
                 reject_log.append({"qid": e["id"], "prop": prop, "label": label, "reason": reason,
@@ -344,6 +410,7 @@ def main() -> None:
                 "props": sources[prop],
                 "kicker": kicker,
                 "name": e.get("enwiki") or label,  # English title: familiar and disambiguated
+                **shown,
                 "description": e.get("description"),
                 "domain": domain,
                 "lo": iv[0], "hi": iv[1],

@@ -10,3 +10,4 @@ python3 -m pipeline.build_events
 python3 -m pipeline.generate
 python3 -m checker.check_bank
 python3 -m pipeline.sample_report
+python3 -m pipeline.export_game

@@ -4,18 +4,18 @@
 
 | Case | Statements |
 |---|---|
-| agree: BCE Gregorian year | 4 |
-| agree: BCE Julian day | 8 |
+| agree: BCE Gregorian year | 6 |
+| agree: BCE Julian day | 9 |
 | agree: BCE Julian month | 1 |
-| agree: BCE Julian year | 15 |
-| agree: CE Gregorian day | 561 |
-| agree: CE Gregorian month | 8 |
-| agree: CE Gregorian year | 89 |
-| agree: CE Julian day | 67 |
+| agree: BCE Julian year | 22 |
+| agree: CE Gregorian day | 576 |
+| agree: CE Gregorian month | 7 |
+| agree: CE Gregorian year | 69 |
+| agree: CE Julian day | 65 |
 | agree: CE Julian month | 2 |
-| agree: CE Julian year | 36 |
-| skipped (BCE Julian coarser) | 4 |
-| skipped (CE Gregorian coarser) | 3 |
-| skipped (CE Julian coarser) | 2 |
+| agree: CE Julian year | 29 |
+| skipped (BCE Julian coarser) | 3 |
+| skipped (CE Gregorian coarser) | 2 |
+| skipped (CE Julian coarser) | 9 |
 
 Disagreements: 0

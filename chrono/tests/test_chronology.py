@@ -124,3 +124,16 @@ def test_deep_antiquity_gets_floor_pad_even_without_circa():
 
 def test_midpoint_of_single_day():
     assert midpoint((10, 11)) == 10
+
+
+def test_display_hides_the_year():
+    from pipeline.build_events import display
+    d = display("Titanic (1997 film)", "1997 film by James Cameron", 1997.9)
+    assert d == {"title": "Titanic", "tag": "film", "subtitle": "Film by James Cameron"}
+    assert display("1994 FIFA World Cup", "football tournament", 1994.5) is None
+    d = display("Christopher Plummer", "Canadian actor (1929–2021)", 2021.1)
+    assert d["subtitle"] == "Canadian actor"
+    d = display("Confucius", "5th-century BCE Chinese philosopher", -478)
+    assert d["subtitle"] is None
+    # A number far from the date is not a giveaway.
+    assert display("2001: A Space Odyssey (film)", "1968 film by Stanley Kubrick", 1968.3)["title"] == "2001: A Space Odyssey"

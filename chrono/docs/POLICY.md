@@ -96,3 +96,26 @@ A triple may not use the same Wikidata item twice.
 2. `checker/crosscheck_wdqs.py` samples statements and compares the checker's BCE and Julian
    handling with the Wikidata Query Service's own conversion.
 3. A random sample with citations goes to an outside reviewer (`reports/`).
+
+
+## Display text
+
+A card shows a title, a short tag and a subtitle derived from the Wikipedia title and the
+Wikidata description. None may give its date away: years are stripped from disambiguators
+("Titanic (1997 film)" becomes "Titanic", tag "film") and descriptions ("1997 film by James
+Cameron" becomes "Film by James Cameron"); a card whose title itself carries the date
+("1994 FIFA World Cup") is dropped. The checker re-tests every displayed string: no number
+within 10 years of the date in a title, or 60 years in a tag or subtitle, and no era words.
+
+## Discoveries and inventions
+
+Wikidata's "time of discovery or invention" is used loosely and is sometimes wrong (internal
+combustion engine: 1924). Such a card is used only if listed in
+`data/editorial/discoveries.tsv`, which also gives its verb: Discovery, Invention, Proposal,
+Synthesis, Identification, Rediscovery or Creation.
+
+## Israel and Palestine
+
+At the user's direction nothing mentioning Gaza is in the game. The editorial blocklist also
+removes the wider Israeli–Palestinian and Arab–Israeli conflict (its wars, uprisings,
+organisations and leaders), as the same topic under other names.

@@ -228,6 +228,17 @@ def main() -> int:
         lab = label_year_range(ev["date_label"])
         if lab and (lab[1] <= iv[0] or lab[0] >= iv[1]):
             problems.append(f"{eid}: displayed date '{ev['date_label']}' lies outside its interval")
+        # What players see must not give the date away (POLICY.md: display text).
+        mid = (iv[0] + iv[1]) / 2 / YEAR_DAYS
+        shown = " | ".join(x for x in (ev.get("title"), ev.get("tag"), ev.get("subtitle")) if x)
+        if not ev.get("title"):
+            problems.append(f"{eid}: no display title")
+        for text, window in ((ev.get("title") or "", 10), (ev.get("tag") or "", 60), (ev.get("subtitle") or "", 60)):
+            for tok in re.findall(r"\d+", text):
+                if 3 <= len(tok) <= 4 and abs(int(tok) - mid) <= window:
+                    problems.append(f"{eid}: displayed text '{shown}' contains {tok}, near its own date")
+        if re.search(r"\b(BC|BCE|AD|century|millennium|years ago)\b", shown, re.I):
+            problems.append(f"{eid}: displayed text '{shown}' names an era")
         stats["events checked"] += 1
 
     for q in bank:

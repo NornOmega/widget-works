@@ -1,0 +1,280 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+
+import { loadDeck } from "../server/deck.js";
+import { Room, TIMING, soloLimit } from "../server/room.js";
+import { score } from "../server/scoring.js";
+import { cleanName } from "../server/index.js";
+import * as fmt from "../public/format.js";
+
+const deck = loadDeck();
+
+/** A clock the test moves by hand. */
+function fakeClock(start = 1_000_000) {
+  let now = start;
+  let timers = [];
+  let seq = 0;
+  return {
+    now: () => now,
+    setTimeout(fn, ms) {
+      const t = { at: now + ms, fn, id: ++seq };
+      timers.push(t);
+      return t;
+    },
+    clearTimeout(t) {
+      timers = timers.filter((x) => x !== t);
+    },
+    advance(ms) {
+      const end = now + ms;
+      for (;;) {
+        timers.sort((a, b) => a.at - b.at || a.id - b.id);
+        const t = timers[0];
+        if (!t || t.at > end) break;
+        timers.shift();
+        now = t.at;
+        t.fn();
+      }
+      now = end;
+    },
+  };
+}
+
+function seeded(seed = 42) {
+  let s = seed >>> 0;
+  return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 2 ** 32);
+}
+
+function party(rounds = 5) {
+  const clock = fakeClock();
+  const room = new Room({ code: "BCDF", mode: "party", deck, clock, rng: seeded(), settings: { rounds } });
+  const a = room.addPlayer({ id: "a", name: "Ada", token: "ta" });
+  const b = room.addPlayer({ id: "b", name: "Bo", token: "tb" });
+  return { clock, room, a, b };
+}
+
+// ------------------------------------------------------------ scoring
+
+test("scoring: fast correct answers score more; wrong scores nothing", () => {
+  assert.equal(score({ correct: true, ms: 0, limitMs: 20000, streak: 1 }).points, 1000);
+  assert.equal(score({ correct: true, ms: 20000, limitMs: 20000, streak: 1 }).points, 500);
+  assert.equal(score({ correct: true, ms: 10000, limitMs: 20000, streak: 1 }).points, 750);
+  assert.equal(score({ correct: false, ms: 0, limitMs: 20000, streak: 0 }).points, 0);
+  assert.equal(score({ correct: true, ms: 20000, limitMs: 20000, streak: 3 }).points, 600);
+  assert.equal(score({ correct: true, ms: 20000, limitMs: 20000, streak: 50 }).points, 750); // capped
+  assert.equal(score({ correct: true, ms: 0, limitMs: 20000, streak: 1, multiplier: 2 }).points, 2000);
+});
+
+// ------------------------------------------------------------ deck
+
+test("deck: every question's answer is B or C and its cards exist", () => {
+  assert.ok(deck.size > 50000);
+  for (const list of deck.byTier) {
+    for (const q of list) {
+      assert.ok(q.answer === "B" || q.answer === "C");
+      for (const i of [q.a, q.b, q.c]) assert.ok(deck.cards[i]);
+    }
+  }
+});
+
+test("deck: the stated answer is the closer gap", () => {
+  for (const list of deck.byTier) {
+    for (const q of list) {
+      const closer = q.gapB < q.gapC ? "B" : "C";
+      assert.equal(q.answer, closer);
+    }
+  }
+});
+
+test("deck: what players see while answering carries no date or answer", () => {
+  const q = deck.byTier[0][123];
+  const p = JSON.stringify(deck.prompt(q));
+  for (const forbidden of ["date", "year", "answer", "gap"]) assert.ok(!p.includes(`"${forbidden}`), forbidden);
+});
+
+test("deck: a game never repeats a card, and harder targets give harder questions", () => {
+  const used = new Set();
+  const rng = seeded(7);
+  for (let i = 0; i < 60; i++) {
+    const q = deck.pick({ tier: "classic", difficulty: i / 59, used, rng });
+    for (const c of [q.a, q.b, q.c]) {
+      assert.ok(!used.has(c), "card repeated");
+      used.add(c);
+    }
+  }
+  const easy = deck.pick({ difficulty: 0, rng: seeded(1) }).rating;
+  const hard = deck.pick({ difficulty: 1, rng: seeded(1) }).rating;
+  assert.ok(hard > easy);
+});
+
+// ------------------------------------------------------------ party room
+
+test("party: a full game runs lobby -> countdown -> rounds -> final", () => {
+  const { clock, room } = party(5);
+  assert.equal(room.phase, "lobby");
+  assert.throws(() => room.start("b"), /host/);
+  room.start("a");
+  assert.equal(room.phase, "countdown");
+  clock.advance(TIMING.countdown);
+  for (let n = 1; n <= 5; n++) {
+    assert.equal(room.phase, "question");
+    assert.equal(room.round.n, n);
+    const right = room.round.q.answer;
+    clock.advance(1000);
+    room.answer("a", { n, choice: right });
+    room.answer("b", { n, choice: right === "B" ? "C" : "B" });
+    clock.advance(TIMING.allAnswered); // both in: reveal comes early
+    assert.equal(room.phase, "reveal");
+    clock.advance(TIMING.reveal);
+  }
+  assert.equal(room.phase, "final");
+  const a = room.players.get("a");
+  const b = room.players.get("b");
+  assert.equal(a.correct, 5);
+  assert.equal(b.correct, 0);
+  assert.equal(b.score, 0);
+  assert.equal(room.history.length, 5);
+  // Last round doubles: 5 answers at about 1 s, with streak bonuses.
+  assert.ok(a.score > 5 * 950 + 1000);
+});
+
+test("party: the timer runs out for players who do not answer", () => {
+  const { clock, room } = party(5);
+  room.start("a");
+  clock.advance(TIMING.countdown);
+  room.answer("a", { n: 1, choice: "B" });
+  clock.advance(TIMING.question - 1);
+  assert.equal(room.phase, "question", "still waiting for b");
+  clock.advance(TIMING.grace + 1);
+  assert.equal(room.phase, "reveal");
+  assert.equal(room.history[0].picks.b.choice, null);
+});
+
+test("party: answers are timed by the server, late and duplicate ones are refused", () => {
+  const { clock, room } = party(5);
+  room.start("a");
+  clock.advance(TIMING.countdown);
+  clock.advance(4000);
+  assert.equal(room.answer("a", { n: 1, choice: "B" }), true);
+  assert.equal(room.answer("a", { n: 1, choice: "C" }), false, "second answer ignored");
+  assert.equal(room.round.answers.get("a").ms, 4000);
+  assert.equal(room.answer("b", { n: 2, choice: "B" }), false, "wrong round ignored");
+  clock.advance(TIMING.question); // past the deadline
+  assert.equal(room.answer("b", { n: 1, choice: "B" }), false);
+});
+
+test("party: network delay allowance is capped", () => {
+  const { clock, room } = party(5);
+  room.players.get("a").rttMs = 5000; // claims a huge delay
+  room.start("a");
+  clock.advance(TIMING.countdown + 3000);
+  room.answer("a", { n: 1, choice: "B" });
+  assert.equal(room.round.answers.get("a").ms, 3000 - TIMING.maxLatencyAllowance);
+});
+
+test("party: a phone that drops out is not waited for, and the host moves on", () => {
+  const { clock, room } = party(5);
+  room.start("a");
+  clock.advance(TIMING.countdown);
+  room.answer("b", { n: 1, choice: "B" });
+  room.setConnected("a", false);
+  assert.equal(room.hostId, "b", "host passes to a connected player");
+  clock.advance(TIMING.allAnswered);
+  assert.equal(room.phase, "reveal");
+});
+
+test("party: answers stay hidden until the reveal", () => {
+  const { clock, room } = party(5);
+  room.start("a");
+  clock.advance(TIMING.countdown);
+  room.answer("a", { n: 1, choice: "B" });
+  const v = room.view("b");
+  assert.equal(v.round.yourAnswer, null);
+  assert.equal(v.players.find((p) => p.id === "a").answered, true);
+  assert.ok(!JSON.stringify(v).includes('"choice"'));
+  assert.equal(v.reveal, undefined);
+});
+
+test("party: play again resets scores and never repeats a card in the room", () => {
+  const { clock, room } = party(5);
+  const seen = new Set();
+  for (let game = 0; game < 3; game++) {
+    room.start("a");
+    clock.advance(TIMING.countdown);
+    for (let n = 1; n <= 5; n++) {
+      for (const c of [room.round.q.a, room.round.q.b, room.round.q.c]) {
+        assert.ok(!seen.has(c));
+        seen.add(c);
+      }
+      room.answer("a", { n, choice: room.round.q.answer });
+      room.answer("b", { n, choice: room.round.q.answer });
+      clock.advance(TIMING.allAnswered + TIMING.reveal);
+    }
+    assert.equal(room.phase, "final");
+  }
+  room.start("a");
+  assert.equal(room.players.get("a").score, 0);
+});
+
+test("party: settings change only for the host, only in the lobby", () => {
+  const { room } = party(5);
+  assert.throws(() => room.updateSettings("b", { rounds: 15 }), /host/);
+  room.updateSettings("a", { rounds: 15, deck: "buff" });
+  assert.deepEqual(room.settings, { rounds: 15, deck: "buff" });
+  room.updateSettings("a", { rounds: 99 });
+  assert.equal(room.settings.rounds, 15, "invalid length ignored");
+  room.start("a");
+  assert.throws(() => room.updateSettings("a", { rounds: 5 }), /lobby/);
+});
+
+test("party: duplicate names get a number", () => {
+  const { room } = party(5);
+  const p = room.addPlayer({ id: "c", name: "ada", token: "tc" });
+  assert.equal(p.name, "ada 2");
+});
+
+// ------------------------------------------------------------ solo
+
+test("solo: a run ends after three missed rounds; the window shrinks as it goes", () => {
+  const clock = fakeClock();
+  const room = new Room({ code: "S1", mode: "solo", deck, clock, rng: seeded(3) });
+  room.addPlayer({ id: "s", name: "Sol", token: "ts" });
+  room.start("s");
+  clock.advance(TIMING.countdown);
+  // Seven right, then three wrong.
+  for (let n = 1; n <= 10; n++) {
+    assert.equal(room.phase, "question", `round ${n}`);
+    const right = room.round.q.answer;
+    room.answer("s", { n, choice: n <= 7 ? right : right === "B" ? "C" : "B" });
+    clock.advance(TIMING.allAnswered);
+    assert.equal(room.phase, "reveal");
+    room.skip("s");
+  }
+  assert.equal(room.phase, "final");
+  assert.equal(room.lives, 0);
+  assert.equal(room.players.get("s").correct, 7);
+  assert.ok(soloLimit(30) < soloLimit(1));
+  assert.equal(soloLimit(100), Math.round(12000 * (Number(process.env.TIMING_SCALE ?? 1) || 1)));
+});
+
+// ------------------------------------------------------------ names and formatting
+
+test("names: trimmed, cut to 16 characters, invisible characters removed", () => {
+  assert.equal(cleanName("  Ada   Lovelace  "), "Ada Lovelace");
+  assert.equal(cleanName("A".repeat(40)).length, 16);
+  assert.equal(cleanName("Bo" + String.fromCodePoint(0x202e) + "b"), "Bob");
+  assert.throws(() => cleanName("   "));
+});
+
+test("format: gaps read as different when they are", () => {
+  assert.deepEqual(fmt.gapPair(38.2, 85.4), ["38 years", "85 years"]);
+  assert.deepEqual(fmt.gapPair(7.2, 7.4), ["7.2 years", "7.4 years"]);
+  assert.deepEqual(fmt.gapPair(0.4, 1.5), ["5 months", "18 months"]);
+  assert.deepEqual(fmt.gapPair(2530, 1998), ["2,530 years", "1,998 years"]);
+  assert.equal(fmt.gapPair(4.6e9, 1)[0], "4.6 billion years");
+  assert.equal(fmt.shortDate("21 January 1924"), "1924");
+  assert.equal(fmt.shortDate("c. 479 BCE"), "c. 479 BCE");
+  assert.equal(fmt.shortDate("December 1947"), "1947");
+  assert.equal(fmt.ordinal(1), "1st");
+  assert.equal(fmt.ordinal(12), "12th");
+  assert.equal(fmt.ordinal(23), "23rd");
+});

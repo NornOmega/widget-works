@@ -45,19 +45,22 @@ cost nothing. The rules every question meets are in [docs/POLICY.md](docs/POLICY
 | | |
 |---|---|
 | Topics: Vital Articles (49,753) + famous events pulled by class from Wikidata (30,680): films, books, albums, games, paintings, buildings, disasters, wars, revolutions, discoveries, launches, World Cups | 50,036 with a date |
-| Dated events built | 49,851 |
-| Classic / Buff cards (see [docs/FAMILIARITY.md](docs/FAMILIARITY.md)) | 1,579 / 4,436 |
-| **Questions**: Classic / Buff | **55,197** / 71,525 |
-| Independent checker (dates, answers, familiarity tiers, person limit, excluded topics) | **PASS**, 0 problems |
+| Dated events built | 45,776 |
+| Classic / Buff cards (see [docs/FAMILIARITY.md](docs/FAMILIARITY.md)) | 1,504 / 4,212 |
+| **Questions**: Classic / Buff | **52,621** / 64,468 |
+| Independent checker (dates, answers, familiarity tiers, person limit, excluded topics, no date giveaways in card text) | **PASS**, 0 problems |
 | Cross-check vs Wikidata Query Service | 0 disagreements |
-| Tests (calendar properties, two implementations, checker mutation tests) | 24 passing |
-| Canary events that must survive / must be excluded | 29 / 10, checked every build |
+| Tests (calendar properties, two implementations, checker mutation tests) | 26 passing |
+| Canary events that must survive / must be excluded | 29 / 13, checked every build |
 | Cards mentioning Gaza | 0 (excluded at build, re-checked by the checker, canary) |
 
 Classic card slots by category: world events 31%, films and TV 18%, books, music and art 16%,
 people 13%, states and organisations 7%, buildings 5%, science and inventions 5%, disasters 4%.
 Classic questions by era of the anchor event: 1900 onward 63%, 1500–1900 23%, before 1500 14%.
 40% contain a person card (at most one, and no births after 1900).
+
+The game itself is in [`game/`](game/README.md): live party rooms and an endless solo mode,
+playing from `game/data/deck.json.gz` (`python3 -m pipeline.export_game`).
 
 ## Two kinds of hard
 

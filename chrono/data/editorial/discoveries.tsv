@@ -1,0 +1,134 @@
+# Wikidata's "time of discovery or invention" (P575) is used loosely: on places, theories,
+# drugs, sports and gadgets alike, sometimes with a wrong year (internal combustion engine:
+# 1924; Andromeda Galaxy: 1964). A P575 card is in the game only if an editor listed it here,
+# with the verb that fits. Anything not listed is dropped.
+# qid	wording	name	note
+Q144334	Invention of	Printing press	Gutenberg, c. 1439
+Q179537	Invention of	Greek fire	Byzantine, 672
+Q309372	Invention of	Mercator projection	1569 world map
+Q5994	Invention of	Piano	Cristofori, c. 1700
+Q264554	Invention of	Carbonated water	Priestley, 1767
+Q133036	Invention of	Lithography	Senefelder, 1796
+Q11633	Invention of	Photography	announced 1839
+Q179744	Invention of	Daguerreotype	announced 1839
+Q133585	Invention of	Airship	Giffard, 1852
+Q58148	Invention of	Pasteurization	1864
+Q80728	Invention of	Dynamite	Nobel, 1867
+Q11035	Invention of	Telephone	Bell, 1876
+Q116434	Invention of	Phonograph	Edison, 1877
+Q174174	Invention of	Diesel engine	1893
+Q3574371	Invention of	Vacuum tube	Fleming, 1904
+Q146578	Invention of	Bakelite	1907
+Q150758	Invention of	Enigma machine	patent 1918
+Q197	Invention of	Airplane	Wright brothers, 1903
+Q177941	Invention of	Nylon	1935
+Q203071	Invention of	Dvorak keyboard layout	1936
+Q127956	Invention of	Microwave oven	Spencer, 1945
+Q5339	Invention of	Transistor	Bell Labs, December 1947
+Q227467	Invention of	Atomic clock	1955
+Q185757	Invention of	Hovercraft	Cockerell, 1955
+Q4439	Invention of	Hard disk drive	IBM, 1956
+Q80831	Invention of	Integrated circuit	1958
+Q38867	Invention of	Laser	Maiman, 16 May 1960
+Q8076	Invention of	Video game console	Magnavox Odyssey, 1972
+Q17517	Invention of	Mobile phone	first handheld call, 1973
+Q9158	Invention of	Email	Tomlinson, 1971
+Q177524	Invention of	ARPANET	1969
+Q466	Invention of	World Wide Web	Berners-Lee proposal, 12 March 1989
+Q6368	Invention of	Web browser	Berners-Lee, December 1990
+Q193537	Invention of	UTF-8	September 1992
+Q1049294	Invention of	Emoji	Kurita, 1999
+Q2063	Invention of	JSON	2001
+Q185612	Invention of	Regular expression	Kleene, 1951
+Q8548	Invention of	Dijkstra's algorithm	1959
+Q25104379	Invention of	Generative adversarial network	June 2014
+Q624028	Invention of	Credit default swap	1994
+Q5372	Invention of	Basketball	Naismith, December 1891
+Q1734	Invention of	Volleyball	Morgan, 1895
+Q11420	Invention of	Judo	Kanō, 1882
+Q866224	Invention of	Pickleball	1965
+Q47719	Creation of	Pepsi	1893
+Q905527	Creation of	Takoyaki	1935
+Q183057	Creation of	Reiki	1922
+Q4165246	Creation of	Bechdel test	1985
+Q207047	Creation of	Scoville scale	1912
+Q81225	Synthesis of	Morphine	isolated 1804
+Q162867	Synthesis of	Nitroglycerin	Sobrero, 1847
+Q407535	Synthesis of	Oxycodone	1916
+Q422112	Synthesis of	Methylphenidate	1944
+Q3143	Discovery of	Europa (moon)	Galileo, 7 January 1610
+Q2565	Discovery of	Titan (moon)	Huygens, 25 March 1655
+Q324	Discovery of	Uranus	Herschel, 13 March 1781
+Q596	Discovery of	Ceres (dwarf planet)	Piazzi, 1 January 1801
+Q332	Discovery of	Neptune	23 September 1846
+Q339	Discovery of	Pluto	Tombaugh, 18 February 1930
+Q14266	Discovery of	Proxima Centauri	1915
+Q4360	Discovery of	Pulsar	Bell Burnell, 1967
+Q15605	Discovery of	Cosmic microwave background	1964
+Q188533	Discovery of	Van Allen radiation belt	1958
+Q237284	Discovery of	Sagittarius A*	February 1974
+Q42313338	Discovery of	1I/ʻOumuamua	October 2017
+Q37187	Discovery of	Red blood cell	Swammerdam, 1658
+Q740	Discovery of	Cobalt	Brandt, c. 1735
+Q556	Discovery of	Hydrogen	Cavendish, 1766
+Q627	Discovery of	Nitrogen	Rutherford, 1772
+Q629	Discovery of	Oxygen	c. 1774
+Q688	Discovery of	Chlorine	Scheele, 1774
+Q743	Discovery of	Tungsten	1783
+Q159683	Discovery of	Citric acid	Scheele, 1784
+Q1098	Discovery of	Uranium	Klaproth, 1789
+Q716	Discovery of	Titanium	1791
+Q658	Discovery of	Sodium	Davy, 1807
+Q703	Discovery of	Potassium	Davy, 1807
+Q568	Discovery of	Lithium	1817
+Q670	Discovery of	Silicon	Berzelius, 1823
+Q663	Discovery of	Aluminium	1825
+Q2270	Discovery of	Benzene	Faraday, 1825
+Q178036	Discovery of	Brownian motion	1827
+Q122043	Discovery of	Fructose	1847
+Q560	Discovery of	Helium	18 August 1868 eclipse
+Q2225	Discovery of	Electron	Thomson, 1897
+Q2348	Discovery of	Neutron	Chadwick, 1932
+Q102296	Discovery of	Deuterium	Urey, 1931
+Q80863	Discovery of	Adenosine triphosphate	1929
+Q12190	Discovery of	Penicillin	Fleming, 28 September 1928
+Q647574	Discovery of	Maillard reaction	1912
+Q212737	Discovery of	Classical conditioning	Pavlov, 1897
+Q402	Discovery of	Higgs boson	announced 2012
+Q169917	Discovery of	Graphene	2004
+Q51	Discovery of	Antarctica	first sighting, 28 January 1820
+Q38095	Discovery of	Galápagos Islands	uninhabited; 10 March 1535
+Q220982	Discovery of	Tristan da Cunha	uninhabited; 1506
+Q48584	Discovery of	Rosetta Stone	15 July 1799
+Q151952	Discovery of	Venus de Milo	8 April 1820
+Q216402	Discovery of	Winged Victory of Samothrace	1863
+Q179234	Discovery of	Cro-Magnon	1868
+Q182324	Discovery of	Antikythera mechanism	1901 (identified 17 May 1902; interval covers the find)
+Q131397	Discovery of	Venus of Willendorf	7 August 1908
+Q835309	Discovery of	Tomb of Tutankhamun	4 November 1922
+Q9048095	Discovery of	Mask of Tutankhamun	28 October 1925
+Q222999	Discovery of	Nag Hammadi library	1945
+Q47672	Discovery of	Terracotta Army	29 March 1974
+Q134140	Rediscovery of	Abu Simbel	Burckhardt, 1813
+Q42798	Rediscovery of	Borobudur	1814
+Q190564	Identification of	Huntington's disease	Huntington, 1872
+Q917357	Identification of	Rett syndrome	1966
+Q51993	Identification of	Ebola	1976
+Q15787	Identification of	HIV	1983
+Q11455	Proposal of	Special relativity	Einstein, 1905
+Q35875	Proposal of	Mass–energy equivalence	Einstein, 21 November 1905
+Q44746	Proposal of	Uncertainty principle	Heisenberg, 1927
+Q182505	Proposal of	Bayes' theorem	published 1763
+Q184871	Proposal of	Euler's formula	1748
+Q177045	Proposal of	Second law of thermodynamics	Carnot, 1824
+Q6510488	Proposal of	Heat equation	Fourier, 1822
+Q169973	Proposal of	Coriolis force	1835
+Q76436	Proposal of	Doppler effect	1842
+Q173853	Proposal of	Quaternion	Hamilton, 16 October 1843
+Q226843	Proposal of	Möbius strip	1858
+Q23638	Proposal of	Klein bottle	1882
+Q40590	Proposal of	Many-worlds interpretation	Everett, 1957
+Q693564	Proposal of	Kessler syndrome	1978
+Q304726	Proposal of	Chinese room	Searle, 1980
+Q44028	Proposal of	Broken windows theory	1982
+Q940334	Proposal of	Shor's algorithm	1994
