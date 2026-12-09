@@ -33,14 +33,17 @@ MONTHS = ["January", "February", "March", "April", "May", "June", "July", "Augus
 KICKERS: dict[str, dict[str, str]] = {
     "P569": {"human": "Birth of"},
     "P570": {"human": "Death of"},
-    "P585": {"occurrence": "", "spaceflight": "", "other": "?"},
-    "P580": {"occurrence": "Start of", "polity": "Start of", "organization": "Start of", "other": "Start of?"},
-    "P582": {"occurrence": "End of", "polity": "End of", "organization": "End of", "other": "End of?"},
+    "P585": {"occurrence": "", "spaceflight": "", "violence": "", "other": "?"},
+    # States and organisations use founding/dissolution only: their start/end statements
+    # rarely describe one moment ("Start of Taiwan").
+    "P580": {"occurrence": "Start of", "violence": "Start of", "other": "Start of?"},
+    "P582": {"occurrence": "End of", "violence": "End of", "other": "End of?"},
     "P571": {"structure": "Construction of", "settlement": "Founding of", "polity": "Founding of",
              "organization": "Founding of", "work": "Creation of", "invention": "Invention of",
-             "occurrence": "Start of", "other": "Origin of?"},
+             "occurrence": "Start of", "software": "Release of", "other": "Origin of?"},
     "P576": {"structure": "Destruction of", "polity": "Dissolution of", "organization": "Dissolution of"},
-    "P577": {"screen_or_record": "Release of", "work": "Publication of", "other": "Publication of?"},
+    "P577": {"screen_or_record": "Release of", "software": "Release of", "work": "Publication of",
+             "other": "Publication of?"},
     "P575": {"invention": "Invention of", "discovery": "Discovery of", "other": "Discovery of?"},
     "P1619": {"structure": "Opening of", "other": "Opening of?"},
     "P1191": {"work": "Premiere of", "other": "Premiere of?"},
@@ -49,7 +52,39 @@ KICKERS: dict[str, dict[str, str]] = {
 
 CONSTRUCTION_ALLOWANCE_YEARS = 15  # inception of a structure may mean start or completion
 NOT_AN_EVENT = re.compile(r"^(History|Timeline|List|Outline|Index) of ")
-SHORT_EVENT_DAYS = 366  # start/end closer than this are one event, not two
+SHORT_EVENT_DAYS = 366
+
+# Familiarity (docs/FAMILIARITY.md). Readership measures whether people know the *thing*;
+# a card also needs them to have some sense of *when*. Knowing Brad Pitt is not knowing
+# his birth year, and knowing Karachi is not knowing when it was founded. So each kind of
+# card needs this many times the readership of a plain event to count as equally familiar.
+FAMILIARITY_BAR = {
+    "Birth of": 6.0, "Death of": 3.0,
+    "Founding of": 3.0, "Dissolution of": 3.0,
+    "Discovery of": 2.0, "Creation of": 1.5, "Publication of": 1.5, "Release of": 1.5,
+    "Premiere of": 1.5, "Opening of": 1.5,
+}
+# Everyone knows Myanmar; almost no one knows when it was "founded", and the word is
+# ambiguous (independence? statehood?). States and places need far more readership.
+PLACE_BAR = {"Founding of": 10.0, "Dissolution of": 10.0}
+PLACE_DOMAINS = ("polity", "settlement")
+
+
+def bar(kicker: str, domain: str) -> float:
+    if domain in PLACE_DOMAINS and kicker in PLACE_BAR:
+        return PLACE_BAR[kicker]
+    return FAMILIARITY_BAR.get(kicker, 1.0)
+
+
+TIERS = [("classic", 1500), ("buff", 600), ("scholar", 250)]
+SENSITIVE_AFTER = 1975  # no recent mass-casualty violence in a party game
+SENSITIVE_WORDS = re.compile(r"genocide|massacre|shooting|bombing|attack|persecution|terror|killing|"
+                             r"ethnic cleansing|mass murder|hostage|hijack|explosion|Flight \d|murder|"
+                             r"self-immolation|suicide|assassination", re.I)
+RECENT_CONFLICT_AFTER = 2001  # wars begun since then are ongoing or contested
+CONFLICT_WORDS = re.compile(r"\bwar\b|invasion|conflict|insurgency|offensive|intifada|occupation", re.I)
+BLOCKLIST = ROOT / "data" / "editorial" / "blocklist.tsv"
+BIRTHS_BEFORE = 1900  # births are history only for historical figures; no celebrity birthdays  # readers/day after the bar  # start/end closer than this are one event, not two
 MAX_WIDTH_FLOOR_YEARS = 10
 MAX_WIDTH_FRACTION = 0.06
 
@@ -122,12 +157,23 @@ def date_label(ev: DatedEvent, iv: tuple[int, int], merged: bool = False) -> str
     return year_txt
 
 
+# Regression guard: filters must never drop these famous events, and must always drop these
+# non-events. A build that breaks either list fails instead of quietly changing the game.
+MUST_KEEP = ["Battle of Hastings", "Chernobyl disaster", "Apollo 11", "French Revolution", "Mona Lisa",
+             "Boston Tea Party", "Black Death", "Fall of the Berlin Wall", "Eiffel Tower",
+             "Battle of Waterloo", "Gunpowder Plot", "Cuban Missile Crisis"]
+MUST_DROP = ["Heavy metal music", "Aztecs", "Pope", "American Airlines Flight 11", "Taiwan",
+             "Murder of George Floyd", "Gaza war", "Dark web"]
+
+
 def main() -> None:
     seeds = {}
     with gzip.open(RAW / "seeds.jsonl.gz", "rt", encoding="utf-8") as f:
         for line in f:
             s = json.loads(line)
             seeds[s["qid"]] = s
+    pv_path = RAW / "pageviews.json"
+    pageviews: dict[str, int] = json.loads(pv_path.read_text()) if pv_path.exists() else {}
     entities = []
     with gzip.open(RAW / "entities.jsonl.gz", "rt", encoding="utf-8") as f:
         for line in f:
@@ -141,6 +187,12 @@ def main() -> None:
     print(f"resolving {len(classes)} classes", file=sys.stderr)
     cache = resolve(classes)
 
+    blocked = {}
+    if BLOCKLIST.exists():
+        for line in BLOCKLIST.read_text().splitlines():
+            if line.strip() and not line.startswith("#"):
+                qid, reason = line.split("\t", 1)
+                blocked[qid] = reason
     events, rejects = [], Counter()
     reject_log = []
     now_jdn = jdn(PRESENT_YEAR, 1, 1)
@@ -149,6 +201,9 @@ def main() -> None:
         seed = seeds.get(e["id"], {})
         if not label or re.fullmatch(r"Q\d+", label):
             rejects["no English label"] += 1
+            continue
+        if e["id"] in blocked:
+            rejects[f"editorial blocklist"] += 1
             continue
         if NOT_AN_EVENT.match(e.get("enwiki") or label):
             rejects["overview article, not an event"] += 1
@@ -192,6 +247,12 @@ def main() -> None:
             reason = None
             if iv[0] > now_jdn:
                 reason = "in the future"
+            elif mid_year >= SENSITIVE_AFTER and (domain == "violence" or SENSITIVE_WORDS.search(e.get("enwiki") or label)):
+                reason = f"mass-casualty violence after {SENSITIVE_AFTER} (content policy)"
+            elif mid_year >= RECENT_CONFLICT_AFTER and CONFLICT_WORDS.search(e.get("enwiki") or label):
+                reason = f"war or conflict begun after {RECENT_CONFLICT_AFTER} (content policy)"
+            elif prop == "P569" and mid_year >= BIRTHS_BEFORE:
+                reason = f"birth after {BIRTHS_BEFORE} (celebrity birthday, not history)"
             elif width > max(MAX_WIDTH_FLOOR_YEARS, MAX_WIDTH_FRACTION * age):
                 reason = "interval too wide (vague or conflicting sources)"
             if reason:
@@ -215,7 +276,12 @@ def main() -> None:
                 "hedges": sorted(ev.hedges()),
                 "conflicting": len({s.value.time for s in ev.usable()}) > 1,
                 "needs_review": needs_review,
-                "familiarity": e.get("sitelink_count", 0),  # language editions covering it
+                "readers_per_day": pageviews.get(e.get("enwiki") or "", 0),
+                "familiarity": round(pageviews.get(e.get("enwiki") or "", 0) / bar(kicker, domain)),
+                "tier": next((name for name, floor in TIERS
+                              if pageviews.get(e.get("enwiki") or "", 0) / bar(kicker, domain) >= floor),
+                             None),
+                "person": prop in ("P569", "P570"),
                 "level": seed.get("level"),
                 "lists": seed.get("lists", []),
                 "enwiki": e.get("enwiki"),
@@ -223,6 +289,11 @@ def main() -> None:
                 "source": f"https://www.wikidata.org/wiki/{e['id']}#{prop}",
                 "lastrevid": e.get("lastrevid"),
             })
+    names = {ev["name"] for ev in events if not ev["needs_review"]}
+    missing = [n for n in MUST_KEEP if n not in names]
+    leaked = [n for n in MUST_DROP if n in names]
+    if missing or leaked:
+        raise SystemExit(f"canary check failed: missing {missing}, should be gone {leaked}")
     events.sort(key=lambda ev: ev["lo"])
     with gzip.open(ROOT / "data" / "events.jsonl.gz", "wt", encoding="utf-8") as f:
         for ev in events:
@@ -234,6 +305,8 @@ def main() -> None:
     for r, n in rejects.most_common(25):
         print(f"  rejected {n:6d}  {r}", file=sys.stderr)
     print("  by kicker:", Counter(ev["kicker"] or "(event)" for ev in events).most_common(), file=sys.stderr)
+    print("  by tier:", Counter(ev["tier"] for ev in events if not ev["needs_review"]).most_common(), file=sys.stderr)
+    print("  people by tier:", Counter(ev["tier"] for ev in events if ev["person"]).most_common(), file=sys.stderr)
 
 
 if __name__ == "__main__":

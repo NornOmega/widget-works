@@ -99,8 +99,12 @@ def fetch_one(qid: str) -> dict | None:
 
 
 def main() -> None:
-    with gzip.open(DATA / "seeds.jsonl.gz", "rt", encoding="utf-8") as f:
-        qids = [json.loads(line)["qid"] for line in f]
+    qids: list[str] = []
+    for name in ("seeds.jsonl.gz", "event_seeds.jsonl.gz"):  # Vital Articles + events by class
+        if (DATA / name).exists():
+            with gzip.open(DATA / name, "rt", encoding="utf-8") as f:
+                qids += [json.loads(line)["qid"] for line in f]
+    qids = sorted(set(qids), key=lambda q: int(q[1:]))
     dated = sorted(dated_subset(qids), key=lambda q: int(q[1:]))
     print(f"{len(qids)} seeds, {len(dated)} with a date property", file=sys.stderr)
     out = []

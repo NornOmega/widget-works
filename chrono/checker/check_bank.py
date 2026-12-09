@@ -22,6 +22,11 @@ JULIAN_MODEL = "http://www.wikidata.org/entity/Q1985786"
 YEAR_DAYS = 365.2425
 NOW = 2026
 HEDGE_ITEMS = {"Q5727902", "Q18122778", "Q56644435", "Q30230067", "Q18912752"}
+# docs/FAMILIARITY.md, re-stated here rather than imported.
+BAR = {"Birth of": 6.0, "Death of": 3.0, "Founding of": 3.0, "Dissolution of": 3.0, "Discovery of": 2.0,
+       "Creation of": 1.5, "Publication of": 1.5, "Release of": 1.5, "Premiere of": 1.5, "Opening of": 1.5}
+PLACE_BAR = {"Founding of": 10.0, "Dissolution of": 10.0}
+TIER_FLOOR = {"classic": 1500, "buff": 600, "scholar": 250}
 MONTHS = {m: i + 1 for i, m in enumerate(["January", "February", "March", "April", "May", "June", "July",
                                            "August", "September", "October", "November", "December"])}
 
@@ -179,6 +184,8 @@ def main() -> int:
         for line in f:
             bank.append(json.loads(line))
 
+    pv_path = ROOT / "data" / "raw" / "pageviews.json"
+    readers = json.loads(pv_path.read_text()) if pv_path.exists() else {}
     problems: list[str] = []
     stats = Counter()
     rederived: dict[str, tuple[int, int]] = {}
@@ -217,6 +224,21 @@ def main() -> int:
 
     for q in bank:
         a, b, c = rederived[q["a"]], rederived[q["b"]], rederived[q["c"]]
+        people = 0
+        for k in "abc":
+            ev = events[q[k]]
+            people += ev["prop"] in ("P569", "P570")
+            if ev["prop"] == "P569" and (rederived[q[k]][0] + rederived[q[k]][1]) / 2 >= fixed_gregorian(1900, 1, 1):
+                problems.append(f"{q['qid']}: birth after 1900 ({ev['name']})")
+            title = raw[ev["qid"]].get("enwiki") or ""
+            mult = PLACE_BAR[ev["kicker"]] if (ev["domain"] in ("polity", "settlement") and ev["kicker"] in PLACE_BAR) \
+                else BAR.get(ev["kicker"], 1.0)
+            fam = readers.get(title, 0) / mult
+            if "tier" in q and fam < TIER_FLOOR[q["tier"]]:
+                problems.append(f"{q['qid']}: {ev['kicker']} {title} has {fam:.0f} adjusted readers/day, "
+                                f"below the {q['tier']} floor")
+        if people > 1:
+            problems.append(f"{q['qid']}: {people} person cards (limit 1)")
         if len({events[q[k]]["qid"] for k in "abc"}) < 3:
             problems.append(f"{q['qid']}: repeats a Wikidata item")
         verdict = prove(a, b, c)
@@ -235,6 +257,7 @@ def main() -> int:
              f"* Events re-derived from raw Wikidata JSON: {stats['events checked']:,}",
              f"* Calendar offset between implementations (JDN - rata die): {offset} days "
              f"(expected 1721425, one constant for every event)",
+             f"* Questions by tier: {dict(Counter(q.get('tier') for q in bank))}",
              f"* Problems: {len(problems)}", ""]
     lines += [f"- {p}" for p in problems[:500]]
     report.write_text("\n".join(lines) + "\n")

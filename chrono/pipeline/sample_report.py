@@ -39,15 +39,20 @@ def main(n: int = 30, seed: int = 11) -> None:
             events[ev["id"]] = ev
     bank = [json.loads(line) for line in gzip.open(ROOT / "data" / "bank.jsonl.gz", "rt", encoding="utf-8")]
     rnd = random.Random(seed)
+    classic = [q for q in bank if q["tier"] == "classic"]
     strata = {
-        "Close call (gap ratio ≥ 0.85)": [q for q in bank if q["ratio"] >= 0.85 and not q["surprise"]],
-        "Counter-intuitive (compressed-timeline intuition picks wrong)": [q for q in bank if q["surprise"]],
-        "Mixed": [q for q in bank if 0.5 <= q["ratio"] < 0.85 and not q["surprise"]],
+        "Classic: counter-intuitive": [q for q in classic if q["surprise"]],
+        "Classic: close call (gap ratio ≥ 0.8)": [q for q in classic if q["ratio"] >= 0.8 and not q["surprise"]],
+        "Classic: mixed": [q for q in classic if q["ratio"] < 0.8 and not q["surprise"]],
+        "Buff tier (for comparison)": [q for q in bank if q["tier"] == "buff"],
+        "Scholar tier (for comparison)": [q for q in bank if q["tier"] == "scholar"],
     }
-    per = n // len(strata)
+    quota = {"Classic: counter-intuitive": 8, "Classic: close call (gap ratio ≥ 0.8)": 8, "Classic: mixed": 8,
+             "Buff tier (for comparison)": 4, "Scholar tier (for comparison)": 2}
     used_events: set = set()
     out = ["# Sample questions for review", "",
-           f"{n} questions drawn at random from a bank of {len(bank):,} (seed {seed}), {per} per stratum. "
+           f"{n} questions drawn at random from a bank of {len(bank):,} (seed {seed}): mostly the Classic tier "
+           f"({len(classic):,} questions), plus a few from the harder tiers for comparison. "
            "No event appears twice in this sample.", "",
            "Each date range is the **conservative** interval the answer must hold across: stated precision, "
            "earliest/latest qualifiers, conflicting sources and hedges (POLICY.md). "
@@ -55,6 +60,7 @@ def main(n: int = 30, seed: int = 11) -> None:
            "under the least favourable reading of all three dates.", ""]
     k = 0
     for title, qs in strata.items():
+        per = quota[title]
         out += [f"## {title}", ""]
         rnd.shuffle(qs)
         taken = 0
@@ -74,7 +80,7 @@ def main(n: int = 30, seed: int = 11) -> None:
             if q["surprise"]:
                 tags.append("counter-intuitive")
             tags.append("straddle" if q["straddle"] else "same side")
-            tags.append(f"prior rating {q['prior_rating']}")
+            tags.append(f"tier {q['tier']}")
             out += [
                 f"### {k}. Was **{card(a)}** closer in time to **{card(b)}** or to **{card(c)}**?",
                 "",
@@ -82,14 +88,14 @@ def main(n: int = 30, seed: int = 11) -> None:
                 f"{card(b)}, {q['gap_c_years']:,} years to {card(c)}. Guaranteed margin: "
                 f"**{margin:,.1f} years**. ({', '.join(tags)})",
                 "",
-                "| | Event | Shown as | Conservative interval | Familiarity | Source |",
+                "| | Event | Shown as | Conservative interval | Readers/day | Source |",
                 "|---|---|---|---|---|---|",
             ]
             for role, ev in (("A", a), ("B", b), ("C", c)):
                 hedge = f" ({', '.join(ev['hedges'])})" if ev["hedges"] else ""
                 conflict = " · sources conflict" if ev["conflicting"] else ""
                 out.append(f"| {role} | {card(ev)} | {ev['date_label']}{hedge} | {interval_text(ev)}{conflict} | "
-                           f"{ev['familiarity']} langs | [{ev['qid']}]({ev['source']}) |")
+                           f"{ev['readers_per_day']:,} | [{ev['qid']}]({ev['source']}) |")
             out.append("")
             if taken == per:
                 break

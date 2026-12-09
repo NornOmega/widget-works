@@ -29,11 +29,13 @@ from .chronology import PRESENT_YEAR, decide
 ROOT = Path(__file__).resolve().parent.parent
 SEED = 20261209
 
-MIN_FAMILIARITY = 40          # language editions; see README "familiarity"
-MAX_USES_PER_EVENT = 40
-ATTEMPTS_PER_ANCHOR = 60
-TARGET_RATIO = (0.55, 1.0)
-PEOPLE_SHARE = 0.5    # gap ratio window for "close" draws
+
+TIER_ORDER = ["classic", "buff", "scholar"]   # from build_events.TIERS
+USES_PER_EVENT = {"classic": 150, "buff": 60, "scholar": 40}
+ATTEMPTS_PER_ANCHOR = {"classic": 400, "buff": 120, "scholar": 60}
+TARGET_RATIO = (0.55, 1.0)  # gap ratio window for "close" draws
+PERSON_SHARE = 0.12         # chance a partner (or anchor) is a birth/death
+MAX_PEOPLE_PER_QUESTION = 1
 
 
 def years_ago(ev: dict) -> float:
@@ -55,7 +57,7 @@ def features(a: dict, b: dict, c: dict, answer: str) -> dict:
     # Prior difficulty on an Elo-like scale, to be replaced by fitted item ratings once
     # play data exists (docs/DIFFICULTY.md). Closer ratios and counter-intuitive answers
     # are harder; obscure events are harder.
-    prior = 1000 + 500 * ratio ** 2 + (250 if surprise else 0) - 120 * math.log2(max(fam, 1) / 100)
+    prior = 1000 + 500 * ratio ** 2 + (250 if surprise else 0) - 120 * math.log2(max(fam, 1) / 2000)
     return {
         "gap_b_years": round(gab, 1), "gap_c_years": round(gac, 1), "ratio": round(ratio, 3),
         "straddle": straddle, "surprise": surprise, "min_familiarity": fam,
@@ -69,57 +71,78 @@ def main() -> None:
     with gzip.open(ROOT / "data" / "events.jsonl.gz", "rt", encoding="utf-8") as f:
         for line in f:
             ev = json.loads(line)
-            if ev["needs_review"] or ev["familiarity"] < MIN_FAMILIARITY:
+            if ev["needs_review"] or ev["tier"] is None:
                 continue
             ev["iv"] = (ev["lo"], ev["hi"])
+            ev["rank"] = TIER_ORDER.index(ev["tier"])
             events.append(ev)
     events.sort(key=lambda e: e["year"])
-    # Births and deaths are most of the events; draw partners half the time from each
-    # pool so battles, buildings, works and states get their share of the bank.
-    pools = {
-        "people": [e for e in events if e["prop"] in ("P569", "P570")],
-        "other": [e for e in events if e["prop"] not in ("P569", "P570")],
-    }
-    pool_years = {k: [e["year"] for e in v] for k, v in pools.items()}
-    print(f"{len(events)} eligible events ({len(pools['people'])} births/deaths, "
-          f"{len(pools['other'])} other)", file=sys.stderr)
+    seen: set = set()
+    bank: list[dict] = []
+    reasons: Counter = Counter()
+    for t, tier in enumerate(TIER_ORDER):
+        # Each tier draws only from events at least that familiar, so a Classic question
+        # never contains a card from a lower tier.
+        pool = [e for e in events if e["rank"] <= t]
+        made = generate_tier(rnd, tier, pool, seen, reasons)
+        print(f"{tier}: {len(pool)} events ({sum(e['person'] for e in pool)} people) -> {len(made)} questions",
+              file=sys.stderr)
+        bank += made
+    for i, q in enumerate(bank):
+        q["qid"] = f"q{i:06d}"
+    with gzip.open(ROOT / "data" / "bank.jsonl.gz", "wt", encoding="utf-8") as f:
+        for q in bank:
+            f.write(json.dumps(q) + "\n")
+    print(f"{len(bank)} questions", file=sys.stderr)
+    for r, n in reasons.most_common():
+        print(f"  skipped {n:8d}  {r}", file=sys.stderr)
+    print(f"  surprise: {sum(q['surprise'] for q in bank)}  close (ratio>0.8): "
+          f"{sum(q['ratio'] > 0.8 for q in bank)}  with a person card: {sum(q['people'] > 0 for q in bank)}",
+          file=sys.stderr)
 
-    def near(target_year: float, k: int = 12) -> dict | None:
-        name = "people" if rnd.random() < PEOPLE_SHARE else "other"
-        evs, years = pools[name], pool_years[name]
-        i = bisect.bisect_left(years, target_year)
+
+def generate_tier(rnd, tier, pool, seen, reasons) -> list[dict]:
+    pools = {"people": [e for e in pool if e["person"]], "other": [e for e in pool if not e["person"]]}
+    years = {k: [e["year"] for e in v] for k, v in pools.items()}
+
+    def near(target_year: float, k: int = 8) -> dict | None:
+        name = "people" if rnd.random() < PERSON_SHARE else "other"
+        evs, ys = pools[name], years[name]
+        if not evs:
+            return None
+        i = bisect.bisect_left(ys, target_year)
         lo, hi = max(0, i - k // 2), min(len(evs), i + k // 2)
         if lo >= hi:
             return None
         cand = evs[rnd.randrange(lo, hi)]
-        # A neighbour that is far from the target (sparse eras) is not a useful draw.
-        if abs(cand["year"] - target_year) > max(2.0, 0.25 * abs(target_year - 2026)):
-            return None
+        if abs(cand["year"] - target_year) > max(3.0, 0.4 * abs(target_year - PRESENT_YEAR)):
+            return None  # sparse era: the nearest event is too far from what we wanted
         return cand
 
     uses: Counter = Counter()
-    seen: set = set()
-    bank = []
-    reasons: Counter = Counter()
-    order = list(range(len(events)))
-    rnd.shuffle(order)
-    for idx in order:
-        a = events[idx]
-        if a["prop"] in ("P569", "P570") and rnd.random() < 0.4:
-            continue  # thin out people as anchors too
-        if uses[a["id"]] >= MAX_USES_PER_EVENT:
-            continue
+    out = []
+    anchors = pools["other"] + [e for e in pools["people"] if rnd.random() < PERSON_SHARE]
+    rnd.shuffle(anchors)
+
+    def era_weight(e: dict) -> float:
+        # The game's best questions span eras (Cleopatra vs the pyramids vs the Moon), and
+        # famous old events are rarer than modern ones; give them more room.
+        return 3.0 if e["year"] < 1500 else 1.5 if e["year"] < 1900 else 1.0
+
+    def cap(e: dict) -> int:
+        return int(USES_PER_EVENT[tier] * era_weight(e))
+
+    for a in anchors:
         age = years_ago(a)
-        for _ in range(ATTEMPTS_PER_ANCHOR):
-            # Pick a gap on a log scale between a year and the anchor's whole age (x3),
-            # so questions exist at every timescale, from decades to millennia.
+        for _ in range(int(ATTEMPTS_PER_ANCHOR[tier] * era_weight(a))):
+            if uses[a["id"]] >= cap(a):
+                break
             g1 = math.exp(rnd.uniform(math.log(1.5), math.log(max(3.0, age * 3))))
-            mode = rnd.random()
-            if mode < 0.7:  # straddle: one before, one after, gaps similar
+            if rnd.random() < 0.7:  # straddle: one before, one after, gaps similar
                 r = rnd.uniform(*TARGET_RATIO)
                 g2 = g1 * r if rnd.random() < 0.5 else g1 / r
                 b, c = near(a["year"] - g1), near(a["year"] + g2)
-            else:           # same side: two events in the same direction, both distant
+            else:                   # same side: both in one direction
                 r = rnd.uniform(0.35, 0.9)
                 sign = rnd.choice((-1, 1))
                 b, c = near(a["year"] + sign * g1), near(a["year"] + sign * g1 * r)
@@ -129,7 +152,10 @@ def main() -> None:
             if len({a["qid"], b["qid"], c["qid"]}) < 3:
                 reasons["repeated item"] += 1
                 continue
-            if uses[b["id"]] >= MAX_USES_PER_EVENT or uses[c["id"]] >= MAX_USES_PER_EVENT:
+            if a["person"] + b["person"] + c["person"] > MAX_PEOPLE_PER_QUESTION:
+                reasons["more than one person card"] += 1
+                continue
+            if uses[b["id"]] >= cap(b) or uses[c["id"]] >= cap(c):
                 reasons["event used enough"] += 1
                 continue
             key = (a["id"], *sorted((b["id"], c["id"])))
@@ -145,19 +171,11 @@ def main() -> None:
             if f["ratio"] < 0.3 and not f["surprise"]:
                 reasons["too easy (ratio < 0.3, unsurprising)"] += 1
                 continue
-            bank.append({"a": a["id"], "b": b["id"], "c": c["id"], "answer": ans, **f})
+            out.append({"a": a["id"], "b": b["id"], "c": c["id"], "answer": ans, "tier": tier,
+                        "people": a["person"] + b["person"] + c["person"], **f})
             for e in (a, b, c):
                 uses[e["id"]] += 1
-    for i, q in enumerate(bank):
-        q["qid"] = f"q{i:06d}"
-    with gzip.open(ROOT / "data" / "bank.jsonl.gz", "wt", encoding="utf-8") as f:
-        for q in bank:
-            f.write(json.dumps(q) + "\n")
-    print(f"{len(bank)} questions", file=sys.stderr)
-    for r, n in reasons.most_common():
-        print(f"  skipped {n:8d}  {r}", file=sys.stderr)
-    print(f"  surprise: {sum(q['surprise'] for q in bank)}  close (ratio>0.8): "
-          f"{sum(q['ratio'] > 0.8 for q in bank)}  straddle: {sum(q['straddle'] for q in bank)}", file=sys.stderr)
+    return out
 
 
 if __name__ == "__main__":

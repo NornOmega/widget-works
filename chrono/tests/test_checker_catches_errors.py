@@ -16,6 +16,7 @@ pytestmark = pytest.mark.skipif(not (REAL / "data" / "bank.jsonl.gz").exists(), 
 def _copy(tmp_path, n=2000):
     (tmp_path / "data" / "raw").mkdir(parents=True)
     shutil.copy(REAL / "data" / "raw" / "entities.jsonl.gz", tmp_path / "data" / "raw")
+    shutil.copy(REAL / "data" / "raw" / "pageviews.json", tmp_path / "data" / "raw")
     shutil.copy(REAL / "data" / "events.jsonl.gz", tmp_path / "data")
     bank = [json.loads(l) for _, l in zip(range(n), gzip.open(REAL / "data" / "bank.jsonl.gz", "rt"))]
     return bank
@@ -46,13 +47,16 @@ def test_flipped_answer_fails(tmp_path, monkeypatch):
 
 
 def test_bce_off_by_one_in_pipeline_fails(tmp_path, monkeypatch):
-    bank = _copy(tmp_path)
+    bank = _copy(tmp_path, n=10**6)
     used = {x for q in bank for x in (q["a"], q["b"], q["c"])}
     events = [json.loads(l) for l in gzip.open(tmp_path / "data" / "events.jsonl.gz", "rt")]
+    planted = False
     for ev in events:  # shift one BCE event by a year, as a year-zero bug would
         if ev["id"] in used and ev["year"] < 0:
             ev["lo"] += 365; ev["hi"] += 365
+            planted = True
             break
+    assert planted, "fixture has no BCE event to corrupt"
     _write(tmp_path, "events.jsonl.gz", events)
     _write(tmp_path, "bank.jsonl.gz", bank)
     assert _run(tmp_path, monkeypatch) == 1
@@ -75,4 +79,25 @@ def test_wrong_displayed_date_fails(tmp_path, monkeypatch):
             ev["date_label"] = "1066" if ev["year"] > 1500 else "1999"
     _write(tmp_path, "events.jsonl.gz", events)
     _write(tmp_path, "bank.jsonl.gz", bank)
+    assert _run(tmp_path, monkeypatch) == 1
+
+
+def test_obscure_card_in_classic_question_fails(tmp_path, monkeypatch):
+    bank = _copy(tmp_path, n=10**6)
+    obscure = next(q for q in bank if q["tier"] == "scholar")
+    obscure = dict(obscure); obscure["tier"] = "classic"   # pretend a Scholar question is Classic
+    bank.append(obscure)
+    _write(tmp_path, "bank.jsonl.gz", bank)
+    assert _run(tmp_path, monkeypatch) == 1
+    assert "below the classic floor" in (tmp_path / "reports" / "check_report.md").read_text()
+
+
+def test_two_people_in_one_question_fails(tmp_path, monkeypatch):
+    bank = _copy(tmp_path, n=200000)
+    events = {json.loads(l)["id"]: json.loads(l) for l in gzip.open(tmp_path / "data" / "events.jsonl.gz", "rt")}
+    with_person = next(q for q in bank if events[q["b"]]["prop"] in ("P569", "P570"))
+    other_person = next(q["b"] for q in bank if events[q["b"]]["prop"] in ("P569", "P570")
+                        and q["b"] != with_person["b"])
+    bad = dict(with_person); bad["c"] = other_person
+    _write(tmp_path, "bank.jsonl.gz", [bad])
     assert _run(tmp_path, monkeypatch) == 1

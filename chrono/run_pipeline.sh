@@ -3,7 +3,9 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 python3 -m pipeline.fetch_seeds
+python3 -m pipeline.fetch_event_seeds
 python3 -m pipeline.fetch_entities
+python3 -m pipeline.fetch_pageviews
 python3 -m pipeline.build_events
 python3 -m pipeline.generate
 python3 -m checker.check_bank

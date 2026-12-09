@@ -6,6 +6,7 @@ P279* (subclass of) on the Wikidata Query Service, and cache the answer.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -13,17 +14,23 @@ from pathlib import Path
 from .http import get_json
 
 SPARQL = "https://query.wikidata.org/sparql"
-CACHE = Path(__file__).resolve().parent.parent / ".cache" / "class_domains_v2.json"
 
 # Order matters: the first matching domain wins. A city that is also a fortification is
 # founded, not constructed; a company with a headquarters building is founded, too.
 ROOTS = [
     ("human", ["Q5"]),
     ("taxon", ["Q16521"]),
+    ("violence", ["Q3199915", "Q2223653", "Q21480300", "Q41397", "Q4688003", "Q217327",
+                  "Q744913", "Q898712", "Q179057"]),
+    # Not events: concepts, genres, offices, peoples, movements. No card wording exists for them.
+    # Kept deliberately narrow: on Wikidata, "battle" is a subclass of "mathematical concept"
+    # and of "academic discipline", so broad roots remove real history.
+    ("concept", ["Q188451", "Q41710", "Q4164871", "Q8432", "Q465299", "Q968159", "Q7257"]),
     ("settlement", ["Q486972"]),
     ("polity", ["Q7275", "Q6256", "Q1048835", "Q3024240"]),
     ("organization", ["Q43229", "Q4830453"]),
     ("structure", ["Q811979", "Q41176"]),
+    ("software", ["Q7397", "Q35127", "Q166142", "Q1668024", "Q9143"]),
     ("screen_or_record", ["Q11424", "Q482994", "Q5398426", "Q7889"]),
     ("work", ["Q17537576", "Q838948", "Q7725634", "Q2188189", "Q386724"]),
     ("spaceflight", ["Q5916", "Q2133344"]),
@@ -31,6 +38,11 @@ ROOTS = [
     ("invention", ["Q39546", "Q11019", "Q11016", "Q42889", "Q12271"]),
     ("discovery", ["Q11344", "Q6999", "Q11173"]),
 ]
+
+
+# The cache is keyed to ROOTS: changing a domain definition re-resolves every class.
+CACHE = Path(__file__).resolve().parent.parent / ".cache" / (
+    "class_domains_" + hashlib.sha256(json.dumps(ROOTS).encode()).hexdigest()[:12] + ".json")
 
 
 def resolve(classes: set[str]) -> dict[str, list[str]]:
@@ -57,6 +69,12 @@ def resolve(classes: set[str]) -> dict[str, list[str]]:
 
 
 def domain_of(p31: list[str], cache: dict[str, list[str]]) -> str:
+    """Prefer domains that some class of the item belongs to *exclusively*. The Colosseum
+    is an amphitheatre (only a structure) and a museum (structure and organization), so
+    it is a structure, not something that was founded."""
     order = [name for name, _ in ROOTS]
+    exclusive = {cache[c][0] for c in p31 if len(cache.get(c, [])) == 1}
+    if exclusive:
+        return next(n for n in order if n in exclusive)
     names = {n for c in p31 for n in cache.get(c, [])}
     return next((n for n in order if n in names), "other")

@@ -44,18 +44,18 @@ cost nothing. The rules every question meets are in [docs/POLICY.md](docs/POLICY
 
 | | |
 |---|---|
-| Vital Articles topics mapped to Wikidata | 49,753 (6 titles unmapped) |
-| Topics with any date | 24,621 |
-| Dated events built | 33,541 (1,707 rejected as too vague or conflicting) |
-| Events eligible for questions (≥ 40 language editions, wording approved) | 20,215 |
-| **Questions in the bank** | **201,594** |
-| Counter-intuitive / close (ratio > 0.8) / straddling | 30,402 / 46,040 / 125,266 |
-| Independent checker | **PASS**, 0 problems |
-| Cross-check vs Wikidata Query Service (775 statements, BCE and Julian oversampled) | 0 disagreements |
-| Tests (property-based calendar tests, cross-implementation, checker mutation tests) | 21 passing |
+| Topics: Vital Articles (49,753) + famous events pulled by class from Wikidata (8,978) | 30,833 with a date |
+| Dated events built | 31,025 |
+| Classic / Buff / Scholar cards (see [docs/FAMILIARITY.md](docs/FAMILIARITY.md)) | 900 / 3,273 / 7,322 |
+| **Questions**: Classic / Buff / Scholar | **40,090** / 56,086 / 76,710 |
+| Independent checker (dates, answers, familiarity tiers, person limit) | **PASS**, 0 problems |
+| Cross-check vs Wikidata Query Service | 0 disagreements |
+| Tests (calendar properties, two implementations, checker mutation tests) | 23 passing |
+| Canary events that must survive / must be excluded | 12 / 8, checked every build |
 
-Questions by era of the anchor event: 1900 onward 51%, 1500–1900 34%, 500–1500 10%,
-before 500 CE 5%. Births and deaths fill 62% of event slots.
+Classic questions by era of the anchor event: 1900 onward 57%, 1500–1900 28%, 500–1500 9%,
+before 500 CE 5%. 34% of Classic questions contain a person card (at most one, and no births
+after 1900).
 
 ## Two kinds of hard
 
@@ -80,21 +80,23 @@ that prior is replaced by fitted item ratings.
 | `reports/crosscheck_wdqs.md` | comparison with Wikimedia's date conversion |
 | `reports/samples.md` | sample for human review |
 
+## Familiarity
+
+Every card must be something an English-speaking player has heard of: English Wikipedia
+readers per day (median day of November 2025, from Wikimedia's public pageview dump), with a
+higher bar for cards where knowing the thing is not knowing *when*: births, deaths, the
+founding of countries. Classic questions use only Classic cards. Recent atrocities, recent
+wars and contested statehood are excluded. All of it is in [docs/FAMILIARITY.md](docs/FAMILIARITY.md).
+
 ## Known gaps (next steps)
 
-* **Familiarity uses sitelink count** (how many language editions of Wikipedia cover a topic),
-  not English pageviews. The pageviews API rate-limits this environment to a few requests a
-  minute. Fix: an authenticated Wikimedia API token, or the monthly pageview dump. Sitelinks
-  overrate topics with bot-created articles (astronomy: "Discovery of Messier 7").
-* **Statements are not yet required to carry a reference.** Recent deaths are where Wikidata
-  vandalism tends to land (the sample includes a death dated December 2025 that needs checking).
-  Next: keep Wikidata references when fetching, require one (not just "imported from
-  Wikipedia") for anything from the last 5 years.
-* **Era balance.** Half the bank is 20th–21st century and 5% is before 500 CE. The generator
-  should be weighted toward the ancient and medieval questions that make the game distinctive.
-* **Polity wording.** "Founding of California" means statehood (1850). US states and similar
-  need their own kicker ("Statehood of").
-* **Wording is templated** ("Construction of", "Founding of"). Ambiguous combinations are
-  flagged `needs_review` and kept out of the bank until someone approves them.
-* **No editorial review queue UI yet**, and no outside historian has audited the sample yet.
-* **Difficulty is a prior**, not measured. The playtest plan and rating model come next.
+* **Editorial pass on the Classic deck.** `reports/review_queue.tsv` lists every Classic and Buff
+  card, most-read first, with a column for keep/remove/reword. Automatic filters still let
+  through some non-events and awkward wording ("Start of Basketball", "Publication of MacOS",
+  "End of Fall of the Western Roman Empire"). About 900 Classic cards is a few hours of reading.
+* **Statements are not yet required to carry a reference.** Next: keep Wikidata references
+  when fetching, and require one for anything from the last five years.
+* **Familiarity multipliers are judgement.** The playtest measures each card type's
+  recognition rate and replaces them.
+* **One month of readership.** Add a second month to smooth seasonality (Christmas, anniversaries).
+* **Polity wording.** "Founding of" a US state means statehood; it needs its own wording.
