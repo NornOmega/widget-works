@@ -51,8 +51,9 @@ def trim(entity: dict) -> dict:
     return {
         "id": entity["id"],
         "lastrevid": entity.get("lastrevid"),
-        "label": entity.get("labels", {}).get("en", {}).get("value"),
-        "description": entity.get("descriptions", {}).get("en", {}).get("value"),
+        # Wikidata now often stores a name once, as the language-neutral "mul" label.
+        "label": (entity.get("labels", {}).get("en") or entity.get("labels", {}).get("mul") or {}).get("value"),
+        "description": (entity.get("descriptions", {}).get("en") or {}).get("value"),
         "enwiki": sitelinks.get("enwiki", {}).get("title"),
         "sitelink_count": len(sitelinks),
         "claims": claims,

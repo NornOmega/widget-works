@@ -44,18 +44,20 @@ cost nothing. The rules every question meets are in [docs/POLICY.md](docs/POLICY
 
 | | |
 |---|---|
-| Topics: Vital Articles (49,753) + famous events pulled by class from Wikidata (8,978) | 30,833 with a date |
-| Dated events built | 31,025 |
-| Classic / Buff / Scholar cards (see [docs/FAMILIARITY.md](docs/FAMILIARITY.md)) | 900 / 3,273 / 7,322 |
-| **Questions**: Classic / Buff / Scholar | **40,090** / 56,086 / 76,710 |
-| Independent checker (dates, answers, familiarity tiers, person limit) | **PASS**, 0 problems |
+| Topics: Vital Articles (49,753) + famous events pulled by class from Wikidata (30,680): films, books, albums, games, paintings, buildings, disasters, wars, revolutions, discoveries, launches, World Cups | 50,036 with a date |
+| Dated events built | 49,851 |
+| Classic / Buff cards (see [docs/FAMILIARITY.md](docs/FAMILIARITY.md)) | 1,579 / 4,436 |
+| **Questions**: Classic / Buff | **55,197** / 71,525 |
+| Independent checker (dates, answers, familiarity tiers, person limit, excluded topics) | **PASS**, 0 problems |
 | Cross-check vs Wikidata Query Service | 0 disagreements |
-| Tests (calendar properties, two implementations, checker mutation tests) | 23 passing |
-| Canary events that must survive / must be excluded | 12 / 8, checked every build |
+| Tests (calendar properties, two implementations, checker mutation tests) | 24 passing |
+| Canary events that must survive / must be excluded | 29 / 10, checked every build |
+| Cards mentioning Gaza | 0 (excluded at build, re-checked by the checker, canary) |
 
-Classic questions by era of the anchor event: 1900 onward 57%, 1500–1900 28%, 500–1500 9%,
-before 500 CE 5%. 34% of Classic questions contain a person card (at most one, and no births
-after 1900).
+Classic card slots by category: world events 31%, films and TV 18%, books, music and art 16%,
+people 13%, states and organisations 7%, buildings 5%, science and inventions 5%, disasters 4%.
+Classic questions by era of the anchor event: 1900 onward 63%, 1500–1900 23%, before 1500 14%.
+40% contain a person card (at most one, and no births after 1900).
 
 ## Two kinds of hard
 

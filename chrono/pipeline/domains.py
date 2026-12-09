@@ -20,8 +20,8 @@ SPARQL = "https://query.wikidata.org/sparql"
 ROOTS = [
     ("human", ["Q5"]),
     ("taxon", ["Q16521"]),
-    ("violence", ["Q3199915", "Q2223653", "Q21480300", "Q41397", "Q4688003", "Q217327",
-                  "Q744913", "Q898712", "Q179057"]),
+    ("violence", ["Q3199915", "Q2223653", "Q21480300", "Q41397", "Q4688003", "Q217327", "Q898712"]),
+    ("disaster", ["Q3839081", "Q744913", "Q8065", "Q179057", "Q852190", "Q15725976", "Q1361229"]),
     # Not events: concepts, genres, offices, peoples, movements. No card wording exists for them.
     # Kept deliberately narrow: on Wikidata, "battle" is a subclass of "mathematical concept"
     # and of "academic discipline", so broad roots remove real history.
@@ -68,11 +68,24 @@ def resolve(classes: set[str]) -> dict[str, list[str]]:
     return cache
 
 
+# Wikimedia's own bookkeeping classes say nothing about what a thing is.
+META_CLASSES = {"Q17633526", "Q4167836", "Q13406463", "Q4167410", "Q11266439", "Q17362920", "Q15184295"}
+
+
 def domain_of(p31: list[str], cache: dict[str, list[str]]) -> str:
     """Prefer domains that some class of the item belongs to *exclusively*. The Colosseum
     is an amphitheatre (only a structure) and a museum (structure and organization), so
     it is a structure, not something that was founded."""
     order = [name for name, _ in ROOTS]
+    p31 = [c for c in p31 if c not in META_CLASSES]
+    # Violence wins outright: a hijacked flight is an attack, whatever else it is.
+    if any("violence" in cache.get(c, []) for c in p31):
+        return "violence"
+    # A monument that is also a museum is still a building, not something "founded".
+    if any(cache.get(c) == ["structure"] for c in p31) or \
+            any("structure" in cache.get(c, []) and "organization" in cache.get(c, []) for c in p31):
+        if not any(d in ("settlement", "polity") for c in p31 for d in cache.get(c, [])):
+            return "structure"
     exclusive = {cache[c][0] for c in p31 if len(cache.get(c, [])) == 1}
     if exclusive:
         return next(n for n in order if n in exclusive)

@@ -34,7 +34,8 @@ intervals `[lo, hi)`.
 | 6 … 0 | millennium … billion years | value ± one unit |
 
 * Years in the JSON are historical (there is no year 0; `-0030` is 30 BCE). Convert with
-  `astronomical = year + 1` for negative years.
+  `astronomical = year + 1` for negative years. A value of year 0 at year precision or finer
+  is invalid (it could mean 1 BCE or 1 CE) and is ignored.
 * Day and month values are interpreted in the value's own calendar model (Julian `Q1985786`
   or Gregorian `Q1985727`). Unknown models are treated as Gregorian.
 * A day-precision value on **1 January** is treated as year precision. On Wikidata it is far
@@ -64,6 +65,9 @@ Julian dates after 1582 are marked *(O.S.)*.
 * If an item's start (P580) and end (P582) are less than 366 days apart, they and any point in
   time (P585) form one event. If they are further apart, start and end become two events and
   the point in time is dropped.
+* Publication, release, premiere, launch and opening dates mean the **first** one: only
+  statements starting within a year of the earliest count. Re-releases and each country's
+  premiere are ignored.
 * *Construction of* events (inception of a structure) are widened by 15 years on each side,
   because Wikidata's inception for a building is sometimes the start of construction and
   sometimes its completion or opening.

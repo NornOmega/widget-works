@@ -84,8 +84,8 @@ def test_wrong_displayed_date_fails(tmp_path, monkeypatch):
 
 def test_obscure_card_in_classic_question_fails(tmp_path, monkeypatch):
     bank = _copy(tmp_path, n=10**6)
-    obscure = next(q for q in bank if q["tier"] == "scholar")
-    obscure = dict(obscure); obscure["tier"] = "classic"   # pretend a Scholar question is Classic
+    obscure = next(q for q in bank if q["tier"] == "buff")
+    obscure = dict(obscure); obscure["tier"] = "classic"   # pretend a Buff question is Classic
     bank.append(obscure)
     _write(tmp_path, "bank.jsonl.gz", bank)
     assert _run(tmp_path, monkeypatch) == 1
@@ -101,3 +101,16 @@ def test_two_people_in_one_question_fails(tmp_path, monkeypatch):
     bad = dict(with_person); bad["c"] = other_person
     _write(tmp_path, "bank.jsonl.gz", [bad])
     assert _run(tmp_path, monkeypatch) == 1
+
+
+def test_excluded_topic_fails(tmp_path, monkeypatch):
+    bank = _copy(tmp_path)
+    events = [json.loads(l) for l in gzip.open(tmp_path / "data" / "events.jsonl.gz", "rt")]
+    target = bank[5]["b"]
+    for ev in events:
+        if ev["id"] == target:
+            ev["name"] = ev["name"] + " (Gaza)"   # as if a Gaza card slipped past the builder
+    _write(tmp_path, "events.jsonl.gz", events)
+    _write(tmp_path, "bank.jsonl.gz", bank)
+    assert _run(tmp_path, monkeypatch) == 1
+    assert "excluded topic" in (tmp_path / "reports" / "check_report.md").read_text()

@@ -24,9 +24,10 @@ NOW = 2026
 HEDGE_ITEMS = {"Q5727902", "Q18122778", "Q56644435", "Q30230067", "Q18912752"}
 # docs/FAMILIARITY.md, re-stated here rather than imported.
 BAR = {"Birth of": 6.0, "Death of": 3.0, "Founding of": 3.0, "Dissolution of": 3.0, "Discovery of": 2.0,
-       "Creation of": 1.5, "Publication of": 1.5, "Release of": 1.5, "Premiere of": 1.5, "Opening of": 1.5}
+       "Creation of": 1.5, "Publication of": 1.5, "Release of": 1.5, "Premiere of": 1.5}
 PLACE_BAR = {"Founding of": 10.0, "Dissolution of": 10.0}
-TIER_FLOOR = {"classic": 1500, "buff": 600, "scholar": 250}
+TIER_FLOOR = {"classic": 1500, "buff": 600}
+EXCLUDED_TOPIC = "gaza"  # editorial: no card may mention it, in title, label or description
 MONTHS = {m: i + 1 for i, m in enumerate(["January", "February", "March", "April", "May", "June", "July",
                                            "August", "September", "October", "November", "December"])}
 
@@ -99,7 +100,10 @@ def statement_interval(st: dict) -> tuple[int, int] | None:
     if st.get("rank") == "deprecated" or snak.get("snaktype") != "value":
         return None
     v = snak["datavalue"]["value"]
-    lo, hi = value_interval(v)
+    try:
+        lo, hi = value_interval(v)
+    except ValueError:
+        return None  # year 0 at year precision or finer is not a real date
     q = st.get("qualifiers", {})
     for e in q.get("P1319", [])[:1]:
         if e.get("snaktype") == "value":
@@ -117,13 +121,17 @@ def statement_interval(st: dict) -> tuple[int, int] | None:
     return lo - yd(pad), hi + yd(pad)
 
 
+FIRST_ONLY = {"P577", "P1191", "P619", "P1619"}  # POLICY.md 4: first release only
+
+
 def event_interval(entity: dict, props: list[str]) -> tuple[int, int]:
     ivs = []
     for p in props:
-        for st in entity["claims"].get(p, []):
-            iv = statement_interval(st)
-            if iv:
-                ivs.append(iv)
+        mine = [iv for iv in (statement_interval(st) for st in entity["claims"].get(p, [])) if iv]
+        if p in FIRST_ONLY and mine:
+            first = min(iv[0] for iv in mine)
+            mine = [iv for iv in mine if iv[0] <= first + 366]
+        ivs += mine
     if not ivs:
         raise ValueError("no usable statements")
     return min(i[0] for i in ivs), max(i[1] for i in ivs)
@@ -228,6 +236,13 @@ def main() -> int:
         for k in "abc":
             ev = events[q[k]]
             people += ev["prop"] in ("P569", "P570")
+            ent = raw[ev["qid"]]
+            text = " ".join(x for x in (ent.get("enwiki"), ent.get("label"), ent.get("description"),
+                                        ev["name"]) if x).lower()
+            if EXCLUDED_TOPIC in text:
+                problems.append(f"{q['qid']}: card mentions an excluded topic ({ev['name']})")
+            if q.get("tier") not in TIER_FLOOR:
+                problems.append(f"{q['qid']}: tier {q.get('tier')!r} is not a game tier")
             if ev["prop"] == "P569" and (rederived[q[k]][0] + rederived[q[k]][1]) / 2 >= fixed_gregorian(1900, 1, 1):
                 problems.append(f"{q['qid']}: birth after 1900 ({ev['name']})")
             title = raw[ev["qid"]].get("enwiki") or ""

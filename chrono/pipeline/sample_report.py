@@ -45,10 +45,9 @@ def main(n: int = 30, seed: int = 11) -> None:
         "Classic: close call (gap ratio ≥ 0.8)": [q for q in classic if q["ratio"] >= 0.8 and not q["surprise"]],
         "Classic: mixed": [q for q in classic if q["ratio"] < 0.8 and not q["surprise"]],
         "Buff tier (for comparison)": [q for q in bank if q["tier"] == "buff"],
-        "Scholar tier (for comparison)": [q for q in bank if q["tier"] == "scholar"],
     }
     quota = {"Classic: counter-intuitive": 8, "Classic: close call (gap ratio ≥ 0.8)": 8, "Classic: mixed": 8,
-             "Buff tier (for comparison)": 4, "Scholar tier (for comparison)": 2}
+             "Buff tier (for comparison)": 6}
     used_events: set = set()
     out = ["# Sample questions for review", "",
            f"{n} questions drawn at random from a bank of {len(bank):,} (seed {seed}): mostly the Classic tier "

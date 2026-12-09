@@ -33,11 +33,30 @@ when it was founded. So some kinds of card must clear a higher bar:
 | Founding of …, Dissolution of … a country, state or city | 10× |
 | Founding of …, Dissolution of … an organisation | 3× |
 | Discovery of … | 2× |
-| Creation, Publication, Release, Premiere, Opening of … | 1.5× |
-| Events themselves, Start/End of, Construction, Launch, Invention | 1× |
+| Creation, Publication, Release, Premiere of … | 1.5× |
+| Events themselves, Start/End of, Construction, Opening, Launch, Invention | 1× |
 
 These multipliers are a starting judgement. The playtest will measure each card type's
 recognition rate and replace them.
+
+## Category balance
+
+Every card has a category, and the generator draws partners by category in fixed proportions
+rather than in proportion to how many cards each category has (there are far more films than
+famous bridges):
+
+| Category | Share of draws |
+|---|---|
+| World events (battles, wars, revolutions, treaties…) | 30% |
+| Films, TV, music, games | 15% |
+| Books, art and other works | 12% |
+| Buildings and landmarks | 12% |
+| Disasters | 10% |
+| Science, inventions, space | 8% |
+| People (births before 1900, famous deaths) | 8% |
+| States, cities, organisations | 5% |
+
+When a category has nothing near the year wanted, the draw falls back to any category.
 
 ## Era balance
 
@@ -52,8 +71,9 @@ After the bar, a card's familiarity is `readers per day ÷ multiplier`.
 | Tier | Floor (adjusted readers/day) | Meant for |
 |---|---|---|
 | Classic | 1,500 | everyone at a party; the default deck |
-| Buff | 600 | people who like history |
-| Scholar | 250 | opt-in hard mode |
+| Buff | 600 | opt-in harder deck |
+
+Anything below the Buff floor is not in the game at all.
 
 A question's tier is the tier of its *least* familiar card. Classic questions are built only
 from Classic cards.
@@ -64,8 +84,7 @@ from Classic cards.
 * **No celebrity birthdays:** a birth is a card only for people born before 1900 (Mozart,
   Napoleon, Einstein). Deaths of famous people remain, since many are historical events
   (Marilyn Monroe, Mao Zedong), subject to the 3× bar.
-* Partners and anchors are people 12% of the time; the rest are events, works, buildings,
-  inventions and states.
+* People are 8% of draws (see category balance).
 
 Calibration (November 2025 readers/day, plain events): just above the Classic floor sit the
 Great Fire of London, the October Revolution and the French invasion of Russia; just below,
@@ -73,10 +92,15 @@ the Battle of Shiloh and the Irish Civil War.
 
 ## Content
 
-This is a party game. Massacres, shootings, terrorist attacks, genocides, persecutions,
-murders, assassinations, hijackings, air disasters and similar events after 1975 are
-excluded, by class and by title; so are wars and conflicts begun after 2001, which are
-ongoing or contested. Individual items can be removed with a reason in
+This is a party game.
+
+* **Nothing mentioning Gaza**, in a card's title, label or description. Enforced by the
+  builder, by a canary check, and independently by the checker.
+* **Deliberate violence after 1975** (massacres, shootings, terrorist attacks, genocides,
+  persecutions, murders, assassinations, hijackings) is excluded, by class and by title.
+* **Wars and conflicts begun after 2001**, which are ongoing or contested, are excluded.
+* **Accidents and natural disasters** are famous history and stay (Titanic, Chernobyl,
+  Challenger, the 2004 tsunami), except those from 2016 onward. Individual items can be removed with a reason in
 `data/editorial/blocklist.tsv`. Earlier atrocities that are
 core history (the Holocaust, the Nanjing Massacre) remain; whether to keep them in the default
 deck is a product decision.

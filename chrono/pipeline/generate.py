@@ -30,11 +30,14 @@ ROOT = Path(__file__).resolve().parent.parent
 SEED = 20261209
 
 
-TIER_ORDER = ["classic", "buff", "scholar"]   # from build_events.TIERS
-USES_PER_EVENT = {"classic": 150, "buff": 60, "scholar": 40}
-ATTEMPTS_PER_ANCHOR = {"classic": 400, "buff": 120, "scholar": 60}
+TIER_ORDER = ["classic", "buff"]   # from build_events.TIERS
+USES_PER_EVENT = {"classic": 150, "buff": 60}
+ATTEMPTS_PER_ANCHOR = {"classic": 400, "buff": 120}
 TARGET_RATIO = (0.55, 1.0)  # gap ratio window for "close" draws
-PERSON_SHARE = 0.12         # chance a partner (or anchor) is a birth/death
+CATEGORY_SHARE = {  # docs/FAMILIARITY.md, "Category balance"
+    "world_events": 0.30, "screen": 0.15, "books_art": 0.12, "buildings": 0.12,
+    "disasters": 0.10, "science": 0.08, "people": 0.08, "states_orgs": 0.05,
+}
 MAX_PEOPLE_PER_QUESTION = 1
 
 
@@ -102,11 +105,12 @@ def main() -> None:
 
 
 def generate_tier(rnd, tier, pool, seen, reasons) -> list[dict]:
-    pools = {"people": [e for e in pool if e["person"]], "other": [e for e in pool if not e["person"]]}
+    pools = {c: [e for e in pool if e["category"] == c] for c in CATEGORY_SHARE}
+    pools["any"] = pool
     years = {k: [e["year"] for e in v] for k, v in pools.items()}
+    cats, weights = list(CATEGORY_SHARE), list(CATEGORY_SHARE.values())
 
-    def near(target_year: float, k: int = 8) -> dict | None:
-        name = "people" if rnd.random() < PERSON_SHARE else "other"
+    def pick(name: str, target_year: float, k: int) -> dict | None:
         evs, ys = pools[name], years[name]
         if not evs:
             return None
@@ -116,12 +120,23 @@ def generate_tier(rnd, tier, pool, seen, reasons) -> list[dict]:
             return None
         cand = evs[rnd.randrange(lo, hi)]
         if abs(cand["year"] - target_year) > max(3.0, 0.4 * abs(target_year - PRESENT_YEAR)):
-            return None  # sparse era: the nearest event is too far from what we wanted
+            return None  # sparse: the nearest card is too far from the year wanted
         return cand
+
+    def near(target_year: float, k: int = 8) -> dict | None:
+        name = rnd.choices(cats, weights)[0]
+        return pick(name, target_year, k) or pick("any", target_year, k)
 
     uses: Counter = Counter()
     out = []
-    anchors = pools["other"] + [e for e in pools["people"] if rnd.random() < PERSON_SHARE]
+    # Anchors in proportion to the category shares, too.
+    anchors = []
+    for c, share in CATEGORY_SHARE.items():
+        evs = pools[c]
+        if evs:
+            n = max(1, int(share * len(pool)))
+            anchors += [rnd.choice(evs) for _ in range(n)] if len(evs) < n else rnd.sample(evs, n)
+    anchors = list({id(a): a for a in anchors}.values())
     rnd.shuffle(anchors)
 
     def era_weight(e: dict) -> float:

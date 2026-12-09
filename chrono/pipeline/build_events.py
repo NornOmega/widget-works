@@ -33,21 +33,28 @@ MONTHS = ["January", "February", "March", "April", "May", "June", "July", "Augus
 KICKERS: dict[str, dict[str, str]] = {
     "P569": {"human": "Birth of"},
     "P570": {"human": "Death of"},
-    "P585": {"occurrence": "", "spaceflight": "", "violence": "", "other": "?"},
+    "P585": {"occurrence": "", "spaceflight": "", "violence": "", "disaster": "", "other": "?"},
     # States and organisations use founding/dissolution only: their start/end statements
     # rarely describe one moment ("Start of Taiwan").
-    "P580": {"occurrence": "Start of", "violence": "Start of", "other": "Start of?"},
-    "P582": {"occurrence": "End of", "violence": "End of", "other": "End of?"},
+    "P580": {"occurrence": "Start of", "violence": "Start of", "disaster": "Start of", "organization": "Start of",
+             "other": "Start of?"},
+    "P582": {"occurrence": "End of", "violence": "End of", "disaster": "End of", "organization": "End of",
+             "other": "End of?"},
     "P571": {"structure": "Construction of", "settlement": "Founding of", "polity": "Founding of",
              "organization": "Founding of", "work": "Creation of", "invention": "Invention of",
              "occurrence": "Start of", "software": "Release of", "other": "Origin of?"},
     "P576": {"structure": "Destruction of", "polity": "Dissolution of", "organization": "Dissolution of"},
     "P577": {"screen_or_record": "Release of", "software": "Release of", "work": "Publication of",
              "other": "Publication of?"},
-    "P575": {"invention": "Invention of", "discovery": "Discovery of", "other": "Discovery of?"},
+    # Wikidata's "time of discovery or invention" is used on gadgets, drugs, software and
+    # works alike; elements, compounds and astronomical objects are discovered, the rest invented.
+    "P575": {"discovery": "Discovery of", "invention": "Invention of", "software": "Invention of",
+             "work": "Invention of", "structure": "Invention of", "occurrence": "Invention of",
+             "screen_or_record": "Invention of", "organization": "Invention of", "other": "Invention of"},
     "P1619": {"structure": "Opening of", "other": "Opening of?"},
     "P1191": {"work": "Premiere of", "other": "Premiere of?"},
-    "P619": {"spaceflight": "Launch of", "other": "Launch of?"},
+    "P619": {d: "Launch of" for d in ("spaceflight", "work", "structure", "invention", "software",
+                                      "occurrence", "organization", "other")},
 }
 
 CONSTRUCTION_ALLOWANCE_YEARS = 15  # inception of a structure may mean start or completion
@@ -62,7 +69,7 @@ FAMILIARITY_BAR = {
     "Birth of": 6.0, "Death of": 3.0,
     "Founding of": 3.0, "Dissolution of": 3.0,
     "Discovery of": 2.0, "Creation of": 1.5, "Publication of": 1.5, "Release of": 1.5,
-    "Premiere of": 1.5, "Opening of": 1.5,
+    "Premiere of": 1.5,
 }
 # Everyone knows Myanmar; almost no one knows when it was "founded", and the word is
 # ambiguous (independence? statehood?). States and places need far more readership.
@@ -76,11 +83,37 @@ def bar(kicker: str, domain: str) -> float:
     return FAMILIARITY_BAR.get(kicker, 1.0)
 
 
-TIERS = [("classic", 1500), ("buff", 600), ("scholar", 250)]
+def category(kicker: str, domain: str, prop: str) -> str:
+    """What kind of card this is, for balancing the mix of questions."""
+    if prop in ("P569", "P570"):
+        return "people"
+    if domain in ("structure",) or kicker in ("Construction of", "Opening of"):
+        return "buildings"
+    if domain == "disaster":
+        return "disasters"
+    if domain in ("screen_or_record", "software"):
+        return "screen"
+    if domain == "work":
+        return "books_art"
+    if domain in ("invention", "discovery", "spaceflight") or kicker in ("Invention of", "Discovery of", "Launch of"):
+        return "science"
+    if domain in ("polity", "settlement", "organization"):
+        return "states_orgs"
+    return "world_events"
+
+
+TIERS = [("classic", 1500), ("buff", 600)]  # anything less familiar is not in the game
 SENSITIVE_AFTER = 1975  # no recent mass-casualty violence in a party game
 SENSITIVE_WORDS = re.compile(r"genocide|massacre|shooting|bombing|attack|persecution|terror|killing|"
-                             r"ethnic cleansing|mass murder|hostage|hijack|explosion|Flight \d|murder|"
-                             r"self-immolation|suicide|assassination", re.I)
+                             r"ethnic cleansing|mass murder|hostage|hijack|murder|"
+                             r"self-immolation|suicide|assassination|torture|prisoner abuse", re.I)
+# Accidents and natural disasters are famous history (Titanic, Chernobyl, Challenger) and
+# stay; only the last ten years are excluded as too raw for a party game.
+RECENT_DISASTER_AFTER = 2016
+DISASTER_WORDS = re.compile(r"Flight \d|crash|explosion|disaster|sinking|collapse|earthquake|"
+                            r"tsunami|hurricane|wildfire|fire\b|flood", re.I)
+# Editorial decision: nothing in the game mentions Gaza (card title, label or description).
+EXCLUDED_TOPICS = re.compile(r"gaza", re.I)
 RECENT_CONFLICT_AFTER = 2001  # wars begun since then are ongoing or contested
 CONFLICT_WORDS = re.compile(r"\bwar\b|invasion|conflict|insurgency|offensive|intifada|occupation", re.I)
 BLOCKLIST = ROOT / "data" / "editorial" / "blocklist.tsv"
@@ -108,6 +141,10 @@ def parse_statements(stmts: list[dict]) -> list[DateStatement]:
         t = parse_time(s["mainsnak"])
         if t is None:
             continue
+        try:
+            t.astronomical_year()
+        except ValueError:
+            continue  # "year 0" at year precision does not exist: invalid value (POLICY.md section 2)
         q = s.get("qualifiers", {})
         earliest = next((parse_time(x) for x in q.get("P1319", []) if parse_time(x)), None)
         latest = next((parse_time(x) for x in q.get("P1326", []) if parse_time(x)), None)
@@ -115,6 +152,19 @@ def parse_statements(stmts: list[dict]) -> list[DateStatement]:
                                if x.get("snaktype") == "value" and x["datavalue"]["value"]["id"] in HEDGES}))
         out.append(DateStatement(t, s.get("rank", "normal"), earliest, latest, hedges))
     return out
+
+
+# A "Release of" card means the first release, not re-releases or each country's premiere.
+FIRST_ONLY = {"P577", "P1191", "P619", "P1619"}
+
+
+def first_only(sts: list[DateStatement]) -> list[DateStatement]:
+    """Keep statements that start within a year of the earliest (POLICY.md section 4)."""
+    use = [s for s in sts if s.rank != "deprecated"]
+    if not use:
+        return sts
+    earliest = min(s.interval()[0] for s in use)
+    return [s for s in use if s.interval()[0] <= earliest + 366]
 
 
 def years_ago_label(years: float) -> str:
@@ -159,11 +209,24 @@ def date_label(ev: DatedEvent, iv: tuple[int, int], merged: bool = False) -> str
 
 # Regression guard: filters must never drop these famous events, and must always drop these
 # non-events. A build that breaks either list fails instead of quietly changing the game.
-MUST_KEEP = ["Battle of Hastings", "Chernobyl disaster", "Apollo 11", "French Revolution", "Mona Lisa",
-             "Boston Tea Party", "Black Death", "Fall of the Berlin Wall", "Eiffel Tower",
-             "Battle of Waterloo", "Gunpowder Plot", "Cuban Missile Crisis"]
+MUST_KEEP = [
+    # world events
+    "Battle of Hastings", "French Revolution", "Boston Tea Party", "Black Death", "Fall of the Berlin Wall",
+    "Battle of Waterloo", "Gunpowder Plot", "Cuban Missile Crisis", "Apollo 11",
+    # disasters
+    "Chernobyl disaster", "Sinking of the Titanic", "Space Shuttle Challenger disaster", "Hindenburg disaster",
+    "Great Fire of London",
+    # buildings and landmarks
+    "Eiffel Tower", "Empire State Building", "Statue of Liberty", "Sydney Opera House", "Golden Gate Bridge",
+    # films, books, music, games, art
+    "Titanic (1997 film)", "Star Wars (film)", "The Godfather", "Nineteen Eighty-Four",
+    "Harry Potter and the Philosopher's Stone", "Pride and Prejudice", "The Great Gatsby",
+    "Thriller (album)", "Super Mario Bros.", "Mona Lisa",
+]
 MUST_DROP = ["Heavy metal music", "Aztecs", "Pope", "American Airlines Flight 11", "Taiwan",
-             "Murder of George Floyd", "Gaza war", "Dark web"]
+             "Murder of George Floyd", "Gaza war", "Dark web",
+             "Abu Ghraib torture and prisoner abuse", "Unit 731"]
+MUST_NOT_MATCH = EXCLUDED_TOPICS
 
 
 def main() -> None:
@@ -197,10 +260,16 @@ def main() -> None:
     reject_log = []
     now_jdn = jdn(PRESENT_YEAR, 1, 1)
     for e in entities:
-        label = e.get("label")
+        # The card uses the English Wikipedia title; the Wikidata label is only a fallback
+        # (many famous items now carry only a language-neutral "mul" label).
+        label = e.get("label") or e.get("enwiki")
         seed = seeds.get(e["id"], {})
         if not label or re.fullmatch(r"Q\d+", label):
-            rejects["no English label"] += 1
+            rejects["no English name"] += 1
+            continue
+        topic_text = " ".join(x for x in (e.get("enwiki"), label, e.get("description")) if x)
+        if EXCLUDED_TOPICS.search(topic_text):
+            rejects["excluded topic (Gaza)"] += 1
             continue
         if e["id"] in blocked:
             rejects[f"editorial blocklist"] += 1
@@ -213,6 +282,12 @@ def main() -> None:
         domain = domain_of(p31, cache)
         stmts = {p: parse_statements(v) for p, v in e["claims"].items() if p in KICKERS}
         stmts = {p: v for p, v in stmts.items() if any(s.rank != "deprecated" for s in v)}
+        for p in FIRST_ONLY & set(stmts):
+            stmts[p] = first_only(stmts[p])
+        # An "opening" decades after construction is a reopening (Notre-Dame, 2024).
+        if "P1619" in stmts and "P571" in stmts:
+            if DatedEvent(stmts["P1619"]).interval()[0] > DatedEvent(stmts["P571"]).interval()[1] + years_to_days(20):
+                stmts.pop("P1619")
         sources = {p: [p] for p in stmts}
 
         # Short events with start/end (a battle lasting three days) become one event.
@@ -249,6 +324,8 @@ def main() -> None:
                 reason = "in the future"
             elif mid_year >= SENSITIVE_AFTER and (domain == "violence" or SENSITIVE_WORDS.search(e.get("enwiki") or label)):
                 reason = f"mass-casualty violence after {SENSITIVE_AFTER} (content policy)"
+            elif mid_year >= RECENT_DISASTER_AFTER and (domain == "disaster" or DISASTER_WORDS.search(e.get("enwiki") or label)):
+                reason = f"disaster after {RECENT_DISASTER_AFTER} (content policy)"
             elif mid_year >= RECENT_CONFLICT_AFTER and CONFLICT_WORDS.search(e.get("enwiki") or label):
                 reason = f"war or conflict begun after {RECENT_CONFLICT_AFTER} (content policy)"
             elif prop == "P569" and mid_year >= BIRTHS_BEFORE:
@@ -282,6 +359,7 @@ def main() -> None:
                               if pageviews.get(e.get("enwiki") or "", 0) / bar(kicker, domain) >= floor),
                              None),
                 "person": prop in ("P569", "P570"),
+                "category": category(kicker, domain, prop),
                 "level": seed.get("level"),
                 "lists": seed.get("lists", []),
                 "enwiki": e.get("enwiki"),
@@ -292,6 +370,7 @@ def main() -> None:
     names = {ev["name"] for ev in events if not ev["needs_review"]}
     missing = [n for n in MUST_KEEP if n not in names]
     leaked = [n for n in MUST_DROP if n in names]
+    leaked += sorted(n for n in names if MUST_NOT_MATCH.search(n))
     if missing or leaked:
         raise SystemExit(f"canary check failed: missing {missing}, should be gone {leaked}")
     events.sort(key=lambda ev: ev["lo"])
@@ -306,6 +385,8 @@ def main() -> None:
         print(f"  rejected {n:6d}  {r}", file=sys.stderr)
     print("  by kicker:", Counter(ev["kicker"] or "(event)" for ev in events).most_common(), file=sys.stderr)
     print("  by tier:", Counter(ev["tier"] for ev in events if not ev["needs_review"]).most_common(), file=sys.stderr)
+    print("  classic by category:", Counter(ev["category"] for ev in events
+                                            if ev["tier"] == "classic" and not ev["needs_review"]).most_common(), file=sys.stderr)
     print("  people by tier:", Counter(ev["tier"] for ev in events if ev["person"]).most_common(), file=sys.stderr)
 
 

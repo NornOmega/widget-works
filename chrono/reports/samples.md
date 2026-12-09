@@ -1,316 +1,314 @@
 # Sample questions for review
 
-30 questions drawn at random from a bank of 172,886 (seed 11): mostly the Classic tier (40,090 questions), plus a few from the harder tiers for comparison. No event appears twice in this sample.
+30 questions drawn at random from a bank of 126,722 (seed 11): mostly the Classic tier (55,197 questions), plus a few from the harder tiers for comparison. No event appears twice in this sample.
 
 Each date range is the **conservative** interval the answer must hold across: stated precision, earliest/latest qualifiers, conflicting sources and hedges (POLICY.md). *Margin* is how much shorter the right answer's gap is than the wrong one's, under the least favourable reading of all three dates.
 
 ## Classic: counter-intuitive
 
-### 1. Was **Suez Crisis** closer in time to **End of Irish War of Independence** or to **Publication of The Legend of Zelda**?
+### 1. Was **Death of Sharon Tate** closer in time to **Publication of Brave New World** or to **Release of Boogie Nights**?
 
-**Answer: Publication of The Legend of Zelda.** Gaps between midpoints: 35.5 years to End of Irish War of Independence, 29.1 years to Publication of The Legend of Zelda. Guaranteed margin: **6.0 years**. (ratio 0.82, counter-intuitive, straddle, tier classic)
-
-| | Event | Shown as | Conservative interval | Readers/day | Source |
-|---|---|---|---|---|---|
-| A | Suez Crisis | 1956–1957 | 1956 – 1957 · sources conflict | 2,139 | [Q49101](https://www.wikidata.org/wiki/Q49101#P585) |
-| B | End of Irish War of Independence | 11 July 1921 | 1921 | 1,890 | [Q208297](https://www.wikidata.org/wiki/Q208297#P582) |
-| C | Publication of The Legend of Zelda | 21 February 1986 | 1986 | 3,892 | [Q12393](https://www.wikidata.org/wiki/Q12393#P577) |
-
-### 2. Was **End of Great Purge** closer in time to **Start of Great Famine (Ireland)** or to **Creation of Spotify**?
-
-**Answer: Creation of Spotify.** Gaps between midpoints: 93.4 years to Start of Great Famine (Ireland), 67.4 years to Creation of Spotify. Guaranteed margin: **25.4 years**. (ratio 0.72, counter-intuitive, straddle, tier classic)
+**Answer: Release of Boogie Nights.** Gaps between midpoints: 37.1 years to Publication of Brave New World, 27.9 years to Release of Boogie Nights. Guaranteed margin: **8.2 years**. (ratio 0.75, counter-intuitive, straddle, tier classic)
 
 | | Event | Shown as | Conservative interval | Readers/day | Source |
 |---|---|---|---|---|---|
-| A | End of Great Purge | 17 November 1938 | 1938 | 2,205 | [Q187650](https://www.wikidata.org/wiki/Q187650#P582) |
-| B | Start of Great Famine (Ireland) | 1845 | 1845 | 3,631 | [Q188371](https://www.wikidata.org/wiki/Q188371#P580) |
-| C | Creation of Spotify | 23 April 2006 | 2006 | 4,197 | [Q689141](https://www.wikidata.org/wiki/Q689141#P571) |
+| A | Death of Sharon Tate | 9 August 1969 | 1969 | 5,239 | [Q228699](https://www.wikidata.org/wiki/Q228699#P570) |
+| B | Publication of Brave New World | 1932 | 1931 – 1932 | 2,702 | [Q191949](https://www.wikidata.org/wiki/Q191949#P577) |
+| C | Release of Boogie Nights | 1997 | 1997 | 3,217 | [Q291170](https://www.wikidata.org/wiki/Q291170#P577) |
 
-### 3. Was **Creation of Morse code** closer in time to **Publication of Hamlet** or to **Release of Blade Runner**?
+### 2. Was **Death of Muhammad** closer in time to **Construction of Hadrian's Wall** or to **Start of Norman Conquest**?
 
-**Answer: Release of Blade Runner.** Gaps between midpoints: 224.5 years to Publication of Hamlet, 145.0 years to Release of Blade Runner. Guaranteed margin: **59.4 years**. (ratio 0.65, counter-intuitive, straddle, tier classic)
-
-| | Event | Shown as | Conservative interval | Readers/day | Source |
-|---|---|---|---|---|---|
-| A | Creation of Morse code | c. 1837 (circa) | 1833 – 1841 | 2,495 | [Q79897](https://www.wikidata.org/wiki/Q79897#P571) |
-| B | Publication of Hamlet | c. 1602 | 1602 – 1623 · sources conflict | 4,503 | [Q41567](https://www.wikidata.org/wiki/Q41567#P577) |
-| C | Release of Blade Runner | 25 June 1982 | 1982 · sources conflict | 4,147 | [Q184843](https://www.wikidata.org/wiki/Q184843#P577) |
-
-### 4. Was **Publication of Don Quixote** closer in time to **Start of Black Death** or to **Start of French Revolution**?
-
-**Answer: Start of French Revolution.** Gaps between midpoints: 264.0 years to Start of Black Death, 179.0 years to Start of French Revolution. Guaranteed margin: **73.4 years**. (ratio 0.68, counter-intuitive, straddle, tier classic)
+**Answer: Start of Norman Conquest.** Gaps between midpoints: 509.9 years to Construction of Hadrian's Wall, 434.3 years to Start of Norman Conquest. Guaranteed margin: **60.1 years**. (ratio 0.85, counter-intuitive, straddle, tier classic)
 
 | | Event | Shown as | Conservative interval | Readers/day | Source |
 |---|---|---|---|---|---|
-| A | Publication of Don Quixote | c. 1605 | 1605 – 1615 · sources conflict | 3,630 | [Q480](https://www.wikidata.org/wiki/Q480#P577) |
-| B | Start of Black Death | 1346 | 1346 – 1347 | 7,091 | [Q42005](https://www.wikidata.org/wiki/Q42005#P580) |
-| C | Start of French Revolution | 14 July 1789 | 1789 | 5,619 | [Q6534](https://www.wikidata.org/wiki/Q6534#P580) |
+| A | Death of Muhammad | 8 June 632 | 632 | 8,408 | [Q9458](https://www.wikidata.org/wiki/Q9458#P570) |
+| B | Construction of Hadrian's Wall | c. 122 | 106 – 137 | 1,758 | [Q57357](https://www.wikidata.org/wiki/Q57357#P571) |
+| C | Start of Norman Conquest | 28 September 1066 | 1066 | 2,420 | [Q200485](https://www.wikidata.org/wiki/Q200485#P580) |
 
-### 5. Was **Death of Saddam Hussein** closer in time to **Waco siege** or to **Release of Call Me by Your Name (film)**?
+### 3. Was **Founding of Eagles (band)** closer in time to **Start of Olympic Games** or to **Release of Damsel (2024 film)**?
 
-**Answer: Release of Call Me by Your Name (film).** Gaps between midpoints: 13.8 years to Waco siege, 10.6 years to Release of Call Me by Your Name (film). Guaranteed margin: **2.5 years**. (ratio 0.77, counter-intuitive, straddle, tier classic)
-
-| | Event | Shown as | Conservative interval | Readers/day | Source |
-|---|---|---|---|---|---|
-| A | Death of Saddam Hussein | 30 December 2006 | 2006 | 8,159 | [Q1316](https://www.wikidata.org/wiki/Q1316#P570) |
-| B | Waco siege | 1993 | 1993 · sources conflict | 3,175 | [Q258873](https://www.wikidata.org/wiki/Q258873#P585) |
-| C | Release of Call Me by Your Name (film) | 22 January 2017 | 2017 – 2018 · sources conflict | 2,839 | [Q25136757](https://www.wikidata.org/wiki/Q25136757#P577) |
-
-### 6. Was **Dissolution of the Soviet Union** closer in time to **Start of Nigerian Civil War** or to **Death of James Gandolfini**?
-
-**Answer: Death of James Gandolfini.** Gaps between midpoints: 24.5 years to Start of Nigerian Civil War, 21.5 years to Death of James Gandolfini. Guaranteed margin: **3.0 years**. (ratio 0.88, counter-intuitive, straddle, tier classic)
+**Answer: Release of Damsel (2024 film).** Gaps between midpoints: 75.0 years to Start of Olympic Games, 52.7 years to Release of Damsel (2024 film). Guaranteed margin: **20.8 years**. (ratio 0.70, counter-intuitive, straddle, tier classic)
 
 | | Event | Shown as | Conservative interval | Readers/day | Source |
 |---|---|---|---|---|---|
-| A | Dissolution of the Soviet Union | 26 December 1991 | 1991 | 2,838 | [Q5167679](https://www.wikidata.org/wiki/Q5167679#P585) |
-| B | Start of Nigerian Civil War | 6 July 1967 | 1967 | 1,640 | [Q829875](https://www.wikidata.org/wiki/Q829875#P580) |
-| C | Death of James Gandolfini | 19 June 2013 | 2013 | 6,435 | [Q308722](https://www.wikidata.org/wiki/Q308722#P570) |
+| A | Founding of Eagles (band) | 1971 | 1971 | 5,096 | [Q189635](https://www.wikidata.org/wiki/Q189635#P571) |
+| B | Start of Olympic Games | 1896 | 1896 | 2,767 | [Q5389](https://www.wikidata.org/wiki/Q5389#P571) |
+| C | Release of Damsel (2024 film) | 8 March 2024 | 2024 | 2,299 | [Q112811482](https://www.wikidata.org/wiki/Q112811482#P577) |
 
-### 7. Was **Founding of Microsoft** closer in time to **Wall Street crash of 1929** or to **Release of Pan's Labyrinth**?
+### 4. Was **Death of Stanley Kubrick** closer in time to **Tate–LaBianca murders** or to **Release of The Equalizer 3**?
 
-**Answer: Release of Pan's Labyrinth.** Gaps between midpoints: 45.8 years to Wall Street crash of 1929, 31.5 years to Release of Pan's Labyrinth. Guaranteed margin: **13.4 years**. (ratio 0.69, counter-intuitive, straddle, tier classic)
-
-| | Event | Shown as | Conservative interval | Readers/day | Source |
-|---|---|---|---|---|---|
-| A | Founding of Microsoft | 4 April 1975 | 1975 | 5,456 | [Q2283](https://www.wikidata.org/wiki/Q2283#P571) |
-| B | Wall Street crash of 1929 | 1929 | 1929 · sources conflict | 2,375 | [Q201684](https://www.wikidata.org/wiki/Q201684#P585) |
-| C | Release of Pan's Labyrinth | 27 May 2006 | 2006 – 2007 · sources conflict | 4,232 | [Q216006](https://www.wikidata.org/wiki/Q216006#P577) |
-
-### 8. Was **Start of Iranian Revolution** closer in time to **End of Second Sino-Japanese War** or to **End of The Troubles**?
-
-**Answer: End of The Troubles.** Gaps between midpoints: 32.3 years to End of Second Sino-Japanese War, 20.5 years to End of The Troubles. Guaranteed margin: **11.3 years**. (ratio 0.63, counter-intuitive, straddle, tier classic)
+**Answer: Release of The Equalizer 3.** Gaps between midpoints: 29.6 years to Tate–LaBianca murders, 24.5 years to Release of The Equalizer 3. Guaranteed margin: **5.0 years**. (ratio 0.83, counter-intuitive, straddle, tier classic)
 
 | | Event | Shown as | Conservative interval | Readers/day | Source |
 |---|---|---|---|---|---|
-| A | Start of Iranian Revolution | January 1978 | 1978 | 2,230 | [Q126065](https://www.wikidata.org/wiki/Q126065#P580) |
-| B | End of Second Sino-Japanese War | 9 September 1945 | 1945 | 3,628 | [Q170314](https://www.wikidata.org/wiki/Q170314#P582) |
-| C | End of The Troubles | 1998 | 1998 | 5,340 | [Q815436](https://www.wikidata.org/wiki/Q815436#P582) |
+| A | Death of Stanley Kubrick | 7 March 1999 | 1999 | 6,594 | [Q2001](https://www.wikidata.org/wiki/Q2001#P570) |
+| B | Tate–LaBianca murders | August 1969 | 1969 | 2,496 | [Q24930704](https://www.wikidata.org/wiki/Q24930704#P585) |
+| C | Release of The Equalizer 3 | 1 September 2023 | 2023 · sources conflict | 2,280 | [Q114818951](https://www.wikidata.org/wiki/Q114818951#P577) |
+
+### 5. Was **Release of Rogue One** closer in time to **Release of Brothers (2009 film)** or to **Release of The Last Duel (2021 film)**?
+
+**Answer: Release of The Last Duel (2021 film).** Gaps between midpoints: 6.9 years to Release of Brothers (2009 film), 4.8 years to Release of The Last Duel (2021 film). Guaranteed margin: **1.9 years**. (ratio 0.70, counter-intuitive, straddle, tier classic)
+
+| | Event | Shown as | Conservative interval | Readers/day | Source |
+|---|---|---|---|---|---|
+| A | Release of Rogue One | 13 December 2016 | 2016 · sources conflict | 2,390 | [Q19590955](https://www.wikidata.org/wiki/Q19590955#P577) |
+| B | Release of Brothers (2009 film) | 4 December 2009 | 2009 – 2010 · sources conflict | 2,625 | [Q948635](https://www.wikidata.org/wiki/Q948635#P577) |
+| C | Release of The Last Duel (2021 film) | 10 September 2021 | 2021 · sources conflict | 2,332 | [Q85000980](https://www.wikidata.org/wiki/Q85000980#P577) |
+
+### 6. Was **Start of Sasanian Empire** closer in time to **Construction of Great Wall of China** or to **Birth of William the Conqueror**?
+
+**Answer: Birth of William the Conqueror.** Gaps between midpoints: 923.5 years to Construction of Great Wall of China, 803.5 years to Birth of William the Conqueror. Guaranteed margin: **73.0 years**. (ratio 0.87, counter-intuitive, straddle, tier classic)
+
+| | Event | Shown as | Conservative interval | Readers/day | Source |
+|---|---|---|---|---|---|
+| A | Start of Sasanian Empire | 224 | 223 – 224 | 2,223 | [Q83891](https://www.wikidata.org/wiki/Q83891#P571) |
+| B | Construction of Great Wall of China | c. 700 BCE | 725 BCE – 676 BCE | 3,774 | [Q12501](https://www.wikidata.org/wiki/Q12501#P571) |
+| C | Birth of William the Conqueror | c. 1028 (circa) | 1007 – 1048 | 11,082 | [Q37594](https://www.wikidata.org/wiki/Q37594#P569) |
+
+### 7. Was **Release of Forrest Gump** closer in time to **Death of J. Robert Oppenheimer** or to **2010 FIFA World Cup**?
+
+**Answer: 2010 FIFA World Cup.** Gaps between midpoints: 27.5 years to Death of J. Robert Oppenheimer, 15.9 years to 2010 FIFA World Cup. Guaranteed margin: **10.8 years**. (ratio 0.58, counter-intuitive, straddle, tier classic)
+
+| | Event | Shown as | Conservative interval | Readers/day | Source |
+|---|---|---|---|---|---|
+| A | Release of Forrest Gump | 23 June 1994 | 1994 · sources conflict | 4,056 | [Q134773](https://www.wikidata.org/wiki/Q134773#P577) |
+| B | Death of J. Robert Oppenheimer | 18 February 1967 | 1967 | 7,105 | [Q132537](https://www.wikidata.org/wiki/Q132537#P570) |
+| C | 2010 FIFA World Cup | 2010 | 2010 · sources conflict | 4,397 | [Q176883](https://www.wikidata.org/wiki/Q176883#P585) |
+
+### 8. Was **Invention of JSON** closer in time to **Release of Scarface (1983 film)** or to **Release of The Great Gatsby (2013 film)**?
+
+**Answer: Release of The Great Gatsby (2013 film).** Gaps between midpoints: 17.4 years to Release of Scarface (1983 film), 11.9 years to Release of The Great Gatsby (2013 film). Guaranteed margin: **4.4 years**. (ratio 0.68, counter-intuitive, straddle, tier classic)
+
+| | Event | Shown as | Conservative interval | Readers/day | Source |
+|---|---|---|---|---|---|
+| A | Invention of JSON | 2001 | 2001 | 1,741 | [Q2063](https://www.wikidata.org/wiki/Q2063#P575) |
+| B | Release of Scarface (1983 film) | 9 December 1983 | 1983 – 1984 · sources conflict | 3,442 | [Q47075](https://www.wikidata.org/wiki/Q47075#P577) |
+| C | Release of The Great Gatsby (2013 film) | 1 May 2013 | 2013 · sources conflict | 2,680 | [Q892735](https://www.wikidata.org/wiki/Q892735#P577) |
 
 ## Classic: close call (gap ratio ≥ 0.8)
 
-### 9. Was **Battle of the Somme** closer in time to **Start of Bolsheviks** or to **Emu War**?
+### 9. Was **End of Fall of the Western Roman Empire** closer in time to **Death of Charlemagne** or to **Destruction of Teotihuacan**?
 
-**Answer: Start of Bolsheviks.** Gaps between midpoints: 13.2 years to Start of Bolsheviks, 16.2 years to Emu War. Guaranteed margin: **2.1 years**. (ratio 0.81, straddle, tier classic)
-
-| | Event | Shown as | Conservative interval | Readers/day | Source |
-|---|---|---|---|---|---|
-| A | Battle of the Somme | 1916 | 1916 · sources conflict | 2,989 | [Q132568](https://www.wikidata.org/wiki/Q132568#P585) |
-| B | Start of Bolsheviks | 1903 | 1902 – 1903 | 2,282 | [Q83372](https://www.wikidata.org/wiki/Q83372#P571) |
-| C | Emu War | 1932 | 1932 · sources conflict | 2,359 | [Q14665](https://www.wikidata.org/wiki/Q14665#P585) |
-
-### 10. Was **Construction of Cologne Cathedral** closer in time to **Start of Arianism** or to **Fall of the Western Roman Empire**?
-
-**Answer: Fall of the Western Roman Empire.** Gaps between midpoints: 929.0 years to Start of Arianism, 772.0 years to Fall of the Western Roman Empire. Guaranteed margin: **125.0 years**. (ratio 0.83, same side, tier classic)
+**Answer: Destruction of Teotihuacan.** Gaps between midpoints: 337.4 years to Death of Charlemagne, 273.8 years to Destruction of Teotihuacan. Guaranteed margin: **63.1 years**. (ratio 0.81, same side, tier classic)
 
 | | Event | Shown as | Conservative interval | Readers/day | Source |
 |---|---|---|---|---|---|
-| A | Construction of Cologne Cathedral | c. 1248 | 1233 – 1264 | 2,327 | [Q4176](https://www.wikidata.org/wiki/Q4176#P571) |
-| B | Start of Arianism | 319 | 318 – 319 | 1,825 | [Q83922](https://www.wikidata.org/wiki/Q83922#P571) |
-| C | Fall of the Western Roman Empire | 476 | 476 – 477 | 2,537 | [Q608613](https://www.wikidata.org/wiki/Q608613#P585) |
+| A | End of Fall of the Western Roman Empire | 4 September 476 | 476 | 2,537 | [Q608613](https://www.wikidata.org/wiki/Q608613#P582) |
+| B | Death of Charlemagne | 28 January 814 | 814 | 5,672 | [Q3044](https://www.wikidata.org/wiki/Q3044#P570) |
+| C | Destruction of Teotihuacan | 750 | 750 – 751 | 1,538 | [Q172613](https://www.wikidata.org/wiki/Q172613#P576) |
 
-### 11. Was **Start of Basketball** closer in time to **Death of Oscar Wilde** or to **Founding of Real Madrid CF**?
+### 10. Was **Death of Harold Godwinson** closer in time to **Start of Roman Republic** or to **Battle of Thermopylae**?
 
-**Answer: Death of Oscar Wilde.** Gaps between midpoints: 9.0 years to Death of Oscar Wilde, 10.2 years to Founding of Real Madrid CF. Guaranteed margin: **1.2 years**. (ratio 0.88, same side, tier classic)
-
-| | Event | Shown as | Conservative interval | Readers/day | Source |
-|---|---|---|---|---|---|
-| A | Start of Basketball | December 1891 | 1891 | 3,159 | [Q5372](https://www.wikidata.org/wiki/Q5372#P571) |
-| B | Death of Oscar Wilde | 30 November 1900 | 1900 | 4,655 | [Q30875](https://www.wikidata.org/wiki/Q30875#P570) |
-| C | Founding of Real Madrid CF | 6 March 1902 | 1902 | 7,280 | [Q8682](https://www.wikidata.org/wiki/Q8682#P571) |
-
-### 12. Was **Release of The Beatles (album)** closer in time to **Easter Rising** or to **Fall of the Assad regime**?
-
-**Answer: Easter Rising.** Gaps between midpoints: 52.6 years to Easter Rising, 56.0 years to Fall of the Assad regime. Guaranteed margin: **3.4 years**. (ratio 0.94, straddle, tier classic)
+**Answer: Battle of Thermopylae.** Gaps between midpoints: 1,574.3 years to Start of Roman Republic, 1,545.3 years to Battle of Thermopylae. Guaranteed margin: **28.5 years**. (ratio 0.98, same side, tier classic)
 
 | | Event | Shown as | Conservative interval | Readers/day | Source |
 |---|---|---|---|---|---|
-| A | Release of The Beatles (album) | 22 November 1968 | 1968 | 2,527 | [Q3295515](https://www.wikidata.org/wiki/Q3295515#P577) |
-| B | Easter Rising | April 1916 | 1916 · sources conflict | 1,507 | [Q193689](https://www.wikidata.org/wiki/Q193689#P585) |
-| C | Fall of the Assad regime | 8 December 2024 | 2024 | 1,818 | [Q131404510](https://www.wikidata.org/wiki/Q131404510#P585) |
+| A | Death of Harold Godwinson | 14 October 1066 | 1066 | 7,803 | [Q159597](https://www.wikidata.org/wiki/Q159597#P570) |
+| B | Start of Roman Republic | 509 BCE | 510 BCE – 509 BCE | 2,859 | [Q17167](https://www.wikidata.org/wiki/Q17167#P580) |
+| C | Battle of Thermopylae | 11 August 480 BCE | 480 BCE · sources conflict | 2,274 | [Q131969](https://www.wikidata.org/wiki/Q131969#P585) |
 
-### 13. Was **End of World War I** closer in time to **Death of Jimi Hendrix** or to **Release of Psycho (1960 film)**?
+### 11. Was **Start of Glorious Revolution** closer in time to **Publication of Don Quixote** or to **Start of Haitian Revolution**?
 
-**Answer: Release of Psycho (1960 film).** Gaps between midpoints: 51.9 years to Death of Jimi Hendrix, 41.6 years to Release of Psycho (1960 film). Guaranteed margin: **9.7 years**. (ratio 0.80, same side, tier classic)
-
-| | Event | Shown as | Conservative interval | Readers/day | Source |
-|---|---|---|---|---|---|
-| A | End of World War I | 11 November 1918 | 1918 | 16,117 | [Q361](https://www.wikidata.org/wiki/Q361#P582) |
-| B | Death of Jimi Hendrix | 18 September 1970 | 1970 | 5,116 | [Q5928](https://www.wikidata.org/wiki/Q5928#P570) |
-| C | Release of Psycho (1960 film) | 7 October 1960 | 1959 – 1960 · sources conflict | 5,299 | [Q163038](https://www.wikidata.org/wiki/Q163038#P577) |
-
-### 14. Was **Assassination of Abraham Lincoln** closer in time to **Battle of the Alamo** or to **Creation of The Starry Night**?
-
-**Answer: Creation of The Starry Night.** Gaps between midpoints: 29.1 years to Battle of the Alamo, 24.2 years to Creation of The Starry Night. Guaranteed margin: **4.4 years**. (ratio 0.83, straddle, tier classic)
+**Answer: Publication of Don Quixote.** Gaps between midpoints: 83.5 years to Publication of Don Quixote, 102.6 years to Start of Haitian Revolution. Guaranteed margin: **18.6 years**. (ratio 0.81, straddle, tier classic)
 
 | | Event | Shown as | Conservative interval | Readers/day | Source |
 |---|---|---|---|---|---|
-| A | Assassination of Abraham Lincoln | 15 April 1865 | 1865 | 2,265 | [Q1025404](https://www.wikidata.org/wiki/Q1025404#P585) |
-| B | Battle of the Alamo | February 1836 | 1836 · sources conflict | 2,378 | [Q235344](https://www.wikidata.org/wiki/Q235344#P585) |
-| C | Creation of The Starry Night | 1889 | 1889 | 3,148 | [Q45585](https://www.wikidata.org/wiki/Q45585#P571) |
+| A | Start of Glorious Revolution | 28 December 1688 | 1688 | 1,965 | [Q189508](https://www.wikidata.org/wiki/Q189508#P580) |
+| B | Publication of Don Quixote | 1605 | 1605 | 3,630 | [Q480](https://www.wikidata.org/wiki/Q480#P577) |
+| C | Start of Haitian Revolution | 14 August 1791 | 1791 · sources conflict | 1,569 | [Q689128](https://www.wikidata.org/wiki/Q689128#P580) |
 
-### 15. Was **Start of Kosovo War** closer in time to **Death of Rudolf Hess** or to **Release of Shutter Island (film)**?
+### 12. Was **Publication of Gettysburg Address** closer in time to **Start of Slavery in the United States** or to **Woodstock**?
 
-**Answer: Death of Rudolf Hess.** Gaps between midpoints: 10.5 years to Death of Rudolf Hess, 12.0 years to Release of Shutter Island (film). Guaranteed margin: **1.4 years**. (ratio 0.88, straddle, tier classic)
-
-| | Event | Shown as | Conservative interval | Readers/day | Source |
-|---|---|---|---|---|---|
-| A | Start of Kosovo War | 27 February 1998 | 1998 | 2,056 | [Q190029](https://www.wikidata.org/wiki/Q190029#P580) |
-| B | Death of Rudolf Hess | 17 August 1987 | 1987 | 6,431 | [Q75866](https://www.wikidata.org/wiki/Q75866#P570) |
-| C | Release of Shutter Island (film) | 13 February 2010 | 2010 · sources conflict | 5,640 | [Q210364](https://www.wikidata.org/wiki/Q210364#P577) |
-
-### 16. Was **Siege of Yorktown** closer in time to **Publication of Romeo and Juliet** or to **Founding of New York City**?
-
-**Answer: Founding of New York City.** Gaps between midpoints: 184.0 years to Publication of Romeo and Juliet, 156.0 years to Founding of New York City. Guaranteed margin: **25.0 years**. (ratio 0.85, same side, tier classic)
+**Answer: Start of Slavery in the United States.** Gaps between midpoints: 87.4 years to Start of Slavery in the United States, 105.7 years to Woodstock. Guaranteed margin: **18.4 years**. (ratio 0.83, straddle, tier classic)
 
 | | Event | Shown as | Conservative interval | Readers/day | Source |
 |---|---|---|---|---|---|
-| A | Siege of Yorktown | 1781 | 1781 · sources conflict | 1,884 | [Q459447](https://www.wikidata.org/wiki/Q459447#P585) |
-| B | Publication of Romeo and Juliet | 1597 | 1597 | 3,191 | [Q83186](https://www.wikidata.org/wiki/Q83186#P577) |
-| C | Founding of New York City | c. 1624 | 1624 – 1626 · sources conflict | 16,089 | [Q60](https://www.wikidata.org/wiki/Q60#P571) |
+| A | Publication of Gettysburg Address | 19 November 1863 | 1863 | 2,253 | [Q214524](https://www.wikidata.org/wiki/Q214524#P577) |
+| B | Start of Slavery in the United States | 4 July 1776 | 1776 | 1,535 | [Q118382](https://www.wikidata.org/wiki/Q118382#P571) |
+| C | Woodstock | August 1969 | 1969 · sources conflict | 1,755 | [Q164815](https://www.wikidata.org/wiki/Q164815#P585) |
+
+### 13. Was **Creation of Scooby-Doo** closer in time to **Creation of Batman** or to **Founding of Reddit**?
+
+**Answer: Creation of Batman.** Gaps between midpoints: 30.1 years to Creation of Batman, 36.0 years to Founding of Reddit. Guaranteed margin: **4.9 years**. (ratio 0.84, straddle, tier classic)
+
+| | Event | Shown as | Conservative interval | Readers/day | Source |
+|---|---|---|---|---|---|
+| A | Creation of Scooby-Doo | 1969 | 1969 | 2,902 | [Q205683](https://www.wikidata.org/wiki/Q205683#P571) |
+| B | Creation of Batman | 27 May 1939 | 1939 | 2,965 | [Q2695156](https://www.wikidata.org/wiki/Q2695156#P571) |
+| C | Founding of Reddit | 23 June 2005 | 2005 | 4,672 | [Q1136](https://www.wikidata.org/wiki/Q1136#P571) |
+
+### 14. Was **Creation of Google Maps** closer in time to **Death of Andy Warhol** or to **Release of The Housemaid (2025 film)**?
+
+**Answer: Death of Andy Warhol.** Gaps between midpoints: 18.0 years to Death of Andy Warhol, 20.9 years to Release of The Housemaid (2025 film). Guaranteed margin: **2.9 years**. (ratio 0.86, straddle, tier classic)
+
+| | Event | Shown as | Conservative interval | Readers/day | Source |
+|---|---|---|---|---|---|
+| A | Creation of Google Maps | 8 February 2005 | 2005 | 3,936 | [Q12013](https://www.wikidata.org/wiki/Q12013#P571) |
+| B | Death of Andy Warhol | 22 February 1987 | 1987 | 4,540 | [Q5603](https://www.wikidata.org/wiki/Q5603#P570) |
+| C | Release of The Housemaid (2025 film) | 15 January 2026 | 2025 – 2026 · sources conflict | 8,559 | [Q131630491](https://www.wikidata.org/wiki/Q131630491#P577) |
+
+### 15. Was **Release of Event Horizon (film)** closer in time to **Premiere of Les Misérables (musical)** or to **Death of Muhammad Ali**?
+
+**Answer: Premiere of Les Misérables (musical).** Gaps between midpoints: 17.1 years to Premiere of Les Misérables (musical), 18.6 years to Death of Muhammad Ali. Guaranteed margin: **1.0 years**. (ratio 0.92, straddle, tier classic)
+
+| | Event | Shown as | Conservative interval | Readers/day | Source |
+|---|---|---|---|---|---|
+| A | Release of Event Horizon (film) | 15 August 1997 | 1997 – 1998 · sources conflict | 3,247 | [Q849162](https://www.wikidata.org/wiki/Q849162#P577) |
+| B | Premiere of Les Misérables (musical) | September 1980 | 1980 | 2,424 | [Q830581](https://www.wikidata.org/wiki/Q830581#P1191) |
+| C | Death of Muhammad Ali | 3 June 2016 | 2016 | 9,053 | [Q36107](https://www.wikidata.org/wiki/Q36107#P570) |
+
+### 16. Was **Death of George H. W. Bush** closer in time to **Founding of Instagram** or to **Publication of Bitcoin**?
+
+**Answer: Founding of Instagram.** Gaps between midpoints: 8.2 years to Founding of Instagram, 9.9 years to Publication of Bitcoin. Guaranteed margin: **1.8 years**. (ratio 0.82, same side, tier classic)
+
+| | Event | Shown as | Conservative interval | Readers/day | Source |
+|---|---|---|---|---|---|
+| A | Death of George H. W. Bush | 30 November 2018 | 2018 | 11,273 | [Q23505](https://www.wikidata.org/wiki/Q23505#P570) |
+| B | Founding of Instagram | 6 October 2010 | 2010 | 41,190 | [Q209330](https://www.wikidata.org/wiki/Q209330#P571) |
+| C | Publication of Bitcoin | 3 January 2009 | 2009 | 4,951 | [Q131723](https://www.wikidata.org/wiki/Q131723#P577) |
 
 ## Classic: mixed
 
-### 17. Was **Publication of Wuthering Heights** closer in time to **Start of Boshin War** or to **Start of Indian Rebellion of 1857**?
+### 17. Was **Release of A Serbian Film** closer in time to **Release of I Am Sam** or to **Release of Jawan (film)**?
 
-**Answer: Start of Indian Rebellion of 1857.** Gaps between midpoints: 20.6 years to Start of Boshin War, 9.9 years to Start of Indian Rebellion of 1857. Guaranteed margin: **9.7 years**. (ratio 0.48, same side, tier classic)
-
-| | Event | Shown as | Conservative interval | Readers/day | Source |
-|---|---|---|---|---|---|
-| A | Publication of Wuthering Heights | 1847 | 1847 | 10,072 | [Q202975](https://www.wikidata.org/wiki/Q202975#P577) |
-| B | Start of Boshin War | 27 January 1868 | 1868 | 2,996 | [Q309184](https://www.wikidata.org/wiki/Q309184#P580) |
-| C | Start of Indian Rebellion of 1857 | 10 May 1857 | 1857 | 2,667 | [Q129864](https://www.wikidata.org/wiki/Q129864#P580) |
-
-### 18. Was **Ruby Ridge standoff** closer in time to **Death of Ronald Reagan** or to **Founding of Gorillaz**?
-
-**Answer: Founding of Gorillaz.** Gaps between midpoints: 11.8 years to Death of Ronald Reagan, 5.9 years to Founding of Gorillaz. Guaranteed margin: **5.3 years**. (ratio 0.50, same side, tier classic)
+**Answer: Release of I Am Sam.** Gaps between midpoints: 8.1 years to Release of I Am Sam, 13.5 years to Release of Jawan (film). Guaranteed margin: **5.2 years**. (ratio 0.60, straddle, tier classic)
 
 | | Event | Shown as | Conservative interval | Readers/day | Source |
 |---|---|---|---|---|---|
-| A | Ruby Ridge standoff | August 1992 | 1992 · sources conflict | 2,038 | [Q1604442](https://www.wikidata.org/wiki/Q1604442#P585) |
-| B | Death of Ronald Reagan | 5 June 2004 | 2004 | 12,365 | [Q9960](https://www.wikidata.org/wiki/Q9960#P570) |
-| C | Founding of Gorillaz | 1998 | 1998 | 5,160 | [Q189991](https://www.wikidata.org/wiki/Q189991#P571) |
+| A | Release of A Serbian Film | 15 March 2010 | 2010 | 3,433 | [Q300552](https://www.wikidata.org/wiki/Q300552#P577) |
+| B | Release of I Am Sam | 3 December 2001 | 2001 – 2002 · sources conflict | 2,319 | [Q640387](https://www.wikidata.org/wiki/Q640387#P577) |
+| C | Release of Jawan (film) | 7 September 2023 | 2023 | 3,238 | [Q113493289](https://www.wikidata.org/wiki/Q113493289#P577) |
 
-### 19. Was **Publication of Brave New World** closer in time to **Assassination of James A. Garfield** or to **Bay of Pigs Invasion**?
+### 18. Was **Death of Jimi Hendrix** closer in time to **Gunfight at the O.K. Corral** or to **End of Boxer Rebellion**?
 
-**Answer: Bay of Pigs Invasion.** Gaps between midpoints: 51.0 years to Assassination of James A. Garfield, 28.8 years to Bay of Pigs Invasion. Guaranteed margin: **21.2 years**. (ratio 0.56, straddle, tier classic)
-
-| | Event | Shown as | Conservative interval | Readers/day | Source |
-|---|---|---|---|---|---|
-| A | Publication of Brave New World | 1932 | 1931 – 1932 | 2,702 | [Q191949](https://www.wikidata.org/wiki/Q191949#P577) |
-| B | Assassination of James A. Garfield | 2 July 1881 | 1881 | 8,569 | [Q2866972](https://www.wikidata.org/wiki/Q2866972#P585) |
-| C | Bay of Pigs Invasion | April 1961 | 1961 · sources conflict | 2,666 | [Q191721](https://www.wikidata.org/wiki/Q191721#P585) |
-
-### 20. Was **Construction of Hadrian's Wall** closer in time to **Creation of Quran** or to **End of Fall of the Western Roman Empire**?
-
-**Answer: End of Fall of the Western Roman Empire.** Gaps between midpoints: 499.0 years to Creation of Quran, 354.2 years to End of Fall of the Western Roman Empire. Guaranteed margin: **102.3 years**. (ratio 0.71, same side, tier classic)
+**Answer: End of Boxer Rebellion.** Gaps between midpoints: 88.9 years to Gunfight at the O.K. Corral, 69.0 years to End of Boxer Rebellion. Guaranteed margin: **19.8 years**. (ratio 0.78, same side, tier classic)
 
 | | Event | Shown as | Conservative interval | Readers/day | Source |
 |---|---|---|---|---|---|
-| A | Construction of Hadrian's Wall | c. 122 | 106 – 137 | 1,758 | [Q57357](https://www.wikidata.org/wiki/Q57357#P571) |
-| B | Creation of Quran | c. 631 | 610 – 633 | 2,987 | [Q428](https://www.wikidata.org/wiki/Q428#P571) |
-| C | End of Fall of the Western Roman Empire | 4 September 476 | 476 | 2,537 | [Q608613](https://www.wikidata.org/wiki/Q608613#P582) |
+| A | Death of Jimi Hendrix | 18 September 1970 | 1970 | 5,116 | [Q5928](https://www.wikidata.org/wiki/Q5928#P570) |
+| B | Gunfight at the O.K. Corral | 26 October 1881 | 1881 | 1,778 | [Q1347682](https://www.wikidata.org/wiki/Q1347682#P585) |
+| C | End of Boxer Rebellion | September 1901 | 1901 | 2,438 | [Q150229](https://www.wikidata.org/wiki/Q150229#P582) |
 
-### 21. Was **Start of War of 1812** closer in time to **Founding of United States** or to **Founding of Republican Party (United States)**?
+### 19. Was **Start of Arab Spring** closer in time to **Release of LinkedIn** or to **Death of Sean Connery**?
 
-**Answer: Founding of United States.** Gaps between midpoints: 32.0 years to Founding of United States, 41.8 years to Founding of Republican Party (United States). Guaranteed margin: **5.8 years**. (ratio 0.77, straddle, tier classic)
-
-| | Event | Shown as | Conservative interval | Readers/day | Source |
-|---|---|---|---|---|---|
-| A | Start of War of 1812 | 18 June 1812 | 1812 | 4,558 | [Q26013](https://www.wikidata.org/wiki/Q26013#P580) |
-| B | Founding of United States | c. 1784 | 1776 – 1784 · sources conflict | 35,217 | [Q30](https://www.wikidata.org/wiki/Q30#P571) |
-| C | Founding of Republican Party (United States) | 20 March 1854 | 1854 | 9,432 | [Q29468](https://www.wikidata.org/wiki/Q29468#P571) |
-
-### 22. Was **Start of Scramble for Africa** closer in time to **Birth of Winston Churchill** or to **Start of Russian Civil War**?
-
-**Answer: Birth of Winston Churchill.** Gaps between midpoints: 11.0 years to Birth of Winston Churchill, 32.3 years to Start of Russian Civil War. Guaranteed margin: **19.9 years**. (ratio 0.34, straddle, tier classic)
+**Answer: Release of LinkedIn.** Gaps between midpoints: 7.6 years to Release of LinkedIn, 9.9 years to Death of Sean Connery. Guaranteed margin: **2.2 years**. (ratio 0.77, straddle, tier classic)
 
 | | Event | Shown as | Conservative interval | Readers/day | Source |
 |---|---|---|---|---|---|
-| A | Start of Scramble for Africa | 1885 | 1885 | 1,700 | [Q179848](https://www.wikidata.org/wiki/Q179848#P580) |
-| B | Birth of Winston Churchill | 30 November 1874 | 1874 · sources conflict | 10,270 | [Q8016](https://www.wikidata.org/wiki/Q8016#P569) |
-| C | Start of Russian Civil War | 7 November 1917 | 1917 | 2,407 | [Q79911](https://www.wikidata.org/wiki/Q79911#P580) |
+| A | Start of Arab Spring | 18 December 2010 | 2010 | 2,146 | [Q33761](https://www.wikidata.org/wiki/Q33761#P580) |
+| B | Release of LinkedIn | 5 May 2003 | 2003 | 4,772 | [Q213660](https://www.wikidata.org/wiki/Q213660#P577) |
+| C | Death of Sean Connery | 31 October 2020 | 2020 | 8,058 | [Q4573](https://www.wikidata.org/wiki/Q4573#P570) |
 
-### 23. Was **Publication of Dune (novel)** closer in time to **Death of John F. Kennedy** or to **Founding of Queen (band)**?
+### 20. Was **End of Korean War** closer in time to **Start of Volleyball** or to **Release of Mary Poppins (film)**?
 
-**Answer: Death of John F. Kennedy.** Gaps between midpoints: 1.6 years to Death of John F. Kennedy, 5.0 years to Founding of Queen (band). Guaranteed margin: **1.9 years**. (ratio 0.32, straddle, tier classic)
-
-| | Event | Shown as | Conservative interval | Readers/day | Source |
-|---|---|---|---|---|---|
-| A | Publication of Dune (novel) | 1965 | 1965 | 2,347 | [Q190192](https://www.wikidata.org/wiki/Q190192#P577) |
-| B | Death of John F. Kennedy | 22 November 1963 | 1963 | 17,551 | [Q9696](https://www.wikidata.org/wiki/Q9696#P570) |
-| C | Founding of Queen (band) | 1970 | 1970 | 5,881 | [Q15862](https://www.wikidata.org/wiki/Q15862#P571) |
-
-### 24. Was **Death of Diana, Princess of Wales** closer in time to **End of Siege of Sarajevo** or to **Publication of MacOS**?
-
-**Answer: End of Siege of Sarajevo.** Gaps between midpoints: 1.5 years to End of Siege of Sarajevo, 3.6 years to Publication of MacOS. Guaranteed margin: **2.1 years**. (ratio 0.42, straddle, tier classic)
+**Answer: Start of Volleyball.** Gaps between midpoints: 6.1 years to Start of Volleyball, 11.6 years to Release of Mary Poppins (film). Guaranteed margin: **4.5 years**. (ratio 0.52, straddle, tier classic)
 
 | | Event | Shown as | Conservative interval | Readers/day | Source |
 |---|---|---|---|---|---|
-| A | Death of Diana, Princess of Wales | 31 August 1997 | 1997 | 10,170 | [Q9685](https://www.wikidata.org/wiki/Q9685#P570) |
-| B | End of Siege of Sarajevo | 29 February 1996 | 1996 | 2,089 | [Q175653](https://www.wikidata.org/wiki/Q175653#P582) |
-| C | Publication of MacOS | 24 March 2001 | 2001 | 4,040 | [Q14116](https://www.wikidata.org/wiki/Q14116#P577) |
+| A | End of Korean War | 27 July 1953 | 1953 | 7,083 | [Q8663](https://www.wikidata.org/wiki/Q8663#P582) |
+| B | Start of Volleyball | 1947 | 1946 – 1947 | 1,890 | [Q1734](https://www.wikidata.org/wiki/Q1734#P571) |
+| C | Release of Mary Poppins (film) | 23 August 1965 | 1964 – 1965 · sources conflict | 2,336 | [Q209170](https://www.wikidata.org/wiki/Q209170#P577) |
+
+### 21. Was **Founding of BBC** closer in time to **End of Mexican Revolution** or to **Start of FIFA World Cup**?
+
+**Answer: Start of FIFA World Cup.** Gaps between midpoints: 7.1 years to End of Mexican Revolution, 3.0 years to Start of FIFA World Cup. Guaranteed margin: **2.6 years**. (ratio 0.42, straddle, tier classic)
+
+| | Event | Shown as | Conservative interval | Readers/day | Source |
+|---|---|---|---|---|---|
+| A | Founding of BBC | 1927 | 1926 – 1927 | 7,282 | [Q9531](https://www.wikidata.org/wiki/Q9531#P571) |
+| B | End of Mexican Revolution | 21 May 1920 | 1920 | 1,802 | [Q214426](https://www.wikidata.org/wiki/Q214426#P582) |
+| C | Start of FIFA World Cup | 1930 | 1929 – 1930 | 10,463 | [Q19317](https://www.wikidata.org/wiki/Q19317#P571) |
+
+### 22. Was **Start of Civil rights movement** closer in time to **Invention of LSD** or to **Publication of And Then There Were None**?
+
+**Answer: Invention of LSD.** Gaps between midpoints: 6.0 years to Invention of LSD, 15.0 years to Publication of And Then There Were None. Guaranteed margin: **7.0 years**. (ratio 0.40, same side, tier classic)
+
+| | Event | Shown as | Conservative interval | Readers/day | Source |
+|---|---|---|---|---|---|
+| A | Start of Civil rights movement | 1954 | 1954 | 1,649 | [Q48537](https://www.wikidata.org/wiki/Q48537#P580) |
+| B | Invention of LSD | 1948 | 1947 – 1948 | 2,174 | [Q23118](https://www.wikidata.org/wiki/Q23118#P575) |
+| C | Publication of And Then There Were None | 1939 | 1938 – 1939 | 2,274 | [Q214132](https://www.wikidata.org/wiki/Q214132#P577) |
+
+### 23. Was **Release of Tombstone (film)** closer in time to **Release of Snapchat** or to **2004 Indian Ocean earthquake and tsunami**?
+
+**Answer: 2004 Indian Ocean earthquake and tsunami.** Gaps between midpoints: 17.7 years to Release of Snapchat, 10.9 years to 2004 Indian Ocean earthquake and tsunami. Guaranteed margin: **6.5 years**. (ratio 0.62, same side, tier classic)
+
+| | Event | Shown as | Conservative interval | Readers/day | Source |
+|---|---|---|---|---|---|
+| A | Release of Tombstone (film) | 24 December 1993 | 1993 – 1994 · sources conflict | 2,863 | [Q1420651](https://www.wikidata.org/wiki/Q1420651#P577) |
+| B | Release of Snapchat | September 2011 | 2011 | 3,508 | [Q333618](https://www.wikidata.org/wiki/Q333618#P571) |
+| C | 2004 Indian Ocean earthquake and tsunami | 26 December 2004 | 2004 | 3,728 | [Q130754](https://www.wikidata.org/wiki/Q130754#P585) |
+
+### 24. Was **Assassination of Robert F. Kennedy** closer in time to **Start of Dust Bowl** or to **Publication of It (novel)**?
+
+**Answer: Publication of It (novel).** Gaps between midpoints: 37.9 years to Start of Dust Bowl, 18.3 years to Publication of It (novel). Guaranteed margin: **19.2 years**. (ratio 0.48, straddle, tier classic)
+
+| | Event | Shown as | Conservative interval | Readers/day | Source |
+|---|---|---|---|---|---|
+| A | Assassination of Robert F. Kennedy | 5 June 1968 | 1968 | 1,837 | [Q1187550](https://www.wikidata.org/wiki/Q1187550#P585) |
+| B | Start of Dust Bowl | 1930 | 1929 – 1930 | 1,612 | [Q726501](https://www.wikidata.org/wiki/Q726501#P580) |
+| C | Publication of It (novel) | 15 September 1986 | 1986 | 9,056 | [Q602288](https://www.wikidata.org/wiki/Q602288#P577) |
 
 ## Buff tier (for comparison)
 
-### 25. Was **Birth of Alexander Hamilton** closer in time to **Start of Imjin War** or to **Premiere of Much Ado About Nothing**?
+### 25. Was **Start of California gold rush** closer in time to **Founding of French Foreign Legion** or to **Berlin Conference**?
 
-**Answer: Premiere of Much Ado About Nothing.** Gaps between midpoints: 164.1 years to Start of Imjin War, 156.0 years to Premiere of Much Ado About Nothing. Guaranteed margin: **4.6 years**. (ratio 0.95, same side, tier buff)
-
-| | Event | Shown as | Conservative interval | Readers/day | Source |
-|---|---|---|---|---|---|
-| A | Birth of Alexander Hamilton | c. 1757 | 1755 – 1757 · sources conflict | 9,385 | [Q178903](https://www.wikidata.org/wiki/Q178903#P569) |
-| B | Start of Imjin War | 23 May 1592 | 1592 | 730 | [Q576338](https://www.wikidata.org/wiki/Q576338#P580) |
-| C | Premiere of Much Ado About Nothing | 1600 | 1600 | 1,295 | [Q130851](https://www.wikidata.org/wiki/Q130851#P1191) |
-
-### 26. Was **Release of Blood Diamond** closer in time to **Founding of North Korea** or to **Start of Lebanese Civil War**?
-
-**Answer: Start of Lebanese Civil War.** Gaps between midpoints: 58.3 years to Founding of North Korea, 31.7 years to Start of Lebanese Civil War. Guaranteed margin: **26.5 years**. (ratio 0.54, same side, tier buff)
+**Answer: Founding of French Foreign Legion.** Gaps between midpoints: 16.9 years to Founding of French Foreign Legion, 37.0 years to Berlin Conference. Guaranteed margin: **19.9 years**. (ratio 0.46, straddle, tier buff)
 
 | | Event | Shown as | Conservative interval | Readers/day | Source |
 |---|---|---|---|---|---|
-| A | Release of Blood Diamond | 8 December 2006 | 2006 – 2007 · sources conflict | 1,327 | [Q74958](https://www.wikidata.org/wiki/Q74958#P577) |
-| B | Founding of North Korea | 9 September 1948 | 1948 | 7,185 | [Q423](https://www.wikidata.org/wiki/Q423#P571) |
-| C | Start of Lebanese Civil War | 13 April 1975 | 1975 | 1,408 | [Q208484](https://www.wikidata.org/wiki/Q208484#P580) |
+| A | Start of California gold rush | 24 January 1848 | 1848 | 917 | [Q17550](https://www.wikidata.org/wiki/Q17550#P580) |
+| B | Founding of French Foreign Legion | 10 March 1831 | 1831 | 1,899 | [Q188559](https://www.wikidata.org/wiki/Q188559#P571) |
+| C | Berlin Conference | 1884–1885 | 1884 – 1885 · sources conflict | 915 | [Q13582](https://www.wikidata.org/wiki/Q13582#P585) |
 
-### 27. Was **Founding of Kiss (band)** closer in time to **Death of Meyer Lansky** or to **Founding of The Police**?
+### 26. Was **Start of Orient Express** closer in time to **Birth of Billy the Kid** or to **Publication of Madama Butterfly**?
 
-**Answer: Founding of The Police.** Gaps between midpoints: 9.5 years to Death of Meyer Lansky, 4.0 years to Founding of The Police. Guaranteed margin: **4.0 years**. (ratio 0.42, same side, tier buff)
-
-| | Event | Shown as | Conservative interval | Readers/day | Source |
-|---|---|---|---|---|---|
-| A | Founding of Kiss (band) | 1973 | 1973 | 6,044 | [Q124179](https://www.wikidata.org/wiki/Q124179#P571) |
-| B | Death of Meyer Lansky | 15 January 1983 | 1983 | 2,124 | [Q312167](https://www.wikidata.org/wiki/Q312167#P570) |
-| C | Founding of The Police | 1977 | 1977 | 2,077 | [Q178095](https://www.wikidata.org/wiki/Q178095#P571) |
-
-### 28. Was **Founding of University of Oxford** closer in time to **Battle of Manzikert** or to **End of Norman Conquest**?
-
-**Answer: End of Norman Conquest.** Gaps between midpoints: 24.8 years to Battle of Manzikert, 21.0 years to End of Norman Conquest. Guaranteed margin: **2.4 years**. (ratio 0.84, same side, tier buff)
+**Answer: Publication of Madama Butterfly.** Gaps between midpoints: 23.6 years to Birth of Billy the Kid, 20.7 years to Publication of Madama Butterfly. Guaranteed margin: **2.8 years**. (ratio 0.88, counter-intuitive, straddle, tier buff)
 
 | | Event | Shown as | Conservative interval | Readers/day | Source |
 |---|---|---|---|---|---|
-| A | Founding of University of Oxford | 1096 | 1096 | 3,036 | [Q34433](https://www.wikidata.org/wiki/Q34433#P571) |
-| B | Battle of Manzikert | 26 August 1071 | 1071 | 717 | [Q200032](https://www.wikidata.org/wiki/Q200032#P585) |
-| C | End of Norman Conquest | 1075 | 1075 – 1076 | 2,420 | [Q200485](https://www.wikidata.org/wiki/Q200485#P582) |
+| A | Start of Orient Express | 5 June 1883 | 1883 | 784 | [Q191985](https://www.wikidata.org/wiki/Q191985#P580) |
+| B | Birth of Billy the Kid | 23 November 1859 | 1859 · sources conflict | 4,601 | [Q44200](https://www.wikidata.org/wiki/Q44200#P569) |
+| C | Publication of Madama Butterfly | 15 February 1904 | 1904 | 948 | [Q19005](https://www.wikidata.org/wiki/Q19005#P577) |
 
-## Scholar tier (for comparison)
+### 27. Was **Death of Errol Flynn** closer in time to **Creation of AK-47** or to **Tet Offensive**?
 
-### 29. Was **Battle of Nicopolis** closer in time to **Construction of Krak des Chevaliers** or to **Publication of The Tempest**?
-
-**Answer: Publication of The Tempest.** Gaps between midpoints: 365.2 years to Construction of Krak des Chevaliers, 226.8 years to Publication of The Tempest. Guaranteed margin: **122.5 years**. (ratio 0.62, straddle, tier scholar)
+**Answer: Tet Offensive.** Gaps between midpoints: 12.3 years to Creation of AK-47, 8.6 years to Tet Offensive. Guaranteed margin: **2.8 years**. (ratio 0.70, straddle, tier buff)
 
 | | Event | Shown as | Conservative interval | Readers/day | Source |
 |---|---|---|---|---|---|
-| A | Battle of Nicopolis | 25 September 1396 | 1396 | 747 | [Q212220](https://www.wikidata.org/wiki/Q212220#P585) |
-| B | Construction of Krak des Chevaliers | c. 1031 | 1016 – 1047 | 311 | [Q177549](https://www.wikidata.org/wiki/Q177549#P571) |
-| C | Publication of The Tempest | 1623 | 1623 | 1,316 | [Q86440](https://www.wikidata.org/wiki/Q86440#P577) |
+| A | Death of Errol Flynn | 14 October 1959 | 1959 | 2,264 | [Q93188](https://www.wikidata.org/wiki/Q93188#P570) |
+| B | Creation of AK-47 | 1947 | 1946 – 1947 | 3,906 | [Q37116](https://www.wikidata.org/wiki/Q37116#P571) |
+| C | Tet Offensive | 1968 | 1968 · sources conflict | 1,569 | [Q82542](https://www.wikidata.org/wiki/Q82542#P585) |
 
-### 30. Was **Premiere of The Threepenny Opera** closer in time to **Founding of Falkland Islands** or to **Publication of Steam (service)**?
+### 28. Was **Release of Predator (film)** closer in time to **Death of Henry Fonda** or to **Start of IndyCar Series**?
 
-**Answer: Publication of Steam (service).** Gaps between midpoints: 95.7 years to Founding of Falkland Islands, 75.0 years to Publication of Steam (service). Guaranteed margin: **20.6 years**. (ratio 0.79, counter-intuitive, straddle, tier scholar)
+**Answer: Death of Henry Fonda.** Gaps between midpoints: 5.0 years to Death of Henry Fonda, 8.9 years to Start of IndyCar Series. Guaranteed margin: **3.0 years**. (ratio 0.57, straddle, tier buff)
 
 | | Event | Shown as | Conservative interval | Readers/day | Source |
 |---|---|---|---|---|---|
-| A | Premiere of The Threepenny Opera | 31 August 1928 | 1928 | 440 | [Q212495](https://www.wikidata.org/wiki/Q212495#P1191) |
-| B | Founding of Falkland Islands | 3 January 1833 | 1833 | 3,070 | [Q9648](https://www.wikidata.org/wiki/Q9648#P571) |
-| C | Publication of Steam (service) | 12 September 2003 | 2003 | 3,121 | [Q337535](https://www.wikidata.org/wiki/Q337535#P577) |
+| A | Release of Predator (film) | 12 June 1987 | 1987 · sources conflict | 6,698 | [Q200804](https://www.wikidata.org/wiki/Q200804#P577) |
+| B | Death of Henry Fonda | 12 August 1982 | 1982 | 2,836 | [Q19155](https://www.wikidata.org/wiki/Q19155#P570) |
+| C | Start of IndyCar Series | 1996 | 1995 – 1996 | 766 | [Q832052](https://www.wikidata.org/wiki/Q832052#P571) |
+
+### 29. Was **Death of Xerxes I** closer in time to **Construction of Karnak** or to **Eruption of Mount Vesuvius in 79 AD**?
+
+**Answer: Eruption of Mount Vesuvius in 79 AD.** Gaps between midpoints: 1,435.0 years to Construction of Karnak, 543.4 years to Eruption of Mount Vesuvius in 79 AD. Guaranteed margin: **835.9 years**. (ratio 0.38, straddle, tier buff)
+
+| | Event | Shown as | Conservative interval | Readers/day | Source |
+|---|---|---|---|---|---|
+| A | Death of Xerxes I | August 465 BCE | 466 BCE – 465 BCE · sources conflict | 2,071 | [Q129165](https://www.wikidata.org/wiki/Q129165#P570) |
+| B | Construction of Karnak | c. 1900 BCE | 1955 BCE – 1845 BCE | 708 | [Q522862](https://www.wikidata.org/wiki/Q522862#P571) |
+| C | Eruption of Mount Vesuvius in 79 AD | 24 October 79 | 79 · sources conflict | 1,118 | [Q2411998](https://www.wikidata.org/wiki/Q2411998#P585) |
+
+### 30. Was **Publication of A Tale of Two Cities** closer in time to **Publication of Rapunzel** or to **Invention of Bicycle**?
+
+**Answer: Invention of Bicycle.** Gaps between midpoints: 47.0 years to Publication of Rapunzel, 26.0 years to Invention of Bicycle. Guaranteed margin: **19.0 years**. (ratio 0.55, straddle, tier buff)
+
+| | Event | Shown as | Conservative interval | Readers/day | Source |
+|---|---|---|---|---|---|
+| A | Publication of A Tale of Two Cities | 1859 | 1859 | 1,858 | [Q308918](https://www.wikidata.org/wiki/Q308918#P577) |
+| B | Publication of Rapunzel | 1812 | 1811 – 1812 | 1,175 | [Q273585](https://www.wikidata.org/wiki/Q273585#P577) |
+| C | Invention of Bicycle | 1885 | 1885 | 640 | [Q11442](https://www.wikidata.org/wiki/Q11442#P575) |
 
