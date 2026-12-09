@@ -21,7 +21,7 @@ from .chronology import (
     jdn, jdn_to_year_float, midpoint, years_to_days,
 )
 from .domains import domain_of, resolve
-from .context import context_line
+from .context import context_line, with_credits
 from .wording import agree, kind_of, predicate, subject
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -100,7 +100,7 @@ def _leaks(text: str, year: float, window: int = 60) -> bool:
     return any(abs(int(m) - year) <= window for m in YEARISH.findall(text))
 
 
-def display(name: str, description: str | None, year: float) -> dict | None:
+def display(name: str, description: str | None, year: float, sentence: str | None = None) -> dict | None:
     """What the card shows a player: title, a short tag from the disambiguator, and a subtitle.
 
     Wikipedia titles disambiguate with years ("Titanic (1997 film)") and Wikidata descriptions
@@ -118,7 +118,7 @@ def display(name: str, description: str | None, year: float) -> dict | None:
     if _leaks(title, year, window=10):
         return None
     # Who or what it is, and where; dates cut out (pipeline/context.py).
-    sub = context_line(description, lambda text: _leaks(text, year))
+    sub = context_line(description, lambda text: _leaks(text, year), sentence)
     return {"title": title, "tag": tag, "subtitle": sub}
 
 
@@ -336,6 +336,8 @@ def main() -> None:
     discoveries = load_discoveries()
     leads_path = RAW / "leads.json"  # pipeline/fetch_leads.py: how Wikipedia names each subject
     leads = json.loads(leads_path.read_text()) if leads_path.exists() else {}
+    credits_path = RAW / "credits.json"  # pipeline/fetch_credits.py
+    credits = json.loads(credits_path.read_text()) if credits_path.exists() else {}
     events, rejects = [], Counter()
     reject_log = []
     now_jdn = jdn(PRESENT_YEAR, 1, 1)
@@ -385,6 +387,9 @@ def main() -> None:
             stmts["P585"] = merged_point
 
         for prop, sts in stmts.items():
+            if f"{e['id']}:{prop}" in blocked:  # one date of an item, e.g. "Q39671:P576"
+                rejects["editorial blocklist"] += 1
+                continue
             kicker = KICKERS[prop].get(domain)
             if prop == "P575":
                 kicker = discoveries.get(e["id"])
@@ -419,7 +424,8 @@ def main() -> None:
                 reason = f"birth after {BIRTHS_BEFORE} (celebrity birthday, not history)"
             elif width > max(MAX_WIDTH_FLOOR_YEARS, MAX_WIDTH_FRACTION * age):
                 reason = "interval too wide (vague or conflicting sources)"
-            shown = display(e.get("enwiki") or label, e.get("description"), mid_year)
+            lead = leads.get(e.get("enwiki") or "") or {}
+            shown = display(e.get("enwiki") or label, e.get("description"), mid_year, lead.get("sentence"))
             if not reason and shown is None:
                 reason = "title gives away the date"
             if not reason:
@@ -430,6 +436,11 @@ def main() -> None:
                 else:
                     the, name = subject(shown["title"], leads.get(e.get("enwiki") or ""), kind)
                     pred = agree(name, kind, pred)
+                    # Stars in billing order from the Wikipedia infobox; Wikidata's cast list otherwise.
+                    wd = credits.get(e.get("enwiki") or "") or {}
+                    who = {"cast": lead.get("starring") or wd.get("cast", []),
+                           "developer": lead.get("developer") or wd.get("developer", [])}
+                    shown["subtitle"] = with_credits(shown["subtitle"], kind, who, lambda text: _leaks(text, mid_year))
                     shown = {**shown, "the": the, "subject": name, "predicate": pred, "kind": kind}
             if reason:
                 rejects[reason] += 1

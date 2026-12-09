@@ -31,22 +31,47 @@ export const MAX_PLAYERS = 16;
 export const SOLO_LIVES = 3;
 export const COLORS = 12;
 
-/** Solo: the answer window shrinks as a run goes on, 20 s down to 12 s. */
-export function soloLimit(n) {
-  return ms(Math.max(12000, 20000 - 2000 * Math.floor((n - 1) / 5)));
+/**
+ * Solo levels. Each run starts somewhere and climbs; the clock shrinks every five rounds.
+ *   start, step, cap   difficulty within a tier (0 easiest .. 1 hardest) for round n
+ *   buff(n)            chance a round draws from the Buff (deeper-cut) questions
+ *   clock              answer window: first round, shortest, ms lost every five rounds
+ */
+export const SOLO_LEVELS = {
+  easy: { start: 0.02, step: 0.015, cap: 0.55, buff: () => 0, clock: [25000, 18000, 1500] },
+  normal: { start: 0.06, step: 0.035, cap: 0.92, buff: (n) => (n > 20 ? 0.35 : 0), clock: [20000, 12000, 2000] },
+  hard: { start: 0.4, step: 0.03, cap: 0.97, buff: (n) => Math.min(0.6, 0.25 + 0.015 * n), clock: [16000, 10000, 2000] },
+  expert: { start: 0.55, step: 0.025, cap: 0.98, buff: () => 1, clock: [14000, 8000, 2000] },
+};
+export const DEFAULT_LEVEL = "normal";
+const levelOf = (name) => SOLO_LEVELS[name] ?? SOLO_LEVELS[DEFAULT_LEVEL];
+
+/** Solo: the answer window shrinks as a run goes on. */
+export function soloLimit(n, level = DEFAULT_LEVEL) {
+  const [first, floor, drop] = levelOf(level).clock;
+  return ms(Math.max(floor, first - drop * Math.floor((n - 1) / 5)));
 }
 
 /** Solo: difficulty (0..1 within a tier) and tier for the nth question of a run. */
-export function soloLevel(n, rng) {
-  const difficulty = Math.min(0.92, 0.06 + 0.035 * (n - 1));
-  const tier = n > 20 && rng() < 0.35 ? "buff" : "classic";
+export function soloLevel(n, rng, level = DEFAULT_LEVEL) {
+  const L = levelOf(level);
+  const difficulty = Math.min(L.cap, L.start + L.step * (n - 1));
+  const tier = rng() < L.buff(n) ? "buff" : "classic";
   return { difficulty, tier };
 }
 
-/** Party: easier questions first, hardest at the end, a little jitter so games differ. */
-export function partyDifficulty(i, total, rng) {
-  const t = total <= 1 ? 0.5 : i / (total - 1);
-  return Math.min(0.97, Math.max(0.03, 0.12 + 0.76 * t + (rng() - 0.5) * 0.1));
+/**
+ * Party: the difficulty of every round, chosen when the game starts. Each round gets a point
+ * in its own slice of an easy-to-hard ramp, with a little jitter so games differ, then they are
+ * sorted: a game never gets easier from one round to the next.
+ */
+export function partyPlan(total, rng, from = 0.1, to = 0.9) {
+  const plan = [];
+  for (let i = 0; i < total; i++) {
+    const t = total <= 1 ? 0.5 : (i + rng()) / total;
+    plan.push(from + (to - from) * t);
+  }
+  return plan.sort((a, b) => a - b);
 }
 
 export class Room {
@@ -60,6 +85,7 @@ export class Room {
     this.settings = {
       rounds: LENGTHS.includes(settings.rounds) ? settings.rounds : DEFAULT_LENGTH,
       deck: settings.deck === "buff" ? "buff" : "classic",
+      ...(mode === "solo" ? { level: SOLO_LEVELS[settings.level] ? settings.level : DEFAULT_LEVEL } : {}),
     };
     this.players = new Map(); // id -> player
     this.hostId = null;
@@ -170,6 +196,7 @@ export class Room {
     this.mix = new Map();
     this.lives = SOLO_LIVES;
     this.round = null;
+    this.plan = this.mode === "party" ? partyPlan(this.settings.rounds, this.rng) : null;
     this.gameNumber++;
     this.touch();
     this.#enter("countdown", TIMING.countdown, () => this.#nextQuestion());
@@ -196,11 +223,12 @@ export class Room {
     const n = (this.round?.n ?? 0) + 1;
     let tier, difficulty, limitMs;
     if (this.mode === "solo") {
-      ({ tier, difficulty } = soloLevel(n, this.rng));
-      limitMs = soloLimit(n);
+      ({ tier, difficulty } = soloLevel(n, this.rng, this.settings.level));
+      limitMs = soloLimit(n, this.settings.level);
     } else {
       tier = this.settings.deck;
-      difficulty = partyDifficulty(n - 1, this.settings.rounds, this.rng);
+      this.plan ??= partyPlan(this.settings.rounds, this.rng);
+      difficulty = this.plan[n - 1] ?? this.plan[this.plan.length - 1];
       limitMs = TIMING.question;
     }
     const q = this.deck.pick({ tier, difficulty, used: this.used, mix: this.mix, rng: this.rng });
@@ -345,6 +373,7 @@ export class Room {
       used: [...this.used],
       mix: [...this.mix],
       round: r && { ...r, answers: [...r.answers], gains: r.gains },
+      plan: this.plan,
     };
   }
 
@@ -353,7 +382,8 @@ export class Room {
    * while the phone is away, exactly as if the player had sat there.
    */
   load(data) {
-    this.settings = data.settings;
+    this.settings = this.mode === "solo" ? { level: DEFAULT_LEVEL, ...data.settings } : data.settings;
+    this.plan = data.plan ?? null;
     this.players = new Map(data.players.map((p) => [p.id, { ...p, connected: true }]));
     this.hostId = data.hostId;
     this.lives = data.lives;

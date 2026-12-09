@@ -63,16 +63,74 @@ def shorten(text: str, limit: int = 90) -> str | None:
     if len(text) <= limit:
         return text
     for sep in (";", ",", " that ", " in which ", " which ", " who ", " where ", " when ", " during ", " in which ",
-                " leading to ", " resulting in ", " to ", " between ", " from "):
+                " leading to ", " resulting in ", " between ", " from ", " and "):
         head = text[:limit].rsplit(sep, 1)[0]
         if sep in text[:limit] and len(head) >= 12:
             return re.sub(r"\s+(?:in|of|on|at|by|to|the|a|an|and|from|with)$", "", head.rstrip(" ,;"))
     return None
 
 
-def context_line(description: str | None, leaks) -> str | None:
-    """The cleaned line, or None. leaks(text) says whether text still gives the date away."""
-    text = shorten(clean(description))
+def says_little(text: str | None) -> bool:
+    """"military conflict", "team sport": no name of a person, place or thing in it. Wikidata
+    descriptions start lower-case, so any capital marks a name ("American actor", "war in Cuba")."""
+    if not text or len(text.split()) < 2:
+        return True
+    return not re.search(r"\b[A-Z0-9]", text)
+
+
+COPULA = re.compile(r"^.*?\b(?:is|was|are|were|refers to)\s+(?:(?:an?|the|one of the)\s+)?", re.S)
+
+
+def from_sentence(sentence: str | None) -> str | None:
+    """"The Battle of Sekigahara was an important battle in Japan ..." -> "important battle in Japan ..."."""
+    if not sentence:
+        return None
+    m = COPULA.match(sentence)
+    if not m or m.end() > 160:
+        return None
+    rest = sentence[m.end():]
+    rest = re.sub(r"\bin what is now\b", "in present-day", rest)
+    return clean(rest) or None
+
+
+def _finish(text: str | None, leaks, limit: int) -> str | None:
+    text = shorten(text, limit) if text else None
     if not text or len(text.split()) < 2 or leaks(text):
         return None
     return text[0].upper() + text[1:]
+
+
+def context_line(description: str | None, leaks, sentence: str | None = None) -> str | None:
+    """Who or what it is, and where, with no date; None if nothing safe is left.
+
+    The Wikidata description first. If it is missing or says too little ("military conflict"),
+    the Wikipedia article's first sentence ("military conflict fought between the Russian Empire
+    and an alliance of France, Britain, the Ottoman Empire and Sardinia").
+    leaks(text) says whether text still gives the date away.
+    """
+    short = clean(description)
+    line = _finish(short, leaks, 90)
+    if line and not says_little(short):
+        return line
+    return _finish(from_sentence(sentence), leaks, 110) or line
+
+
+def with_credits(line: str | None, kind: str, credits: dict | None, leaks, limit: int = 100) -> str | None:
+    """Add who is in it or who made it: "Film directed by Gavin O'Connor, starring Ben Affleck and
+    Jeffrey Tambor"; "Action role-playing video game by Warhorse Studios"."""
+    if not credits:
+        return line
+    cast = [n for n in credits.get("cast", []) if n and not leaks(n)]
+    dev = [n for n in credits.get("developer", []) if n and not leaks(n)]
+    if kind in ("film", "tv") and cast and "starring" not in (line or ""):
+        base = line or ("Film" if kind == "film" else "Television series")
+        joint = ", starring " if line else " starring "
+        for names in (cast[:2], cast[:1]):
+            text = base + joint + " and ".join(names)
+            if len(text) <= limit:
+                return text
+        return line
+    if kind == "game" and dev and line and dev[0] not in line and " by " not in line:
+        text = f"{line} by {dev[0]}"
+        return text if len(text) <= limit else line
+    return line

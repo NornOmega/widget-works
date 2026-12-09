@@ -7,6 +7,15 @@ import * as fmt from "./format.js";
 
 const COLORS = ["#C2410C", "#0F766E", "#1D4ED8", "#7C3AED", "#BE185D", "#15803D",
   "#B45309", "#0369A1", "#4D7C0F", "#9F1239", "#6D28D9", "#475569"];
+const LEVELS = [
+  { value: "easy", label: "Easy", meta: "Famous" },
+  { value: "normal", label: "Normal", meta: "Builds up" },
+  { value: "hard", label: "Hard", meta: "Deeper" },
+  { value: "expert", label: "Expert", meta: "Buff only" },
+];
+const levelName = (v) => (LEVELS.find((l) => l.value === v) ?? LEVELS[1]).label;
+// Normal keeps the key the best score always had.
+const bestKey = (level) => (level && level !== "normal" ? `cc.best.${level}` : "cc.best");
 const LENGTH_INFO = { 5: "about 3 min", 10: "about 6 min", 15: "about 9 min" };
 
 // Storage and URL changes can be refused (private browsing, sandboxed frames): never fatal.
@@ -24,6 +33,7 @@ const store = {
   session: readJSON("cc.session"),
   mode: null, // "party" | "solo" while in a game
   settings: readJSON("cc.settings") ?? { rounds: 10, deck: "classic" },
+  level: ls.get("cc.level") ?? "normal",
   state: null,
   screen: "home", // home | join | room
   joinCode: "",
@@ -384,8 +394,13 @@ function homeScreen() {
     autocomplete: "nickname", autocapitalize: "words", spellcheck: false, enterkeyhint: "done",
     oninput: (e) => ls.set("cc.name", (store.name = e.target.value)),
   });
-  const best = Number(ls.get("cc.best") ?? 0);
+  const best = Number(ls.get(bestKey(store.level)) ?? 0);
   const run = solo.saved();
+  const levelPicker = segmented("Solo level", LEVELS, store.level, true, (v) => {
+    store.level = v;
+    ls.set("cc.level", v);
+    rerender();
+  });
   const resumeRun = () => {
     if (store.busy) return;
     store.busy = true;
@@ -400,11 +415,14 @@ function homeScreen() {
       });
       if (!ok) return;
     }
-    create("solo");
+    const name = requireName(nameInput);
+    if (!name || store.busy) return;
+    store.busy = true;
+    send({ t: "create", mode: "solo", name, settings: { level: store.level } });
   };
   const continueCard = run ? h("button", { class: "btn primary split continue", type: "button", onclick: resumeRun },
     h("span", null, "Continue your run"),
-    h("span", { class: "btn-meta" }, `Round ${run.round} · ${run.lives} ${run.lives === 1 ? "life" : "lives"} · ${fmt.points(run.score)} pts`)) : null;
+    h("span", { class: "btn-meta" }, `${levelName(run.level)} · Round ${run.round} · ${run.lives} ${run.lives === 1 ? "life" : "lives"} · ${fmt.points(run.score)} pts`)) : null;
   const create = (mode) => {
     const name = requireName(nameInput);
     if (!name || store.busy) return;
@@ -421,6 +439,7 @@ function homeScreen() {
       continueCard,
       h("label", { class: "label", for: "name" }, "Your name"),
       nameInput,
+      levelPicker,
       h("button", { class: ["btn split", run ? "secondary" : "primary"], type: "button", onclick: newRun },
         h("span", null, run ? "New solo run" : "Play solo"),
         h("span", { class: "btn-meta" }, best ? `Best ${fmt.points(best)}` : "Endless, three lives")),
@@ -431,6 +450,7 @@ function homeScreen() {
       nameInput,
       button("Host a game", () => create("party")),
       button("Join a game", () => { store.screen = "join"; render(); }, "secondary"),
+      levelPicker,
       h("button", { class: "btn ghost", type: "button", onclick: newRun },
         h("span", null, run ? "New solo run" : "Play solo"),
         h("span", { class: "btn-meta" }, best ? `Best ${fmt.points(best)}` : "Endless, three lives"))),
@@ -590,7 +610,7 @@ function countdownScreen() {
   const el = h("main", { class: "screen countdown" },
     topbar(s, { right: s.mode === "solo" ? lives(s) : null }),
     h("div", { class: "count-wrap" },
-      h("p", { class: "eyebrow" }, s.mode === "solo" ? "Solo run" : `${s.settings.rounds} rounds · ${s.settings.deck === "buff" ? "Buff" : "Classic"}`),
+      h("p", { class: "eyebrow" }, s.mode === "solo" ? `Solo run · ${levelName(s.settings.level)}` : `${s.settings.rounds} rounds · ${s.settings.deck === "buff" ? "Buff" : "Classic"}`),
       num,
       h("p", { class: "muted" }, s.mode === "solo" ? "Three wrong answers and the run ends." : "Get ready")));
   let last = null;
@@ -941,9 +961,10 @@ function reviewItem(r, s, solo) {
 
 function maybeSaveBest(s, quiet = false) {
   const score = me(s)?.score ?? 0;
-  const best = Number(ls.get("cc.best") ?? 0);
+  const key = bestKey(s.settings?.level);
+  const best = Number(ls.get(key) ?? 0);
   if (score > best) {
-    ls.set("cc.best", String(score));
+    ls.set(key, String(score));
     return !quiet;
   }
   return false;
@@ -952,7 +973,7 @@ function maybeSaveBest(s, quiet = false) {
 function soloFinalScreen() {
   const s = store.state;
   const history = s.final.history;
-  const prevBest = Number(ls.get("cc.best") ?? 0);
+  const prevBest = Number(ls.get(bestKey(s.settings?.level)) ?? 0);
   const newBest = maybeSaveBest(s);
   const mine = me(s);
   const missed = history.filter((r) => !r.picks[s.you]?.correct);
@@ -961,7 +982,7 @@ function soloFinalScreen() {
   store.reviewFilter = "missed";
 
   const el = h("main", { class: "screen final solo-final" },
-    topbar(s, { left: h("span", { class: "muted" }, "Run over") }),
+    topbar(s, { left: h("span", { class: "muted" }, `Run over · ${levelName(s.settings?.level)}`) }),
     h("section", { class: "solo-score" },
       newBest ? h("span", { class: "chip accent" }, "New personal best") : h("span", { class: "eyebrow" }, "Final score"),
       h("span", { class: "big-score" }, fmt.points(mine?.score ?? 0)),

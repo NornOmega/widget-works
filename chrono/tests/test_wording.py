@@ -79,3 +79,25 @@ def test_plural_names_take_were():
 def test_wars_are_events_unless_they_are_films():
     assert kind_of("series of wars in Europe", None, "polity", "Napoleonic Wars") == "event"
     assert kind_of("1977 film by George Lucas", None, "screen_or_record", "Star Wars") == "film"
+
+
+def test_what_a_thing_is_beats_which_date_it_is():
+    assert say("P571", "Construction of", "organization", "Conservative Party",
+               "centre-right to right-wing political party in the United Kingdom") == "Conservative Party was founded"
+    assert say("P571", "Creation of", "work", "House of Bourbon", "European royal house of French origin") == \
+        "House of Bourbon was founded"
+    assert say("P1619", "Opening of", "structure", "Costa Concordia", "cruise ship operated by Costa Crociere") == \
+        "The Costa Concordia entered service"
+
+
+def test_context_line_adds_stars_and_falls_back_to_wikipedia():
+    from pipeline.context import context_line, with_credits
+    never = lambda text: False
+    assert with_credits("Film directed by Joss Whedon", "film", {"cast": ["Robert Downey Jr.", "Chris Evans"]}, never) == \
+        "Film directed by Joss Whedon, starring Robert Downey Jr. and Chris Evans"
+    assert with_credits("Action role-playing video game", "game", {"developer": ["Warhorse Studios"]}, never) == \
+        "Action role-playing video game by Warhorse Studios"
+    assert context_line("racket sport", never,
+                        "Tennis is a racket sport that is played either individually or between two teams") == \
+        "Racket sport that is played either individually or between two teams"
+    assert context_line("American actor", never, "Humphrey Bogart was an American actor") == "American actor"

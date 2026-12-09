@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 
 import { loadDeck } from "../server/deck.js";
-import { Room, TIMING, soloLimit } from "../server/room.js";
+import { Room, TIMING, soloLimit, soloLevel, partyPlan, SOLO_LEVELS } from "../server/room.js";
 import { score } from "../server/scoring.js";
 import { cleanName } from "../server/index.js";
 import * as fmt from "../public/format.js";
@@ -323,4 +323,50 @@ test("solo: the answer waits for the player, and a saved run picks up where it s
   assert.equal(back.round.n, 4);
   assert.ok(!used.has(back.round.q.b) && !used.has(back.round.q.c), "no card repeats after loading");
   assert.ok(back.view("s"));
+});
+
+test("party: every round is at least as hard as the one before", () => {
+  for (const total of [5, 10, 15]) {
+    for (let seed = 1; seed < 30; seed++) {
+      const plan = partyPlan(total, seeded(seed));
+      assert.equal(plan.length, total);
+      for (let i = 1; i < total; i++) assert.ok(plan[i] >= plan[i - 1]);
+      assert.ok(plan[0] < 0.1 + 0.8 / total + 1e-9 && plan[total - 1] > 0.9 - 0.8 / total - 1e-9);
+    }
+  }
+  // The questions actually served follow the plan: harder ones late in the game.
+  const { clock, room } = party(10);
+  room.start("a");
+  clock.advance(TIMING.countdown);
+  const ratings = [];
+  for (let n = 1; n <= 10; n++) {
+    ratings.push(room.round.q.rating);
+    clock.advance(TIMING.question + TIMING.grace + TIMING.reveal);
+  }
+  const mean = (xs) => xs.reduce((a, b) => a + b, 0) / xs.length;
+  assert.ok(mean(ratings.slice(7)) > mean(ratings.slice(0, 3)) + 100, ratings.join(" "));
+});
+
+test("solo: levels differ in difficulty, depth and clock, and a run keeps its level", () => {
+  const rng = seeded(9);
+  const at = (level, n) => soloLevel(n, rng, level);
+  assert.ok(at("easy", 1).difficulty < at("normal", 1).difficulty);
+  assert.ok(at("normal", 1).difficulty < at("hard", 1).difficulty);
+  assert.ok(at("hard", 1).difficulty < at("expert", 1).difficulty);
+  assert.equal(at("expert", 1).tier, "buff");
+  for (let i = 0; i < 50; i++) assert.equal(at("easy", 40).tier, "classic");
+  assert.ok(soloLimit(1, "easy") > soloLimit(1, "normal") && soloLimit(1, "normal") > soloLimit(1, "hard"));
+  assert.ok(soloLimit(1, "hard") > soloLimit(1, "expert"));
+  assert.deepEqual(Object.keys(SOLO_LEVELS), ["easy", "normal", "hard", "expert"]);
+
+  const clock = fakeClock();
+  const room = new Room({ code: "S3", mode: "solo", deck, clock, rng: seeded(4), settings: { level: "expert" } });
+  room.addPlayer({ id: "s", name: "Sol", token: "ts" });
+  room.start("s");
+  clock.advance(TIMING.countdown);
+  assert.equal(room.round.tier, "buff");
+  assert.equal(room.round.limitMs, soloLimit(1, "expert"));
+  const back = new Room({ code: "S3", mode: "solo", deck, clock, rng: seeded(5) }).load(JSON.parse(JSON.stringify(room.save())));
+  assert.equal(back.settings.level, "expert");
+  assert.equal(new Room({ code: "X", mode: "solo", deck, clock, settings: { level: "silly" } }).settings.level, "normal");
 });

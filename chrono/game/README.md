@@ -15,7 +15,8 @@ npm start            # http://localhost:8080
 
 * **Party:** one phone hosts and gets a four-letter room code; up to 16 people join from
   their own phones with the code or the host's link. Nothing needs to be on a TV.
-* **Solo:** an endless run with three lives. Questions get harder and the clock shorter
+* **Solo:** an endless run with three lives, at one of four levels (Easy, Normal, Hard,
+  Expert), each with its own best score. Questions get harder and the clock shorter
   as the run goes on. It runs in the browser and is saved on the phone after every
   change, so a player can leave in the middle of a streak and carry on later ("Continue your
   run" on the home screen). The best score is kept on the phone too.
@@ -35,9 +36,9 @@ to when the Great Pyramid of Giza was built?"
 | | Party | Solo |
 |---|---|---|
 | Length | 5, 10 (default) or 15 rounds, about 3, 6 or 9 minutes | until three misses |
-| Answer window | 20 s; the round ends early once everyone has answered | 20 s, shrinking 2 s every 5 rounds to 12 s |
+| Answer window | 20 s; the round ends early once everyone has answered | by level: Easy 25 s down to 18 s, Normal 20 to 12, Hard 16 to 10, Expert 14 to 8, shrinking every 5 rounds |
 | After each round | 12 s: the answer, both dates, both gaps on a timeline, who picked what, standings | stays until the player taps Next round |
-| Difficulty | rises from easy to hard across the game; last round counts double | rises every round; Buff questions mix in after round 20 |
+| Difficulty | planned when the game starts: each round is at least as hard as the one before, from the easiest tenth of the deck to the hardest; last round counts double | rises every round from the level's start. Easy: famous questions only, never past the middle. Normal: Buff questions mix in after round 20. Hard: starts at the middle, a quarter to 60% Buff. Expert: Buff only, from the hard half |
 | End | podium, your stats, and every round again with dates, gaps and Wikipedia links (All / Missed) | score, best, and what you missed |
 
 Ten rounds is the default because a round takes about 35 seconds, so a game fits in six

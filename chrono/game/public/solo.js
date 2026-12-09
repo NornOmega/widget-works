@@ -42,7 +42,8 @@ export class Solo {
       const data = JSON.parse(store()?.getItem(KEY));
       if (!data || data.v !== 1 || data.phase === "final") return null;
       const p = data.players[0];
-      return { round: data.round?.n ?? 1, lives: data.lives, score: p?.score ?? 0, streak: p?.streak ?? 0, savedAt: data.savedAt };
+      return { round: data.round?.n ?? 1, lives: data.lives, score: p?.score ?? 0, streak: p?.streak ?? 0,
+        level: data.settings?.level ?? "normal", savedAt: data.savedAt };
     } catch {
       return null;
     }
@@ -57,17 +58,18 @@ export class Solo {
     }
   }
 
-  #newRoom() {
+  #newRoom(settings = {}) {
     this.room?.dispose();
     const clock = { now: () => Date.now(), setTimeout: (f, ms) => setTimeout(f, ms), clearTimeout: (h) => clearTimeout(h) };
-    this.room = new Room({ code: "SOLO", mode: "solo", deck: this.deck, clock, onChange: (r) => this.#changed(r) });
+    this.room = new Room({ code: "SOLO", mode: "solo", deck: this.deck, clock, settings,
+      onChange: (r) => this.#changed(r) });
     return this.room;
   }
 
   #handle(msg) {
     switch (msg.t) {
       case "create": {
-        const room = this.#newRoom();
+        const room = this.#newRoom({ level: msg.settings?.level });
         room.addPlayer({ id: ME, name: String(msg.name ?? "").trim().slice(0, 16) || "You", token: "local" });
         this.onMessage({ t: "joined", code: "SOLO", mode: "solo", you: ME });
         room.start(ME);

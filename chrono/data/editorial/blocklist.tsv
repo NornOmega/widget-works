@@ -1,4 +1,4 @@
-# Items an editor has removed from the game, with the reason. qid<TAB>reason
+# Items an editor has removed from the game, with the reason. qid<TAB>reason, or qid:Pxxx<TAB>reason for one date only.
 Q219060	contested statehood (State of Palestine): not a neutral party-game card
 Q865	contested statehood (Taiwan)
 Q1246	contested statehood (Kosovo)
@@ -31,3 +31,4 @@ Q34211	Yasser Arafat: same topic as above
 Q99495661	Abraham Accords: same topic as above
 Q123285238	Red Sea crisis: same topic as above
 Q138800393	shock video: not party-game material
+Q39671:P576	Stonehenge "dissolved" date is the end of its use, not a destruction: no honest sentence

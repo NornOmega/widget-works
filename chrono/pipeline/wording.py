@@ -22,7 +22,7 @@ KINDS = [  # first match wins; tested against the lower-cased description and ta
     ("game", r"\b(video game|game console|console|handheld)\b"),
     ("painting", r"\b(painting|fresco|mural|portrait|triptych)\b"),
     ("sculpture", r"\b(sculpture|statue|bust)\b"),
-    ("photo", r"\b(photograph|photo)\b"),
+    ("photo", r"\b(photograph|photo|wallpaper)\b"),
     ("character", r"\b(character|mascot|superhero)\b"),
     ("treaty", r"\b(treaty|pact|accord|armistice|concordat|convention for|peace of|"
                r"protocol to|agreement between)\b"),
@@ -39,7 +39,7 @@ KINDS = [  # first match wins; tested against the lower-cased description and ta
     ("script", r"\b(writing system|script|alphabet|syllabary|hieroglyphs|abjad|abugida|logography|"
                r"phonetic notation)\b"),
     ("language", r"\b(constructed language|auxiliary language|international language)\b"),
-    ("standard", r"\b(protocol|file format|barcode|matrix barcode|standard|communication code|"
+    ("standard", r"\b(classification system|classification|protocol|file format|barcode|matrix barcode|standard|communication code|"
                  r"wireless network)\b"),
     ("currency", r"\b(currency|cryptocurrency|digital cash|coin)\b"),
     ("vehicle", r"\b(smartphone|media player|car|automobile|car model|muscle car|rifle|assault rifle|tank|"
@@ -72,12 +72,17 @@ KINDS = [  # first match wins; tested against the lower-cased description and ta
     ("polity", r"\b(empire|kingdom|country|state|republic|caliphate|sultanate|khanate|confederation|"
                r"union|federation|principality|duchy|colony|regime)\b"),
     ("bomb", r"\b(nuclear bomb|thermonuclear bomb|hydrogen bomb|aerial bomb|atomic bomb|bomb)\b"),
+    ("family", r"\b(royal house|noble house|imperial house|royal family|noble family|dynasty|clan)\b"),
+    ("legislature", r"\b(upper house|lower house|legislature|parliament|legislative chamber|senate|congress)\b"),
+    ("party", r"\b(political party|party)\b"),
+    ("ship", r"\b(cruise ship|ocean liner|passenger ship|battleship|aircraft carrier|warship|frigate|"
+             r"submarine|steamship|ship|vessel|liner)\b"),
     ("institution", r"\b(university|college|school|institute|academy|research university|seminary)\b"),
     ("structure", r"\b(tower|bridge|temple|mosque|church|cathedral|basilica|chapel|castle|palace|fort|"
                   r"stadium|arena|square|monument|memorial|airport|museum|skyscraper|building|wall|canal|"
                   r"dam|pyramid|amphitheatre|amphitheater|opera house|theatre|school|university|college|"
                   r"hotel|station|clock|tomb|mausoleum|shrine|abbey|monastery|observatory|lighthouse|park|"
-                  r"railway|metro|subway|tunnel|road|highway|ship|hospital|prison|residence|house|centre|center|venue|"
+                  r"railway|metro|subway|tunnel|road|highway|hospital|prison|residence|house|centre|center|venue|"
                   r"concert hall|hall|gallery|library|zoo|botanical garden|gardens?|fountain|gate|arch|"
                   r"skyline|mall|market|port|harbour|harbor)\b"),
     ("spacecraft", r"\b(spacecraft|satellite|telescope|space probe|probe|rover|space station|lander|"
@@ -115,6 +120,8 @@ def _kind_of(description: str | None, tag: str | None, domain: str, title: str =
     text = f"{tag or ''} {description or title}".lower()
     if OWNER.search(text):
         return "company"
+    if re.search(r"\bpolitical party\b", text):
+        return "party"
     # The head noun names the thing: "American photo sharing website" is a website, "Empire with
     # monarchs from the Ottoman dynasty" an empire. It is the last keyword before "of", "by",
     # "that", a comma and so on; failing that, the first keyword anywhere ("group of paintings").
@@ -162,13 +169,15 @@ def predicate(prop: str, kicker: str, domain: str, kind: str) -> str | None:
     if prop == "P585":
         return ""  # an event named by its title: "The Battle of Hastings"
     if prop == "P1619":
-        return "opened"
+        return "entered service" if kind == "ship" else "opened"
     if prop == "P1191":
         return "premiered"
     if prop == "P619":
         return "was launched"
     if prop in ("P580", "P582"):
         start = prop == "P580"
+        if kind == "ship":
+            return "entered service" if start else None
         if kind == "tournament":
             return "was first held" if start else None
         if kind == "event" or domain in ("violence", "disaster"):
@@ -197,7 +206,8 @@ def predicate(prop: str, kicker: str, domain: str, kind: str) -> str | None:
             "album_or_record": "was released",
         }.get(kind, "was published" if kind in ("work", "other", "character") else None)
     if prop == "P571":
-        if kicker == "Construction of" or kind == "structure":
+        # The date's own name ("construction") only decides when the thing's kind does not.
+        if kind == "structure" or (kicker == "Construction of" and kind in ("other", "settlement")):
             return "was built"
         return {
             "painting": "was painted", "sculpture": "was sculpted", "photo": "was taken",
@@ -206,7 +216,7 @@ def predicate(prop: str, kicker: str, domain: str, kind: str) -> str | None:
             "club": "was founded", "band": "formed", "settlement": "was founded",
             "polity": "was founded", "software": "was first released", "game": "was released",
             "film": "was made", "tv": "premiered", "album": "was recorded",
-            "event": "began", "tournament": "was first held", "treaty": "was signed", "institution": "was founded", "bomb": "was detonated",
+            "event": "began", "tournament": "was first held", "treaty": "was signed", "institution": "was founded", "party": "was founded", "ship": "was built", "family": "was founded", "legislature": "was established", "bomb": "was detonated",
             "website": "was launched", "invention": "was invented", "food": "was invented",
             "computer": "was built", "spacecraft": "was built", "legal": "was adopted",
             "inscription": "was inscribed", "flag": "was adopted", "script": "first appeared",
@@ -215,10 +225,12 @@ def predicate(prop: str, kicker: str, domain: str, kind: str) -> str | None:
             # "work" and "other" are too vague to say what happened ("Lego was created"): dropped.
         }.get(kind)
     if prop == "P576":
-        if kicker == "Destruction of" or kind == "structure":
+        if kind == "structure" or (kicker == "Destruction of" and kind == "other"):
             return "was destroyed"
+        if kind == "ship":
+            return None  # decommissioned, scrapped or sunk: the date does not say which
         return {
-            "polity": "came to an end", "band": "broke up", "company": "was dissolved",
+            "polity": "came to an end", "family": "came to an end", "band": "broke up", "company": "was dissolved",
             "club": "was dissolved", "periodical": "closed", "settlement": None,
         }.get(kind, "was dissolved")
     return None
@@ -251,6 +263,8 @@ def subject(title: str, lead: dict | None, kind: str) -> tuple[bool, str]:
         return False, name
     if kind == "person":
         return False, name
+    if kind == "ship" and not re.match(r"(RMS|HMS|USS|SS|MS|HMHS|RMS) ", name):
+        return True, name  # "the Titanic", but "HMS Victory"
     if name[:1].islower() and kind not in ("sport", "script", "language", "food", "currency", "concept"):
         return True, name  # common nouns: "the printing press", "the internet"
     if ALWAYS_THE.search(name):  # "the crisis in Venezuela", whatever the article's lead says
