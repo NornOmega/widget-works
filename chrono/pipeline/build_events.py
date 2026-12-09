@@ -21,6 +21,7 @@ from .chronology import (
     jdn, jdn_to_year_float, midpoint, years_to_days,
 )
 from .domains import domain_of, resolve
+from .wording import agree, kind_of, predicate, subject
 
 ROOT = Path(__file__).resolve().parent.parent
 RAW = ROOT / "data" / "raw"
@@ -314,6 +315,8 @@ def main() -> None:
                 qid, reason = line.split("\t", 1)
                 blocked[qid] = reason
     discoveries = load_discoveries()
+    leads_path = RAW / "leads.json"  # pipeline/fetch_leads.py: how Wikipedia names each subject
+    leads = json.loads(leads_path.read_text()) if leads_path.exists() else {}
     events, rejects = [], Counter()
     reject_log = []
     now_jdn = jdn(PRESENT_YEAR, 1, 1)
@@ -398,6 +401,15 @@ def main() -> None:
             shown = display(e.get("enwiki") or label, e.get("description"), mid_year)
             if not reason and shown is None:
                 reason = "title gives away the date"
+            if not reason:
+                kind = kind_of(e.get("description"), shown["tag"], domain, shown["title"])
+                pred = predicate(prop, kicker, domain, kind)
+                if pred is None:
+                    reason = "no plain-English wording for this kind of thing"
+                else:
+                    the, name = subject(shown["title"], leads.get(e.get("enwiki") or ""), kind)
+                    pred = agree(name, kind, pred)
+                    shown = {**shown, "the": the, "subject": name, "predicate": pred, "kind": kind}
             if reason:
                 rejects[reason] += 1
                 reject_log.append({"qid": e["id"], "prop": prop, "label": label, "reason": reason,

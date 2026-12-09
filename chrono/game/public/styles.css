@@ -603,6 +603,10 @@ a { color: inherit; }
 .sheet-title { font: 650 21px/1.2 var(--serif); margin: 0 0 6px; }
 .sheet-body { margin: 0 0 18px; color: var(--ink-2); }
 .sheet-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.sheet-actions.stacked { grid-template-columns: 1fr; }
+.reveal-next .btn { white-space: nowrap; }
+.card-title .pred { font-weight: 400; }
+.btn.continue { margin-bottom: 18px; }
 .spinner {
   width: 16px; height: 16px; border-radius: 50%;
   border: 2px solid currentColor; border-right-color: transparent;

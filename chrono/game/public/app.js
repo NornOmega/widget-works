@@ -1,4 +1,5 @@
 import { Net } from "./net.js";
+import { Solo } from "./solo.js";
 import { h, icon } from "./dom.js";
 import * as fmt from "./format.js";
 
@@ -6,7 +7,7 @@ import * as fmt from "./format.js";
 
 const COLORS = ["#C2410C", "#0F766E", "#1D4ED8", "#7C3AED", "#BE185D", "#15803D",
   "#B45309", "#0369A1", "#4D7C0F", "#9F1239", "#6D28D9", "#475569"];
-const LENGTH_INFO = { 5: "about 3 min", 10: "about 5 min", 15: "about 8 min" };
+const LENGTH_INFO = { 5: "about 3 min", 10: "about 6 min", 15: "about 9 min" };
 
 // Storage and URL changes can be refused (private browsing, sandboxed frames): never fatal.
 const ls = {
@@ -21,6 +22,7 @@ function setPath(p) {
 const store = {
   name: ls.get("cc.name") ?? "",
   session: readJSON("cc.session"),
+  mode: null, // "party" | "solo" while in a game
   settings: readJSON("cc.settings") ?? { rounds: 10, deck: "classic" },
   state: null,
   screen: "home", // home | join | room
@@ -39,13 +41,29 @@ if (codeInPath) {
     store.screen = "join";
   }
 }
-if (store.session) store.screen = "room";
+if (store.session?.mode === "solo") store.session = null;
+if (store.session) {
+  store.screen = "room";
+  store.mode = "party";
+}
 
 const net = new Net({ onMessage, onStatus });
+const solo = new Solo({ onMessage });
 net.connect();
-(net.offline ? net.ready.then((d) => d.size) : fetch("healthz").then((r) => r.json()).then((j) => j.questions))
+(net.offline ? solo.load().then((d) => d.size) : fetch("healthz").then((r) => r.json()).then((j) => j.questions))
   .then((n) => { store.questions = n; if (store.screen === "home") rerender(); })
   .catch(() => {});
+
+/** Solo messages go to the in-page engine, everything else to the server. */
+function send(msg) {
+  const toSolo = msg.t === "create" || msg.t === "continue" ? msg.mode === "solo" || msg.t === "continue" : store.mode === "solo";
+  (toSolo ? solo : net).send(msg);
+}
+
+/** Server time for party rounds; the phone's own clock for solo. */
+function now() {
+  return store.mode === "solo" ? Date.now() : net.now();
+}
 
 function readJSON(key) {
   try {
@@ -71,7 +89,9 @@ function onMessage(msg) {
   switch (msg.t) {
     case "joined":
       store.busy = false;
-      saveSession({ code: msg.code, token: msg.token, mode: msg.mode });
+      store.mode = msg.mode;
+      // A party seat is resumed through the server; a solo run is saved by solo.js itself.
+      if (msg.mode === "party") saveSession({ code: msg.code, token: msg.token, mode: msg.mode });
       store.screen = "room";
       if (msg.mode === "party") setPath(`/${msg.code}`);
       return;
@@ -90,7 +110,8 @@ function onMessage(msg) {
       return;
     case "closed":
     case "left":
-      saveSession(null);
+      if (store.mode !== "solo") saveSession(null);
+      store.mode = null;
       store.state = null;
       store.screen = "home";
       setPath("/");
@@ -243,21 +264,38 @@ function rankOf(s) {
 /** A card: what happened, without its date. */
 function card(c, { anchor = false } = {}) {
   return h("div", { class: ["card-face", anchor && "anchor"] },
-    c.kicker ? h("span", { class: "eyebrow" }, c.kicker) : null,
-    h("span", { class: "card-title" }, c.title, c.tag ? h("span", { class: "tag" }, ` (${c.tag})`) : null),
+    h("span", { class: "card-title" },
+      h("span", { class: "subj" }, fmt.subjectText(c)),
+      c.tag && !c.subtitle ? h("span", { class: "tag" }, ` (${c.tag})`) : null,
+      c.predicate ? h("span", { class: "pred" }, ` ${c.predicate}`) : null),
     c.subtitle ? h("span", { class: "card-sub" }, c.subtitle) : null);
 }
 
 async function confirmLeave() {
   const s = store.state;
+  if (s?.mode === "solo") {
+    const choice = await sheet({
+      title: "Leave this run?",
+      body: s.phase === "question"
+        ? "Save it and carry on later from here. This question’s clock keeps running while you are away."
+        : "Save it and carry on later from here, with your score, streak and lives.",
+      actions: [["Save and exit", "pause", "primary"], ["End run", "end", "danger"]],
+    });
+    if (!choice) return;
+    if (choice === "end") maybeSaveBest(s, true);
+    send({ t: choice === "end" ? "leave" : "pause" });
+    store.state = null;
+    store.screen = "home";
+    render();
+    return;
+  }
   const ok = await sheet({
-    title: s?.mode === "solo" ? "End this run?" : "Leave this game?",
-    body: s?.mode === "solo" ? "Your score so far will not be saved." : "You can rejoin with the room code, but your score starts again.",
-    confirm: s?.mode === "solo" ? "End run" : "Leave",
+    title: "Leave this game?",
+    body: "You can rejoin with the room code, but your score starts again.",
+    actions: [["Leave", true, "danger"]],
   });
   if (!ok) return;
-  if (s?.mode === "solo") maybeSaveBest(s, true);
-  net.send({ t: "leave" });
+  send({ t: "leave" });
   saveSession(null);
   store.state = null;
   store.screen = "home";
@@ -265,14 +303,15 @@ async function confirmLeave() {
   render();
 }
 
-function sheet({ title, body, confirm, cancel = "Cancel" }) {
+/** A modal choice. actions: [label, value, style]; Cancel resolves false. */
+function sheet({ title, body, actions, cancel = "Cancel" }) {
   return new Promise((resolve) => {
     const dlg = h("dialog", { class: "sheet" },
       h("h2", { class: "sheet-title" }, title),
       body ? h("p", { class: "sheet-body" }, body) : null,
-      h("div", { class: "sheet-actions" },
-        button(cancel, () => close(false), "secondary"),
-        button(confirm, () => close(true), "danger")));
+      h("div", { class: ["sheet-actions", actions.length > 1 && "stacked"] },
+        actions.map(([label, value, style]) => button(label, () => close(value), style)),
+        button(cancel, () => close(false), "secondary")));
     function close(v) {
       dlg.close();
       dlg.remove();
@@ -346,11 +385,31 @@ function homeScreen() {
     oninput: (e) => ls.set("cc.name", (store.name = e.target.value)),
   });
   const best = Number(ls.get("cc.best") ?? 0);
+  const run = solo.saved();
+  const resumeRun = () => {
+    if (store.busy) return;
+    store.busy = true;
+    send({ t: "continue" });
+  };
+  const newRun = async () => {
+    if (run) {
+      const ok = await sheet({
+        title: "Start a new run?",
+        body: `Your saved run (round ${run.round}, ${fmt.points(run.score)} points) will end.`,
+        actions: [["Start new run", true, "danger"]],
+      });
+      if (!ok) return;
+    }
+    create("solo");
+  };
+  const continueCard = run ? h("button", { class: "btn primary split continue", type: "button", onclick: resumeRun },
+    h("span", null, "Continue your run"),
+    h("span", { class: "btn-meta" }, `Round ${run.round} · ${run.lives} ${run.lives === 1 ? "life" : "lives"} · ${fmt.points(run.score)} pts`)) : null;
   const create = (mode) => {
     const name = requireName(nameInput);
     if (!name || store.busy) return;
     store.busy = true;
-    net.send({ t: "create", mode, name, settings: store.settings });
+    send({ t: "create", mode, name, settings: store.settings });
   };
   const el = h("main", { class: "screen home" },
     wordmark(),
@@ -359,19 +418,21 @@ function homeScreen() {
       h("p", { class: "lede" }, "Each round names one famous moment and two others. Pick the one nearer to it in time. Right answers score, fast right answers score more."),
       example()),
     net.offline ? h("section", { class: "home-actions" },
+      continueCard,
       h("label", { class: "label", for: "name" }, "Your name"),
       nameInput,
-      h("button", { class: "btn primary split", type: "button", onclick: () => create("solo") },
-        h("span", null, "Play solo"),
+      h("button", { class: ["btn split", run ? "secondary" : "primary"], type: "button", onclick: newRun },
+        h("span", null, run ? "New solo run" : "Play solo"),
         h("span", { class: "btn-meta" }, best ? `Best ${fmt.points(best)}` : "Endless, three lives")),
       h("p", { class: "muted small center" }, "Party games, where friends join on their own phones, run on the game server.")) :
     h("section", { class: "home-actions" },
+      continueCard,
       h("label", { class: "label", for: "name" }, "Your name"),
       nameInput,
       button("Host a game", () => create("party")),
       button("Join a game", () => { store.screen = "join"; render(); }, "secondary"),
-      h("button", { class: "btn ghost", type: "button", onclick: () => create("solo") },
-        h("span", null, "Play solo"),
+      h("button", { class: "btn ghost", type: "button", onclick: newRun },
+        h("span", null, run ? "New solo run" : "Play solo"),
         h("span", { class: "btn-meta" }, best ? `Best ${fmt.points(best)}` : "Endless, three lives"))),
     h("footer", { class: "foot" },
       store.questions ? `${fmt.points(store.questions)} questions. ` : "",
@@ -382,13 +443,13 @@ function homeScreen() {
 function example() {
   const sol = {
     answer: "C",
-    a: { kicker: "Death of", title: "Cleopatra", date: "30 BCE", year: -29 },
-    b: { kicker: "Completion of", title: "the Great Pyramid of Giza", date: "c. 2560 BCE", year: -2559 },
-    c: { kicker: "", title: "Apollo 11 Moon landing", date: "20 July 1969", year: 1969.55 },
+    a: { subject: "Cleopatra", predicate: "died", date: "30 BCE", year: -29 },
+    b: { the: true, subject: "Great Pyramid of Giza", predicate: "was built", date: "c. 2560 BCE", year: -2559 },
+    c: { subject: "Apollo 11", predicate: "landed on the Moon", date: "20 July 1969", year: 1969.55 },
     gapB: 2530, gapC: 1998,
   };
   return h("figure", { class: "example" },
-    h("p", { class: "example-q" }, "Closer in time to ", h("b", null, "Cleopatra’s death"), ": the Great Pyramid, or the Moon landing?"),
+    h("p", { class: "example-q" }, "Closer in time to when ", h("b", null, "Cleopatra died"), ": when the Great Pyramid was built, or when Apollo 11 landed on the Moon?"),
     timeline(sol),
     h("figcaption", { class: "example-a" }, "The Moon landing, by about 530 years."));
 }
@@ -418,7 +479,7 @@ function joinScreen() {
     const name = requireName(nameInput);
     if (!name) return;
     store.busy = true;
-    net.send({ t: "join", code: store.joinCode, name });
+    send({ t: "join", code: store.joinCode, name });
   };
   const el = h("main", { class: "screen join" },
     h("header", { class: "topbar plain" },
@@ -496,7 +557,7 @@ function lobbyScreen() {
     const hostName = s.players.find((p) => p.id === s.hostId)?.name ?? "the host";
     fill(action, host
       ? h("div", { class: "stack tight" },
-        button(s.players.length < 2 ? "Start anyway" : `Start game`, () => net.send({ t: "start" })),
+        button(s.players.length < 2 ? "Start anyway" : `Start game`, () => send({ t: "start" })),
         s.players.length < 2 ? h("p", { class: "muted small center" }, "Waiting for players to join. You can start alone to try it.") : null)
       : h("p", { class: "waiting" }, h("span", { class: "spinner" }), `Waiting for ${hostName} to start`));
   }
@@ -507,7 +568,7 @@ function changeSettings(partial) {
   const next = { ...store.state.settings, ...partial };
   store.settings = next;
   ls.set("cc.settings", JSON.stringify(next));
-  net.send({ t: "settings", ...next });
+  send({ t: "settings", ...next });
 }
 
 function segmented(label, options, value, enabled, onpick) {
@@ -536,7 +597,7 @@ function countdownScreen() {
   return {
     el,
     tick(st) {
-      const left = Math.max(0, st.phaseEndsAt - net.now());
+      const left = Math.max(0, st.phaseEndsAt - now());
       const n = Math.max(1, Math.ceil((left - 400) / 1000));
       if (n !== last) {
         last = n;
@@ -569,10 +630,10 @@ function questionScreen() {
   const optC = option("C");
 
   function pick(key) {
-    if (chosen || net.now() > r.deadline + 250) return;
+    if (chosen || now() > r.deadline + 250) return;
     chosen = key;
     navigator.vibrate?.(12);
-    net.send({ t: "answer", n: r.n, choice: key });
+    send({ t: "answer", n: r.n, choice: key });
     paint(store.state);
   }
 
@@ -584,7 +645,7 @@ function questionScreen() {
     h("div", { class: "timer", role: "timer" }, h("div", { class: "timer-track" }, bar), secs),
     r.finalRound ? h("p", { class: "final-flag" }, "Final round · double points") : null,
     h("section", { class: "prompt" },
-      h("p", { class: "prompt-lead" }, "Which happened closer in time to"),
+      h("p", { class: "prompt-lead" }, r.prompt.a.predicate ? "Which happened closer in time to when" : "Which happened closer in time to"),
       card(r.prompt.a, { anchor: true })),
     h("section", { class: "options" }, optB, h("span", { class: "or" }, "or"), optC),
     status);
@@ -615,7 +676,7 @@ function questionScreen() {
     update: paint,
     tick(st) {
       const rr = st.round;
-      const left = Math.max(0, rr.deadline - net.now());
+      const left = Math.max(0, rr.deadline - now());
       bar.style.transform = `scaleX(${left / rr.limitMs})`;
       secs.textContent = String(Math.ceil(left / 1000));
       const u = left < 5000;
@@ -640,6 +701,7 @@ function revealScreen() {
   const progress = h("div", { class: "progress-fill" });
   const nextLabel = h("span", { class: "muted small" });
   const solo = s.mode === "solo";
+  if (solo) nextLabel.textContent = "Your run is saved. Come back any time.";
 
   const result = !mine
     ? h("div", { class: "result neutral" }, h("span", { class: "result-word" }, "Watching this round"))
@@ -663,16 +725,17 @@ function revealScreen() {
     h("section", { class: "solution" }, timeline(sol), solutionRows(sol, solo ? null : rv.picks, s)),
     solo ? null : miniStandings(s, rv),
     h("footer", { class: "reveal-foot" },
-      h("div", { class: "progress" }, progress),
+      solo ? null : h("div", { class: "progress" }, progress),
       h("div", { class: "reveal-next" },
         nextLabel,
-        solo ? button(rv.over ? "See results" : "Next", () => net.send({ t: "skip" }), "primary small") : null)));
+        solo ? button(rv.over ? "See results" : "Next round", () => send({ t: "skip" }), "primary small", { autofocus: true }) : null)));
 
   return {
     el,
     tick(st) {
-      const total = solo ? 7000 : 8500;
-      const left = Math.max(0, st.phaseEndsAt - net.now());
+      if (solo) return;
+      const total = 12000;
+      const left = Math.max(0, st.phaseEndsAt - now());
       progress.style.transform = `scaleX(${Math.min(1, left / total)})`;
       const secsLeft = Math.ceil(left / 1000);
       nextLabel.textContent = rv.over ? `Results in ${secsLeft}` : `Next round in ${secsLeft}`;
@@ -841,8 +904,8 @@ function partyFinalScreen() {
     const hostName = st.players.find((p) => p.id === st.hostId)?.name ?? "the host";
     fill(action, isHost(st)
       ? h("div", { class: "row-actions" },
-        button("Settings", () => net.send({ t: "lobby" }), "secondary"),
-        button("Play again", () => net.send({ t: "start" })))
+        button("Settings", () => send({ t: "lobby" }), "secondary"),
+        button("Play again", () => send({ t: "start" })))
       : h("p", { class: "waiting" }, h("span", { class: "spinner" }), `Waiting for ${hostName} to start the next game`));
   }
   return { el, update };
@@ -866,12 +929,12 @@ function reviewItem(r, s, solo) {
     h("header", { class: "review-head" },
       h("span", { class: "review-round" }, `Round ${r.n}`, r.multiplier > 1 ? " · double" : ""),
       verdict),
-    h("p", { class: "review-q" }, "Closer in time to ", h("b", null, fmt.cardText(sol.a)), "?"),
+    h("p", { class: "review-q" }, sol.a.predicate ? "Closer in time to when " : "Closer in time to ", h("b", null, fmt.cardText(sol.a, false)), "?"),
     solutionRows(sol, solo ? null : r.picks, s),
     h("footer", { class: "review-foot" },
       solo ? null : h("span", { class: "muted small" }, `${right} of ${total} got it`),
       h("span", { class: "sources" }, [sol.a, sol.b, sol.c].filter((c) => c.wiki).map((c) =>
-        h("a", { href: `https://en.wikipedia.org/wiki/${encodeURIComponent(c.wiki.replace(/ /g, "_"))}`, target: "_blank", rel: "noopener" }, c.title)))));
+        h("a", { href: `https://en.wikipedia.org/wiki/${encodeURIComponent(c.wiki.replace(/ /g, "_"))}`, target: "_blank", rel: "noopener" }, fmt.subjectText(c))))));
 }
 
 // ------------------------------------------------------------------ final: solo
@@ -914,8 +977,8 @@ function soloFinalScreen() {
       reviewList),
     h("div", { class: "sticky-actions" },
       h("div", { class: "row-actions" },
-        button("Home", () => { net.send({ t: "leave" }); saveSession(null); store.state = null; store.screen = "home"; render(); }, "secondary"),
-        button("Play again", () => net.send({ t: "start" })))));
+        button("Home", () => { send({ t: "leave" }); store.state = null; store.screen = "home"; render(); }, "secondary"),
+        button("Play again", () => send({ t: "start" })))));
 
   function paintReview() {
     fill(tabs, tab("Missed", "missed", missed.length), tab("All", "all", history.length));

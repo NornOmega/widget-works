@@ -29,8 +29,9 @@ def main() -> None:
                 ev = events[eid]
                 index[eid] = len(cards)
                 cards.append({
-                    "kicker": ev["kicker"],
-                    "title": ev["title"],
+                    "the": bool(ev["the"]),
+                    "subject": ev["subject"],
+                    "predicate": ev["predicate"],
                     "tag": ev["tag"],
                     "subtitle": ev["subtitle"],
                     "date": ev["date_label"],

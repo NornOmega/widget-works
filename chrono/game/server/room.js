@@ -18,8 +18,9 @@ export const TIMING = {
   countdown: ms(3500),
   question: ms(20000), // party answer window
   allAnswered: ms(900), // beat between the last answer and the reveal
-  reveal: ms(8500), // party: everyone sees the answer together
-  soloReveal: ms(7000), // solo: tap to move on sooner
+  reveal: ms(12000), // party: everyone reads the answer, the dates and the standings together
+  // Solo has no reveal timer: the answer stays until the player taps Next, so a run can be
+  // left there and picked up later.
   grace: 300, // late arrivals still count (network jitter), not scaled
   maxLatencyAllowance: 150,
 };
@@ -278,7 +279,7 @@ export class Room {
       ),
     });
     const over = this.mode === "solo" ? this.lives <= 0 : r.n >= this.settings.rounds;
-    const hold = this.mode === "solo" ? TIMING.soloReveal : TIMING.reveal;
+    const hold = this.mode === "solo" ? null : TIMING.reveal;
     this.#enter("reveal", hold, () => (over ? this.#finish() : this.#nextQuestion()));
   }
 
@@ -301,9 +302,9 @@ export class Room {
     this.#clearTimer();
     this.phase = phase;
     this.closing = closing;
-    this.phaseEndsAt = this.clock.now() + duration;
+    this.phaseEndsAt = duration == null ? null : this.clock.now() + duration;
     this.pending = then;
-    this.timer = this.clock.setTimeout(() => this.#fire(), duration);
+    if (duration != null) this.timer = this.clock.setTimeout(() => this.#fire(), duration);
     this.changed();
   }
 
@@ -322,6 +323,65 @@ export class Room {
 
   dispose() {
     this.#clearTimer();
+  }
+
+  // ---------------------------------------------------------------- saving a solo run
+
+  /** Everything needed to pick a run up later, as plain JSON. */
+  save() {
+    const r = this.round;
+    return {
+      v: 1,
+      savedAt: this.clock.now(),
+      mode: this.mode,
+      settings: this.settings,
+      players: [...this.players.values()],
+      hostId: this.hostId,
+      phase: this.phase,
+      phaseEndsAt: this.phaseEndsAt,
+      lives: this.lives,
+      gameNumber: this.gameNumber,
+      history: this.history,
+      used: [...this.used],
+      mix: [...this.mix],
+      round: r && { ...r, answers: [...r.answers], gains: r.gains },
+    };
+  }
+
+  /**
+   * Restore a saved run and carry on. Time away counts: a question left open runs out
+   * while the phone is away, exactly as if the player had sat there.
+   */
+  load(data) {
+    this.settings = data.settings;
+    this.players = new Map(data.players.map((p) => [p.id, { ...p, connected: true }]));
+    this.hostId = data.hostId;
+    this.lives = data.lives;
+    this.gameNumber = data.gameNumber;
+    this.history = data.history;
+    this.used = new Set(data.used);
+    this.mix = new Map(data.mix);
+    this.round = data.round && { ...data.round, answers: new Map(data.round.answers) };
+    const left = (t) => Math.max(0, t - this.clock.now());
+    switch (data.phase) {
+      case "countdown":
+        this.#enter("countdown", left(data.phaseEndsAt), () => this.#nextQuestion());
+        break;
+      case "question":
+        this.#enter("question", left(this.round.deadline + TIMING.grace), () => this.#reveal());
+        break;
+      case "reveal": {
+        const over = this.mode === "solo" ? this.lives <= 0 : this.round.n >= this.settings.rounds;
+        const then = () => (over ? this.#finish() : this.#nextQuestion());
+        this.#enter("reveal", this.mode === "solo" ? null : left(data.phaseEndsAt), then);
+        break;
+      }
+      default:
+        this.phase = data.phase;
+        this.phaseEndsAt = null;
+        this.changed();
+    }
+    return this;
   }
 
   changed() {

@@ -112,7 +112,7 @@ within 10 years of the date in a title, or 60 years in a tag or subtitle, and no
 Wikidata's "time of discovery or invention" is used loosely and is sometimes wrong (internal
 combustion engine: 1924). Such a card is used only if listed in
 `data/editorial/discoveries.tsv`, which also gives its verb: Discovery, Invention, Proposal,
-Synthesis, Identification, Rediscovery or Creation.
+Synthesis, Identification, Rediscovery or Creation (shown as "was devised").
 
 ## Israel and Palestine
 

@@ -69,6 +69,16 @@ export function seconds(ms) {
 }
 
 /** Card heading as a sentence: "Death of" + "Albert Einstein". */
-export function cardText(card) {
-  return card.kicker ? `${card.kicker} ${card.title}` : card.title;
+/** "The Great Pyramid of Giza", or "the …" mid-sentence. */
+export function subjectText(card, start = true) {
+  const name = card.subject ?? card.title ?? "";
+  // "emoji" opens a card as "Emoji"; "eBay" and "iPhone" keep their own casing.
+  if (!card.the) return start && /^[a-z][^A-Z]/.test(name) ? name[0].toUpperCase() + name.slice(1) : name;
+  return `${start ? "The" : "the"} ${name}`;
+}
+
+/** The whole card as one clause: "the Great Pyramid of Giza was built". */
+export function cardText(card, start = true) {
+  const subj = subjectText(card, start);
+  return card.predicate ? `${subj} ${card.predicate}` : subj;
 }

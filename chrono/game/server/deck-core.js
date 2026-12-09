@@ -76,7 +76,7 @@ export class Deck {
 
   face(i) {
     const c = this.cards[i];
-    return { kicker: c.kicker, title: c.title, tag: c.tag, subtitle: c.subtitle };
+    return { the: c.the, subject: c.subject, predicate: c.predicate, tag: c.tag, subtitle: c.subtitle };
   }
 
   /** What players see after the round: dates, gaps and the answer. */
@@ -92,4 +92,33 @@ export class Deck {
       surprise: q.surprise,
     };
   }
+}
+
+/**
+ * A smaller deck for playing solo in the browser: evenly spaced through each tier's
+ * difficulty order, so every level is still there. Only the cards it uses are kept.
+ */
+export function sampleDeck(raw, keep = [14000, 5000]) {
+  const byTier = TIERS.map(() => []);
+  for (const q of raw.questions) byTier[q[4]].push(q);
+  const picked = [];
+  byTier.forEach((list, tier) => {
+    list.sort((a, b) => a[5] - b[5]);
+    const step = list.length / Math.min(keep[tier] ?? list.length, list.length || 1);
+    for (let i = 0; i < list.length; i += step) picked.push(list[Math.floor(i)]);
+  });
+  const remap = new Map();
+  const cards = [];
+  const questions = picked.map((q) => {
+    const out = q.slice();
+    for (const k of [0, 1, 2]) {
+      if (!remap.has(q[k])) {
+        remap.set(q[k], cards.length);
+        cards.push(raw.cards[q[k]]);
+      }
+      out[k] = remap.get(q[k]);
+    }
+    return out;
+  });
+  return { ...raw, cards, questions };
 }

@@ -156,6 +156,19 @@ try {
       await solo.waitForTimeout(600);
       await shot(solo, "13-solo-reveal");
     }
+    if (n === 2) {
+      // The answer waits for the player; leave, come back later, carry on from here.
+      await solo.waitForTimeout(3000);
+      if (!(await solo.locator(".reveal .timeline").count())) throw new Error("solo reveal moved on by itself");
+      await solo.click("[aria-label='Leave game']");
+      await solo.click(".sheet >> text=Save and exit");
+      await solo.waitForSelector(".continue:has-text('Round 2')");
+      await shot(solo, "13b-home-continue");
+      await solo.reload();
+      await solo.click(".continue");
+      await solo.waitForSelector(".reveal .timeline");
+      step("solo run saved and resumed after a reload");
+    }
     await solo.click(".reveal-next .btn");
     if (n > 60) throw new Error("solo run never ended");
   }
@@ -164,8 +177,11 @@ try {
   await shot(solo, "14-solo-final");
   const missed = await solo.locator(".review-item").count();
   if (missed !== 3) throw new Error(`solo review shows ${missed} misses, expected 3`);
+  const scored = (await solo.locator(".solo-score").innerText()).match(/[1-9]/);
   await solo.click("text=Home");
-  await solo.waitForSelector(".home .btn-meta:has-text('Best')");
+  // A best score is kept only if the run scored (this run answers B every time, so it may not).
+  await solo.waitForSelector(scored ? ".home .btn-meta:has-text('Best')" : ".home .btn-meta:has-text('three lives')");
+  if (await solo.locator(".continue").count()) throw new Error("a finished run is still offered to continue");
   await shot(solo, "15-home-with-best");
   step("best score saved");
 

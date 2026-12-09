@@ -278,3 +278,49 @@ test("format: gaps read as different when they are", () => {
   assert.equal(fmt.ordinal(12), "12th");
   assert.equal(fmt.ordinal(23), "23rd");
 });
+
+test("party: the answer stays up for twelve seconds, then the next round starts", () => {
+  const { clock, room } = party(5);
+  room.start("a");
+  clock.advance(TIMING.countdown);
+  clock.advance(TIMING.question + TIMING.grace);
+  assert.equal(room.phase, "reveal");
+  assert.equal(TIMING.reveal, Math.round(12000 * (Number(process.env.TIMING_SCALE ?? 1) || 1)));
+  clock.advance(TIMING.reveal - 1);
+  assert.equal(room.phase, "reveal");
+  clock.advance(1);
+  assert.equal(room.phase, "question");
+});
+
+test("solo: the answer waits for the player, and a saved run picks up where it stopped", () => {
+  const clock = fakeClock();
+  const room = new Room({ code: "S2", mode: "solo", deck, clock, rng: seeded(5) });
+  room.addPlayer({ id: "s", name: "Sol", token: "ts" });
+  room.start("s");
+  clock.advance(TIMING.countdown);
+  for (let n = 1; n <= 3; n++) {
+    room.answer("s", { n, choice: room.round.q.answer });
+    clock.advance(TIMING.allAnswered);
+    if (n < 3) room.skip("s");
+  }
+  // No clock on the reveal: an hour later it is still there.
+  clock.advance(3_600_000);
+  assert.equal(room.phase, "reveal");
+  assert.equal(room.phaseEndsAt, null);
+
+  const saved = JSON.parse(JSON.stringify(room.save()));
+  const before = room.players.get("s");
+  const clock2 = fakeClock(clock.now() + 86_400_000);
+  const back = new Room({ code: "S2", mode: "solo", deck, clock: clock2, rng: seeded(6) }).load(saved);
+  const p = back.players.get("s");
+  assert.equal(back.phase, "reveal");
+  assert.equal(p.score, before.score);
+  assert.equal(p.streak, 3);
+  assert.equal(back.lives, room.lives);
+  const used = new Set(saved.used);
+  back.skip("s");
+  assert.equal(back.phase, "question");
+  assert.equal(back.round.n, 4);
+  assert.ok(!used.has(back.round.q.b) && !used.has(back.round.q.c), "no card repeats after loading");
+  assert.ok(back.view("s"));
+});

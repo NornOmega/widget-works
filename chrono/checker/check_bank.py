@@ -27,6 +27,9 @@ BAR = {"Birth of": 6.0, "Death of": 3.0, "Founding of": 3.0, "Dissolution of": 3
        "Creation of": 1.5, "Publication of": 1.5, "Release of": 1.5, "Premiere of": 1.5}
 PLACE_BAR = {"Founding of": 10.0, "Dissolution of": 10.0}
 TIER_FLOOR = {"classic": 1500, "buff": 600}
+# A predicate is a short past-tense verb phrase ("was built", "died", "first appeared").
+PREDICATE = re.compile(r"(was|were) [a-z]+( [a-z]+)?|[a-z]+ed( [a-z]+)*|died|began|came to an end|broke up|"
+                       r"opened|formed|first appeared|(was|were) first (held|shown|synthesized|released|published)")
 EXCLUDED_TOPIC = "gaza"  # editorial: no card may mention it, in title, label or description
 MONTHS = {m: i + 1 for i, m in enumerate(["January", "February", "March", "April", "May", "June", "July",
                                            "August", "September", "October", "November", "December"])}
@@ -231,9 +234,13 @@ def main() -> int:
         # What players see must not give the date away (POLICY.md: display text).
         mid = (iv[0] + iv[1]) / 2 / YEAR_DAYS
         shown = " | ".join(x for x in (ev.get("title"), ev.get("tag"), ev.get("subtitle")) if x)
-        if not ev.get("title"):
+        if not ev.get("title") or not ev.get("subject"):
             problems.append(f"{eid}: no display title")
-        for text, window in ((ev.get("title") or "", 10), (ev.get("tag") or "", 60), (ev.get("subtitle") or "", 60)):
+        # Every card reads as "<subject> <predicate>": an empty predicate only for a named event.
+        pred = ev.get("predicate")
+        if pred is None or (pred == "" and ev["prop"] != "P585") or (pred and not PREDICATE.fullmatch(pred)):
+            problems.append(f"{eid}: no plain sentence for '{ev.get('subject')}' ({ev['prop']}: {pred!r})")
+        for text, window in ((ev.get("title") or "", 10), (ev.get("subject") or "", 10), (ev.get("tag") or "", 60), (ev.get("subtitle") or "", 60)):
             for tok in re.findall(r"\d+", text):
                 if 3 <= len(tok) <= 4 and abs(int(tok) - mid) <= window:
                     problems.append(f"{eid}: displayed text '{shown}' contains {tok}, near its own date")

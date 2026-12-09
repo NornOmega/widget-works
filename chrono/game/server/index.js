@@ -12,11 +12,13 @@ import { extname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
 import { WebSocketServer } from "ws";
 
-import { loadDeck } from "./deck.js";
+import { gzipSync } from "node:zlib";
+import { loadDeck, sampleDeck } from "./deck.js";
 import { GameError, Room } from "./room.js";
 
 const PORT = Number(process.env.PORT ?? 8080);
 const PUBLIC = fileURLToPath(new URL("../public/", import.meta.url));
+const SERVER_DIR = fileURLToPath(new URL("./", import.meta.url));
 const MAX_ROOMS = 5000;
 const MAX_MESSAGE_BYTES = 2048;
 const LOBBY_DROP_MS = 2 * 60_000; // a phone gone this long from a lobby leaves it
@@ -49,6 +51,7 @@ export function startServer({ port = PORT, deck = loadDeck(), log = console.log 
   const rooms = new Map(); // code -> Room
   const sockets = new Map(); // playerId -> ws
   const clock = { now: () => Date.now(), setTimeout, clearTimeout };
+  let soloDeck = null;
 
   // ------------------------------------------------------------ static files
 
@@ -59,11 +62,20 @@ export function startServer({ port = PORT, deck = loadDeck(), log = console.log 
       res.end(JSON.stringify({ ok: true, rooms: rooms.size, players: sockets.size, questions: deck.size }));
       return;
     }
+    if (url.pathname === "/solo-deck.json") {
+      // Solo runs in the browser (and is saved there), from a sample of the deck.
+      soloDeck ??= gzipSync(JSON.stringify(sampleDeck(deck.raw)));
+      res.writeHead(200, { "Content-Type": "application/json", "Content-Encoding": "gzip", "Cache-Control": "no-cache", Vary: "Accept-Encoding" });
+      res.end(soloDeck);
+      return;
+    }
     let path = decodeURIComponent(url.pathname);
     // Room links (/ABCD) and unknown paths load the app, which reads the code from the URL.
     if (path === "/" || /^\/[A-Za-z]{4}$/.test(path)) path = "/index.html";
-    const file = normalize(join(PUBLIC, path));
-    if (!file.startsWith(PUBLIC)) {
+    // The browser runs solo with the same rules code as the server.
+    const SHARED = { "/room.js": 1, "/scoring.js": 1, "/deck-core.js": 1 };
+    const file = SHARED[path] ? join(SERVER_DIR, path) : normalize(join(PUBLIC, path));
+    if (!SHARED[path] && !file.startsWith(PUBLIC)) {
       res.writeHead(400).end();
       return;
     }
@@ -230,7 +242,7 @@ export function startServer({ port = PORT, deck = loadDeck(), log = console.log 
       case "time":
         return send(ws, { t: "time", c: msg.c, s: Date.now() });
       case "create": {
-        const mode = msg.mode === "solo" ? "solo" : "party";
+        const mode = "party"; // solo runs in the browser (public/solo.js)
         const name = cleanName(msg.name);
         const r = createRoom(mode, msg.settings ?? {});
         const p = r.addPlayer({ id: newId(), name, token: newId() });

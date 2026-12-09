@@ -119,10 +119,9 @@ def test_excluded_topic_fails(tmp_path, monkeypatch):
 def test_title_giving_away_the_year_fails(tmp_path, monkeypatch):
     bank = _copy(tmp_path)
     events = [json.loads(l) for l in gzip.open(tmp_path / "data" / "events.jsonl.gz", "rt")]
-    target = bank[5]["b"]
-    for ev in events:
-        if ev["id"] == target:
-            ev["tag"] = f"{round(ev['year'])} film"
+    by_id = {ev["id"]: ev for ev in events}
+    target = next(q["b"] for q in bank if by_id[q["b"]]["year"] > 1000)  # a year with 4 digits
+    by_id[target]["tag"] = f"{round(by_id[target]['year'])} film"
     _write(tmp_path, "events.jsonl.gz", events)
     _write(tmp_path, "bank.jsonl.gz", bank)
     assert _run(tmp_path, monkeypatch) == 1
