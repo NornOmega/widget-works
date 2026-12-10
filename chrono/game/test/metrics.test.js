@@ -96,7 +96,7 @@ test("server: events, reports, the private numbers page and link previews", asyn
   assert.match(home, new RegExp(`<meta property="og:image" content="${base}/og.png">`));
   assert.doesNotMatch(home, /__ORIGIN__|__URL__/);
   const room = await (await fetch(`${base}/bcdf`)).text();
-  assert.match(room, /Join my game of Closer Call/);
+  assert.match(room, /Join my game of Nigh/);
   assert.match(room, /Room BCDF/);
   assert.equal((await fetch(`${base}/og.png`)).headers.get("content-type"), "image/png");
 });

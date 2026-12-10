@@ -249,12 +249,12 @@ export class Daily {
   }
 }
 
-/** "Closer Call #12  ✅✅❌  2/3" and the points, for pasting into a group chat. */
+/** "Nigh #12  ✅✅❌  2/3" and the points, for pasting into a group chat. */
 export function shareText(number, results, url) {
   const marks = results.map((r) => (r.correct ? "🟩" : "🟥")).join("");
   const right = results.filter((r) => r.correct).length;
   const points = results.reduce((s, r) => s + r.points, 0);
-  return `Closer Call #${number}  ${marks}  ${right}/${results.length} · ${points.toLocaleString("en-US")} pts${url ? `\n${url}` : ""}`;
+  return `Nigh #${number}  ${marks}  ${right}/${results.length} · ${points.toLocaleString("en-US")} pts${url ? `\n${url}` : ""}`;
 }
 
 export { Deck, DAILY_ROUNDS, DAILY_LIMIT_MS, localDay };

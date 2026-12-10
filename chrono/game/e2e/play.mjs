@@ -27,7 +27,7 @@ const server = spawn(process.execPath, [fileURLToPath(new URL("../server/index.j
     METRICS_DIR: mkdtempSync(join(tmpdir(), "cc-metrics-")), STATS_KEY: "e2e-key" },
   stdio: ["ignore", "pipe", "inherit"],
 });
-await new Promise((resolve) => server.stdout.on("data", (d) => String(d).includes("Closer Call on") && resolve()));
+await new Promise((resolve) => server.stdout.on("data", (d) => String(d).includes("Nigh on") && resolve()));
 
 const browser = await chromium.launch();
 const errors = [];

@@ -265,7 +265,7 @@ function soundToggle() {
 }
 
 function wordmark() {
-  return h("div", { class: "brand" }, brandMark(), h("span", { class: "brand-name" }, "Closer Call"));
+  return h("div", { class: "brand" }, brandMark(), h("span", { class: "brand-name" }, "Nigh"));
 }
 
 function button(label, onclick, cls = "primary", extra = {}) {
@@ -521,7 +521,7 @@ function homeScreen() {
   const el = h("main", { class: "screen home" },
     h("header", { class: "masthead" },
       h("div", { class: "dateline" }, h("span", { class: "caps" }, dateline), soundToggle()),
-      h("h1", { class: "brand" }, brandMark(), h("span", { class: "brand-name" }, "Closer Call")),
+      h("h1", { class: "brand" }, brandMark(), h("span", { class: "brand-name" }, "Nigh")),
       h("hr", { class: "masthead-rule" }),
       h("p", { class: "tagline" }, "Which happened ", h("b", null, "closer"), " in time?"),
       h("p", { class: "lede" }, "Each round names one moment in history and two others. Pick the one nearer to it in time. Right answers score; quick right answers score more.")),
@@ -580,7 +580,7 @@ function joinScreen() {
   const el = h("main", { class: "screen join" },
     h("header", { class: "topbar plain" },
       h("button", { class: "iconbtn", type: "button", "aria-label": "Back", onclick: () => { store.screen = "home"; setPath("/"); render(); } }, icon("back")),
-      h("div", { class: "topbar-mid" }, "Closer Call"), h("div")),
+      h("div", { class: "topbar-mid" }, "Nigh"), h("div")),
     h("h1", { class: "title" }, "Join a game"),
     h("p", { class: "lede" }, "Ask the host for the four-letter code on their screen."),
     h("form", { class: "stack", onsubmit: join },
@@ -620,7 +620,7 @@ function lobbyScreen() {
             toast(url);
           }
         }, "secondary small"),
-        navigator.share ? button([icon("share"), "Share"], () => navigator.share({ title: "Closer Call", text: `Join my game of Closer Call. Code ${s0.code}`, url }).catch(() => {}), "secondary small") : null)),
+        navigator.share ? button([icon("share"), "Share"], () => navigator.share({ title: "Nigh", text: `Join my game of Nigh. Code ${s0.code}`, url }).catch(() => {}), "secondary small") : null)),
     h("section", { class: "panel" },
       h("div", { class: "panel-head" }, h("h2", { class: "panel-title" }, "Players"), count),
       players),

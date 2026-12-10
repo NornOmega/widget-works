@@ -1,8 +1,8 @@
-# Closer Call: design notes
+# Nigh: design notes
 
 ## The direction: an almanac
 
-Closer Call is a game about *when* things happened, so it borrows the look of the printed objects people have always used to keep track of time: almanacs, printed calendars, museum labels and the measuring rule. Every screen should feel like a page from a well-made reference book that happens to be playable. It should not feel like an app dashboard.
+Nigh (an old word for "near") is a game about *when* things happened, so it borrows the look of the printed objects people have always used to keep track of time: almanacs, printed calendars, museum labels and the measuring rule. Every screen should feel like a page from a well-made reference book that happens to be playable. It should not feel like an app dashboard.
 
 Three ideas carry the whole design:
 

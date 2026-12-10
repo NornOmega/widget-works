@@ -1,8 +1,8 @@
 {
-  "name": "closer-call",
+  "name": "nigh",
   "version": "0.1.0",
   "private": true,
-  "description": "Closer Call: a live multiplayer trivia game about which events happened closer in time.",
+  "description": "Nigh: a live multiplayer trivia game about which events happened closer in time.",
   "type": "module",
   "engines": { "node": ">=20" },
   "scripts": {

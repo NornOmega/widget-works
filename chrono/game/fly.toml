@@ -1,8 +1,8 @@
-# Fly.io settings for Closer Call. Deploy from this folder with:  fly deploy
+# Fly.io settings for Nigh. Deploy from this folder with:  fly deploy
 # One machine on purpose: party rooms live in its memory, and the Daily results and usage
 # counts live on its volume (/data). Change "app" if the name is taken.
 
-app = "closer-call"
+app = "nigh-game"
 primary_region = "iad"
 
 [env]
@@ -13,7 +13,7 @@ primary_region = "iad"
   # PUBLIC_URL and STATS_KEY are set as secrets: see DEPLOY.md
 
 [[mounts]]
-  source = "closer_call_data"
+  source = "nigh_data"
   destination = "/data"
 
 [http_service]

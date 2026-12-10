@@ -1,4 +1,4 @@
-// Closer Call server: serves the phone client and runs live rooms over WebSocket.
+// Nigh server: serves the phone client and runs live rooms over WebSocket.
 //
 //   PORT=8080 node server/index.js
 //
@@ -24,7 +24,7 @@ const DAILY_DIR = process.env.DAILY_DIR ?? fileURLToPath(new URL("../data/daily/
 const METRICS_DIR = process.env.METRICS_DIR ?? fileURLToPath(new URL("../data/metrics/", import.meta.url));
 // The private numbers page, /stats?key=<STATS_KEY>. With no key set, the page does not exist.
 const STATS_KEY = process.env.STATS_KEY ?? "";
-// The public address, for link previews (https://closercall.example). Else taken from the request.
+// The public address, for link previews (https://nighgame.com). Else taken from the request.
 const PUBLIC_URL = (process.env.PUBLIC_URL ?? "").replace(/\/+$/, "");
 const PUBLIC = fileURLToPath(new URL("../public/", import.meta.url));
 const SERVER_DIR = fileURLToPath(new URL("./", import.meta.url));
@@ -203,7 +203,7 @@ export function startServer({
     let page = pageTemplate.replaceAll("__ORIGIN__", origin).replaceAll("__URL__", code ? `${origin}/${code}` : `${origin}/`);
     if (code) {
       page = page
-        .replace(/(<meta property="og:title" content=")[^"]*/, `$1Join my game of Closer Call`)
+        .replace(/(<meta property="og:title" content=")[^"]*/, `$1Join my game of Nigh`)
         .replace(/(<meta property="og:description" content=")[^"]*/, `$1Room ${code}. Tap to join from your phone: which happened closer in time?`);
     }
     res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache", ...SECURITY_HEADERS });
@@ -415,7 +415,7 @@ export function startServer({
     }
   }
 
-  http.listen(port, () => log(`Closer Call on http://localhost:${http.address().port} (${deck.size} questions)`));
+  http.listen(port, () => log(`Nigh on http://localhost:${http.address().port} (${deck.size} questions)`));
 
   return {
     http,
@@ -452,9 +452,9 @@ function renderStats(days, reports, live) {
     `<td>${esc(r.mode)}</td><td>${r.cards.map((c, i) => `${"ABC"[i]}: ${esc(c.text)} <span class="muted">(${esc(c.date)})</span>`).join("<br>")}` +
     `${r.answer ? `<br><span class="muted">Answer: ${esc(r.answer)}</span>` : ""}</td></tr>`).join("");
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex"><title>Closer Call · numbers</title><link rel="stylesheet" href="/styles.css"></head>
+<meta name="robots" content="noindex"><title>Nigh · numbers</title><link rel="stylesheet" href="/styles.css"></head>
 <body class="stats-page"><main>
-<h1>Closer Call · numbers</h1>
+<h1>Nigh · numbers</h1>
 <p class="muted">Counted on this server, without cookies or personal data. Days are UTC. Live right now: ${cell(live.players)} ${live.players === 1 ? "person" : "people"} in party games.</p>
 <section class="stats-cards">
 <div><span class="label">Players, last 7 days</span><b>${cell(sum("players"))}</b></div>

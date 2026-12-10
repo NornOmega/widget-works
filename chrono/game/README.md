@@ -1,4 +1,4 @@
-# Closer Call
+# Nigh
 
 A trivia game for phones, in three modes: a **Daily Challenge**, **party** games with friends,
 and an **Endless** solo run. Each round names one famous moment and two others:
@@ -17,7 +17,7 @@ npm start            # http://localhost:8080
 * **Daily Challenge:** three questions a day, the same for everyone, easy, then medium,
   then hard, with 15 seconds each and one go. After each answer you see what share of today's
   players got it right; at the end, how many players scored 0, 1, 2 or 3, how much of the
-  field you beat, a streak, and a result to paste in a group chat ("Closer Call #12 🟩🟩🟥").
+  field you beat, a streak, and a result to paste in a group chat ("Nigh #12 🟩🟩🟥").
   The clock is the server's, so the answer can't be looked up.
 * **Party:** at Normal, Hard or Insane. One phone hosts and gets a four-letter room code; up to 16 people join from
   their own phones with the code or the host's link. Nothing needs to be on a TV.

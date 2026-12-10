@@ -1,4 +1,4 @@
-# Deploying Closer Call
+# Deploying Nigh
 
 The game runs as one small server on [Fly.io](https://fly.io), with a disk (a "volume") that
 keeps the Daily Challenge results and the usage counts. `fly.toml` and the `Dockerfile` in this
@@ -8,7 +8,7 @@ folder hold all the settings.
 
 | Setting | Where | What it does |
 | --- | --- | --- |
-| `PUBLIC_URL` | Fly secret | The game's address, e.g. `https://closercall.com`. Used in link previews. |
+| `PUBLIC_URL` | Fly secret | The game's address, e.g. `https://nighgame.com`. Used in link previews. |
 | `STATS_KEY` | Fly secret | The password for the private numbers page, `/stats?key=…`. With none set, the page does not exist. |
 | `DAILY_DIR`, `METRICS_DIR` | `fly.toml` | Folders on the volume for Daily results and usage counts. |
 
@@ -17,20 +17,20 @@ folder hold all the settings.
 From this folder (`chrono/game`), with the Fly command-line tool signed in:
 
 ```sh
-fly apps create closer-call                      # pick another name if taken, and put it in fly.toml
-fly volumes create closer_call_data --size 1 --region iad --yes
-fly secrets set STATS_KEY="$(openssl rand -hex 16)" PUBLIC_URL="https://closer-call.fly.dev"
+fly apps create nigh-game                       # pick another name if taken, and put it in fly.toml
+fly volumes create nigh_data --size 1 --region iad --yes
+fly secrets set STATS_KEY="$(openssl rand -hex 16)" PUBLIC_URL="https://nigh-game.fly.dev"
 fly deploy
 ```
 
-The game is then live at `https://closer-call.fly.dev`. Fly builds the container on its own
+The game is then live at `https://nigh-game.fly.dev`. Fly builds the container on its own
 machines, so Docker is not needed locally.
 
 ## Your own domain
 
 ```sh
-fly certs add closercall.com
-fly certs add www.closercall.com
+fly certs add nighgame.com
+fly certs add www.nighgame.com
 fly ips list                                     # the addresses to give the domain
 ```
 
@@ -40,9 +40,9 @@ At the domain registrar, add the records that `fly certs add` prints, usually:
 | --- | --- | --- |
 | A | `@` | the IPv4 address from `fly ips list` |
 | AAAA | `@` | the IPv6 address from `fly ips list` |
-| CNAME | `www` | `closer-call.fly.dev` |
+| CNAME | `www` | `nigh-game.fly.dev` |
 
-Then point the previews at the new address: `fly secrets set PUBLIC_URL="https://closercall.com"`.
+Then point the previews at the new address: `fly secrets set PUBLIC_URL="https://nighgame.com"`.
 
 ## Later deploys
 
