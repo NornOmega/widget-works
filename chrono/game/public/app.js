@@ -1,6 +1,6 @@
 import { Net } from "./net.js";
 import { Solo } from "./solo.js";
-import { Daily, history as dailyHistory, shareText, streaks, localDay, DAILY_ROUNDS } from "./daily.js";
+import { Daily, history as dailyHistory, shareText, streaks, localDay, roundsOn, dailySteps } from "./daily.js";
 import { h, icon } from "./dom.js";
 import * as fmt from "./format.js";
 import * as sound from "./sound.js";
@@ -28,7 +28,8 @@ const PARTY_DIFFICULTIES = [
   { value: "insane", label: "Insane", meta: "Deep cuts, 20 s" },
 ];
 const difficultyName = (v) => (PARTY_DIFFICULTIES.find((d) => d.value === v) ?? PARTY_DIFFICULTIES[0]).label;
-const DAILY_STEPS = ["Easy", "Medium", "Hard"];
+/** "Today’s five" */
+const todaysN = (n) => `Today’s ${["", "one", "two", "three", "four", "five", "six"][n] ?? n}`;
 const LENGTH_INFO = { 5: "about 3 min", 10: "about 6 min", 15: "about 9 min" };
 
 // Storage and URL changes can be refused (private browsing, sandboxed frames): never fatal.
@@ -452,12 +453,13 @@ function homeScreen() {
   const today = localDay();
   const played = dailyHistory()[today];
   const doneResults = (played?.results ?? []).filter(Boolean);
-  const doneToday = doneResults.length === DAILY_ROUNDS;
+  const rounds = roundsOn(today);
+  const doneToday = doneResults.length >= rounds;
   const streak = streaks(today);
   const right = doneResults.filter((r) => r.correct).length;
   const nextIn = h("span", { class: "next-in" }, `Next one in ${untilMidnight()}`);
-  const slots = h("span", { class: "slots", "aria-label": doneToday ? `${right} of ${DAILY_ROUNDS} right` : "Today’s three questions" },
-    Array.from({ length: DAILY_ROUNDS }, (_, i) => {
+  const slots = h("span", { class: "slots", "aria-label": doneToday ? `${right} of ${rounds} right` : `${todaysN(rounds)} questions` },
+    Array.from({ length: rounds }, (_, i) => {
       const r = played?.results?.[i];
       return h("span", { class: ["slot", r && (r.correct ? "good" : "bad")], style: { "--i": String(i) } });
     }));
@@ -467,12 +469,12 @@ function homeScreen() {
       h("span", null, played?.number ? `Daily No. ${played.number}` : "Daily"),
       h("span", null, dayLabel)),
     h("h2", { class: "daily-headline", id: "daily-title" },
-      doneToday ? `${right} of ${DAILY_ROUNDS}` : played ? "Keep going" : "Today’s three"),
+      doneToday ? `${right} of ${rounds}` : played ? "Keep going" : todaysN(rounds)),
     h("div", { class: "slot-row" }, slots, h("span", { class: "lid-art", "aria-hidden": "true", html: LID_ART })),
     streak.current
       ? h("div", { class: "streak-row" }, h("span", { class: "streak-num" }, String(streak.current)),
         h("span", { class: "streak-text" }, doneToday ? "day streak. See you tomorrow." : "day streak. Keep it alive."))
-      : h("p", { class: "daily-line" }, doneToday ? "Come back tomorrow to start a streak." : "25 seconds each. One go. Same three for everyone."),
+      : h("p", { class: "daily-line" }, doneToday ? "Come back tomorrow to start a streak." : rounds === 5 ? "Very easy to insane. 25 seconds each. One go." : "25 seconds each. One go. Same three for everyone."),
     doneToday
       ? [
         h("div", { class: "btn-row" },
@@ -808,6 +810,7 @@ function revealScreen() {
         countUp(h("span", { class: "result-points" }, "+0"), mine.points, "+"))
       : h("div", { class: "result bad", role: "status" },
         h("span", { class: "stamp" }, icon("cross"), mine.choice ? "Not quite" : "Too slow"),
+        pickLine(sol, mine.choice),
         solo ? h("span", { class: "result-detail" }, s.lives > 0 ? `${s.lives} ${s.lives === 1 ? "life" : "lives"} left` : "That was the last life") : null);
   if (mine?.correct) { sound.correct(mine.streak); confettiSoon(result); }
 
@@ -818,7 +821,7 @@ function revealScreen() {
       h("div", { class: "topbar-right" }, solo ? lives(s) : scorePill(s))),
     result,
     solo ? null : crowdLine(rv),
-    h("section", { class: "solution" }, timeline(sol), solutionRows(sol, solo ? null : rv.picks, s), reportButton(sol, s.mode)),
+    h("section", { class: "solution" }, timeline(sol), solutionRows(sol, rv.picks, s, !solo), reportButton(sol, s.mode)),
     solo ? null : roundStandings(s, rv),
     h("footer", { class: "reveal-foot" },
       solo ? null : h("div", { class: "progress" }, progress),
@@ -1030,10 +1033,10 @@ function reportButton(sol, mode) {
   return btn;
 }
 
-function solutionRows(sol, picks, s) {
+function solutionRows(sol, picks, s, avatars = true) {
   const [gB, gC] = fmt.gapPair(sol.gapB, sol.gapC);
   const who = (key) => {
-    if (!picks) return null;
+    if (!picks || !avatars) return null;
     const list = Object.entries(picks).filter(([, p]) => p.name && p.choice === key);
     if (!list.length) return null;
     return h("span", { class: "pickers" }, list.map(([id, p]) => avatar({ ...p, id }, "xs")));
@@ -1042,13 +1045,16 @@ function solutionRows(sol, picks, s) {
     const c = sol[key];
     const good = sol.answer === key.toUpperCase();
     const mine = s && picks?.[s.you]?.choice === key.toUpperCase();
-    return h("div", { class: ["sol-row", good ? "good" : "other", mine && "mine"], style: { "--era": eraColour(c.year), "--i": String(["a", "b", "c"].indexOf(key)) } },
+    return h("div", { class: ["sol-row", good ? "good" : "other", mine && "mine", mine && !good && "wrong"], style: { "--era": eraColour(c.year), "--i": String(["a", "b", "c"].indexOf(key)) } },
       h("span", { class: ["sol-key", key === "a" ? "anchor" : good ? "good" : "other"] }),
       h("div", { class: "sol-main" },
         h("span", { class: "sol-title" }, fmt.cardText(c)),
         h("span", { class: "sol-date" }, c.date, gap ? h("span", { class: "sol-gap" }, ` · ${gap} apart`) : null),
-        mine ? h("span", { class: "sol-mine" }, "You") : null),
-      h("div", { class: "sol-side" }, good ? h("span", { class: "sol-check" }, icon("check")) : null, who(key.toUpperCase())));
+        mine ? h("span", { class: "sol-mine" }, good ? "Your pick" : "Your pick · wrong") : null),
+      h("div", { class: "sol-side" },
+        good ? h("span", { class: "sol-check", "aria-label": "Right answer" }, icon("check"))
+          : mine ? h("span", { class: "sol-cross", "aria-label": "Your pick" }, icon("cross")) : null,
+        who(key.toUpperCase())));
   };
   return h("div", { class: "sol-rows" },
     row("a", null),
@@ -1191,7 +1197,7 @@ function reviewItem(r, s, solo) {
       h("span", { class: "review-round" }, `Round ${r.n}`, r.multiplier > 1 ? " · double" : ""),
       verdict),
     h("p", { class: "review-q" }, "Nearer in time to ", h("b", null, fmt.cardText(sol.a, false)), "?"),
-    solutionRows(sol, solo ? null : r.picks, s),
+    solutionRows(sol, r.picks, s, !solo),
     h("footer", { class: "review-foot" },
       solo ? null : h("span", { class: "muted small" }, `${right} of ${total} got it`),
       h("span", { class: "sources" }, [sol.a, sol.b, sol.c].filter((c) => c.wiki).map((c) =>
@@ -1278,7 +1284,8 @@ function openDaily() {
     // Pick up from this phone's record (it has the solutions), else from the server's.
     const mine = dailyHistory()[api.date]?.results ?? [];
     d.results = info.results.map((r, i) => ({ ...r, ...(mine[i] ?? {}) }));
-    d.phase = info.answered >= DAILY_ROUNDS ? "done" : "intro";
+    d.steps = dailySteps(info.rounds);
+    d.phase = info.answered >= info.rounds ? "done" : "intro";
     if (d.phase === "done") loadDailyStats();
     rerender();
   }).catch((err) => dailyFail(err));
@@ -1372,15 +1379,15 @@ function dailyIntroScreen() {
     dailyTopbar(`Daily Challenge #${d.info.number}`),
     h("section", { class: "daily-hero" },
       h("p", { class: "eyebrow" }, dailyDateLabel(d.info.date)),
-      h("h1", { class: "display" }, next > 1 ? "Keep going" : "Today’s three"),
-      h("ol", { class: "daily-steps" }, DAILY_STEPS.map((step, i) =>
+      h("h1", { class: "display" }, next > 1 ? "Keep going" : todaysN(d.info.rounds)),
+      h("ol", { class: ["daily-steps", `steps-${d.info.rounds}`] }, d.steps.map((step, i) =>
         h("li", { class: ["daily-step", i < next - 1 && "done", i === next - 1 && "next"] },
           h("span", { class: "step-num" }, String(i + 1)),
           h("span", { class: "step-name" }, step),
           d.results[i] ? h("span", { class: ["mark-sq", d.results[i].correct ? "good" : "bad"] }) : null)))),
     h("ul", { class: "daily-rules" },
       h("li", null, `${d.info.limitMs / 1000} seconds a question. The clock keeps running if you leave.`),
-      h("li", null, "Same three for everyone. One go.")),
+      h("li", null, d.info.rounds === 5 ? "Very easy to insane. Same five for everyone. One go." : "Same three for everyone. One go.")),
     h("footer", { class: "daily-foot" },
       button(next > 1 ? `Start question ${next}` : "Start", () => dailyStart(next), "primary", { autofocus: true })));
   return { el };
@@ -1418,7 +1425,7 @@ function dailyQuestionScreen() {
     if (ok) dailyHome();
   };
   const el = h("main", { class: "screen question daily-question" },
-    dailyTopbar(`Question ${d.n} of ${DAILY_ROUNDS} · ${DAILY_STEPS[d.n - 1]}`, leave),
+    dailyTopbar(`Question ${d.n} of ${d.info.rounds} · ${d.steps[d.n - 1]}`, leave),
     h("div", { class: "timer", role: "timer" }, timerRuler(bar, q.limitMs), secs),
     h("section", { class: "prompt" },
       h("p", { class: "prompt-lead" }, "Which happened nearer in time to"),
@@ -1441,6 +1448,15 @@ function dailyQuestionScreen() {
   };
 }
 
+/** After a wrong answer: which one you picked, and which was right, in words. */
+function pickLine(sol, choice) {
+  if (!sol || !choice) return null;
+  const picked = sol[choice.toLowerCase()];
+  const right = sol[sol.answer.toLowerCase()];
+  return h("p", { class: "result-pick" },
+    "You picked ", h("b", null, fmt.cardText(picked, false)), ". The nearer one was ", h("b", { class: "good" }, fmt.cardText(right, false)), ".");
+}
+
 function percent(right, total) {
   return total ? Math.round((100 * right) / total) : 0;
 }
@@ -1449,19 +1465,20 @@ function dailyRoundLine(round, correct) {
   if (!round || !round.total) return "Your answer is in. Today’s numbers appear as others play.";
   if (round.total === 1) return "You’re the first to answer this one today.";
   const p = percent(round.right, round.total);
-  return `${p}% of ${fmt.points(round.total)} players got this right${correct && p < 50 ? ". Nicely done." : "."}`;
+  return `${p}% of players got this right${correct && p < 50 ? ". Nicely done." : "."}`;
 }
 
 function dailyRevealScreen() {
   const d = store.daily;
   const r = d.result;
-  const last = d.n >= DAILY_ROUNDS;
+  const last = d.n >= d.info.rounds;
   const result = r.correct
     ? h("div", { class: "result good", role: "status" },
       h("span", { class: "stamp" }, icon("check"), "Right"),
       countUp(h("span", { class: "result-points" }, "+0"), r.points, "+"))
     : h("div", { class: "result bad", role: "status" },
-      h("span", { class: "stamp" }, icon("cross"), r.choice ? "Not quite" : "Too slow"));
+      h("span", { class: "stamp" }, icon("cross"), r.choice ? "Not quite" : "Too slow"),
+      pickLine(r.solution, r.choice));
   if (r.correct && !d.chimed?.[d.n]) {
     (d.chimed ??= {})[d.n] = true;
     let run = 0; // right answers in a row, ending with this one
@@ -1471,7 +1488,7 @@ function dailyRevealScreen() {
   }
 
   const el = h("main", { class: "screen reveal daily-reveal" },
-    dailyTopbar(`Question ${d.n} of ${DAILY_ROUNDS} · ${DAILY_STEPS[d.n - 1]}`),
+    dailyTopbar(`Question ${d.n} of ${d.info.rounds} · ${d.steps[d.n - 1]}`),
     result,
     h("p", { class: "crowd" }, dailyRoundLine(r.round, r.correct)),
     r.round?.total > 1 ? h("div", { class: "crowd-bar", "aria-hidden": "true" },
@@ -1479,7 +1496,7 @@ function dailyRevealScreen() {
     h("section", { class: "solution" }, timeline(r.solution), solutionRows(r.solution, { me: { choice: r.choice } }, { you: "me" }), reportButton(r.solution, "daily")),
     h("footer", { class: "reveal-foot" },
       h("div", { class: "reveal-next" },
-        h("span", { class: "muted small" }, last ? "That’s today’s three." : `Next: ${DAILY_STEPS[d.n]}`),
+        h("span", { class: "muted small" }, last ? `That’s ${todaysN(d.info.rounds).toLowerCase()}.` : `Next: ${d.steps[d.n]}`),
         button(last ? "See how everyone did" : "Next question", () => {
           if (last) {
             d.phase = "done";
@@ -1494,11 +1511,8 @@ function dailyRevealScreen() {
 
 /** Where you stand among everyone else who finished today. */
 function beatLine(st) {
-  const others = st.players - 1;
-  const below = Math.round(st.beat * others);
-  const of = `of today’s ${fmt.points(st.players)} players`;
-  if (others < 10) return [`You scored more than `, h("b", null, `${below} of the ${others}`), ` other ${others === 1 ? "player" : "players"} today.`];
-  return [`You beat `, h("b", null, `${Math.round(st.beat * 100)}%`), ` ${of}.`];
+  // A share, never a head count: "higher than 62% of players today".
+  return [`You scored higher than `, h("b", null, `${Math.round(st.beat * 100)}%`), ` of players today.`];
 }
 
 function untilMidnight() {
@@ -1552,25 +1566,25 @@ function dailyDoneScreen() {
         st.players > 1 && st.beat != null ? beatLine(st) : `You’re the first to finish today. Check back later to see how others do.`),
       h("div", { class: "dist", role: "img", "aria-label": "How many questions players got right today" },
         st.dist.map((n, k) => h("div", { class: ["dist-row", k === right && "mine"] },
-          h("span", { class: "dist-k" }, `${k}/${DAILY_ROUNDS}`),
+          h("span", { class: "dist-k" }, `${k}/${d.info.rounds}`),
           h("span", { class: "dist-bar" }, h("span", { class: "dist-fill", style: { "--w": `${(100 * n) / max}%` } })),
           h("span", { class: "dist-n" }, `${percent(n, st.players)}%`)))),
       h("div", { class: "per-q" }, st.rounds.map((r, i) =>
         h("div", { class: "per-q-item" },
-          h("span", { class: "label" }, DAILY_STEPS[i]),
+          h("span", { class: "label" }, d.steps[i]),
           h("span", { class: "per-q-pct" }, `${percent(r.right, r.total)}%`),
           h("span", { class: "muted small" }, "got it right")))));
   }
 
   const review = results.map((r, i) => r.solution ? h("article", { class: ["review-item", r.correct ? "good" : "bad"] },
     h("header", { class: "review-head" },
-      h("span", { class: "review-round" }, `${i + 1} · ${DAILY_STEPS[i]}`),
+      h("span", { class: "review-round" }, `${i + 1} · ${d.steps[i]}`),
       r.correct ? h("span", { class: "verdict good" }, icon("check"), `+${fmt.points(r.points)}`)
         : h("span", { class: "verdict bad" }, icon("cross"), r.choice ? "Missed" : "Out of time")),
     h("p", { class: "review-q" }, "Nearer in time to ", h("b", null, fmt.cardText(r.solution.a, false)), "?"),
     solutionRows(r.solution, { me: { choice: r.choice } }, { you: "me" })) : null);
 
-  if (right === DAILY_ROUNDS && !d.cheered) { d.cheered = true; sound.triumph(); confettiSoon(null, 900, 90); }
+  if (right === d.info.rounds && !d.cheered) { d.cheered = true; sound.triumph(); confettiSoon(null, 900, 90); }
   if (ls.get("cc.dailyCounted") !== d.info.date) {
     ls.set("cc.dailyCounted", d.info.date);
     metrics.track("daily_done", right);
@@ -1580,14 +1594,14 @@ function dailyDoneScreen() {
     h("section", { class: "daily-score" },
       h("span", { class: "eyebrow" }, dailyDateLabel(d.info.date)),
       h("span", { class: "daily-marks big" }, results.map((r) => h("span", { class: ["mark-sq", r.correct ? "good" : "bad"] }))),
-      h("span", { class: "big-score" }, `${right}/${DAILY_ROUNDS}`),
+      h("span", { class: "big-score" }, `${right}/${d.info.rounds}`),
       h("span", { class: "muted" }, `${fmt.points(points)} points`)),
     crowd,
     h("section", { class: "stats" },
       stat("Played", String(sk.played)),
       stat("Streak", String(sk.current)),
       stat("Best streak", String(sk.best)),
-      stat("All three", String(sk.perfect))),
+      stat("Perfect days", String(sk.perfect))),
     h("div", { class: "btn-row" },
       button("Share", share, "rubric"),
       button("Home", dailyHome, "secondary")),

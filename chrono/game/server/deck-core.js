@@ -8,7 +8,14 @@ export const TIERS = ["classic", "buff"];
 
 // ---------------------------------------------------------------- the Daily Challenge
 
-export const DAILY_ROUNDS = 3;
+// Five questions a day, very easy to insane, from Daily #2 on. Daily #1 had three.
+// The pipeline's FIVE_FROM_DAY (pipeline/export_game.py) must agree.
+export const DAILY_ROUNDS = 5;
+const FIVE_FROM = "2026-12-10";
+/** How many questions the Daily Challenge has on a date. */
+export const roundsOn = (date) => (date < FIVE_FROM ? 3 : DAILY_ROUNDS);
+/** The difficulty of each round, for showing beside the question. */
+export const dailySteps = (rounds) => (rounds === 3 ? ["Easy", "Medium", "Hard"] : ["Very easy", "Easy", "Medium", "Hard", "Insane"]);
 export const DAILY_LIMIT_MS = 25000;
 const DAY_MS = 86400000;
 

@@ -1,4 +1,4 @@
-// The Daily Challenge on the server: three questions, the same for everyone that day, timed by
+// The Daily Challenge on the server: five questions (three on Daily #1), the same for everyone that day, timed by
 // the server so they cannot be looked up. A question is only sent when its clock starts, and
 // only after the one before it has been answered. Each player gets one go per day.
 //
@@ -8,7 +8,7 @@
 import { appendFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { DAILY_LIMIT_MS, DAILY_ROUNDS, dayDiff } from "./deck-core.js";
+import { DAILY_LIMIT_MS, dayDiff } from "./deck-core.js";
 import { score } from "./scoring.js";
 
 const GRACE_MS = 1500; // network both ways, on a phone
@@ -77,7 +77,7 @@ export class DailyBook {
     return {
       date,
       number: today.number,
-      rounds: DAILY_ROUNDS,
+      rounds: today.questions.length,
       limitMs: DAILY_LIMIT_MS,
       answered: p ? p.answers.filter(Boolean).length : 0,
       results: p ? p.answers.filter(Boolean) : [],
@@ -88,7 +88,7 @@ export class DailyBook {
   question(date, token, n) {
     const today = this.#check(date);
     n = Number(n);
-    if (!(n >= 1 && n <= DAILY_ROUNDS)) throw new DailyError("No such round.");
+    if (!(n >= 1 && n <= today.questions.length)) throw new DailyError("No such round.");
     const p = this.#player(date, token, true);
     if (p.answers[n - 1]) throw new DailyError("Already answered.");
     if (n > 1 && !p.answers[n - 2]) throw new DailyError("Answer the round before first.");
@@ -135,12 +135,12 @@ export class DailyBook {
 
   /** How everyone did today, and where this player stands. Only after they have finished. */
   stats(date, token) {
-    this.#check(date);
+    const rounds = this.#check(date).questions.length;
     const p = this.#player(date, token);
-    if (!p || p.answers.filter(Boolean).length < DAILY_ROUNDS) throw new DailyError("Finish today's challenge first.");
+    if (!p || p.answers.filter(Boolean).length < rounds) throw new DailyError("Finish today's challenge first.");
     const mine = p.answers.reduce((s, a) => s + a.points, 0);
-    const done = [...this.#day(date).values()].filter((x) => x.answers.filter(Boolean).length === DAILY_ROUNDS);
-    const dist = Array(DAILY_ROUNDS + 1).fill(0);
+    const done = [...this.#day(date).values()].filter((x) => x.answers.filter(Boolean).length === rounds);
+    const dist = Array(rounds + 1).fill(0);
     let below = 0;
     for (const x of done) {
       dist[x.answers.filter((a) => a.correct).length]++;
@@ -149,7 +149,7 @@ export class DailyBook {
     return {
       players: done.length,
       dist,
-      rounds: Array.from({ length: DAILY_ROUNDS }, (_, i) => this.#roundStats(date, i + 1)),
+      rounds: Array.from({ length: rounds }, (_, i) => this.#roundStats(date, i + 1)),
       // Share of other finished players you scored more than.
       beat: done.length > 1 ? below / (done.length - 1) : null,
     };

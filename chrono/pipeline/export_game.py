@@ -13,23 +13,29 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "game" / "data" / "deck.json.gz"
 TIERS = ["classic", "buff"]
 
-# The Daily Challenge: three Classic questions a day, the same for everyone, set in advance so
-# the server and the offline page agree. Easy, medium, hard by the bank's own rating; no card
-# comes back within 90 days, and the three questions of a day share no card.
+# The Daily Challenge, the same for everyone, set in advance so the server and the offline page
+# agree. Five questions a day from Daily #2 on, climbing from very easy to insane by the bank's
+# own rating (the last one from the Buff tier); Daily #1 had three (easy, medium, hard) and is kept
+# as it was. No card comes back within 90 days, and the questions of a day share no card.
+# The game's roundsOn() in server/deck-core.js must agree with FIVE_FROM.
 DAILY_START = "2026-12-09"   # Daily Challenge #1
 DAILY_DAYS = 730
-DAILY_BANDS = [(0.08, 0.30), (0.42, 0.62), (0.75, 0.93)]
+FIVE_FROM_DAY = 1            # 2026-12-10, Daily #2
+DAILY_BANDS_3 = [(0, 0.08, 0.30), (0, 0.42, 0.62), (0, 0.75, 0.93)]
+DAILY_BANDS_5 = [(0, 0.02, 0.18), (0, 0.25, 0.45), (0, 0.50, 0.70), (0, 0.78, 0.95), (1, 0.60, 0.92)]
 DAILY_GAP_DAYS = 90
 DAILY_SEED = 20261210
 
 
 def daily_schedule(questions: list, cards: list) -> list:
     rnd = random.Random(DAILY_SEED)
-    classic = sorted((i for i, q in enumerate(questions) if q[4] == 0), key=lambda i: questions[i][5])
-    bands = [classic[int(lo * len(classic)):int(hi * len(classic))] for lo, hi in DAILY_BANDS]
+    by_tier = [sorted((i for i, q in enumerate(questions) if q[4] == t), key=lambda i: questions[i][5]) for t in range(len(TIERS))]
+    cut = lambda bands: [by_tier[t][int(lo * len(by_tier[t])):int(hi * len(by_tier[t]))] for t, lo, hi in bands]
+    bands_3, bands_5 = cut(DAILY_BANDS_3), cut(DAILY_BANDS_5)
     last_seen: dict[int, int] = {}
     days = []
     for day in range(DAILY_DAYS):
+        bands = bands_5 if day >= FIVE_FROM_DAY else bands_3
         today, cats = [], set()
         for k, band in enumerate(bands):
             for attempt in range(4000):
@@ -42,9 +48,9 @@ def daily_schedule(questions: list, cards: list) -> list:
                 if any(c in t for t in (questions[j][:3] for j in today) for c in trio):
                     continue
                 cat = cards[q[0]]["category"]
-                if cat in cats and attempt < 1500:  # three different kinds of anchor
+                if cat in cats and attempt < 1500:  # different kinds of anchor
                     continue
-                if k == 0 and q[8]:  # no trick question to open the day
+                if k < len(bands) // 2 and q[8]:  # no trick question in the opening rounds
                     continue
                 break
             else:

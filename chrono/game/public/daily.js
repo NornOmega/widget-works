@@ -7,7 +7,7 @@
 //
 // Either way the phone keeps its own record (history, streak) in localStorage.
 
-import { DAILY_LIMIT_MS, DAILY_ROUNDS, Deck, dayDiff, localDay } from "./deck-core.js";
+import { DAILY_LIMIT_MS, DAILY_ROUNDS, Deck, dailySteps, dayDiff, localDay, roundsOn } from "./deck-core.js";
 import { score } from "./scoring.js";
 
 const store = {
@@ -54,7 +54,7 @@ function record(date, number, n, result) {
 /** Days in a row with a finished challenge, ending today (or yesterday, if today is not played yet). */
 export function streaks(today = localDay()) {
   const h = history();
-  const done = (d) => (h[d]?.results ?? []).filter(Boolean).length === DAILY_ROUNDS;
+  const done = (d) => (h[d]?.results ?? []).filter(Boolean).length >= roundsOn(d);
   const back = (d, k) => new Date(Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10) - k)).toISOString().slice(0, 10);
   let current = 0;
   for (let k = done(today) ? 0 : 1; done(back(today, k)); k++) current++;
@@ -65,7 +65,7 @@ export function streaks(today = localDay()) {
     run = i > 0 && dayDiff(days[i - 1], d) === 1 ? run + 1 : 1;
     best = Math.max(best, run);
   });
-  const all = Object.values(h).filter((d) => (d.results ?? []).filter(Boolean).length === DAILY_ROUNDS);
+  const all = Object.keys(h).filter(done).map((d) => h[d]);
   return { current, best, played: all.length, perfect: all.filter((d) => d.results.every((r) => r.correct)).length };
 }
 
@@ -169,7 +169,7 @@ class PageDaily {
     const { today } = await this.#day();
     const st = this.#state();
     const results = st.answers.filter(Boolean);
-    return { date: this.date, number: today.number, rounds: DAILY_ROUNDS, limitMs: DAILY_LIMIT_MS, answered: results.length, results };
+    return { date: this.date, number: today.number, rounds: today.questions.length, limitMs: DAILY_LIMIT_MS, answered: results.length, results };
   }
 
   async question(n) {
@@ -204,15 +204,16 @@ class PageDaily {
   async stats() {
     const everyone = await this.shared.all(this.date);
     if (!everyone) return null;
+    const rounds = roundsOn(this.date);
     const mine = this.#state().answers.reduce((s, a) => s + (a?.points ?? 0), 0);
-    const done = everyone.filter((r) => r.length === DAILY_ROUNDS);
-    const dist = Array(DAILY_ROUNDS + 1).fill(0);
+    const done = everyone.filter((r) => r.length === rounds);
+    const dist = Array(rounds + 1).fill(0);
     for (const r of done) dist[r.filter((a) => a.correct).length]++;
     const below = done.filter((r) => r.reduce((s, a) => s + a.points, 0) < mine).length;
     return {
       players: done.length,
       dist,
-      rounds: Array.from({ length: DAILY_ROUNDS }, (_, i) => ({
+      rounds: Array.from({ length: rounds }, (_, i) => ({
         right: everyone.filter((r) => r[i]?.correct).length,
         total: everyone.filter((r) => r[i]).length,
       })),
@@ -257,4 +258,4 @@ export function shareText(number, results, url) {
   return `Nigh #${number}  ${marks}  ${right}/${results.length} · ${points.toLocaleString("en-US")} pts${url ? `\n${url}` : ""}`;
 }
 
-export { Deck, DAILY_ROUNDS, DAILY_LIMIT_MS, localDay };
+export { Deck, DAILY_ROUNDS, DAILY_LIMIT_MS, dailySteps, localDay, roundsOn };

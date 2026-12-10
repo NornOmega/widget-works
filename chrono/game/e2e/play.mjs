@@ -116,13 +116,12 @@ try {
     if (n !== 3) await p3.click(".option[data-choice='C']"); // round 3: p3 lets the clock run out
     await Promise.all([host, p2, p3].map((p) => p.waitForSelector(".reveal .timeline", { timeout: 40000 })));
     if (n === 1) {
-      await host.waitForTimeout(1600);
+      await host.waitForTimeout(700);
       for (const p of [host, p2, p3]) {
         if (!(await p.locator(".reveal .round-standings .stand-row").count())) throw new Error(`${p.label}: no standings between rounds`);
         if (!(await p.locator(".reveal .crowd-text").count())) throw new Error(`${p.label}: no count of who got it right`);
       }
-      await shot(host, "07-reveal");
-      await shot(p2, "08-reveal-other");
+      await Promise.all([shot(host, "07-reveal"), shot(p2, "08-reveal-other")]);
     }
     if (n === 2) {
       // Everyone taps Ready: the next question comes without waiting out the clock.
@@ -208,8 +207,10 @@ try {
     await p.click(".mode-daily .btn");
     await p.waitForSelector(".daily-intro");
     if (p === d1) await shot(p, "16-daily-intro");
+    const rounds = await p.locator(".daily-step").count();
+    if (rounds !== 5) throw new Error(`expected five daily questions, got ${rounds}`);
     await p.click(".daily-foot .btn");
-    for (let n = 1; n <= 3; n++) {
+    for (let n = 1; n <= rounds; n++) {
       await p.waitForSelector(".daily-question .option:not(:disabled)");
       if (p === d1 && n === 1) await shot(p, "17-daily-question");
       if (picks[n - 1]) await p.click(`.option[data-choice='${picks[n - 1]}']`);
@@ -226,12 +227,12 @@ try {
     }
     await p.waitForSelector(".daily-done .crowd-stats");
   }
-  await playDaily(d1, ["B", "C", "B"]);
+  await playDaily(d1, ["B", "C", "B", "C", "B"]);
   step("first player finished");
-  await playDaily(d2, ["C", "B", null]); // question 3: the clock runs out
+  await playDaily(d2, ["C", "B", "C", "B", null]); // question 5: the clock runs out
   const crowd = await d2.locator(".crowd-head").innerText();
-  if (!/of the 1 other player/.test(crowd)) throw new Error(`daily stats did not count both players: ${crowd}`);
-  if ((await d2.locator(".daily-done .review-item").count()) !== 3) throw new Error("daily review missing");
+  if (!/higher than \d+% of players today/.test(crowd) || /\b1 other\b/.test(crowd)) throw new Error(`daily stats did not count both players: ${crowd}`);
+  if ((await d2.locator(".daily-done .review-item").count()) !== 5) throw new Error("daily review missing");
   await shot(d2, "19-daily-done-dark");
   await d2.screenshot({ path: SHOTS ? `${SHOTS}/19-daily-done-full.png` : join(tmpdir(), "x.png"), fullPage: true });
   step("timed out question counted; stats compare both players");

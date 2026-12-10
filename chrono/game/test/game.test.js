@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { loadDeck } from "../server/deck.js";
 import { Room, TIMING, soloLimit, soloLevel, partyPlan, SOLO_LEVELS, PARTY_LEVELS } from "../server/room.js";
 import { DailyBook } from "../server/daily.js";
-import { DAILY_LIMIT_MS } from "../server/deck-core.js";
+import { DAILY_LIMIT_MS, roundsOn } from "../server/deck-core.js";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -464,12 +464,40 @@ test("daily: rounds get harder through the day, with no card repeated within 90 
   let up = 0;
   const seen = new Map();
   plan.forEach((ids, day) => {
-    const qs = deck.daily(new Date(Date.UTC(2026, 11, 9) + day * 86400000).toISOString().slice(0, 10)).questions;
-    if (qs[0].rating < qs[1].rating && qs[1].rating < qs[2].rating) up++;
+    const date = new Date(Date.UTC(2026, 11, 9) + day * 86400000).toISOString().slice(0, 10);
+    const qs = deck.daily(date).questions;
+    assert.equal(qs.length, roundsOn(date), `${date} has ${qs.length} questions`);
+    // Classic rounds climb by rating; on five-question days the last is from the Buff tier.
+    const classic = qs.length === 5 ? qs.slice(0, 4) : qs;
+    if (classic.every((q, i) => i === 0 || classic[i - 1].rating < q.rating) && classic.every((q) => q.tier === 0)) up++;
+    if (qs.length === 5) assert.equal(qs[4].tier, 1, `${date}: the last question is a Buff one`);
     for (const q of qs) for (const c of [q.a, q.b, q.c]) {
       if (seen.has(c) && day - seen.get(c) < 30) assert.fail(`card ${c} back after ${day - seen.get(c)} days`);
       seen.set(c, day);
     }
   });
   assert.equal(up, plan.length);
+  assert.equal(roundsOn("2026-12-09"), 3);
+  assert.equal(roundsOn("2026-12-10"), 5);
+});
+
+test("daily: five questions from Daily #2", () => {
+  const dir = mkdtempSync(join(tmpdir(), "cc-daily-"));
+  let now = Date.UTC(2026, 11, 10, 12);
+  const book = new DailyBook({ deck, dir, clock: { now: () => now } });
+  const date = "2026-12-10";
+  const info = book.info(date, "tokentokentoken1");
+  assert.equal(info.number, 2);
+  assert.equal(info.rounds, 5);
+  const answers = deck.daily(date).questions.map((q) => q.answer);
+  for (let n = 1; n <= 5; n++) {
+    book.question(date, "tokentokentoken1", n);
+    now += 2000;
+    book.answer(date, "tokentokentoken1", n, answers[n - 1]);
+  }
+  assert.throws(() => book.question(date, "tokentokentoken1", 6), /No such round/);
+  const s = book.stats(date, "tokentokentoken1");
+  assert.equal(s.dist.length, 6);
+  assert.equal(s.dist[5], 1);
+  assert.equal(s.rounds.length, 5);
 });
