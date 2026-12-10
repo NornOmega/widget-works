@@ -233,6 +233,7 @@ try {
   const crowd = await d2.locator(".crowd-head").innerText();
   if (!/higher than \d+% of players today/.test(crowd) || /\b1 other\b/.test(crowd)) throw new Error(`daily stats did not count both players: ${crowd}`);
   if ((await d2.locator(".daily-done .review-item").count()) !== 5) throw new Error("daily review missing");
+  if (!(await d2.locator(".daily-done .review-item .sources a[href^='https://en.wikipedia.org/wiki/']").count())) throw new Error("daily review has no Wikipedia links");
   await shot(d2, "19-daily-done-dark");
   await d2.screenshot({ path: SHOTS ? `${SHOTS}/19-daily-done-full.png` : join(tmpdir(), "x.png"), fullPage: true });
   step("timed out question counted; stats compare both players");

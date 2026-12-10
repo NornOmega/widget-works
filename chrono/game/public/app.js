@@ -1202,8 +1202,13 @@ function reviewItem(r, s, solo) {
     solutionRows(sol, r.picks, s, !solo),
     h("footer", { class: "review-foot" },
       solo ? null : h("span", { class: "muted small" }, `${right} of ${total} got it`),
-      h("span", { class: "sources" }, [sol.a, sol.b, sol.c].filter((c) => c.wiki).map((c) =>
-        h("a", { href: `https://en.wikipedia.org/wiki/${encodeURIComponent(c.wiki.replace(/ /g, "_"))}`, target: "_blank", rel: "noopener" }, fmt.subjectText(c))))));
+      sources(sol)));
+}
+
+/** Wikipedia links for the three events of a question. */
+function sources(sol) {
+  return h("span", { class: "sources" }, [sol.a, sol.b, sol.c].filter((c) => c.wiki).map((c) =>
+    h("a", { href: `https://en.wikipedia.org/wiki/${encodeURIComponent(c.wiki.replace(/ /g, "_"))}`, target: "_blank", rel: "noopener" }, fmt.subjectText(c))));
 }
 
 // ------------------------------------------------------------------ final: solo
@@ -1584,7 +1589,8 @@ function dailyDoneScreen() {
       r.correct ? h("span", { class: "verdict good" }, icon("check"), `+${fmt.points(r.points)}`)
         : h("span", { class: "verdict bad" }, icon("cross"), r.choice ? "Missed" : "Out of time")),
     h("p", { class: "review-q" }, "Nearer in time to ", h("b", null, fmt.cardText(r.solution.a, false)), "?"),
-    solutionRows(r.solution, { me: { choice: r.choice } }, { you: "me" })) : null);
+    solutionRows(r.solution, { me: { choice: r.choice } }, { you: "me" }),
+    h("footer", { class: "review-foot" }, sources(r.solution))) : null);
 
   if (right === d.info.rounds && !d.cheered) { d.cheered = true; sound.triumph(); confettiSoon(null, 900, 90); }
   if (ls.get("cc.dailyCounted") !== d.info.date) {
