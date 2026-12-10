@@ -644,6 +644,17 @@ p.crowd { font: 700 var(--fs-base)/1.4 var(--font); color: var(--text-2); }
 .per-q { display: grid; grid-template-columns: repeat(auto-fit, minmax(76px, 1fr)); gap: var(--s-3) 0; padding-top: var(--s-2); }
 .per-q-item { display: flex; flex-direction: column; gap: 2px; text-align: center; }
 .per-q-pct { font-size: 1.6rem; line-height: 1.1; }
+.per-q-5 { grid-template-columns: repeat(5, 1fr); gap: 0 4px; }
+.per-q-5 .per-q-pct { font-size: 1.2rem; }
+.per-q-5 .label { font-size: 11.5px; }
+.per-q-5 .small { font-size: 11px; }
+.per-q-item { align-items: center; }
+.per-q-item .label { white-space: nowrap; }
+/* Your own result on each question: a small tick or cross beside its name. */
+.per-q-you { display: inline-flex; width: 14px; height: 14px; margin-bottom: 2px; }
+.per-q-you svg { width: 100%; height: 100%; }
+.you-right .per-q-you { color: var(--go-text); }
+.you-wrong .per-q-you { color: var(--pin-text); }
 .next-daily { margin: 0; font: 700 var(--fs-base)/1.4 var(--font); }
 .next-clock { font: 400 var(--fs-base)/1 var(--slab); color: var(--text); font-variant-numeric: tabular-nums; }
 

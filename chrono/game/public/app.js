@@ -1593,8 +1593,10 @@ function dailyDoneScreen() {
           h("span", { class: "dist-k" }, `${k}/${d.info.rounds}`),
           h("span", { class: "dist-bar" }, h("span", { class: "dist-fill", style: { "--w": `${(100 * n) / max}%` } })),
           h("span", { class: "dist-n" }, `${percent(n, st.players)}%`)))),
-      h("div", { class: "per-q" }, st.rounds.map((r, i) =>
-        h("div", { class: "per-q-item" },
+      h("div", { class: ["per-q", `per-q-${st.rounds.length}`] }, st.rounds.map((r, i) =>
+        h("div", { class: ["per-q-item", results[i] && (results[i].correct ? "you-right" : "you-wrong")] },
+          results[i] ? h("span", { class: "per-q-you", role: "img", "aria-label": results[i].correct ? "You got it right" : "You got it wrong" },
+            icon(results[i].correct ? "check" : "cross")) : null,
           h("span", { class: "label" }, d.steps[i]),
           h("span", { class: "per-q-pct" }, `${percent(r.right, r.total)}%`),
           h("span", { class: "muted small" }, "got it right")))));
