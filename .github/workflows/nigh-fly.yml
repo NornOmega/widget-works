@@ -1,0 +1,72 @@
+# Builds and deploys the Nigh game (chrono/game) to Fly.io whenever it changes.
+# Needs two repository secrets (Settings > Secrets and variables > Actions):
+#   FLY_API_TOKEN  an organization token from the Fly dashboard
+#   STATS_KEY      the password for the private numbers page (/stats?key=...)
+# Without them the run stops early with a warning and deploys nothing.
+name: Deploy Nigh to Fly.io
+on:
+  push:
+    branches: [main, ccr-0aa6feb3-o7vsme]
+    paths: ["chrono/game/**", ".github/workflows/nigh-fly.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: nigh-fly
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+      STATS_KEY: ${{ secrets.STATS_KEY }}
+      APP: nigh-game
+    defaults:
+      run:
+        working-directory: chrono/game
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the secrets are set
+        id: ready
+        run: |
+          if [ -z "$FLY_API_TOKEN" ] || [ -z "$STATS_KEY" ]; then
+            echo "::warning::FLY_API_TOKEN or STATS_KEY is not set in the repository's Actions secrets, so nothing was deployed. See chrono/game/DEPLOY.md."
+            echo "go=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "go=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-node@v4
+        if: steps.ready.outputs.go == 'true'
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: chrono/game/package-lock.json
+      - name: Run the tests
+        if: steps.ready.outputs.go == 'true'
+        run: npm ci && npm test
+      - uses: superfly/flyctl-actions/setup-flyctl@master
+        if: steps.ready.outputs.go == 'true'
+      - name: Create the app and its storage (first run only)
+        if: steps.ready.outputs.go == 'true'
+        run: |
+          if ! flyctl apps list --json | jq -e --arg a "$APP" '[.[] | (.Name // .name)] | index($a)' >/dev/null; then
+            flyctl apps create "$APP" --org personal
+          fi
+          if ! flyctl volumes list -a "$APP" --json | jq -e '[.[] | (.Name // .name)] | index("nigh_data")' >/dev/null; then
+            flyctl volumes create nigh_data -a "$APP" --size 1 --region iad --yes
+          fi
+          flyctl secrets set --stage -a "$APP" STATS_KEY="$STATS_KEY"
+      - name: Build and deploy
+        if: steps.ready.outputs.go == 'true'
+        run: flyctl deploy --remote-only --ha=false -a "$APP"
+      - name: Ask for certificates for the game's domain
+        if: steps.ready.outputs.go == 'true'
+        run: |
+          for d in nighgame.com www.nighgame.com; do
+            flyctl certs show "$d" -a "$APP" >/dev/null 2>&1 || flyctl certs add "$d" -a "$APP"
+          done
+      - name: Check the live site
+        if: steps.ready.outputs.go == 'true'
+        run: |
+          for i in $(seq 1 20); do curl -fsS "https://$APP.fly.dev/healthz" >/dev/null && break; sleep 6; done
+          node e2e/live-check.mjs "https://$APP.fly.dev"

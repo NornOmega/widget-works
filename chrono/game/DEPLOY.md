@@ -8,46 +8,41 @@ folder hold all the settings.
 
 | Setting | Where | What it does |
 | --- | --- | --- |
-| `PUBLIC_URL` | Fly secret | The game's address, e.g. `https://nighgame.com`. Used in link previews. |
-| `STATS_KEY` | Fly secret | The password for the private numbers page, `/stats?key=…`. With none set, the page does not exist. |
+| `FLY_API_TOKEN` | GitHub Actions secret | An organization token from the Fly dashboard, used by the deploy workflow. |
+| `STATS_KEY` | GitHub Actions secret | The password for the private numbers page, `/stats?key=…`. The workflow copies it to Fly. With none set, the page does not exist. |
+| `PUBLIC_URL` | Fly secret, optional | Fixes the address used in link previews, e.g. `https://nighgame.com`. Unset, each preview uses the address it was opened at. |
 | `DAILY_DIR`, `METRICS_DIR` | `fly.toml` | Folders on the volume for Daily results and usage counts. |
 
-## First deploy (one time)
+## Deploys
 
-From this folder (`chrono/game`), with the Fly command-line tool signed in:
+`.github/workflows/nigh-fly.yml` deploys on every push that changes `chrono/game` (on `main`
+and the working branch). It runs the tests, creates the Fly app and its volume the first time,
+builds the container on Fly's machines, deploys, then runs `e2e/live-check.mjs` against the
+live site. A run can also be started by hand from the repository's Actions tab.
+
+Party games in progress are dropped during a restart (about 10 seconds), so push when few people
+are playing. Daily results and counts are kept.
+
+To deploy by hand instead, from this folder with the Fly command-line tool signed in:
 
 ```sh
 fly apps create nigh-game                       # pick another name if taken, and put it in fly.toml
 fly volumes create nigh_data --size 1 --region iad --yes
-fly secrets set STATS_KEY="$(openssl rand -hex 16)" PUBLIC_URL="https://nigh-game.fly.dev"
-fly deploy
+fly secrets set STATS_KEY="<a long password>"
+fly deploy --ha=false
 ```
-
-The game is then live at `https://nigh-game.fly.dev`. Fly builds the container on its own
-machines, so Docker is not needed locally.
 
 ## Your own domain
 
-```sh
-fly certs add nighgame.com
-fly certs add www.nighgame.com
-fly ips list                                     # the addresses to give the domain
-```
+The workflow asks Fly for certificates for `nighgame.com` and `www.nighgame.com`. At the
+domain registrar, add:
 
-At the domain registrar, add the records that `fly certs add` prints, usually:
-
-| Type | Name | Value |
+| Type | Host | Value |
 | --- | --- | --- |
-| A | `@` | the IPv4 address from `fly ips list` |
-| AAAA | `@` | the IPv6 address from `fly ips list` |
+| ALIAS (or A/AAAA with the addresses from `fly ips list`) | `@` | `nigh-game.fly.dev` |
 | CNAME | `www` | `nigh-game.fly.dev` |
 
-Then point the previews at the new address: `fly secrets set PUBLIC_URL="https://nighgame.com"`.
-
-## Later deploys
-
-`fly deploy` from this folder. Party games in progress are dropped during the restart (about
-10 seconds), so deploy when few people are playing. Daily results and counts are kept.
+The certificates are issued within a few minutes of the records taking effect.
 
 ## Checking on it
 

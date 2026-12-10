@@ -10,7 +10,7 @@ primary_region = "iad"
   NODE_ENV = "production"
   DAILY_DIR = "/data/daily"
   METRICS_DIR = "/data/metrics"
-  # PUBLIC_URL and STATS_KEY are set as secrets: see DEPLOY.md
+  # STATS_KEY (and optionally PUBLIC_URL) are secrets: see DEPLOY.md
 
 [[mounts]]
   source = "nigh_data"
