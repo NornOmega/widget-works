@@ -498,7 +498,6 @@ function homeScreen() {
       ]);
 
   // ---- iii. Endless (solo)
-  const best = Number(ls.get(bestKey(store.level)) ?? 0);
   const run = solo.saved();
   const resumeRun = () => {
     if (store.busy) return;
@@ -517,9 +516,16 @@ function homeScreen() {
     metrics.track("solo_start");
     create("solo", { level: store.level });
   };
+  // The best score is per level: shown for the level picked, updated in place when it changes.
+  const bestChip = h("span", { class: "best-chip" });
+  const showBest = (level) => {
+    const b = Number(ls.get(bestKey(level)) ?? 0);
+    bestChip.textContent = b ? `Best ${fmt.points(b)}` : "";
+    bestChip.hidden = !b;
+  };
+  showBest(store.level);
   const endlessCard = h("section", { class: "mode mode-endless", "aria-labelledby": "endless-title" },
-    h("h2", { class: "rubric-head", id: "endless-title" }, "Endless",
-      best ? h("span", { class: "best-chip" }, `Best ${fmt.points(best)}`) : null),
+    h("h2", { class: "rubric-head", id: "endless-title" }, "Endless", bestChip),
     h("p", { class: "mode-body" }, "Three lives. It gets harder the longer you last."),
     run ? h("button", { class: "btn primary split continue", type: "button", onclick: resumeRun },
       h("span", null, "Continue your run"),
@@ -527,7 +533,7 @@ function homeScreen() {
     segmented("Level", LEVELS, store.level, true, (v) => {
       store.level = v;
       ls.set("cc.level", v);
-      rerender();
+      showBest(v);
     }),
     button(run ? "New run" : "Start a run", newRun, run ? "secondary" : "primary"));
 
@@ -665,14 +671,25 @@ function changeSettings(partial) {
 }
 
 function segmented(label, options, value, enabled, onpick) {
+  // The choice is shown at once, in place: no redraw of the screen, so nothing moves or scrolls.
+  let current = value;
+  const opts = options.map((o) => h("button", {
+    class: ["seg-opt", o.value === value && "on"], type: "button", role: "radio",
+    "aria-checked": String(o.value === value), disabled: !enabled,
+    onclick: () => {
+      if (o.value === current) return;
+      current = o.value;
+      opts.forEach((b, i) => {
+        const on = options[i].value === current;
+        b.classList.toggle("on", on);
+        b.setAttribute("aria-checked", String(on));
+      });
+      onpick(o.value);
+    },
+  }, h("span", { class: "seg-label" }, o.label), h("span", { class: "seg-meta" }, o.meta)));
   return h("div", { class: "field-group" },
     h("span", { class: "label" }, label),
-    h("div", { class: "seg", role: "radiogroup", "aria-label": label },
-      options.map((o) => h("button", {
-        class: ["seg-opt", o.value === value && "on"], type: "button", role: "radio",
-        "aria-checked": String(o.value === value), disabled: !enabled,
-        onclick: () => o.value !== value && onpick(o.value),
-      }, h("span", { class: "seg-label" }, o.label), h("span", { class: "seg-meta" }, o.meta)))));
+    h("div", { class: "seg", role: "radiogroup", "aria-label": label }, opts));
 }
 
 // ------------------------------------------------------------------ countdown

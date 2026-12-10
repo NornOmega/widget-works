@@ -237,6 +237,7 @@ b, strong { font-weight: 750; }
 .mode .btn { width: 100%; }
 .mode-friends, .mode-endless { padding: var(--s-4); background: var(--tile); }
 .best-chip { margin-left: auto; font: 800 var(--fs-sm)/1 var(--font); color: var(--muted); font-variant-numeric: tabular-nums; }
+.best-chip[hidden] { display: none; }
 
 /* The box lid. */
 .mode-daily {
