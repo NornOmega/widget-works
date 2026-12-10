@@ -265,7 +265,9 @@ def subject(title: str, lead: dict | None, kind: str) -> tuple[bool, str]:
         return False, name
     if kind == "ship" and not re.match(r"(RMS|HMS|USS|SS|MS|HMHS|RMS) ", name):
         return True, name  # "the Titanic", but "HMS Victory"
-    if name[:1].islower() and kind not in ("sport", "script", "language", "food", "currency", "concept"):
+    if re.fullmatch(r"[A-Z0-9/&.\- ]+", name):
+        return False, name  # acronyms: "HIV/AIDS", "NASA"
+    if name[:1].islower() and not re.search(r"[A-Z]", name) and kind not in ("sport", "script", "language", "food", "currency", "concept"):
         return True, name  # common nouns: "the printing press", "the internet"
     if ALWAYS_THE.search(name):  # "the crisis in Venezuela", whatever the article's lead says
         return True, name
@@ -293,6 +295,16 @@ def agree(name: str, kind: str, pred: str) -> str:
     last = head.split()[-1] if head.split() else ""
     plural = last.endswith("s") and not last.endswith("'s") and not SINGULAR_S.search(head)
     return "were " + pred[4:] if plural else pred
+
+
+# Names that are already one moment: "the fall of the Western Roman Empire ended" says nothing.
+MOMENT_NAME = re.compile(r"^(?:the\s+)?(Fall|Sack|Assassination|Sinking|Destruction|Dissolution|Collapse|Death|"
+                         r"Burning|Bombing|Storming|Annexation|Partition|Unification|Breakup|Signing|Coronation|"
+                         r"Execution|Abdication|Founding|Opening|Launch|Discovery|Invention)\b", re.I)
+
+
+def fits(name: str, pred: str) -> bool:
+    return not (pred in ("began", "ended", "came to an end") and MOMENT_NAME.match(name))
 
 
 def sentence(the: bool, name: str, pred: str, start: bool = True) -> str:

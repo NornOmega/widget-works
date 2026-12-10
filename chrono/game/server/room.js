@@ -18,7 +18,8 @@ export const TIMING = {
   countdown: ms(3500),
   question: ms(20000), // party answer window
   allAnswered: ms(900), // beat between the last answer and the reveal
-  reveal: ms(12000), // party: everyone reads the answer, the dates and the standings together
+  reveal: ms(10000), // party: the answer, who got it, and the standings, on one screen
+  allReady: ms(800), // party: once every phone has tapped Ready, move on after this beat
   // Solo has no reveal timer: the answer stays until the player taps Next, so a run can be
   // left there and picked up later.
   grace: 300, // late arrivals still count (network jitter), not scaled
@@ -61,6 +62,17 @@ export function soloLevel(n, rng, level = DEFAULT_LEVEL) {
 }
 
 /**
+ * Party difficulties. Each game climbs from "from" to "to" (0 easiest .. 1 hardest within a
+ * tier); buff(t) is the share of Buff (deeper-cut) questions at point t (0..1) of the game.
+ */
+export const PARTY_LEVELS = {
+  normal: { from: 0.05, to: 0.6, buff: () => 0, limitMs: 20000 },
+  hard: { from: 0.35, to: 0.95, buff: (t) => 0.5 * t, limitMs: 20000 },
+  insane: { from: 0.45, to: 1, buff: () => 1, limitMs: 15000 },
+};
+export const DEFAULT_DIFFICULTY = "normal";
+
+/**
  * Party: the difficulty of every round, chosen when the game starts. Each round gets a point
  * in its own slice of an easy-to-hard ramp, with a little jitter so games differ, then they are
  * sorted: a game never gets easier from one round to the next.
@@ -84,7 +96,7 @@ export class Room {
     this.onChange = onChange;
     this.settings = {
       rounds: LENGTHS.includes(settings.rounds) ? settings.rounds : DEFAULT_LENGTH,
-      deck: settings.deck === "buff" ? "buff" : "classic",
+      difficulty: PARTY_LEVELS[settings.difficulty] ? settings.difficulty : DEFAULT_DIFFICULTY,
       ...(mode === "solo" ? { level: SOLO_LEVELS[settings.level] ? settings.level : DEFAULT_LEVEL } : {}),
     };
     this.players = new Map(); // id -> player
@@ -178,7 +190,7 @@ export class Room {
     this.#requireHost(id);
     if (this.phase !== "lobby") throw new GameError("Settings can change only in the lobby.");
     if (LENGTHS.includes(settings.rounds)) this.settings.rounds = settings.rounds;
-    if (settings.deck === "classic" || settings.deck === "buff") this.settings.deck = settings.deck;
+    if (PARTY_LEVELS[settings.difficulty]) this.settings.difficulty = settings.difficulty;
     this.touch();
     this.changed();
   }
@@ -196,7 +208,7 @@ export class Room {
     this.mix = new Map();
     this.lives = SOLO_LIVES;
     this.round = null;
-    this.plan = this.mode === "party" ? partyPlan(this.settings.rounds, this.rng) : null;
+    this.plan = this.mode === "party" ? this.#partyPlan() : null;
     this.gameNumber++;
     this.touch();
     this.#enter("countdown", TIMING.countdown, () => this.#nextQuestion());
@@ -219,6 +231,20 @@ export class Room {
 
   // ---------------------------------------------------------------- rounds
 
+  #level() {
+    return PARTY_LEVELS[this.settings.difficulty] ?? PARTY_LEVELS[DEFAULT_DIFFICULTY];
+  }
+
+  /** Every round's difficulty and tier, rising across the game. */
+  #partyPlan() {
+    const L = this.#level();
+    const total = this.settings.rounds;
+    return partyPlan(total, this.rng, L.from, L.to).map((difficulty, i) => ({
+      difficulty,
+      tier: this.rng() < L.buff(total <= 1 ? 1 : i / (total - 1)) ? "buff" : "classic",
+    }));
+  }
+
   #nextQuestion() {
     const n = (this.round?.n ?? 0) + 1;
     let tier, difficulty, limitMs;
@@ -226,10 +252,9 @@ export class Room {
       ({ tier, difficulty } = soloLevel(n, this.rng, this.settings.level));
       limitMs = soloLimit(n, this.settings.level);
     } else {
-      tier = this.settings.deck;
-      this.plan ??= partyPlan(this.settings.rounds, this.rng);
-      difficulty = this.plan[n - 1] ?? this.plan[this.plan.length - 1];
-      limitMs = TIMING.question;
+      this.plan ??= this.#partyPlan();
+      ({ tier, difficulty } = this.plan[n - 1] ?? this.plan[this.plan.length - 1]);
+      limitMs = ms(this.#level().limitMs);
     }
     const q = this.deck.pick({ tier, difficulty, used: this.used, mix: this.mix, rng: this.rng });
     for (const i of [q.a, q.b, q.c]) {
@@ -312,6 +337,23 @@ export class Room {
   }
 
   /** Solo only: move on from the answer as soon as the player is ready. */
+  /** Party: "I've seen it". Once everyone still connected is ready, the next round comes early. */
+  ready(id) {
+    const r = this.round;
+    if (this.mode !== "party" || this.phase !== "reveal" || !r || !this.players.has(id)) return;
+    r.ready ??= new Set();
+    if (r.ready.has(id)) return;
+    r.ready.add(id);
+    const waiting = [...this.players.values()].filter((p) => p.connected && !r.ready.has(p.id));
+    if (waiting.length === 0 && (this.phaseEndsAt ?? 0) - this.clock.now() > TIMING.allReady) {
+      const then = this.pending;
+      this.#clearTimer();
+      this.#enter("reveal", TIMING.allReady, then);
+      return;
+    }
+    this.changed();
+  }
+
   skip(id) {
     if (this.mode !== "solo" || this.phase !== "reveal" || !this.players.has(id)) return;
     this.timer && this.clock.clearTimeout(this.timer);
@@ -463,6 +505,12 @@ export class Room {
     }
     if (this.phase === "reveal") {
       out.reveal = { ...this.history[this.history.length - 1], over: this.mode === "solo" ? this.lives <= 0 : r.n >= this.settings.rounds };
+      if (this.mode === "party") {
+        const here = [...this.players.values()].filter((p) => p.connected);
+        out.reveal.ready = here.filter((p) => r.ready?.has(p.id)).length;
+        out.reveal.readyOf = here.length;
+        out.reveal.youReady = !!r.ready?.has(forId);
+      }
     }
     if (this.phase === "final") {
       out.final = { history: this.history };

@@ -15,8 +15,10 @@ import { WebSocketServer } from "ws";
 import { gzipSync } from "node:zlib";
 import { loadDeck, sampleDeck } from "./deck.js";
 import { GameError, Room } from "./room.js";
+import { DailyBook, DailyError } from "./daily.js";
 
 const PORT = Number(process.env.PORT ?? 8080);
+const DAILY_DIR = process.env.DAILY_DIR ?? fileURLToPath(new URL("../data/daily/", import.meta.url));
 const PUBLIC = fileURLToPath(new URL("../public/", import.meta.url));
 const SERVER_DIR = fileURLToPath(new URL("./", import.meta.url));
 const MAX_ROOMS = 5000;
@@ -47,11 +49,53 @@ const SECURITY_HEADERS = {
   "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
 };
 
-export function startServer({ port = PORT, deck = loadDeck(), log = console.log } = {}) {
+async function readJSONBody(req, limit = 2048) {
+  let size = 0;
+  const parts = [];
+  for await (const chunk of req) {
+    size += chunk.length;
+    if (size > limit) throw new DailyError("Request too large.");
+    parts.push(chunk);
+  }
+  try {
+    return JSON.parse(Buffer.concat(parts).toString("utf8") || "{}");
+  } catch {
+    throw new DailyError("Bad request.");
+  }
+}
+
+export function startServer({ port = PORT, deck = loadDeck(), log = console.log, dailyDir = DAILY_DIR } = {}) {
   const rooms = new Map(); // code -> Room
   const sockets = new Map(); // playerId -> ws
   const clock = { now: () => Date.now(), setTimeout, clearTimeout };
   let soloDeck = null;
+  const daily = new DailyBook({ deck, dir: dailyDir });
+
+  /** The Daily Challenge API. GET /api/daily?date=&token=, POST /api/daily/{question,answer}, GET /api/daily/stats. */
+  async function dailyApi(req, res, url) {
+    const reply = (status, body) => {
+      res.writeHead(status, { "Content-Type": "application/json", "Cache-Control": "no-store", ...SECURITY_HEADERS });
+      res.end(JSON.stringify(body));
+    };
+    try {
+      const q = Object.fromEntries(url.searchParams);
+      if (req.method === "GET" && url.pathname === "/api/daily") return reply(200, daily.info(q.date, q.token));
+      if (req.method === "GET" && url.pathname === "/api/daily/stats") return reply(200, daily.stats(q.date, q.token));
+      if (req.method === "POST" && url.pathname === "/api/daily/question") {
+        const b = await readJSONBody(req);
+        return reply(200, daily.question(b.date, b.token, b.n));
+      }
+      if (req.method === "POST" && url.pathname === "/api/daily/answer") {
+        const b = await readJSONBody(req);
+        return reply(200, daily.answer(b.date, b.token, b.n, b.choice));
+      }
+      return reply(404, { error: "Not found" });
+    } catch (err) {
+      if (err instanceof DailyError) return reply(400, { error: err.message });
+      log("daily error", err);
+      return reply(500, { error: "Something went wrong." });
+    }
+  }
 
   // ------------------------------------------------------------ static files
 
@@ -62,11 +106,14 @@ export function startServer({ port = PORT, deck = loadDeck(), log = console.log 
       res.end(JSON.stringify({ ok: true, rooms: rooms.size, players: sockets.size, questions: deck.size }));
       return;
     }
+    if (url.pathname.startsWith("/api/daily")) return dailyApi(req, res, url);
     if (url.pathname === "/solo-deck.json") {
       // Solo runs in the browser (and is saved there), from a sample of the deck.
-      soloDeck ??= gzipSync(JSON.stringify(sampleDeck(deck.raw)));
+      // Rebuilt each day so its window of Daily Challenges moves along.
+      const today = new Date().toISOString().slice(0, 10);
+      if (soloDeck?.day !== today) soloDeck = { day: today, body: gzipSync(JSON.stringify(sampleDeck(deck.raw, undefined, today))) };
       res.writeHead(200, { "Content-Type": "application/json", "Content-Encoding": "gzip", "Cache-Control": "no-cache", Vary: "Accept-Encoding" });
-      res.end(soloDeck);
+      res.end(soloDeck.body);
       return;
     }
     let path = decodeURIComponent(url.pathname);
@@ -271,13 +318,15 @@ export function startServer({ port = PORT, deck = loadDeck(), log = console.log 
     room.touch();
     switch (msg.t) {
       case "settings":
-        return room.updateSettings(id, { rounds: Number(msg.rounds), deck: msg.deck });
+        return room.updateSettings(id, { rounds: Number(msg.rounds), difficulty: msg.difficulty });
       case "start":
         return room.start(id);
       case "answer":
         return room.answer(id, { n: Number(msg.n), choice: msg.choice });
       case "skip":
         return room.skip(id);
+      case "ready":
+        return room.ready(id);
       case "lobby":
         return room.toLobby(id);
       case "rename": {

@@ -22,7 +22,7 @@ from .chronology import (
 )
 from .domains import domain_of, resolve
 from .context import context_line, with_credits
-from .wording import agree, kind_of, predicate, subject
+from .wording import agree, fits, kind_of, predicate, subject
 
 ROOT = Path(__file__).resolve().parent.parent
 RAW = ROOT / "data" / "raw"
@@ -436,6 +436,8 @@ def main() -> None:
                 else:
                     the, name = subject(shown["title"], leads.get(e.get("enwiki") or ""), kind)
                     pred = agree(name, kind, pred)
+                    if not fits(name, pred):
+                        reason = "no plain-English wording for this kind of thing"
                     # Stars in billing order from the Wikipedia infobox; Wikidata's cast list otherwise.
                     wd = credits.get(e.get("enwiki") or "") or {}
                     who = {"cast": lead.get("starring") or wd.get("cast", []),

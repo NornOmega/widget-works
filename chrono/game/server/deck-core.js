@@ -6,6 +6,24 @@
 
 export const TIERS = ["classic", "buff"];
 
+// ---------------------------------------------------------------- the Daily Challenge
+
+export const DAILY_ROUNDS = 3;
+export const DAILY_LIMIT_MS = 15000;
+const DAY_MS = 86400000;
+
+/** "2026-12-10" for a Date, in the player's own time zone: a new challenge at local midnight. */
+export function localDay(d = new Date()) {
+  const p = (n) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+
+/** Days between two "YYYY-MM-DD" strings, counted on the calendar (no time zones involved). */
+export function dayDiff(from, to) {
+  const t = (s) => Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10));
+  return Math.round((t(to) - t(from)) / DAY_MS);
+}
+
 export class Deck {
   constructor(raw) {
     this.cards = raw.cards;
@@ -17,6 +35,21 @@ export class Deck {
       this.byTier[tier].push({ a, b, c, answer, tier, rating, gapB, gapC, surprise: !!surprise });
     }
     for (const list of this.byTier) list.sort((x, y) => x.rating - y.rating);
+    this.rows = raw.questions;
+    this.dailyPlan = raw.daily ?? null;
+  }
+
+  /** The Daily Challenge for a day: { number, date, questions: [q, q, q] } or null. */
+  daily(date) {
+    if (!this.dailyPlan || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
+    const i = dayDiff(this.dailyPlan.start, date);
+    const ids = this.dailyPlan.days[i];
+    if (!ids) return null;
+    const questions = ids.map((id) => {
+      const [a, b, c, answer, tier, rating, gapB, gapC, surprise] = this.rows[id];
+      return { a, b, c, answer, tier, rating, gapB, gapC, surprise: !!surprise };
+    });
+    return { number: i + (this.dailyPlan.firstNumber ?? 1), date, questions };
   }
 
   get size() {
@@ -98,10 +131,27 @@ export class Deck {
  * A smaller deck for playing solo in the browser: evenly spaced through each tier's
  * difficulty order, so every level is still there. Only the cards it uses are kept.
  */
-export function sampleDeck(raw, keep = [14000, 5000]) {
+export function sampleDeck(raw, keep = [14000, 5000], dailyFrom = null, dailyDays = 400) {
   const byTier = TIERS.map(() => []);
   for (const q of raw.questions) byTier[q[4]].push(q);
   const picked = [];
+  // The Daily Challenge from dailyFrom on (a week back, for late players in far time zones).
+  let daily = null;
+  if (raw.daily) {
+    const first = Math.max(0, dailyFrom ? dayDiff(raw.daily.start, dailyFrom) - 7 : 0);
+    const days = raw.daily.days.slice(first, first + dailyDays);
+    const at = new Map();
+    const ids = days.map((day) => day.map((id) => {
+      if (!at.has(id)) {
+        at.set(id, picked.length);
+        picked.push(raw.questions[id]);
+      }
+      return at.get(id);
+    }));
+    const start = new Date(Date.UTC(+raw.daily.start.slice(0, 4), +raw.daily.start.slice(5, 7) - 1, +raw.daily.start.slice(8, 10)) + first * DAY_MS)
+      .toISOString().slice(0, 10);
+    daily = { start, firstNumber: first + 1, days: ids };
+  }
   byTier.forEach((list, tier) => {
     list.sort((a, b) => a[5] - b[5]);
     const step = list.length / Math.min(keep[tier] ?? list.length, list.length || 1);
@@ -120,5 +170,5 @@ export function sampleDeck(raw, keep = [14000, 5000]) {
     }
     return out;
   });
-  return { ...raw, cards, questions };
+  return { ...raw, cards, questions, daily };
 }

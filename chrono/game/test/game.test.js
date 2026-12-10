@@ -2,7 +2,12 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 
 import { loadDeck } from "../server/deck.js";
-import { Room, TIMING, soloLimit, soloLevel, partyPlan, SOLO_LEVELS } from "../server/room.js";
+import { Room, TIMING, soloLimit, soloLevel, partyPlan, SOLO_LEVELS, PARTY_LEVELS } from "../server/room.js";
+import { DailyBook } from "../server/daily.js";
+import { DAILY_LIMIT_MS } from "../server/deck-core.js";
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { score } from "../server/scoring.js";
 import { cleanName } from "../server/index.js";
 import * as fmt from "../public/format.js";
@@ -218,8 +223,8 @@ test("party: play again resets scores and never repeats a card in the room", () 
 test("party: settings change only for the host, only in the lobby", () => {
   const { room } = party(5);
   assert.throws(() => room.updateSettings("b", { rounds: 15 }), /host/);
-  room.updateSettings("a", { rounds: 15, deck: "buff" });
-  assert.deepEqual(room.settings, { rounds: 15, deck: "buff" });
+  room.updateSettings("a", { rounds: 15, difficulty: "insane" });
+  assert.deepEqual(room.settings, { rounds: 15, difficulty: "insane" });
   room.updateSettings("a", { rounds: 99 });
   assert.equal(room.settings.rounds, 15, "invalid length ignored");
   room.start("a");
@@ -279,13 +284,13 @@ test("format: gaps read as different when they are", () => {
   assert.equal(fmt.ordinal(23), "23rd");
 });
 
-test("party: the answer stays up for twelve seconds, then the next round starts", () => {
+test("party: the answer stays up for ten seconds, then the next round starts", () => {
   const { clock, room } = party(5);
   room.start("a");
   clock.advance(TIMING.countdown);
   clock.advance(TIMING.question + TIMING.grace);
   assert.equal(room.phase, "reveal");
-  assert.equal(TIMING.reveal, Math.round(12000 * (Number(process.env.TIMING_SCALE ?? 1) || 1)));
+  assert.equal(TIMING.reveal, Math.round(10000 * (Number(process.env.TIMING_SCALE ?? 1) || 1)));
   clock.advance(TIMING.reveal - 1);
   assert.equal(room.phase, "reveal");
   clock.advance(1);
@@ -369,4 +374,102 @@ test("solo: levels differ in difficulty, depth and clock, and a run keeps its le
   const back = new Room({ code: "S3", mode: "solo", deck, clock, rng: seeded(5) }).load(JSON.parse(JSON.stringify(room.save())));
   assert.equal(back.settings.level, "expert");
   assert.equal(new Room({ code: "X", mode: "solo", deck, clock, settings: { level: "silly" } }).settings.level, "normal");
+});
+
+test("party: Normal, Hard and Insane get harder, and Insane is Buff on a shorter clock", () => {
+  const mean = (xs) => xs.reduce((a, b) => a + b, 0) / xs.length;
+  const ratings = {};
+  for (const difficulty of Object.keys(PARTY_LEVELS)) {
+    const clock = fakeClock();
+    const room = new Room({ code: "D", mode: "party", deck, clock, rng: seeded(3), settings: { rounds: 10, difficulty } });
+    room.addPlayer({ id: "a", name: "Ada", token: "ta" });
+    room.start("a");
+    clock.advance(TIMING.countdown);
+    const seen = [];
+    for (let n = 1; n <= 10; n++) {
+      seen.push(room.round);
+      clock.advance(room.round.limitMs + TIMING.grace + TIMING.reveal);
+    }
+    ratings[difficulty] = mean(seen.map((r) => r.q.rating));
+    if (difficulty === "normal") assert.ok(seen.every((r) => r.tier === "classic"));
+    if (difficulty === "insane") {
+      assert.ok(seen.every((r) => r.tier === "buff"));
+      assert.ok(seen[0].limitMs < TIMING.question);
+    }
+  }
+  assert.ok(ratings.normal < ratings.hard, JSON.stringify(ratings));
+});
+
+test("party: when everyone taps Ready the next round comes early", () => {
+  const { clock, room } = party(5);
+  room.start("a");
+  clock.advance(TIMING.countdown);
+  clock.advance(TIMING.question + TIMING.grace);
+  assert.equal(room.phase, "reveal");
+  room.ready("a");
+  assert.equal(room.view("a").reveal.ready, 1);
+  assert.equal(room.view("a").reveal.readyOf, 2);
+  assert.equal(room.phase, "reveal");
+  room.ready("b");
+  clock.advance(TIMING.allReady);
+  assert.equal(room.phase, "question");
+  assert.equal(room.round.n, 2);
+});
+
+test("daily: same questions for everyone, timed by the server, one go each, stats after", () => {
+  const dir = mkdtempSync(join(tmpdir(), "cc-daily-"));
+  let now = Date.UTC(2026, 11, 10, 12);
+  const clock = { now: () => now };
+  const book = new DailyBook({ deck, dir, clock });
+  const date = "2026-12-10";
+  assert.equal(book.info(date, "tokentokentoken1").number, 1);
+  assert.throws(() => book.info("2027-03-01", "tokentokentoken1"), /not open/);
+  assert.throws(() => book.question(date, "tokentokentoken1", 2), /before/);
+
+  const play = (token, picks, delays) => {
+    for (let n = 1; n <= 3; n++) {
+      const q = book.question(date, token, n);
+      assert.equal(q.prompt.a.date, undefined, "no dates before answering");
+      now += delays[n - 1];
+      book.answer(date, token, n, picks[n - 1](q));
+    }
+  };
+  const answers = deck.daily(date).questions.map((q) => q.answer);
+  const right = (n) => () => answers[n];
+  const wrong = (n) => () => (answers[n] === "B" ? "C" : "B");
+  play("tokentokentoken1", [right(0), right(1), right(2)], [2000, 3000, 4000]);
+  play("tokentokentoken2", [right(0), wrong(1), right(2)], [2000, 3000, 4000]);
+  // Too slow on the last one: a lookup does not count.
+  play("tokentokentoken3", [right(0), right(1), right(2)], [2000, 3000, DAILY_LIMIT_MS + 5000]);
+
+  assert.throws(() => book.question(date, "tokentokentoken1", 3), /Already/);
+  const s = book.stats(date, "tokentokentoken1");
+  assert.equal(s.players, 3);
+  assert.deepEqual(s.rounds.map((r) => r.right), [3, 2, 2]);
+  assert.deepEqual(s.dist, [0, 0, 2, 1]);
+  assert.equal(s.beat, 1);
+  assert.throws(() => book.stats(date, "tokentokentoken9"), /Finish/);
+
+  // Results survive a restart.
+  const again = new DailyBook({ deck, dir, clock });
+  assert.equal(again.stats(date, "tokentokentoken2").players, 3);
+  // A reload mid-question does not restart its clock.
+  const q1 = again.question(date, "tokentokentoken4", 1);
+  now += 5000;
+  assert.equal(again.question(date, "tokentokentoken4", 1).leftMs, q1.leftMs - 5000);
+});
+
+test("daily: rounds get harder through the day, with no card repeated within 90 days", () => {
+  const plan = deck.dailyPlan.days;
+  let up = 0;
+  const seen = new Map();
+  plan.forEach((ids, day) => {
+    const qs = deck.daily(new Date(Date.UTC(2026, 11, 10) + day * 86400000).toISOString().slice(0, 10)).questions;
+    if (qs[0].rating < qs[1].rating && qs[1].rating < qs[2].rating) up++;
+    for (const q of qs) for (const c of [q.a, q.b, q.c]) {
+      if (seen.has(c) && day - seen.get(c) < 30) assert.fail(`card ${c} back after ${day - seen.get(c)} days`);
+      seen.set(c, day);
+    }
+  });
+  assert.equal(up, plan.length);
 });

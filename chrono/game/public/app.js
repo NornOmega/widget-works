@@ -1,5 +1,6 @@
 import { Net } from "./net.js";
 import { Solo } from "./solo.js";
+import { Daily, history as dailyHistory, shareText, streaks, localDay, DAILY_ROUNDS } from "./daily.js";
 import { h, icon } from "./dom.js";
 import * as fmt from "./format.js";
 
@@ -16,6 +17,13 @@ const LEVELS = [
 const levelName = (v) => (LEVELS.find((l) => l.value === v) ?? LEVELS[1]).label;
 // Normal keeps the key the best score always had.
 const bestKey = (level) => (level && level !== "normal" ? `cc.best.${level}` : "cc.best");
+const PARTY_DIFFICULTIES = [
+  { value: "normal", label: "Normal", meta: "Famous moments" },
+  { value: "hard", label: "Hard", meta: "Closer calls" },
+  { value: "insane", label: "Insane", meta: "Deep cuts, 15 s" },
+];
+const difficultyName = (v) => (PARTY_DIFFICULTIES.find((d) => d.value === v) ?? PARTY_DIFFICULTIES[0]).label;
+const DAILY_STEPS = ["Easy", "Medium", "Hard"];
 const LENGTH_INFO = { 5: "about 3 min", 10: "about 6 min", 15: "about 9 min" };
 
 // Storage and URL changes can be refused (private browsing, sandboxed frames): never fatal.
@@ -32,7 +40,8 @@ const store = {
   name: ls.get("cc.name") ?? "",
   session: readJSON("cc.session"),
   mode: null, // "party" | "solo" while in a game
-  settings: readJSON("cc.settings") ?? { rounds: 10, deck: "classic" },
+  settings: { rounds: 10, difficulty: "normal", ...(readJSON("cc.settings") ?? {}) },
+  daily: null, // the Daily Challenge in progress: see openDaily()
   level: ls.get("cc.level") ?? "normal",
   state: null,
   screen: "home", // home | join | room
@@ -146,6 +155,7 @@ function fill(el, ...kids) {
 let current = { key: null, screen: null };
 
 function screenKey() {
+  if (store.screen === "daily") return `daily|${store.daily?.phase}|${store.daily?.n ?? ""}`;
   if (store.screen !== "room") return store.screen;
   const s = store.state;
   if (!s) return "loading";
@@ -180,6 +190,7 @@ function rerender() {
 function screenFor() {
   if (store.screen === "home") return homeScreen;
   if (store.screen === "join") return joinScreen;
+  if (store.screen === "daily") return dailyScreenFor();
   const s = store.state;
   if (!s) return loadingScreen;
   if (s.phase === "lobby") return lobbyScreen;
@@ -190,7 +201,7 @@ function screenFor() {
 }
 
 function frame() {
-  current.screen?.tick?.(store.state);
+  current.screen?.tick?.(store.screen === "daily" ? store.daily : store.state);
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
@@ -394,13 +405,33 @@ function homeScreen() {
     autocomplete: "nickname", autocapitalize: "words", spellcheck: false, enterkeyhint: "done",
     oninput: (e) => ls.set("cc.name", (store.name = e.target.value)),
   });
+  const create = (mode, settings) => {
+    const name = mode === "solo" ? (nameInput.value.trim() || "You") : requireName(nameInput);
+    if (!name || store.busy) return;
+    store.busy = true;
+    send({ t: "create", mode, name, settings });
+  };
+
+  // ---- Daily Challenge
+  const today = localDay();
+  const played = dailyHistory()[today];
+  const doneToday = (played?.results ?? []).filter(Boolean).length === DAILY_ROUNDS;
+  const streak = streaks(today);
+  const dailyCard = h("section", { class: "mode mode-daily" },
+    h("div", { class: "mode-head" },
+      h("span", { class: "eyebrow" }, "Daily Challenge"),
+      streak.current ? h("span", { class: "chip accent" }, `${streak.current}-day streak`) : null),
+    h("h2", { class: "mode-title" }, doneToday ? "Done for today" : "Today’s three"),
+    doneToday
+      ? h("div", { class: "mode-body" },
+        h("span", { class: "daily-marks" }, played.results.map((r) => h("span", { class: ["mark-sq", r.correct ? "good" : "bad"] }))),
+        h("span", { class: "muted" }, ` ${played.results.filter((r) => r.correct).length}/${DAILY_ROUNDS} · ${fmt.points(played.results.reduce((a, r) => a + r.points, 0))} pts`))
+      : h("p", { class: "mode-body muted" }, "The same three questions for everyone, easy to hard, 15 seconds each. One go."),
+    button(doneToday ? "See how everyone did" : played ? "Carry on" : "Play today’s challenge", () => openDaily(), doneToday ? "secondary" : "primary"));
+
+  // ---- Endless (solo)
   const best = Number(ls.get(bestKey(store.level)) ?? 0);
   const run = solo.saved();
-  const levelPicker = segmented("Solo level", LEVELS, store.level, true, (v) => {
-    store.level = v;
-    ls.set("cc.level", v);
-    rerender();
-  });
   const resumeRun = () => {
     if (store.busy) return;
     store.busy = true;
@@ -415,45 +446,46 @@ function homeScreen() {
       });
       if (!ok) return;
     }
-    const name = requireName(nameInput);
-    if (!name || store.busy) return;
-    store.busy = true;
-    send({ t: "create", mode: "solo", name, settings: { level: store.level } });
+    create("solo", { level: store.level });
   };
-  const continueCard = run ? h("button", { class: "btn primary split continue", type: "button", onclick: resumeRun },
-    h("span", null, "Continue your run"),
-    h("span", { class: "btn-meta" }, `${levelName(run.level)} · Round ${run.round} · ${run.lives} ${run.lives === 1 ? "life" : "lives"} · ${fmt.points(run.score)} pts`)) : null;
-  const create = (mode) => {
-    const name = requireName(nameInput);
-    if (!name || store.busy) return;
-    store.busy = true;
-    send({ t: "create", mode, name, settings: store.settings });
-  };
+  const endlessCard = h("section", { class: "mode mode-endless" },
+    h("div", { class: "mode-head" }, h("span", { class: "eyebrow" }, "Endless"),
+      best ? h("span", { class: "chip" }, `Best ${fmt.points(best)}`) : null),
+    h("h2", { class: "mode-title" }, "Play on your own"),
+    h("p", { class: "mode-body muted" }, "Three lives. It gets harder and faster the longer you last, and you can stop and pick it up later."),
+    run ? h("button", { class: "btn primary split continue", type: "button", onclick: resumeRun },
+      h("span", null, "Continue your run"),
+      h("span", { class: "btn-meta" }, `${levelName(run.level)} · Round ${run.round} · ${run.lives} ${run.lives === 1 ? "life" : "lives"} · ${fmt.points(run.score)} pts`)) : null,
+    segmented("Level", LEVELS, store.level, true, (v) => {
+      store.level = v;
+      ls.set("cc.level", v);
+      rerender();
+    }),
+    button(run ? "New run" : "Start a run", newRun, run ? "secondary" : "primary"));
+
+  // ---- With friends
+  const friendsCard = h("section", { class: "mode mode-friends" },
+    h("div", { class: "mode-head" }, h("span", { class: "eyebrow" }, "With friends")),
+    h("h2", { class: "mode-title" }, "Play together"),
+    net.offline
+      ? h("p", { class: "mode-body muted" }, "Up to 16 players, each on their own phone, on the game server. Not available in this preview.")
+      : [
+        h("p", { class: "mode-body muted" }, "Up to 16 players on their own phones. Normal, Hard or Insane; 5, 10 or 15 rounds."),
+        h("div", { class: "btn-row" },
+          button("Host a game", () => create("party", store.settings)),
+          button("Join a game", () => { store.screen = "join"; render(); }, "secondary")),
+      ]);
+
   const el = h("main", { class: "screen home" },
     wordmark(),
     h("section", { class: "hero" },
       h("h1", { class: "display" }, "Which happened ", h("em", null, "closer"), " in time?"),
-      h("p", { class: "lede" }, "Each round names one famous moment and two others. Pick the one nearer to it in time. Right answers score, fast right answers score more."),
-      example()),
-    net.offline ? h("section", { class: "home-actions" },
-      continueCard,
-      h("label", { class: "label", for: "name" }, "Your name"),
-      nameInput,
-      levelPicker,
-      h("button", { class: ["btn split", run ? "secondary" : "primary"], type: "button", onclick: newRun },
-        h("span", null, run ? "New solo run" : "Play solo"),
-        h("span", { class: "btn-meta" }, best ? `Best ${fmt.points(best)}` : "Endless, three lives")),
-      h("p", { class: "muted small center" }, "Party games, where friends join on their own phones, run on the game server.")) :
-    h("section", { class: "home-actions" },
-      continueCard,
-      h("label", { class: "label", for: "name" }, "Your name"),
-      nameInput,
-      button("Host a game", () => create("party")),
-      button("Join a game", () => { store.screen = "join"; render(); }, "secondary"),
-      levelPicker,
-      h("button", { class: "btn ghost", type: "button", onclick: newRun },
-        h("span", null, run ? "New solo run" : "Play solo"),
-        h("span", { class: "btn-meta" }, best ? `Best ${fmt.points(best)}` : "Endless, three lives"))),
+      h("p", { class: "lede" }, "Each round names one famous moment and two others. Pick the one nearer to it in time. Right answers score; fast right answers score more.")),
+    dailyCard,
+    h("div", { class: "name-row" }, h("label", { class: "label", for: "name" }, "Your name"), nameInput),
+    friendsCard,
+    endlessCard,
+    h("section", { class: "how" }, h("h2", { class: "label" }, "How a round works"), example()),
     h("footer", { class: "foot" },
       store.questions ? `${fmt.points(store.questions)} questions. ` : "",
       "Every date is traced to Wikidata and checked by an independent program."));
@@ -569,10 +601,7 @@ function lobbyScreen() {
     fill(settings, 
       segmented("Length", [5, 10, 15].map((n) => ({ value: n, label: `${n} rounds`, meta: LENGTH_INFO[n] })), s.settings.rounds, host,
         (v) => changeSettings({ rounds: v })),
-      segmented("Questions", [
-        { value: "classic", label: "Classic", meta: "Dates most people know" },
-        { value: "buff", label: "Buff", meta: "Deeper cuts" },
-      ], s.settings.deck, host, (v) => changeSettings({ deck: v })),
+      segmented("Difficulty", PARTY_DIFFICULTIES, s.settings.difficulty, host, (v) => changeSettings({ difficulty: v })),
       host ? null : h("p", { class: "muted small" }, "The host chooses these."));
     const hostName = s.players.find((p) => p.id === s.hostId)?.name ?? "the host";
     fill(action, host
@@ -610,7 +639,7 @@ function countdownScreen() {
   const el = h("main", { class: "screen countdown" },
     topbar(s, { right: s.mode === "solo" ? lives(s) : null }),
     h("div", { class: "count-wrap" },
-      h("p", { class: "eyebrow" }, s.mode === "solo" ? `Solo run · ${levelName(s.settings.level)}` : `${s.settings.rounds} rounds · ${s.settings.deck === "buff" ? "Buff" : "Classic"}`),
+      h("p", { class: "eyebrow" }, s.mode === "solo" ? `Solo run · ${levelName(s.settings.level)}` : `${s.settings.rounds} rounds · ${difficultyName(s.settings.difficulty)}`),
       num,
       h("p", { class: "muted" }, s.mode === "solo" ? "Three wrong answers and the run ends." : "Get ready")));
   let last = null;
@@ -722,6 +751,10 @@ function revealScreen() {
   const nextLabel = h("span", { class: "muted small" });
   const solo = s.mode === "solo";
   if (solo) nextLabel.textContent = "Your run is saved. Come back any time.";
+  const readyBtn = solo || !mine ? null : h("button", {
+    class: "btn secondary small", type: "button",
+    onclick: () => { readyBtn.disabled = true; send({ t: "ready" }); },
+  }, "Ready");
 
   const result = !mine
     ? h("div", { class: "result neutral" }, h("span", { class: "result-word" }, "Watching this round"))
@@ -742,19 +775,30 @@ function revealScreen() {
       h("div", { class: "topbar-mid" }, roundLabel(s)),
       h("div", { class: "topbar-right" }, solo ? lives(s) : scorePill(s))),
     result,
+    solo ? null : crowdLine(rv),
     h("section", { class: "solution" }, timeline(sol), solutionRows(sol, solo ? null : rv.picks, s)),
-    solo ? null : miniStandings(s, rv),
+    solo ? null : roundStandings(s, rv),
     h("footer", { class: "reveal-foot" },
       solo ? null : h("div", { class: "progress" }, progress),
       h("div", { class: "reveal-next" },
         nextLabel,
-        solo ? button(rv.over ? "See results" : "Next round", () => send({ t: "skip" }), "primary small", { autofocus: true }) : null)));
+        solo ? button(rv.over ? "See results" : "Next round", () => send({ t: "skip" }), "primary small", { autofocus: true }) : readyBtn)));
+
+  function paintReady(r) {
+    if (!readyBtn) return;
+    readyBtn.disabled = !!r.youReady;
+    readyBtn.textContent = r.youReady ? `Ready · ${r.ready ?? 0} of ${r.readyOf ?? 0}` : (r.ready ? `Ready (${r.ready} of ${r.readyOf})` : "Ready");
+  }
+  paintReady(rv);
 
   return {
     el,
+    update(st) {
+      if (st.reveal) paintReady(st.reveal);
+    },
     tick(st) {
       if (solo) return;
-      const total = 12000;
+      const total = 10000;
       const left = Math.max(0, st.phaseEndsAt - now());
       progress.style.transform = `scaleX(${Math.min(1, left / total)})`;
       const secsLeft = Math.ceil(left / 1000);
@@ -824,7 +868,7 @@ function solutionRows(sol, picks, s) {
   const [gB, gC] = fmt.gapPair(sol.gapB, sol.gapC);
   const who = (key) => {
     if (!picks) return null;
-    const list = Object.entries(picks).filter(([, p]) => p.choice === key);
+    const list = Object.entries(picks).filter(([, p]) => p.name && p.choice === key);
     if (!list.length) return null;
     return h("span", { class: "pickers" }, list.map(([id, p]) => avatar({ ...p, id }, "xs")));
   };
@@ -848,22 +892,42 @@ function solutionRows(sol, picks, s) {
       `Closer by about ${fmt.margin(sol.gapB, sol.gapC)}.`));
 }
 
-function miniStandings(s, rv) {
+/** Standings after this round, with how far each player moved. */
+function roundStandings(s, rv) {
   const order = standings(s.players);
+  const before = standings(s.players.map((p) => ({ ...p, score: p.score - (rv.picks[p.id]?.points ?? 0) })));
+  const rankIn = (list, p) => list.findIndex((q) => q.score === p.score) + 1;
   const myIndex = order.findIndex((p) => p.id === s.you);
-  const shown = order.slice(0, 5);
-  if (myIndex >= 5) shown.push(order[myIndex]);
-  return h("section", { class: "mini-standings" },
+  const limit = 6;
+  const shown = order.slice(0, limit);
+  if (myIndex >= limit) shown.push(order[myIndex]);
+  return h("section", { class: "round-standings", "aria-label": "Standings" },
     h("ol", null, shown.map((p) => {
       const g = rv.picks[p.id];
-      const rank = order.findIndex((q) => q.score === p.score) + 1;
-      return h("li", { class: ["stand-row", p.id === s.you && "me"] },
-        h("span", { class: "rank" }, rank),
+      const now = rankIn(order, p);
+      const was = rankIn(before, before.find((q) => q.id === p.id));
+      const move = was - now;
+      return h("li", { class: ["stand-row", p.id === s.you && "me", g && !g.correct && "missed"] },
+        h("span", { class: "rank" }, now),
+        h("span", { class: ["move", move > 0 ? "up" : move < 0 ? "down" : "same"], "aria-label": move ? `${move > 0 ? "up" : "down"} ${Math.abs(move)}` : "no change" },
+          move > 0 ? `▲${move}` : move < 0 ? `▼${-move}` : "–"),
         avatar(p, "sm"),
         h("span", { class: "stand-name" }, p.name),
-        g?.points ? h("span", { class: "gain" }, `+${fmt.points(g.points)}`) : h("span", { class: "gain none" }, "—"),
+        g?.points ? h("span", { class: "gain" }, `+${fmt.points(g.points)}`) : h("span", { class: "gain none" }, g ? "0" : "—"),
         h("span", { class: "stand-score" }, fmt.points(p.score)));
     })));
+}
+
+/** "3 of 5 got it right", as words and a bar. */
+function crowdLine(rv) {
+  const picks = Object.values(rv.picks);
+  const total = picks.length;
+  const right = picks.filter((p) => p.correct).length;
+  if (!total) return null;
+  const text = right === total ? (total === 1 ? "Right answer" : `Everyone got it right`) : right === 0 ? "Nobody got it right" : `${right} of ${total} got it right`;
+  return h("div", { class: "crowd" },
+    h("span", { class: "crowd-text" }, text),
+    h("span", { class: "crowd-bar", "aria-hidden": "true" }, h("span", { class: "crowd-fill", style: { "--p": `${percent(right, total)}%` } })));
 }
 
 // ------------------------------------------------------------------ final: party
@@ -1017,3 +1081,328 @@ function soloFinalScreen() {
 }
 
 render();
+
+// ------------------------------------------------------------------ the Daily Challenge
+//
+// Its own little flow beside the rooms: intro -> question -> reveal (x3) -> done. The clock is
+// the server's when there is one (public/daily.js); a question is fetched only when it starts.
+
+function openDaily() {
+  const api = new Daily({ server: !net.offline, loadDeck: () => solo.load() });
+  store.daily = { api, phase: "loading", n: 0, info: null, results: [], stats: undefined };
+  store.screen = "daily";
+  setPath("/");
+  render();
+  api.today().then((info) => {
+    const d = store.daily;
+    if (d?.api !== api) return;
+    d.info = info;
+    // Pick up from this phone's record (it has the solutions), else from the server's.
+    const mine = dailyHistory()[api.date]?.results ?? [];
+    d.results = info.results.map((r, i) => ({ ...r, ...(mine[i] ?? {}) }));
+    d.phase = info.answered >= DAILY_ROUNDS ? "done" : "intro";
+    if (d.phase === "done") loadDailyStats();
+    rerender();
+  }).catch((err) => dailyFail(err));
+}
+
+function dailyFail(err) {
+  const d = store.daily;
+  if (!d) return;
+  d.phase = "error";
+  d.error = err?.message ?? "Something went wrong.";
+  rerender();
+}
+
+function loadDailyStats() {
+  const d = store.daily;
+  d.stats = undefined;
+  d.api.stats().then((st) => {
+    if (store.daily !== d) return;
+    d.stats = st ?? null;
+    if (store.screen === "daily") rerender();
+  }).catch(() => {
+    d.stats = null;
+    if (store.screen === "daily") rerender();
+  });
+}
+
+function dailyStart(n) {
+  const d = store.daily;
+  d.phase = "loading";
+  rerender();
+  d.api.question(n).then((q) => {
+    d.n = n;
+    d.q = { ...q, deadline: Date.now() + q.leftMs };
+    d.chosen = null;
+    d.phase = "question";
+    rerender();
+    if (q.leftMs <= 0) dailyAnswer(null);
+  }).catch((err) => dailyFail(err));
+}
+
+function dailyAnswer(choice) {
+  const d = store.daily;
+  if (d.answering) return;
+  d.answering = true;
+  d.chosen = choice;
+  d.api.answer(d.n, choice, d.info.number).then((r) => {
+    d.answering = false;
+    d.results[d.n - 1] = r;
+    d.result = r;
+    d.phase = "reveal";
+    rerender();
+  }).catch((err) => {
+    d.answering = false;
+    dailyFail(err);
+  });
+}
+
+function dailyScreenFor() {
+  const phase = store.daily?.phase;
+  if (phase === "intro") return dailyIntroScreen;
+  if (phase === "question") return dailyQuestionScreen;
+  if (phase === "reveal") return dailyRevealScreen;
+  if (phase === "done") return dailyDoneScreen;
+  if (phase === "error") return dailyErrorScreen;
+  return loadingScreen;
+}
+
+function dailyTopbar(label, onClose) {
+  return h("header", { class: "topbar" },
+    h("button", { class: "iconbtn", type: "button", "aria-label": "Back", onclick: onClose ?? dailyHome }, icon("cross")),
+    h("div", { class: "topbar-mid" }, label),
+    h("div", { class: "topbar-right" }));
+}
+
+function dailyHome() {
+  store.daily = null;
+  store.screen = "home";
+  render();
+}
+
+function dailyDateLabel(date) {
+  const d = new Date(`${date}T12:00:00`);
+  return d.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
+}
+
+function dailyIntroScreen() {
+  const d = store.daily;
+  const next = d.results.filter(Boolean).length + 1;
+  const el = h("main", { class: "screen daily-intro" },
+    dailyTopbar(`Daily Challenge #${d.info.number}`),
+    h("section", { class: "daily-hero" },
+      h("p", { class: "eyebrow" }, dailyDateLabel(d.info.date)),
+      h("h1", { class: "display" }, next > 1 ? "Carry on" : "Today’s three"),
+      h("ol", { class: "daily-steps" }, DAILY_STEPS.map((step, i) =>
+        h("li", { class: ["daily-step", i < next - 1 && "done", i === next - 1 && "next"] },
+          h("span", { class: "step-num" }, String(i + 1)),
+          h("span", { class: "step-name" }, step),
+          d.results[i] ? h("span", { class: ["mark-sq", d.results[i].correct ? "good" : "bad"] }) : null)))),
+    h("ul", { class: "daily-rules" },
+      h("li", null, `${d.info.limitMs / 1000} seconds a question. The clock starts when the question appears and does not stop if you leave.`),
+      h("li", null, "Everyone gets the same questions today, and one go at them."),
+      h("li", null, "After each answer, see how many players got it right.")),
+    h("footer", { class: "daily-foot" },
+      button(next > 1 ? `Start question ${next}` : "Start", () => dailyStart(next), "primary", { autofocus: true })));
+  return { el };
+}
+
+function dailyQuestionScreen() {
+  const d = store.daily;
+  const q = d.q;
+  const bar = h("div", { class: "timer-fill" });
+  const secs = h("span", { class: "timer-secs" });
+  const option = (key) => h("button", {
+    class: "option", type: "button", "data-choice": key,
+    "aria-label": fmt.cardText(q.prompt[key.toLowerCase()]),
+    onclick: () => pick(key),
+  }, card(q.prompt[key.toLowerCase()]), h("span", { class: "lock" }, icon("check"), "Locked in"));
+  const optB = option("B");
+  const optC = option("C");
+  function pick(key) {
+    if (d.chosen || Date.now() > d.q.deadline + 250) return;
+    navigator.vibrate?.(12);
+    for (const [btn, k] of [[optB, "B"], [optC, "C"]]) {
+      btn.classList.toggle("chosen", k === key);
+      btn.classList.toggle("dim", k !== key);
+      btn.disabled = true;
+    }
+    dailyAnswer(key);
+  }
+  const leave = async () => {
+    const ok = await sheet({
+      title: "Leave this question?",
+      body: "Its clock keeps running. If it runs out before you are back, it counts as a miss.",
+      actions: [["Leave", true, "danger"]],
+    });
+    if (ok) dailyHome();
+  };
+  const el = h("main", { class: "screen question daily-question" },
+    dailyTopbar(`Question ${d.n} of ${DAILY_ROUNDS} · ${DAILY_STEPS[d.n - 1]}`, leave),
+    h("div", { class: "timer", role: "timer" }, h("div", { class: "timer-track" }, bar), secs),
+    h("section", { class: "prompt" },
+      h("p", { class: "prompt-lead" }, q.prompt.a.predicate ? "Which happened closer in time to when" : "Which happened closer in time to"),
+      card(q.prompt.a, { anchor: true })),
+    h("section", { class: "options" }, optB, h("span", { class: "or" }, "or"), optC),
+    h("div", { class: "answered" }, h("span", { class: "muted small" }, `Daily Challenge #${d.info.number}`)));
+  let urgent = false;
+  return {
+    el,
+    tick() {
+      const left = Math.max(0, d.q.deadline - Date.now());
+      bar.style.transform = `scaleX(${left / d.q.limitMs})`;
+      secs.textContent = String(Math.ceil(left / 1000));
+      if ((left < 5000) !== urgent) el.classList.toggle("urgent", (urgent = left < 5000));
+      if (left <= 0 && !d.chosen && !d.answering) {
+        optB.disabled = optC.disabled = true;
+        dailyAnswer(null);
+      }
+    },
+  };
+}
+
+function percent(right, total) {
+  return total ? Math.round((100 * right) / total) : 0;
+}
+
+function dailyRoundLine(round, correct) {
+  if (!round || !round.total) return "Your answer is in. Today’s numbers appear as others play.";
+  if (round.total === 1) return "You’re the first to answer this one today.";
+  const p = percent(round.right, round.total);
+  return `${p}% of ${fmt.points(round.total)} players got this right${correct && p < 50 ? ". Nicely done." : "."}`;
+}
+
+function dailyRevealScreen() {
+  const d = store.daily;
+  const r = d.result;
+  const last = d.n >= DAILY_ROUNDS;
+  const result = r.correct
+    ? h("div", { class: "result good", role: "status" }, icon("check", "result-icon"),
+      h("span", { class: "result-word" }, "Correct"), h("span", { class: "result-points" }, `+${fmt.points(r.points)}`),
+      h("span", { class: "result-detail" }, `${fmt.seconds(r.ms)}`))
+    : h("div", { class: "result bad", role: "status" }, icon("cross", "result-icon"),
+      h("span", { class: "result-word" }, r.choice ? "Not this time" : "Out of time"));
+  const el = h("main", { class: "screen reveal daily-reveal" },
+    dailyTopbar(`Question ${d.n} of ${DAILY_ROUNDS} · ${DAILY_STEPS[d.n - 1]}`),
+    result,
+    h("p", { class: "crowd" }, dailyRoundLine(r.round, r.correct)),
+    r.round?.total > 1 ? h("div", { class: "crowd-bar", "aria-hidden": "true" },
+      h("span", { class: "crowd-fill", style: { "--p": `${percent(r.round.right, r.round.total)}%` } })) : null,
+    h("section", { class: "solution" }, timeline(r.solution), solutionRows(r.solution, { me: { choice: r.choice } }, { you: "me" })),
+    h("footer", { class: "reveal-foot" },
+      h("div", { class: "reveal-next" },
+        h("span", { class: "muted small" }, last ? "That’s today’s three." : `Next: ${DAILY_STEPS[d.n]}`),
+        button(last ? "See how everyone did" : "Next question", () => {
+          if (last) {
+            d.phase = "done";
+            loadDailyStats();
+            rerender();
+          } else {
+            dailyStart(d.n + 1);
+          }
+        }, "primary small", { autofocus: true }))));
+  return { el };
+}
+
+/** Where you stand among everyone else who finished today. */
+function beatLine(st) {
+  const others = st.players - 1;
+  const below = Math.round(st.beat * others);
+  const of = `of today’s ${fmt.points(st.players)} players`;
+  if (others < 10) return [`You scored more than `, h("b", null, `${below} of the ${others}`), ` other ${others === 1 ? "player" : "players"} today.`];
+  return [`You beat `, h("b", null, `${Math.round(st.beat * 100)}%`), ` ${of}.`];
+}
+
+function untilMidnight() {
+  const n = new Date();
+  const m = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1);
+  const s = Math.max(0, Math.floor((m - n) / 1000));
+  const p = (x) => String(x).padStart(2, "0");
+  return `${p(Math.floor(s / 3600))}:${p(Math.floor((s % 3600) / 60))}:${p(s % 60)}`;
+}
+
+function dailyDoneScreen() {
+  const d = store.daily;
+  const results = d.results.filter(Boolean);
+  const right = results.filter((r) => r.correct).length;
+  const points = results.reduce((a, r) => a + r.points, 0);
+  const st = d.stats;
+  const sk = streaks(d.info.date);
+  const clock = h("span", { class: "next-clock" }, untilMidnight());
+  const url = net.offline ? "" : location.origin;
+
+  const share = async () => {
+    const text = shareText(d.info.number, results, url);
+    try {
+      if (navigator.share && matchMedia("(pointer: coarse)").matches) await navigator.share({ text });
+      else {
+        await navigator.clipboard.writeText(text);
+        toast("Copied. Paste it in your group chat.");
+      }
+    } catch {
+      toast(text);
+    }
+  };
+
+  let crowd;
+  if (st === undefined) crowd = h("p", { class: "muted center" }, "Loading today’s numbers…");
+  else if (st === null) crowd = h("p", { class: "muted center" }, "Today’s numbers are not available here.");
+  else {
+    const max = Math.max(1, ...st.dist);
+    crowd = h("section", { class: "crowd-stats" },
+      h("p", { class: "crowd-head" },
+        st.players > 1 && st.beat != null ? beatLine(st) : `You’re the first to finish today. Check back later to see how others do.`),
+      h("div", { class: "dist", role: "img", "aria-label": "How many questions players got right today" },
+        st.dist.map((n, k) => h("div", { class: ["dist-row", k === right && "mine"] },
+          h("span", { class: "dist-k" }, `${k}/${DAILY_ROUNDS}`),
+          h("span", { class: "dist-bar" }, h("span", { class: "dist-fill", style: { "--w": `${(100 * n) / max}%` } })),
+          h("span", { class: "dist-n" }, `${percent(n, st.players)}%`)))),
+      h("div", { class: "per-q" }, st.rounds.map((r, i) =>
+        h("div", { class: "per-q-item" },
+          h("span", { class: "label" }, DAILY_STEPS[i]),
+          h("span", { class: "per-q-pct" }, `${percent(r.right, r.total)}%`),
+          h("span", { class: "muted small" }, "got it right")))));
+  }
+
+  const review = results.map((r, i) => r.solution ? h("article", { class: ["review-item", r.correct ? "good" : "bad"] },
+    h("header", { class: "review-head" },
+      h("span", { class: "review-round" }, `${i + 1} · ${DAILY_STEPS[i]}`),
+      r.correct ? h("span", { class: "verdict good" }, icon("check"), `+${fmt.points(r.points)}`)
+        : h("span", { class: "verdict bad" }, icon("cross"), r.choice ? "Missed" : "Out of time")),
+    h("p", { class: "review-q" }, r.solution.a.predicate ? "Closer in time to when " : "Closer in time to ", h("b", null, fmt.cardText(r.solution.a, false)), "?"),
+    solutionRows(r.solution, { me: { choice: r.choice } }, { you: "me" })) : null);
+
+  const el = h("main", { class: "screen final daily-done" },
+    dailyTopbar(`Daily Challenge #${d.info.number}`),
+    h("section", { class: "daily-score" },
+      h("span", { class: "eyebrow" }, dailyDateLabel(d.info.date)),
+      h("span", { class: "daily-marks big" }, results.map((r) => h("span", { class: ["mark-sq", r.correct ? "good" : "bad"] }))),
+      h("span", { class: "big-score" }, `${right}/${DAILY_ROUNDS}`),
+      h("span", { class: "muted" }, `${fmt.points(points)} points`)),
+    crowd,
+    h("section", { class: "stats" },
+      stat("Played", String(sk.played)),
+      stat("Streak", String(sk.current)),
+      stat("Best streak", String(sk.best)),
+      stat("All three", String(sk.perfect))),
+    h("div", { class: "btn-row" },
+      button("Share result", share, "primary"),
+      button("Home", dailyHome, "secondary")),
+    h("p", { class: "next-daily muted center" }, "Next challenge in ", clock),
+    h("section", { class: "review-list" }, review));
+  return {
+    el,
+    tick() {
+      clock.textContent = untilMidnight();
+    },
+  };
+}
+
+function dailyErrorScreen() {
+  const d = store.daily;
+  const el = h("main", { class: "screen center" },
+    h("p", null, d.error),
+    button("Back", dailyHome, "secondary"));
+  return { el };
+}

@@ -6,7 +6,9 @@
 // console error or missing screen. With --shots it saves a screenshot of every phase.
 
 import { spawn } from "node:child_process";
-import { mkdirSync } from "node:fs";
+import { mkdirSync, mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
 
@@ -21,7 +23,7 @@ const BASE = `http://localhost:${PORT}`;
 if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 
 const server = spawn(process.execPath, [fileURLToPath(new URL("../server/index.js", import.meta.url))], {
-  env: { ...process.env, PORT: String(PORT), TIMING_SCALE: SCALE },
+  env: { ...process.env, PORT: String(PORT), TIMING_SCALE: SCALE, DAILY_DIR: mkdtempSync(join(tmpdir(), "cc-daily-")) },
   stdio: ["ignore", "pipe", "inherit"],
 });
 await new Promise((resolve) => server.stdout.on("data", (d) => String(d).includes("Closer Call on") && resolve()));
@@ -84,6 +86,7 @@ try {
   step("three players in the lobby");
 
   await host.click(".seg-opt:has-text('5 rounds')");
+  await host.click(".seg-opt:has-text('Hard')");
   await p2.waitForSelector(".seg-opt.on:has-text('5 rounds')");
   if (await host.locator(".netbanner.show").count()) throw new Error("reconnecting banner shown on a healthy connection");
   await shot(host, "02-lobby-host");
@@ -113,8 +116,17 @@ try {
     await Promise.all([host, p2, p3].map((p) => p.waitForSelector(".reveal .timeline", { timeout: 20000 })));
     if (n === 1) {
       await host.waitForTimeout(700);
+      for (const p of [host, p2, p3]) {
+        if (!(await p.locator(".reveal .round-standings .stand-row").count())) throw new Error(`${p.label}: no standings between rounds`);
+        if (!(await p.locator(".reveal .crowd-text").count())) throw new Error(`${p.label}: no count of who got it right`);
+      }
       await shot(host, "07-reveal");
       await shot(p2, "08-reveal-other");
+    }
+    if (n === 2) {
+      // Everyone taps Ready: the next question comes without waiting out the clock.
+      for (const p of [host, p2, p3]) await p.click(".reveal-next .btn:has-text('Ready')");
+      step("everyone ready moves on early");
     }
     step(`round ${n} revealed`);
   }
@@ -142,7 +154,7 @@ try {
   const solo = await phone("solo");
   await solo.goto(BASE);
   await solo.fill("#name", "Sol");
-  await solo.click("text=Play solo");
+  await solo.click("text=Start a run");
   await solo.waitForSelector(".countdown");
   let n = 0;
   for (;;) {
@@ -180,10 +192,47 @@ try {
   const scored = (await solo.locator(".solo-score").innerText()).match(/[1-9]/);
   await solo.click("text=Home");
   // A best score is kept only if the run scored (this run answers B every time, so it may not).
-  await solo.waitForSelector(scored ? ".home .btn-meta:has-text('Best')" : ".home .btn-meta:has-text('three lives')");
+  await solo.waitForSelector(".home .mode-endless");
+  if (scored && !(await solo.locator(".mode-endless .chip:has-text('Best')").count())) throw new Error("best score not shown");
   if (await solo.locator(".continue").count()) throw new Error("a finished run is still offered to continue");
   await shot(solo, "15-home-with-best");
   step("best score saved");
+
+  // ---------------------------------------------------------- daily
+  console.log("daily challenge");
+  const d1 = await phone("daily-1");
+  const d2 = await phone("daily-2", "Pixel 7", "dark");
+  async function playDaily(p, picks) {
+    await p.goto(BASE);
+    await p.click(".mode-daily .btn");
+    await p.waitForSelector(".daily-intro");
+    if (p === d1) await shot(p, "16-daily-intro");
+    await p.click(".daily-foot .btn");
+    for (let n = 1; n <= 3; n++) {
+      await p.waitForSelector(".daily-question .option:not(:disabled)");
+      if (p === d1 && n === 1) await shot(p, "17-daily-question");
+      if (picks[n - 1]) await p.click(`.option[data-choice='${picks[n - 1]}']`);
+      await p.waitForSelector(".daily-reveal .timeline", { timeout: 25000 });
+      if (p === d2 && n === 1) await shot(p, "18-daily-reveal-dark");
+      await p.click(".reveal-next .btn");
+    }
+    await p.waitForSelector(".daily-done .crowd-stats");
+  }
+  await playDaily(d1, ["B", "C", "B"]);
+  step("first player finished");
+  await playDaily(d2, ["C", "B", null]); // question 3: the clock runs out
+  const crowd = await d2.locator(".crowd-head").innerText();
+  if (!/of the 1 other player/.test(crowd)) throw new Error(`daily stats did not count both players: ${crowd}`);
+  if ((await d2.locator(".daily-done .review-item").count()) !== 3) throw new Error("daily review missing");
+  await shot(d2, "19-daily-done-dark");
+  await d2.screenshot({ path: SHOTS ? `${SHOTS}/19-daily-done-full.png` : join(tmpdir(), "x.png"), fullPage: true });
+  step("timed out question counted; stats compare both players");
+  await d1.goto(BASE);
+  await d1.click(".mode-daily .btn:has-text('See how everyone did')");
+  await d1.waitForSelector(".daily-done .dist");
+  await d1.goto(BASE);
+  await d1.waitForSelector(".mode-daily .chip:has-text('1-day streak')");
+  step("one go a day; streak shown on home");
 
   if (SHOTS) {
     const icon = await phone("icon");
