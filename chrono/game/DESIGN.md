@@ -1,86 +1,97 @@
-# Nigh: design notes
+# Nigh: design brief
 
-## The direction: two moments, almost touching
+## The brief I wrote myself
 
-Nigh is built to be opened every day, so the Daily Challenge is the centre of the home screen and
-everything else comes second. The look has one idea, taken from the game itself: moments on a line.
-The mark is two dots nearly touching on a line (the moment in question in signal orange, the nearer
-one beside it), and the reveal is the same picture at full size: the three moments drop onto the
-line, then the two gaps are measured out from the orange one.
+> **Make Nigh feel like a board game someone made by hand, not an app a model generated.**
+>
+> The tell of generated design is that every choice is the safe average: off-white background,
+> one accent colour, soft white cards with blurred shadows, pill buttons, a fashionable
+> grotesk, everything in one centred column, motion that only fades. Refuse each of those.
+>
+> 1. **One concept, carried everywhere: a tabletop game.** Choices are thick tiles with a hard
+>    black outline and a solid offset shadow, and pressing one pushes it down into its shadow.
+>    Players are pawns. The timeline is the game's track, with pegs. The home screen is the box
+>    lid. Nothing is a "card component".
+> 2. **Colour with an opinion.** No bone-and-orange. A strong, saturated ground (cobalt) for the
+>    box lid; a warm printed paper for playing on. Then flat inks with meaning: **time has
+>    colour**. Every moment is inked by its era on a fixed scale, from ochre deep time through
+>    terracotta antiquity, lapis medieval, crimson early modern, green industrial, mustard early
+>    1900s and pink late 1900s to violet now. Eras are only shown once the answer is out, so they
+>    never give it away.
+> 3. **Type with a voice.** A fat slab (Ultra) for the name, the years and the scores: it looks
+>    like a game box, a scoreboard, a fairground ticket. A genuinely readable text face
+>    (Atkinson Hyperlegible Next) for the events, because people read these against a clock.
+> 4. **Texture.** A fine paper grain over every surface, so flat colour looks printed, not
+>    rendered.
+> 5. **Motion that is physical, not decorative.** Things are dealt, dropped, hopped and
+>    stamped, with weight and a small overshoot, never a generic fade. Every motion explains
+>    something: tiles are dealt to you, your pick is stamped down, pegs hop to where the events
+>    sit on the track, the gap is measured out like a tape, the years roll like an odometer.
+>    A right answer earns confetti cut from the game's own pieces; a wrong one, a wobble.
+> 6. **Copy that sounds like a person.** Short, warm, a little dry. No explanations a player
+>    can learn by playing.
+>
+> Test for every screen: could this screenshot belong to any other app? If yes, it is not done.
 
-What was cut on purpose: decoration that belongs to no idea (double rules, roman numerals, rubber
-stamps, small-caps labels), explanations the screen does not need, and a score breakdown after each
-answer. If a line of text does not help someone play the next round, it is gone.
+## How the brief became the design
 
-## Colour (`public/styles.css`, `:root`)
+### Colour (`public/styles.css`, `:root`)
 
-| Token | Light | Dark | Use |
-|---|---|---|---|
-| `--bg` | `#f2efe8` bone | `#121110` | The page |
-| `--card` | `#ffffff` | `#1c1a17` | Choices, lists, panels |
-| `--ink` | `#16140f` | `#f4f1ea` | Text, the Daily panel, the primary button |
-| `--muted` | `#6b675e` (5.0:1) | `#9c968a` | Secondary text |
-| `--signal` | `#ff5b1f` | `#ff6a2e` | The moment in question, the Play button, the brand |
-| `--signal-ink` | `#c2410c` (5.2:1) | `#ff8a57` | Signal as small text |
-| `--good` | `#12805a` (4.9:1) | `#3fc48c` | Right answers and the nearer gap |
+| Token | Value | Use |
+|---|---|---|
+| `--paper` | `#f4ead5` | The playing surface, with grain |
+| `--ink` | `#1a1612` | Text, every outline, every shadow |
+| `--cobalt` | `#2340d9` | The box lid: the home screen's Daily, the countdown |
+| `--cream` | `#fff6e3` | Tiles, and text on cobalt |
+| `--pin` | `#ff4f2b` | The moment in question, the Play button |
+| `--go` | `#16a34a` | Right |
+| Era inks | ochre, terracotta, lapis, crimson, green, mustard, pink, violet | Each event's colour once the answer is shown |
 
-Wrong answers are not red: they are plain ink, so missing one in front of friends is not a
-punishment. Text on the orange button is ink, not white, for contrast.
+Era inks fill shapes (pegs, tile edges, chips with ink text), so text contrast never depends on
+the era.
 
-## Type
+### Type
 
-One family, Bricolage Grotesque (self-hosted, OFL), used two ways:
+- **Ultra** (OFL): wordmark, years, scores, big numbers.
+- **Atkinson Hyperlegible Next** (OFL): everything people read. Bold for the subject of an event,
+  regular for what happened.
 
-- **Words** at normal width. Event names are bold for the subject and regular for what happened
-  ("**Harvard University** was founded"), so the eye lands on the thing to recognise.
-- **Figures** (years, scores, the countdown, the wordmark) heavy and condensed, so a year reads at a
-  glance from across a table.
+### Shape
 
-## Time to read
+3px ink outlines, solid ink offset shadows, 14px corners. Pressed, a tile moves down into its
+shadow, so it reads as pushed in. Players are pawns in their colour.
 
-A question has three events and two short descriptions, so the clocks are set for reading as well
-as thinking: 25 seconds for the Daily, 25 for Normal and Hard party games, 20 for Insane, and
-30 to 16 seconds at the start of a solo run depending on its level (it shortens as the run goes on).
-Speed still earns points, so quick players are rewarded without slower readers being rushed out.
+### Motion
 
-## Motion
+| Moment | Motion |
+|---|---|
+| Question | The question drops in, then the two tiles are dealt from below with a small tilt that straightens |
+| Pick | The tile is stamped down into its shadow; the other slides back and greys |
+| Clock | Drains steadily; in the last five seconds it turns red and the number pulses each second |
+| Reveal | The verdict stamps in; the track draws left to right; the pegs hop on one by one; the right gap extends like a tape; the years roll like an odometer; the rows take their era colours |
+| Right | Confetti cut from the game's pieces, from the verdict |
+| Wrong | The verdict wobbles |
+| Points | Count up |
+| Home | The two pins in the box lid drift toward each other and nearly touch, on a loop; today's squares pop in |
+| Daily done | The squares flip over one by one, then confetti for 3 out of 3 |
+| Podium | Steps rise, pawns drop onto them, confetti for the winner |
 
-Each screen builds in reading order and then stays still. Text only fades and rises a few pixels;
-only dots and numbers spring.
+All motion is turned off with the system's reduced-motion setting.
 
-- **Question**: the moment in question appears first, its orange dot pops in, then the two choices
-  arrive one after the other.
-- **Reveal**: the verdict lands ("Right" with points counting up, or "Not quite" with a small
-  shake), the three dots drop onto the line, the right gap draws itself out in green, then the other,
-  then the details and standings slide in.
-- **Home**: the panels rise in order; today's three result squares pop in one by one.
-- Everything turns off with the system's reduced-motion setting.
+### Time to read
+
+25 seconds for the Daily and for Normal and Hard party games, 20 for Insane; solo runs start at
+30/25/20/16 seconds by level and shorten as the run goes on. Speed still earns points.
 
 ## Sound
 
-The sounds (in `public/sound.js`) are synthesised in the browser, so there are no audio files to download. They are soft struck bells, all from one major pentatonic scale, so any two of them sound pleasant together and nothing clashes or buzzes.
+Synthesised in the browser (`public/sound.js`): soft struck bells from one major pentatonic
+scale. Locking in: a tap. Right: two rising notes, higher on a streak. 2nd or 3rd: a short
+phrase. Winning, a new best or 3 out of 3: a flourish. Wrong answers are silent.
 
-| Moment | Sound |
-|---|---|
-| Locking in an answer | A quiet tap. |
-| Right answer | Two rising notes. A longer streak starts them higher, so a run of right answers climbs. |
-| 2nd or 3rd place in a party game | A short four-note phrase. |
-| Winning a party game, a new personal best in Endless, or 3 out of 3 in the Daily | A fuller rising flourish that rings out. |
+## Content
 
-Wrong answers are silent, so nobody gets buzzed in front of their friends. The speaker button in the masthead turns sound off, and the choice is remembered. Audio only starts after the first tap, as browsers require.
-
-## Other screens
-
-- **Home**: the wordmark and one line ("Which happened nearer in time?"), then the Daily on a dark
-  panel: today's three squares, your streak, and one orange Play button. When it is done, the same
-  panel shows your score, a Share button and the countdown to the next one. Party and Endless sit
-  below on plain cards.
-- **Final standings**: a podium (the winner's step in orange), a one-line headline ("Ada takes the
-  game."), a strip of statistics and a round-by-round review.
-- **Daily done**: the three squares large, how everyone else did, your streak, and Share.
-- **App icon and link preview**: the two dots on a line. The icon still reads at 16 pixels.
-
-## Content changes made alongside the redesign
-
-- **Air disasters**: Wikipedia has thousands of crash articles, and most are known only to enthusiasts. Air disasters now appear only if they are on a short editor's list (`data/editorial/aviation.tsv`), such as the Hindenburg, Tenerife, the Miracle on the Hudson and MH370. Each comes with a hand-written line of context, for example "Plane carrying a Uruguayan rugby team that crashed high in the Andes; 16 survived 72 days in the snow". The other 123 were dropped. A few wording fixes came along with this (for example, "SS Edmund Fitzgerald sank" instead of "…ended").
-- **Player names**: names are checked, on both the phone and the server, against a list of slurs and hateful terms (`server/names.js`). The check catches the usual disguises (leetspeak, look-alike letters, spaces and dots) without blocking real names and places such as Scunthorpe, Niger or Nazish.
+- **Air disasters**: only those on a short editor's list (`data/editorial/aviation.tsv`), each with
+  a hand-written line of context.
+- **Player names**: checked on the phone and the server against a list of slurs and hateful terms
+  (`server/names.js`), including the usual disguises, without blocking real names and places.

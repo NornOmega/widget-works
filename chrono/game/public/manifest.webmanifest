@@ -4,8 +4,8 @@
   "description": "Which famous event happened closer in time? A history trivia game: a Daily Challenge, party games and an endless solo run.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#F2EFE8",
-  "theme_color": "#F2EFE8",
+  "background_color": "#f4ead5",
+  "theme_color": "#f4ead5",
   "icons": [
     { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" },
     { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }

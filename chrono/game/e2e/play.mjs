@@ -116,7 +116,7 @@ try {
     if (n !== 3) await p3.click(".option[data-choice='C']"); // round 3: p3 lets the clock run out
     await Promise.all([host, p2, p3].map((p) => p.waitForSelector(".reveal .timeline", { timeout: 40000 })));
     if (n === 1) {
-      await host.waitForTimeout(700);
+      await host.waitForTimeout(1600);
       for (const p of [host, p2, p3]) {
         if (!(await p.locator(".reveal .round-standings .stand-row").count())) throw new Error(`${p.label}: no standings between rounds`);
         if (!(await p.locator(".reveal .crowd-text").count())) throw new Error(`${p.label}: no count of who got it right`);

@@ -244,7 +244,7 @@ function brandMark(cls = "mark") {
     class: cls,
     "aria-hidden": "true",
     // Two moments on a line, almost touching: the one in question (signal) and the nearer one.
-    html: '<svg viewBox="0 0 40 20"><path d="M1.5 10h37" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle class="acc-fill" cx="14" cy="10" r="7"/><circle cx="28.6" cy="10" r="7" fill="currentColor"/></svg>',
+    html: '<svg viewBox="0 0 46 24"><rect x="1.5" y="9.5" width="43" height="5" rx="2.5" fill="#e9dbbd" stroke="#1a1612" stroke-width="2"/><circle class="p1 acc-fill" cx="15.5" cy="12" r="7.5" stroke="#1a1612" stroke-width="2.5"/><circle class="p2" cx="31" cy="12" r="7.5" fill="#fff6e3" stroke="#1a1612" stroke-width="2.5"/></svg>',
   });
 }
 
@@ -468,7 +468,7 @@ function homeScreen() {
       h("span", null, dayLabel)),
     h("h2", { class: "daily-headline", id: "daily-title" },
       doneToday ? `${right} of ${DAILY_ROUNDS}` : played ? "Keep going" : "Today’s three"),
-    slots,
+    h("div", { class: "slot-row" }, slots, h("span", { class: "lid-art", "aria-hidden": "true", html: LID_ART })),
     streak.current
       ? h("div", { class: "streak-row" }, h("span", { class: "streak-num" }, String(streak.current)),
         h("span", { class: "streak-text" }, doneToday ? "day streak. See you tomorrow." : "day streak. Keep it alive."))
@@ -809,7 +809,7 @@ function revealScreen() {
       : h("div", { class: "result bad", role: "status" },
         h("span", { class: "stamp" }, icon("cross"), mine.choice ? "Not quite" : "Too slow"),
         solo ? h("span", { class: "result-detail" }, s.lives > 0 ? `${s.lives} ${s.lives === 1 ? "life" : "lives"} left` : "That was the last life") : null);
-  if (mine?.correct) sound.correct(mine.streak);
+  if (mine?.correct) { sound.correct(mine.streak); confettiSoon(result); }
 
   const el = h("main", { class: "screen reveal" },
     h("header", { class: "topbar" },
@@ -849,6 +849,69 @@ function revealScreen() {
   };
 }
 
+const LID_ART = '<svg viewBox="0 0 150 60"><rect x="4" y="26" width="160" height="10" rx="5" fill="rgba(255,246,227,0.25)" stroke="#1a1612" stroke-width="2.5"/><g class="lp1"><circle cx="62" cy="31" r="15" fill="#ff4f2b" stroke="#1a1612" stroke-width="3"/></g><g class="lp2"><circle cx="94" cy="31" r="15" fill="#fff6e3" stroke="#1a1612" stroke-width="3"/></g></svg>';
+
+const ERAS = [[-3000, "--era-deep"], [500, "--era-ancient"], [1450, "--era-medieval"], [1750, "--era-early"],
+  [1900, "--era-industrial"], [1950, "--era-1900"], [2000, "--era-1950"], [Infinity, "--era-now"]];
+/** Time has colour: the ink for the era a year falls in. */
+function eraColour(year) {
+  return `var(${ERAS.find(([until]) => year < until)[1]})`;
+}
+
+const reduceMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/** A year label rolls up to its value like an odometer. */
+function rollYear(el, label, delay) {
+  const m = String(label).match(/^(\D*)(\d{3,4})(\D*)$/);
+  if (!m || reduceMotion()) return el;
+  const [, pre, num, post] = m;
+  const to = Number(num);
+  const from = Math.max(0, to - 60 - Math.round(to * 0.04));
+  const t0 = performance.now() + delay;
+  const step = (t) => {
+    const k = Math.min(1, Math.max(0, (t - t0) / 650));
+    el.textContent = pre + String(Math.round(from + (to - from) * (1 - (1 - k) ** 3))).padStart(num.length, "0") + post;
+    if (k < 1) requestAnimationFrame(step);
+  };
+  el.textContent = pre + String(from).padStart(num.length, "0") + post;
+  requestAnimationFrame(step);
+  return el;
+}
+
+const CONFETTI_COLOURS = ["#ff4f2b", "#2340d9", "#19a84f", "#e2a33b", "#e5508f", "#6b4ce6", "#d9a520", "#fff6e3"];
+/** Confetti cut from the game's own pieces: pegs, tiles and strips, in the era inks. */
+function confetti(from, count = 46) {
+  if (reduceMotion()) return;
+  const box = from?.getBoundingClientRect?.();
+  const ox = box ? box.left + Math.min(box.width, 220) / 2 : innerWidth / 2;
+  const oy = box ? box.top + box.height / 2 : innerHeight * 0.35;
+  const layer = h("div", { class: "confetti", "aria-hidden": "true" });
+  document.body.append(layer);
+  for (let i = 0; i < count; i++) {
+    const shape = i % 3;
+    const size = 9 + Math.random() * 8;
+    const piece = h("i", { style: {
+      width: `${shape === 2 ? size * 0.5 : size}px`, height: `${shape === 2 ? size * 1.6 : size}px`,
+      background: CONFETTI_COLOURS[i % CONFETTI_COLOURS.length],
+      borderRadius: shape === 0 ? "50%" : "3px",
+    } });
+    layer.append(piece);
+    const angle = (-Math.PI / 2) + (Math.random() - 0.5) * Math.PI * 1.1;
+    const speed = 260 + Math.random() * 320;
+    const dx = Math.cos(angle) * speed, dy = Math.sin(angle) * speed;
+    const spin = (Math.random() - 0.5) * 900;
+    const at = (k) => `translate(${ox + dx * k}px, ${oy + dy * k + 900 * k * k}px) rotate(${spin * k}deg)`;
+    piece.animate([
+      { transform: at(0), opacity: 1 }, { transform: at(0.35), opacity: 1 },
+      { transform: at(0.7), opacity: 1 }, { transform: at(1), opacity: 0 },
+    ], { duration: 1300 + Math.random() * 600, easing: "cubic-bezier(.2,.7,.4,1)", fill: "forwards" });
+  }
+  setTimeout(() => layer.remove(), 2200);
+}
+function confettiSoon(from, delay = 350, count) {
+  setTimeout(() => confetti(from?.querySelector?.(".stamp") ?? from, count), delay);
+}
+
 /** Count a number up from zero, easing out, so a score lands rather than appears. */
 function countUp(el, to, prefix = "", ms = 700) {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -870,8 +933,8 @@ function timeline(sol) {
   const ys = [sol.a.year, sol.b.year, sol.c.year];
   let lo = Math.min(...ys), hi = Math.max(...ys);
   const span = hi - lo || 1;
-  lo -= span * 0.08;
-  hi += span * 0.08;
+  lo -= span * 0.1;
+  hi += span * 0.1;
   const x = (y) => ((y - lo) / (hi - lo)) * 100;
   const [gB, gC] = fmt.gapPair(sol.gapB, sol.gapC);
   const marks = [
@@ -900,13 +963,13 @@ function timeline(sol) {
   const goodKey = sol.answer.toLowerCase();
   const otherKey = goodKey === "b" ? "c" : "b";
   return h("div", { class: ["timeline", `rows-${Math.max(...marks.map((m) => m.row))}`], "aria-hidden": "true" },
-    h("div", { class: "tl-dates" }, marks.map((m) =>
-      h("span", { class: ["tl-date", `row-${m.row}`, m.key === "a" ? "anchor" : m.key === goodKey && "good"], style: { left: `${m.x}%` } }, m.label))),
+    h("div", { class: "tl-dates" }, marks.map((m, i) =>
+      rollYear(h("span", { class: ["tl-date", `row-${m.row}`, m.key === "a" ? "anchor" : m.key === goodKey && "good"], style: { left: `${m.x}%`, "--i": String(i) } }, m.label), m.label, 520 + i * 180))),
     h("div", { class: "tl-axis" },
       h("div", { class: "tl-ticks" }, rulerTicks(lo, hi).map((t) =>
         h("span", { class: ["tl-tick", t.major && "major"], style: { left: `${x(t.y)}%` } }))),
-      marks.map((m) =>
-        h("span", { class: ["tl-mark", m.key === "a" ? "anchor" : m.key === goodKey ? "good" : "other"], style: { left: `${m.x}%` } }))),
+      marks.map((m, i) =>
+        h("span", { class: ["tl-mark", m.key === "a" ? "anchor" : m.key === goodKey ? "good" : "other"], style: { left: `${m.x}%`, "--era": eraColour(m.y), "--i": String(i) } }))),
     bracket(goodKey, goodKey === "b" ? gB : gC, 1),
     bracket(otherKey, otherKey === "b" ? gB : gC, 2));
 }
@@ -979,7 +1042,7 @@ function solutionRows(sol, picks, s) {
     const c = sol[key];
     const good = sol.answer === key.toUpperCase();
     const mine = s && picks?.[s.you]?.choice === key.toUpperCase();
-    return h("div", { class: ["sol-row", good ? "good" : "other", mine && "mine"] },
+    return h("div", { class: ["sol-row", good ? "good" : "other", mine && "mine"], style: { "--era": eraColour(c.year), "--i": String(["a", "b", "c"].indexOf(key)) } },
       h("span", { class: ["sol-key", key === "a" ? "anchor" : good ? "good" : "other"] }),
       h("div", { class: "sol-main" },
         h("span", { class: "sol-title" }, fmt.cardText(c)),
@@ -1056,7 +1119,7 @@ function partyFinalScreen() {
     : h("p", { class: "winner-line" }, h("b", null, top.name), " takes the game.");
   if (mine && !s.final.chimed) {
     s.final.chimed = true;
-    if (myRank === 1) sound.triumph();
+    if (myRank === 1) { sound.triumph(); confettiSoon(null, 1700, 90); }
     else if (myRank <= 3) sound.cheer();
   }
   const el = h("main", { class: "screen final" },
@@ -1159,7 +1222,7 @@ function soloFinalScreen() {
   const tabs = h("div", { class: "tabs", role: "tablist" });
   store.reviewFilter = "missed";
 
-  if (newBest && !s.final.chimed) { s.final.chimed = true; sound.triumph(); }
+  if (newBest && !s.final.chimed) { s.final.chimed = true; sound.triumph(); confettiSoon(null, 900, 80); }
   const el = h("main", { class: "screen final solo-final" },
     topbar(s, { left: h("span", { class: "muted" }, `Run over · ${levelName(s.settings?.level)}`) }),
     h("section", { class: "solo-score" },
@@ -1404,6 +1467,7 @@ function dailyRevealScreen() {
     let run = 0; // right answers in a row, ending with this one
     for (let i = d.n - 1; i >= 0 && d.results[i]?.correct; i--) run++;
     sound.correct(run);
+    confettiSoon(result);
   }
 
   const el = h("main", { class: "screen reveal daily-reveal" },
@@ -1506,7 +1570,7 @@ function dailyDoneScreen() {
     h("p", { class: "review-q" }, "Nearer in time to ", h("b", null, fmt.cardText(r.solution.a, false)), "?"),
     solutionRows(r.solution, { me: { choice: r.choice } }, { you: "me" })) : null);
 
-  if (right === DAILY_ROUNDS && !d.cheered) { d.cheered = true; sound.triumph(); }
+  if (right === DAILY_ROUNDS && !d.cheered) { d.cheered = true; sound.triumph(); confettiSoon(null, 900, 90); }
   if (ls.get("cc.dailyCounted") !== d.info.date) {
     ls.set("cc.dailyCounted", d.info.date);
     metrics.track("daily_done", right);
