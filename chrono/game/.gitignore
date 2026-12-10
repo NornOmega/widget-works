@@ -1,3 +1,4 @@
 node_modules/
 artifact/solo-deck.json
 data/daily/
+data/metrics/

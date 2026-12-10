@@ -867,3 +867,32 @@ p.crowd { font: 400 var(--fs-base)/1.4 var(--font-serif); color: var(--ink-2); }
 /* ---------------------------------------------------------------- additions */
 .rubric-head .best-chip { order: 2; font: 600 var(--fs-xs)/1 var(--font-sans); letter-spacing: 0.06em; color: var(--muted); }
 .rubric-head::after { order: 1; }
+
+/* ---------------------------------------------------------------- report a question */
+.report-link {
+  align-self: flex-start; display: inline-flex; align-items: center; gap: 6px;
+  min-height: var(--tap); padding: 0; margin-top: calc(-1 * var(--s-2));
+  border: 0; background: none; cursor: pointer;
+  font: 500 var(--fs-sm)/1.2 var(--font-sans); color: var(--muted);
+  text-decoration: underline; text-decoration-color: var(--rule-strong); text-underline-offset: 3px;
+}
+.report-link .icon { width: 15px; height: 15px; display: inline-flex; flex: none; }
+.report-link:hover { color: var(--ink-2); }
+.report-link:disabled { cursor: default; text-decoration: none; color: var(--verdigris); }
+
+/* ---------------------------------------------------------------- private numbers page (/stats) */
+.stats-page main { max-width: 1100px; margin: 0 auto; padding: var(--s-6) var(--pad) var(--s-7); display: flex; flex-direction: column; gap: var(--s-4); }
+.stats-page h1 { margin: 0; font: 400 var(--fs-2xl)/1.1 var(--font-display); }
+.stats-page h2 { margin: var(--s-4) 0 0; font: 400 var(--fs-xl)/1.2 var(--font-display); }
+.stats-page p { margin: 0; max-width: 70ch; }
+.stats-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); border-top: var(--rule-w) solid var(--ink); border-bottom: var(--hair) solid var(--rule-strong); }
+.stats-cards div { display: flex; flex-direction: column; gap: 4px; padding: var(--s-3) var(--s-3) var(--s-3) 0; }
+.stats-cards b { font: 400 var(--fs-2xl)/1 var(--font-display); font-variant-numeric: lining-nums; }
+.stats-scroll { overflow-x: auto; }
+.stats-table { width: 100%; border-collapse: collapse; font: 400 var(--fs-sm)/1.35 var(--font-sans); font-variant-numeric: tabular-nums; }
+.stats-table th, .stats-table td { padding: 8px 10px; border-bottom: var(--hair) solid var(--rule); text-align: right; vertical-align: top; white-space: nowrap; }
+.stats-table thead th { font-weight: 650; color: var(--ink-2); border-bottom: var(--rule-w) solid var(--ink); }
+.stats-table th[scope="row"], .stats-table th:first-child { text-align: left; font-weight: 600; }
+.stats-table.reports th, .stats-table.reports td { text-align: left; }
+.stats-table.reports td { white-space: normal; }
+.stats-table.reports td:first-child { white-space: nowrap; }

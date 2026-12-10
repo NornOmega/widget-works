@@ -85,11 +85,18 @@ npm run e2e          # three phones play a game in Chromium, one reloads mid-rou
 ## Deploying
 
 It is one Node process with no database: rooms live in memory (a game lasts minutes), and
-Daily Challenge answers go to append-only files in `data/daily/` (put it on a persistent volume).
+Daily Challenge answers and usage counts go to append-only files in `data/daily/` and
+`data/metrics/` (put both on a persistent volume). Step-by-step Fly.io instructions are in
+[DEPLOY.md](DEPLOY.md).
 GitHub Pages cannot host it because it needs WebSockets. Any host that runs a container or a
 Node app works (Fly.io, Render, Railway, a small VM); use the `Dockerfile`. Put it behind
 HTTPS, and the client connects over `wss:` automatically. `/healthz` reports rooms, players and
 deck size.
+
+**Usage counts** are kept on the game's own server, with no cookies, third parties or player
+identifiers (`server/metrics.js`). A phone only says "opened today, N days after my first visit",
+plus a few events (Daily started and finished, result shared, solo run, party game). Set
+`STATS_KEY` to see them at `/stats?key=…`, with the questions players reported.
 
 Fonts: Libre Caslon Display, Libre Caslon Text and Archivo, self-hosted under the SIL Open Font License (`public/fonts/OFL.txt`). The visual design is explained in [DESIGN.md](DESIGN.md).
 

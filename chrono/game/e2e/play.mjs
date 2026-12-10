@@ -23,7 +23,8 @@ const BASE = `http://localhost:${PORT}`;
 if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 
 const server = spawn(process.execPath, [fileURLToPath(new URL("../server/index.js", import.meta.url))], {
-  env: { ...process.env, PORT: String(PORT), TIMING_SCALE: SCALE, DAILY_DIR: mkdtempSync(join(tmpdir(), "cc-daily-")) },
+  env: { ...process.env, PORT: String(PORT), TIMING_SCALE: SCALE, DAILY_DIR: mkdtempSync(join(tmpdir(), "cc-daily-")),
+    METRICS_DIR: mkdtempSync(join(tmpdir(), "cc-metrics-")), STATS_KEY: "e2e-key" },
   stdio: ["ignore", "pipe", "inherit"],
 });
 await new Promise((resolve) => server.stdout.on("data", (d) => String(d).includes("Closer Call on") && resolve()));
@@ -214,6 +215,13 @@ try {
       if (picks[n - 1]) await p.click(`.option[data-choice='${picks[n - 1]}']`);
       await p.waitForSelector(".daily-reveal .timeline", { timeout: 25000 });
       if (p === d2 && n === 1) await shot(p, "18-daily-reveal-dark");
+      if (p === d1 && n === 1) {
+        await p.click(".report-link");
+        await p.waitForSelector("dialog.sheet");
+        await shot(p, "18b-report-sheet");
+        await p.click("dialog.sheet .btn:has-text('Wrong date')");
+        await p.waitForSelector(".report-link:disabled:has-text('Reported')");
+      }
       await p.click(".reveal-next .btn");
     }
     await p.waitForSelector(".daily-done .crowd-stats");
@@ -233,6 +241,22 @@ try {
   await d1.goto(BASE);
   await d1.waitForSelector(".mode-daily .streak:has-text('1-day streak')");
   step("one go a day; streak shown on home");
+
+  // ---------------------------------------------------------- numbers page
+  const stats = await phone("stats");
+  await stats.setViewportSize({ width: 1100, height: 900 });
+  const res = await stats.goto(`${BASE}/stats?key=e2e-key`);
+  if (res.status() !== 200) throw new Error(`stats page: ${res.status()}`);
+  const cells = await stats.locator(".stats-table:not(.reports) tbody tr").first().locator("td").allInnerTexts();
+  const [players, , , , dailies, , soloRuns, parties] = cells.map((c) => Number(c.replace(/[^\d.]/g, "")) || 0);
+  if (players < 5) throw new Error(`stats: ${players} players counted`);
+  if (dailies !== 2) throw new Error(`stats: ${dailies} dailies done`);
+  if (soloRuns < 1) throw new Error("stats: no solo run counted");
+  if (parties < 2) throw new Error(`stats: ${parties} party games`);
+  if (!(await stats.locator(".stats-table.reports td:has-text('Wrong date')").count())) throw new Error("stats: report missing");
+  await shot(stats, "20-stats");
+  if ((await (await fetch(`${BASE}/stats?key=wrong`)).status) !== 404) throw new Error("stats page open without the key");
+  step("numbers page counts players, dailies, solo runs, party games and the report");
 
   if (SHOTS) {
     const icon = await phone("icon");

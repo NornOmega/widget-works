@@ -5,6 +5,7 @@ import { h, icon } from "./dom.js";
 import * as fmt from "./format.js";
 import * as sound from "./sound.js";
 import { nameProblem } from "./names.js";
+import * as metrics from "./metrics.js";
 
 // ------------------------------------------------------------------ state
 
@@ -73,6 +74,7 @@ if (store.session) {
 const net = new Net({ onMessage, onStatus });
 const solo = new Solo({ onMessage });
 net.connect();
+metrics.start(!net.offline);
 (net.offline ? solo.load().then((d) => d.size) : fetch("healthz").then((r) => r.json()).then((j) => j.questions))
   .then((n) => { store.questions = n; if (store.screen === "home") rerender(); })
   .catch(() => {});
@@ -497,6 +499,7 @@ function homeScreen() {
       });
       if (!ok) return;
     }
+    metrics.track("solo_start");
     create("solo", { level: store.level });
   };
   const endlessCard = h("section", { class: "mode mode-endless", "aria-labelledby": "endless-title" },
@@ -818,7 +821,7 @@ function revealScreen() {
       h("div", { class: "topbar-right" }, solo ? lives(s) : scorePill(s))),
     result,
     solo ? null : crowdLine(rv),
-    h("section", { class: "solution" }, timeline(sol), solutionRows(sol, solo ? null : rv.picks, s)),
+    h("section", { class: "solution" }, timeline(sol), solutionRows(sol, solo ? null : rv.picks, s), reportButton(sol, s.mode)),
     solo ? null : roundStandings(s, rv),
     h("footer", { class: "reveal-foot" },
       solo ? null : h("div", { class: "progress" }, progress),
@@ -927,6 +930,35 @@ function labelPlacement(left, width) {
   if (centre < 18) return { left: `${-left}%`, transform: "none", textAlign: "left" };
   if (centre > 82) return { right: `${-(100 - left - width)}%`, left: "auto", transform: "none", textAlign: "right" };
   return {};
+}
+
+const REPORT_REASONS = [["Wrong date", "date"], ["Confusing wording", "wording"], ["Offensive or upsetting", "offensive"], ["Something else", "other"]];
+
+/** "Report a problem": a player flags a question, which shows up on the private numbers page. */
+function reportButton(sol, mode) {
+  if (net.offline) return null;
+  const btn = h("button", {
+    class: "report-link", type: "button",
+    onclick: async () => {
+      const reason = await sheet({
+        title: "Report this question",
+        body: "What’s wrong with it? Every report is read, and mistakes are fixed.",
+        actions: REPORT_REASONS.map(([label, key]) => [label, key, "secondary"]),
+      });
+      if (!reason) return;
+      const ok = await metrics.report({
+        mode, reason, answer: sol.answer,
+        cards: ["a", "b", "c"].map((k) => ({ text: fmt.cardText(sol[k]), date: sol[k].date, wiki: sol[k].wiki })),
+      });
+      if (ok) {
+        btn.disabled = true;
+        btn.textContent = "Reported. Thank you.";
+      } else {
+        toast("That didn’t send. Try again in a minute.");
+      }
+    },
+  }, icon("flag"), "Report a problem with this question");
+  return btn;
 }
 
 function solutionRows(sol, picks, s) {
@@ -1142,7 +1174,7 @@ function soloFinalScreen() {
     h("div", { class: "sticky-actions" },
       h("div", { class: "row-actions" },
         button("Home", () => { send({ t: "leave" }); store.state = null; store.screen = "home"; render(); }, "secondary"),
-        button("Play again", () => send({ t: "start" })))));
+        button("Play again", () => { metrics.track("solo_start"); send({ t: "start" }); }))));
 
   function paintReview() {
     fill(tabs, tab("Missed", "missed", missed.length), tab("All", "all", history.length));
@@ -1208,6 +1240,7 @@ function loadDailyStats() {
 
 function dailyStart(n) {
   const d = store.daily;
+  if (n === 1) metrics.track("daily_start");
   d.phase = "loading";
   rerender();
   d.api.question(n).then((q) => {
@@ -1377,7 +1410,7 @@ function dailyRevealScreen() {
     h("p", { class: "crowd" }, dailyRoundLine(r.round, r.correct)),
     r.round?.total > 1 ? h("div", { class: "crowd-bar", "aria-hidden": "true" },
       h("span", { class: "crowd-fill", style: { "--p": `${percent(r.round.right, r.round.total)}%` } })) : null,
-    h("section", { class: "solution" }, timeline(r.solution), solutionRows(r.solution, { me: { choice: r.choice } }, { you: "me" })),
+    h("section", { class: "solution" }, timeline(r.solution), solutionRows(r.solution, { me: { choice: r.choice } }, { you: "me" }), reportButton(r.solution, "daily")),
     h("footer", { class: "reveal-foot" },
       h("div", { class: "reveal-next" },
         h("span", { class: "muted small" }, last ? "That’s today’s three." : `Next: ${DAILY_STEPS[d.n]}`),
@@ -1422,10 +1455,18 @@ function dailyDoneScreen() {
 
   const share = async () => {
     const text = shareText(d.info.number, results, url);
+    const counted = () => {
+      if (ls.get("cc.sharedDay") === d.info.date) return;
+      ls.set("cc.sharedDay", d.info.date);
+      metrics.track("share", "daily");
+    };
     try {
-      if (navigator.share && matchMedia("(pointer: coarse)").matches) await navigator.share({ text });
-      else {
+      if (navigator.share && matchMedia("(pointer: coarse)").matches) {
+        await navigator.share({ text });
+        counted();
+      } else {
         await navigator.clipboard.writeText(text);
+        counted();
         toast("Copied. Paste it in your group chat.");
       }
     } catch {
@@ -1462,6 +1503,10 @@ function dailyDoneScreen() {
     solutionRows(r.solution, { me: { choice: r.choice } }, { you: "me" })) : null);
 
   if (right === DAILY_ROUNDS && !d.cheered) { d.cheered = true; sound.triumph(); }
+  if (ls.get("cc.dailyCounted") !== d.info.date) {
+    ls.set("cc.dailyCounted", d.info.date);
+    metrics.track("daily_done", right);
+  }
   const el = h("main", { class: "screen final daily-done" },
     dailyTopbar(`Daily Challenge #${d.info.number}`),
     h("section", { class: "daily-score" },

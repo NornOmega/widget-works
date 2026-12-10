@@ -7,7 +7,7 @@
 
 import { createServer } from "node:http";
 import { readFile, stat } from "node:fs/promises";
-import { randomBytes, randomInt } from "node:crypto";
+import { randomBytes, randomInt, timingSafeEqual, createHash } from "node:crypto";
 import { extname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
 import { WebSocketServer } from "ws";
@@ -17,9 +17,15 @@ import { loadDeck, sampleDeck } from "./deck.js";
 import { GameError, Room } from "./room.js";
 import { DailyBook, DailyError } from "./daily.js";
 import { nameProblem } from "./names.js";
+import { Metrics, MetricsError, REPORT_REASONS } from "./metrics.js";
 
 const PORT = Number(process.env.PORT ?? 8080);
 const DAILY_DIR = process.env.DAILY_DIR ?? fileURLToPath(new URL("../data/daily/", import.meta.url));
+const METRICS_DIR = process.env.METRICS_DIR ?? fileURLToPath(new URL("../data/metrics/", import.meta.url));
+// The private numbers page, /stats?key=<STATS_KEY>. With no key set, the page does not exist.
+const STATS_KEY = process.env.STATS_KEY ?? "";
+// The public address, for link previews (https://closercall.example). Else taken from the request.
+const PUBLIC_URL = (process.env.PUBLIC_URL ?? "").replace(/\/+$/, "");
 const PUBLIC = fileURLToPath(new URL("../public/", import.meta.url));
 const SERVER_DIR = fileURLToPath(new URL("./", import.meta.url));
 const MAX_ROOMS = 5000;
@@ -65,12 +71,54 @@ async function readJSONBody(req, limit = 2048) {
   }
 }
 
-export function startServer({ port = PORT, deck = loadDeck(), log = console.log, dailyDir = DAILY_DIR } = {}) {
+export function startServer({
+  port = PORT, deck = loadDeck(), log = console.log, dailyDir = DAILY_DIR, metricsDir = METRICS_DIR, statsKey = STATS_KEY,
+} = {}) {
   const rooms = new Map(); // code -> Room
   const sockets = new Map(); // playerId -> ws
   const clock = { now: () => Date.now(), setTimeout, clearTimeout };
   let soloDeck = null;
   const daily = new DailyBook({ deck, dir: dailyDir });
+  const metrics = new Metrics({ dir: metricsDir });
+
+  /** Counts (POST /api/event) and question reports (POST /api/report). */
+  async function metricsApi(req, res, url) {
+    const reply = (status, body) => {
+      res.writeHead(status, { "Content-Type": "application/json", "Cache-Control": "no-store", ...SECURITY_HEADERS });
+      res.end(JSON.stringify(body));
+    };
+    try {
+      if (req.method !== "POST") return reply(405, { error: "Use POST." });
+      const ip = String(req.headers["fly-client-ip"] ?? req.socket.remoteAddress ?? "");
+      const isReport = url.pathname === "/api/report";
+      if (!metrics.allow(isReport ? `r:${ip}` : ip, isReport ? 6 : 30)) return reply(429, { error: "Slow down a little." });
+      const b = await readJSONBody(req, isReport ? 4096 : 512);
+      if (isReport) {
+        metrics.report(b);
+        return reply(200, { ok: true });
+      }
+      if (url.pathname === "/api/event") {
+        metrics.event(String(b.e ?? ""), b.v);
+        return reply(200, { ok: true });
+      }
+      return reply(404, { error: "Not found" });
+    } catch (err) {
+      if (err instanceof MetricsError || err instanceof DailyError) return reply(400, { error: err.message });
+      log("metrics error", err);
+      return reply(500, { error: "Something went wrong." });
+    }
+  }
+
+  function statsPage(req, res, url) {
+    const given = createHash("sha256").update(String(url.searchParams.get("key") ?? "")).digest();
+    const want = createHash("sha256").update(statsKey).digest();
+    if (!statsKey || !timingSafeEqual(given, want)) {
+      res.writeHead(404, { "Content-Type": "text/plain" }).end("Not found");
+      return;
+    }
+    res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": "noindex", ...SECURITY_HEADERS });
+    res.end(renderStats(metrics.summary(28), metrics.reports.slice(-100).reverse(), { rooms: rooms.size, players: sockets.size }));
+  }
 
   /** The Daily Challenge API. GET /api/daily?date=&token=, POST /api/daily/{question,answer}, GET /api/daily/stats. */
   async function dailyApi(req, res, url) {
@@ -108,6 +156,8 @@ export function startServer({ port = PORT, deck = loadDeck(), log = console.log,
       return;
     }
     if (url.pathname.startsWith("/api/daily")) return dailyApi(req, res, url);
+    if (url.pathname === "/api/event" || url.pathname === "/api/report") return metricsApi(req, res, url);
+    if (url.pathname === "/stats") return statsPage(req, res, url);
     if (url.pathname === "/solo-deck.json") {
       // Solo runs in the browser (and is saved there), from a sample of the deck.
       // Rebuilt each day so its window of Daily Challenges moves along.
@@ -118,8 +168,11 @@ export function startServer({ port = PORT, deck = loadDeck(), log = console.log,
       return;
     }
     let path = decodeURIComponent(url.pathname);
-    // Room links (/ABCD) and unknown paths load the app, which reads the code from the URL.
-    if (path === "/" || /^\/[A-Za-z]{4}$/.test(path)) path = "/index.html";
+    // Room links (/ABCD) load the app, which reads the code from the URL.
+    const roomLink = /^\/[A-Za-z]{4}$/.test(path);
+    if (path === "/" || path === "/index.html" || roomLink) {
+      return servePage(req, res, roomLink ? path.slice(1).toUpperCase() : null);
+    }
     // The browser runs solo with the same rules code as the server.
     const SHARED = { "/room.js": 1, "/scoring.js": 1, "/deck-core.js": 1, "/names.js": 1 };
     const file = SHARED[path] ? join(SERVER_DIR, path) : normalize(join(PUBLIC, path));
@@ -139,6 +192,23 @@ export function startServer({ port = PORT, deck = loadDeck(), log = console.log,
       res.writeHead(404, { "Content-Type": "text/plain" }).end("Not found");
     }
   });
+
+  /** index.html, with absolute addresses in its link-preview tags (chat apps need them). */
+  let pageTemplate = null;
+  async function servePage(req, res, code) {
+    pageTemplate ??= await readFile(join(PUBLIC, "index.html"), "utf8");
+    const proto = String(req.headers["x-forwarded-proto"] ?? "http").split(",")[0].trim();
+    const host = String(req.headers["x-forwarded-host"] ?? req.headers.host ?? "localhost").replace(/[^A-Za-z0-9.:-]/g, "");
+    const origin = PUBLIC_URL || `${proto === "https" ? "https" : "http"}://${host}`;
+    let page = pageTemplate.replaceAll("__ORIGIN__", origin).replaceAll("__URL__", code ? `${origin}/${code}` : `${origin}/`);
+    if (code) {
+      page = page
+        .replace(/(<meta property="og:title" content=")[^"]*/, `$1Join my game of Closer Call`)
+        .replace(/(<meta property="og:description" content=")[^"]*/, `$1Room ${code}. Tap to join from your phone: which happened closer in time?`);
+    }
+    res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache", ...SECURITY_HEADERS });
+    res.end(page);
+  }
 
   // ------------------------------------------------------------ rooms
 
@@ -321,7 +391,9 @@ export function startServer({ port = PORT, deck = loadDeck(), log = console.log,
       case "settings":
         return room.updateSettings(id, { rounds: Number(msg.rounds), difficulty: msg.difficulty });
       case "start":
-        return room.start(id);
+        room.start(id);
+        if (room.mode === "party") metrics.serverEvent("party_start", room.players.size);
+        return;
       case "answer":
         return room.answer(id, { n: Number(msg.n), choice: msg.choice });
       case "skip":
@@ -357,6 +429,46 @@ export function startServer({ port = PORT, deck = loadDeck(), log = console.log,
       http.close();
     },
   };
+}
+
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
+/** The private numbers page: a table per day, newest first, and the latest question reports. */
+function renderStats(days, reports, live) {
+  const cell = (v, suffix = "") => (v === null || v === undefined ? "–" : `${esc(v.toLocaleString("en-US"))}${suffix}`);
+  const week = days.slice(0, 7);
+  const sum = (k) => week.reduce((a, d) => a + (d[k] ?? 0), 0);
+  const avg = (k) => {
+    const xs = week.map((d) => d[k]).filter((v) => v !== null);
+    return xs.length ? Math.round(xs.reduce((a, b) => a + b, 0) / xs.length) : null;
+  };
+  // Leave out the days before anything was counted.
+  let last = days.length;
+  while (last > 1 && !days[last - 1].players && !days[last - 1].partyGames) last--;
+  const rows = days.slice(0, last).map((d) => `<tr><th scope="row">${esc(d.date)}</th><td>${cell(d.players)}</td><td>${cell(d.newPlayers)}</td>` +
+    `<td>${cell(d.day1, "%")}</td><td>${cell(d.day7, "%")}</td><td>${cell(d.dailyDone)}</td><td>${cell(d.shareRate, "%")}</td>` +
+    `<td>${cell(d.soloRuns)}</td><td>${cell(d.partyGames)}</td><td>${cell(d.playersPerParty)}</td></tr>`).join("");
+  const reportRows = reports.map((r) => `<tr><td>${esc(r.at.slice(0, 16).replace("T", " "))}</td><td>${esc(REPORT_REASONS[r.reason] ?? r.reason)}</td>` +
+    `<td>${esc(r.mode)}</td><td>${r.cards.map((c, i) => `${"ABC"[i]}: ${esc(c.text)} <span class="muted">(${esc(c.date)})</span>`).join("<br>")}` +
+    `${r.answer ? `<br><span class="muted">Answer: ${esc(r.answer)}</span>` : ""}</td></tr>`).join("");
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex"><title>Closer Call · numbers</title><link rel="stylesheet" href="/styles.css"></head>
+<body class="stats-page"><main>
+<h1>Closer Call · numbers</h1>
+<p class="muted">Counted on this server, without cookies or personal data. Days are UTC. Live right now: ${cell(live.players)} ${live.players === 1 ? "person" : "people"} in party games.</p>
+<section class="stats-cards">
+<div><span class="label">Players, last 7 days</span><b>${cell(sum("players"))}</b></div>
+<div><span class="label">Back next day</span><b>${cell(avg("day1"), "%")}</b></div>
+<div><span class="label">Back after a week</span><b>${cell(avg("day7"), "%")}</b></div>
+<div><span class="label">Share their Daily</span><b>${cell(avg("shareRate"), "%")}</b></div>
+</section>
+<div class="stats-scroll"><table class="stats-table">
+<thead><tr><th scope="col">Day</th><th scope="col">Players</th><th scope="col">New</th><th scope="col">Back next day</th><th scope="col">Back after 7 days</th><th scope="col">Dailies done</th><th scope="col">Shared</th><th scope="col">Solo runs</th><th scope="col">Party games</th><th scope="col">Players per party</th></tr></thead>
+<tbody>${rows}</tbody></table></div>
+<p class="muted small">Players = phones that opened the game that day. Back next day = of the phones that came for the first time the day before, the share that opened it again. Shared = of finished Dailies, the share whose result was shared.</p>
+<h2>Question reports</h2>
+${reports.length ? `<div class="stats-scroll"><table class="stats-table reports"><thead><tr><th scope="col">When (UTC)</th><th scope="col">Reason</th><th scope="col">Mode</th><th scope="col">Question</th></tr></thead><tbody>${reportRows}</tbody></table></div>` : `<p class="muted">No reports yet.</p>`}
+</main></body></html>`;
 }
 
 function send(ws, obj) {

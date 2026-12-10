@@ -1,0 +1,36 @@
+# Fly.io settings for Closer Call. Deploy from this folder with:  fly deploy
+# One machine on purpose: party rooms live in its memory, and the Daily results and usage
+# counts live on its volume (/data). Change "app" if the name is taken.
+
+app = "closer-call"
+primary_region = "iad"
+
+[env]
+  PORT = "8080"
+  NODE_ENV = "production"
+  DAILY_DIR = "/data/daily"
+  METRICS_DIR = "/data/metrics"
+  # PUBLIC_URL and STATS_KEY are set as secrets: see DEPLOY.md
+
+[[mounts]]
+  source = "closer_call_data"
+  destination = "/data"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  # Keep the machine running: a sleeping machine would drop live party games.
+  auto_stop_machines = "off"
+  auto_start_machines = true
+  min_machines_running = 1
+
+  [[http_service.checks]]
+    grace_period = "15s"
+    interval = "30s"
+    method = "GET"
+    path = "/healthz"
+    timeout = "5s"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "512mb"
