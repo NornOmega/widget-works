@@ -173,8 +173,9 @@ export function startServer({
     if (path === "/" || path === "/index.html" || roomLink) {
       return servePage(req, res, roomLink ? path.slice(1).toUpperCase() : null);
     }
-    // The browser runs solo with the same rules code as the server.
-    const SHARED = { "/room.js": 1, "/scoring.js": 1, "/deck-core.js": 1, "/names.js": 1 };
+    // The browser runs solo with the same rules code as the server. In the deployed image the
+    // browser code is one minified bundle (see Dockerfile), and these modules are not served.
+    const SHARED = process.env.NIGH_BUNDLED ? {} : { "/room.js": 1, "/scoring.js": 1, "/deck-core.js": 1, "/names.js": 1 };
     const file = SHARED[path] ? join(SERVER_DIR, path) : normalize(join(PUBLIC, path));
     if (!SHARED[path] && !file.startsWith(PUBLIC)) {
       res.writeHead(400).end();

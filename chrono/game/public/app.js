@@ -854,13 +854,6 @@ function revealScreen() {
 
 const LID_ART = '<svg viewBox="0 0 150 60"><rect x="4" y="26" width="160" height="10" rx="5" fill="rgba(255,246,227,0.25)" stroke="#1a1612" stroke-width="2.5"/><g class="lp1"><circle cx="62" cy="31" r="15" fill="#ff4f2b" stroke="#1a1612" stroke-width="3"/></g><g class="lp2"><circle cx="94" cy="31" r="15" fill="#fff6e3" stroke="#1a1612" stroke-width="3"/></g></svg>';
 
-const ERAS = [[-3000, "--era-deep"], [500, "--era-ancient"], [1450, "--era-medieval"], [1750, "--era-early"],
-  [1900, "--era-industrial"], [1950, "--era-1900"], [2000, "--era-1950"], [Infinity, "--era-now"]];
-/** Time has colour: the ink for the era a year falls in. */
-function eraColour(year) {
-  return `var(${ERAS.find(([until]) => year < until)[1]})`;
-}
-
 const reduceMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /** A year label rolls up to its value like an odometer. */
@@ -967,12 +960,12 @@ function timeline(sol) {
   const otherKey = goodKey === "b" ? "c" : "b";
   return h("div", { class: ["timeline", `rows-${Math.max(...marks.map((m) => m.row))}`], "aria-hidden": "true" },
     h("div", { class: "tl-dates" }, marks.map((m, i) =>
-      rollYear(h("span", { class: ["tl-date", `row-${m.row}`, m.key === "a" ? "anchor" : m.key === goodKey && "good"], style: { left: `${m.x}%`, "--i": String(i) } }, m.label), m.label, 520 + i * 180))),
+      rollYear(h("span", { class: ["tl-date", `row-${m.row}`, m.key === "a" ? "anchor" : m.key === goodKey ? "good" : "bad"], style: { left: `${m.x}%`, "--i": String(i) } }, m.label), m.label, 520 + i * 180))),
     h("div", { class: "tl-axis" },
       h("div", { class: "tl-ticks" }, rulerTicks(lo, hi).map((t) =>
         h("span", { class: ["tl-tick", t.major && "major"], style: { left: `${x(t.y)}%` } }))),
       marks.map((m, i) =>
-        h("span", { class: ["tl-mark", m.key === "a" ? "anchor" : m.key === goodKey ? "good" : "other"], style: { left: `${m.x}%`, "--era": eraColour(m.y), "--i": String(i) } }))),
+        h("span", { class: ["tl-mark", m.key === "a" ? "anchor" : m.key === goodKey ? "good" : "other"], style: { left: `${m.x}%`, "--i": String(i) } }))),
     bracket(goodKey, goodKey === "b" ? gB : gC, 1),
     bracket(otherKey, otherKey === "b" ? gB : gC, 2));
 }
@@ -1033,6 +1026,11 @@ function reportButton(sol, mode) {
   return btn;
 }
 
+/**
+ * The three events in the order they happened, each labelled with its part in the question.
+ * One colour per part, everywhere (timeline, list, words): gold the prompt, green the right
+ * answer, red the wrong one. Your own pick wears a tag, not a colour of its own.
+ */
 function solutionRows(sol, picks, s, avatars = true) {
   const [gB, gC] = fmt.gapPair(sol.gapB, sol.gapC);
   const who = (key) => {
@@ -1041,25 +1039,29 @@ function solutionRows(sol, picks, s, avatars = true) {
     if (!list.length) return null;
     return h("span", { class: "pickers" }, list.map(([id, p]) => avatar({ ...p, id }, "xs")));
   };
-  const row = (key, gap) => {
+  const myChoice = s ? picks?.[s.you]?.choice : null;
+  const row = (key, i) => {
     const c = sol[key];
-    const good = sol.answer === key.toUpperCase();
-    const mine = s && picks?.[s.you]?.choice === key.toUpperCase();
-    return h("div", { class: ["sol-row", good ? "good" : "other", mine && "mine", mine && !good && "wrong"], style: { "--era": eraColour(c.year), "--i": String(["a", "b", "c"].indexOf(key)) } },
-      h("span", { class: ["sol-key", key === "a" ? "anchor" : good ? "good" : "other"] }),
+    const role = key === "a" ? "prompt" : sol.answer === key.toUpperCase() ? "right" : "wrong";
+    const gap = key === "b" ? gB : key === "c" ? gC : null;
+    const mine = myChoice === key.toUpperCase();
+    return h("div", { class: ["sol-row", role, mine && "mine"], style: { "--i": String(i) } },
       h("div", { class: "sol-main" },
+        h("span", { class: "sol-role" },
+          role === "prompt" ? "The prompt" : role === "right" ? "Right answer · nearer" : "Wrong answer · further"),
         h("span", { class: "sol-title" }, fmt.cardText(c)),
-        h("span", { class: "sol-date" }, c.date, gap ? h("span", { class: "sol-gap" }, ` · ${gap} apart`) : null),
-        mine ? h("span", { class: "sol-mine" }, good ? "Your pick" : "Your pick · wrong") : null),
+        h("span", { class: "sol-date" }, c.date, gap ? h("span", { class: "sol-gap" }, ` · ${gap} from the prompt`) : null),
+        mine ? h("span", { class: "sol-mine" }, role === "right" ? "You picked this ✓" : "You picked this ✗") : null),
       h("div", { class: "sol-side" },
-        good ? h("span", { class: "sol-check", "aria-label": "Right answer" }, icon("check"))
-          : mine ? h("span", { class: "sol-cross", "aria-label": "Your pick" }, icon("cross")) : null,
+        role === "right" ? h("span", { class: "sol-check", "aria-hidden": "true" }, icon("check"))
+          : role === "wrong" ? h("span", { class: "sol-cross", "aria-hidden": "true" }, icon("cross")) : null,
         who(key.toUpperCase())));
   };
+  // Oldest first; the order they happened in.
+  const order = ["a", "b", "c"].map((k, i) => ({ k, y: sol[k].year, i })).sort((p, q) => p.y - q.y || p.i - q.i);
   return h("div", { class: "sol-rows" },
-    row("a", null),
-    row("b", gB),
-    row("c", gC),
+    h("p", { class: "sol-head" }, "In the order they happened"),
+    order.map(({ k }, i) => row(k, i)),
     sol.surprise ? h("p", { class: "sol-note" }, h("span", { class: "chip" }, "Trick question")) : null);
 }
 

@@ -66,6 +66,8 @@
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --solid: #1a1612; --on-solid: #f4ead5; /* filled buttons and the selected option */
+  /* The three parts of every answer, one colour each, wherever they appear. */
+  --role-prompt: #e8b23a; --role-right: var(--go); --role-wrong: var(--pin);
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
@@ -384,10 +386,9 @@ b, strong { font-weight: 750; }
 .card-face.anchor::before {
   content: ""; position: absolute; left: 0; top: 0.32em;
   width: 22px; height: 22px; border-radius: 50%;
-  background: var(--pin); border: var(--line) solid var(--edge); box-shadow: 2px 2px 0 var(--shadow);
+  background: var(--role-prompt); border: var(--line) solid var(--edge); box-shadow: 2px 2px 0 var(--shadow);
 }
 .card-face.anchor .card-title { font-size: var(--fs-xl); line-height: 1.12; }
-.final-round .card-face.anchor::before { background: var(--era-1900); }
 
 .options { display: flex; flex-direction: column; gap: var(--s-3); }
 .or { align-self: center; font: 400 var(--fs-sm)/1 var(--slab); color: var(--muted); }
@@ -445,8 +446,9 @@ b, strong { font-weight: 750; }
 @keyframes date-in { from { opacity: 0; transform: translate(-50%, -20px); } }
 .tl-date.row-1 { bottom: 38px; }
 .tl-date.row-2 { bottom: 76px; }
-.tl-date.anchor { background: var(--pin); color: #1a1612; }
-.tl-date.good { background: var(--go); color: #1a1612; }
+.tl-date.anchor { background: var(--role-prompt); color: #1a1612; }
+.tl-date.good { background: var(--role-right); color: #1a1612; }
+.tl-date.bad { background: var(--role-wrong); color: #1a1612; }
 .tl-axis { position: absolute; left: calc(var(--s-3) * -1); right: calc(var(--s-3) * -1); top: 104px; height: 14px; margin-top: -7px; border: var(--line) solid var(--edge); border-radius: 999px; background: var(--paper-2); transform-origin: left; animation: draw 520ms 100ms var(--ease) backwards; }
 @keyframes draw { from { transform: scaleX(0); } }
 .tl-ticks { position: absolute; left: var(--s-3); right: var(--s-3); top: 0; bottom: 0; }
@@ -454,17 +456,16 @@ b, strong { font-weight: 750; }
 .tl-tick.major { height: 6px; top: 0; opacity: 0.6; }
 .tl-axis .tl-mark { margin-left: var(--s-3); }
 .tl-mark {
-  --era: var(--paper);
   position: absolute; top: 50%;
   width: 26px; height: 26px; border-radius: 50%;
   transform: translate(-50%, -50%);
-  background: var(--era); border: var(--line) solid var(--edge); box-shadow: 2px 2px 0 var(--shadow);
+  background: var(--tile); border: var(--line) solid var(--edge); box-shadow: 2px 2px 0 var(--shadow);
   animation: hop 640ms var(--ease) backwards; animation-delay: calc(450ms + var(--i, 0) * 180ms);
 }
-/* Role first, era second: the anchor is a big pin-red peg, the right answer a green one, and each wears its era as a ring. */
-.tl-mark.anchor { width: 32px; height: 32px; background: var(--pin); box-shadow: 0 0 0 3px var(--era), 0 0 0 5px var(--edge); }
-.tl-mark.good { background: var(--go); box-shadow: 0 0 0 3px var(--era), 0 0 0 5px var(--edge); }
-.tl-mark.other { background: var(--tile); box-shadow: 0 0 0 3px var(--era), 0 0 0 5px var(--edge); }
+/* Pegs wear their part's colour: gold the prompt (a size bigger), green the right answer, red the wrong one. */
+.tl-mark.anchor { width: 32px; height: 32px; background: var(--role-prompt); }
+.tl-mark.good { background: var(--role-right); }
+.tl-mark.other { background: var(--role-wrong); }
 @keyframes hop {
   0% { opacity: 0; transform: translate(-50%, -260%) scale(0.6); }
   55% { opacity: 1; transform: translate(-50%, -50%) scale(1.12, 0.85); }
@@ -483,7 +484,8 @@ b, strong { font-weight: 750; }
 .bracket.from-right::before { transform-origin: right center; }
 .bracket.depth-1 { top: 132px; }
 .bracket.depth-2 { top: 178px; --delay: 1450ms; }
-.bracket.good { color: var(--go); }
+.bracket.good { color: var(--role-right); }
+.bracket.other { color: color-mix(in srgb, var(--role-wrong) 45%, var(--paper-2)); }
 .bracket-label {
   position: absolute; top: 24px; left: 50%; transform: translateX(-50%);
   font: 800 var(--fs-sm)/1 var(--font); white-space: nowrap; color: var(--muted);
@@ -491,33 +493,37 @@ b, strong { font-weight: 750; }
   animation: fade 300ms calc(var(--delay) + 600ms) var(--ease) backwards;
 }
 .bracket.good .bracket-label { color: var(--go-text); }
+.bracket.other .bracket-label { color: var(--pin-text); }
 @keyframes measure { from { transform: scaleX(0); } }
 
-/* ---- the three moments, each with its era's colour */
+/* ---- the three events, oldest first, each labelled and coloured by its part in the question */
 .sol-rows { display: flex; flex-direction: column; background: var(--tile); padding: 0; overflow: hidden; }
-.sol-row { --era: var(--paper-2); position: relative; display: grid; grid-template-columns: 1fr auto; gap: var(--s-3); align-items: start; padding: var(--s-3) var(--s-4) var(--s-3) calc(var(--s-4) + 14px); border-bottom: 2px solid var(--edge); }
-.sol-row::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 14px; background: var(--era); border-right: 2px solid var(--edge); transform-origin: top; animation: draw-y 500ms var(--ease) backwards; animation-delay: calc(1700ms + var(--i, 0) * 120ms); }
+.sol-head { margin: 0; padding: var(--s-2) var(--s-4); font: 800 var(--fs-xs)/1.2 var(--font); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); border-bottom: 2px solid var(--edge); background: var(--paper-2); }
+.sol-row { --role: var(--paper-2); position: relative; display: grid; grid-template-columns: 1fr auto; gap: var(--s-3); align-items: start; padding: var(--s-3) var(--s-4) var(--s-3) calc(var(--s-4) + 14px); border-bottom: 2px solid var(--edge); }
+.sol-row.prompt { --role: var(--role-prompt); }
+.sol-row.right { --role: var(--role-right); }
+.sol-row.wrong { --role: var(--role-wrong); }
+.sol-row::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 14px; background: var(--role); border-right: 2px solid var(--edge); transform-origin: top; animation: draw-y 500ms var(--ease) backwards; animation-delay: calc(1700ms + var(--i, 0) * 120ms); }
 @keyframes draw-y { from { transform: scaleY(0); } }
 .sol-row:last-of-type { border-bottom: 0; }
-.sol-key { display: none; }
 .sol-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.sol-role { align-self: flex-start; margin-bottom: 4px; font: 800 11px/1 var(--font); letter-spacing: 0.05em; text-transform: uppercase; padding: 4px 7px; border-radius: 6px; border: 2px solid var(--edge); background: var(--role); color: #1a1612; }
 .sol-title { font: 750 var(--fs-base)/1.3 var(--font); overflow-wrap: anywhere; }
-.sol-mine { align-self: flex-start; margin-top: 4px; font: 800 12px/1 var(--font); padding: 4px 8px; border-radius: 999px; border: 2px solid var(--edge); background: var(--paper); color: var(--text); }
-.sol-row.good .sol-mine { background: var(--go); color: #1a1612; }
-.sol-row.wrong { background: color-mix(in srgb, var(--pin) 14%, transparent); }
-.sol-row.wrong .sol-mine { background: var(--pin); color: #1a1612; }
+.sol-date { font: 600 var(--fs-sm)/1.3 var(--font); color: var(--muted); font-variant-numeric: tabular-nums; }
+.sol-row.right .sol-gap { color: var(--go-text); font-weight: 800; }
+.sol-row.wrong .sol-gap { color: var(--pin-text); font-weight: 800; }
+/* Your pick: a tag in ink, and the row lifted out, so it reads at a glance whether it was right or wrong. */
+.sol-row.mine { background: color-mix(in srgb, var(--role) 16%, var(--tile)); }
+.sol-mine { align-self: flex-start; margin-top: 6px; font: 800 12px/1 var(--font); padding: 5px 9px; border-radius: 999px; border: 2px solid var(--edge); background: var(--solid); color: var(--on-solid); }
+.sol-side { display: flex; align-items: center; gap: 6px; padding-top: 2px; }
+.sol-check { width: 26px; height: 26px; display: inline-flex; color: var(--go-text); }
 .sol-cross { width: 24px; height: 24px; display: inline-flex; color: var(--pin-text); }
 .result-pick { flex-basis: 100%; margin: 0; font: 600 var(--fs-base)/1.4 var(--font); color: var(--text-2); animation: fade 300ms 450ms var(--ease) backwards; }
 .result-pick b { color: var(--pin-text); }
 .result-pick b.good { color: var(--go-text); }
-.sol-date { font: 600 var(--fs-sm)/1.3 var(--font); color: var(--muted); font-variant-numeric: tabular-nums; }
-.sol-era { font-weight: 800; color: var(--text-2); }
-.sol-row.good .sol-gap { color: var(--go-text); font-weight: 800; }
-.sol-side { display: flex; align-items: center; gap: 6px; padding-top: 2px; }
-.sol-check { width: 26px; height: 26px; display: inline-flex; color: var(--go-text); }
 .pickers { display: flex; }
 .pickers .avatar + .avatar { margin-left: -6px; }
-.sol-note { margin: 0; padding: var(--s-3) var(--s-4); display: flex; gap: var(--s-2); align-items: center; flex-wrap: wrap; }
+.sol-note { margin: 0; padding: var(--s-3) var(--s-4); display: flex; gap: var(--s-2); align-items: center; flex-wrap: wrap; border-top: 2px solid var(--edge); }
 .chip { font: 800 var(--fs-xs)/1 var(--font); padding: 6px 10px; border-radius: 999px; border: 2px solid var(--edge); background: var(--era-1900); color: #1a1612; }
 
 /* ---- the room between rounds */

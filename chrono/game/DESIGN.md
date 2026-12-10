@@ -13,11 +13,10 @@
 >    Players are pawns. The timeline is the game's track, with pegs. The home screen is the box
 >    lid. Nothing is a "card component".
 > 2. **Colour with an opinion.** No bone-and-orange. A strong, saturated ground (cobalt) for the
->    box lid; a warm printed paper for playing on. Then flat inks with meaning: **time has
->    colour**. Every moment is inked by its era on a fixed scale, from ochre deep time through
->    terracotta antiquity, lapis medieval, crimson early modern, green industrial, mustard early
->    1900s and pink late 1900s to violet now. Eras are only shown once the answer is out, so they
->    never give it away.
+>    box lid; a warm printed paper for playing on. Then flat inks with one meaning each, the same
+>    everywhere an answer is shown (pegs, date chips, tapes, list rows, words): **gold is the
+>    prompt, green the right answer, red the wrong answer.** Your own pick is an ink tag, never a
+>    fourth colour. Nothing is coloured for decoration on an answer screen.
 > 3. **Type with a voice.** A fat slab (Ultra) for the name, the years and the scores: it looks
 >    like a game box, a scoreboard, a fairground ticket. A genuinely readable text face
 >    (Atkinson Hyperlegible Next) for the events, because people read these against a clock.
@@ -45,10 +44,10 @@
 | `--cream` | `#fff6e3` | Tiles, and text on cobalt |
 | `--pin` | `#ff4f2b` | The moment in question, the Play button |
 | `--go` | `#16a34a` | Right |
-| Era inks | ochre, terracotta, lapis, crimson, green, mustard, pink, violet | Each event's colour once the answer is shown |
+| Answer roles | gold `--role-prompt`, green `--role-right`, red `--role-wrong` | The prompt, the right answer and the wrong answer, on every answer screen |
 
-Era inks fill shapes (pegs, tile edges, chips with ink text), so text contrast never depends on
-the era.
+Role inks fill shapes (pegs, row edges, chips with ink text), so text contrast never depends on
+the colour. The answer list runs oldest first, and each row is labelled with its role in words.
 
 ### Type
 
@@ -68,7 +67,7 @@ shadow, so it reads as pushed in. Players are pawns in their colour.
 | Question | The question drops in, then the two tiles are dealt from below with a small tilt that straightens |
 | Pick | The tile is stamped down into its shadow; the other slides back and greys |
 | Clock | Drains steadily; in the last five seconds it turns red and the number pulses each second |
-| Reveal | The verdict stamps in; the track draws left to right; the pegs hop on one by one; the right gap extends like a tape; the years roll like an odometer; the rows take their era colours |
+| Reveal | The verdict stamps in; the track draws left to right; the pegs hop on one by one; the right gap extends like a tape; the years roll like an odometer; the rows, oldest first, take their role colours |
 | Right | Confetti cut from the game's pieces, from the verdict |
 | Wrong | The verdict wobbles |
 | Points | Count up |
