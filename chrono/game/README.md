@@ -15,7 +15,7 @@ npm start            # http://localhost:8080
 ```
 
 * **Daily Challenge:** three questions a day, the same for everyone, easy, then medium,
-  then hard, with 15 seconds each and one go. After each answer you see what share of today's
+  then hard, with 25 seconds each and one go. After each answer you see what share of today's
   players got it right; at the end, how many players scored 0, 1, 2 or 3, how much of the
   field you beat, a streak, and a result to paste in a group chat ("Nigh #12 🟩🟩🟥").
   The clock is the server's, so the answer can't be looked up.
@@ -98,7 +98,7 @@ identifiers (`server/metrics.js`). A phone only says "opened today, N days after
 plus a few events (Daily started and finished, result shared, solo run, party game). Set
 `STATS_KEY` to see them at `/stats?key=…`, with the questions players reported.
 
-Fonts: Libre Caslon Display, Libre Caslon Text and Archivo, self-hosted under the SIL Open Font License (`public/fonts/OFL.txt`). The visual design is explained in [DESIGN.md](DESIGN.md).
+Font: Bricolage Grotesque, self-hosted under the SIL Open Font License (`public/fonts/OFL.txt`). The visual design is explained in [DESIGN.md](DESIGN.md).
 
 ## Offline solo page
 

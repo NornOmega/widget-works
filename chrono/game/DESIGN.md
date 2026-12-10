@@ -1,86 +1,60 @@
 # Nigh: design notes
 
-## The direction: an almanac
+## The direction: two moments, almost touching
 
-Nigh (an old word for "near") is a game about *when* things happened, so it borrows the look of the printed objects people have always used to keep track of time: almanacs, printed calendars, museum labels and the measuring rule. Every screen should feel like a page from a well-made reference book that happens to be playable. It should not feel like an app dashboard.
+Nigh is built to be opened every day, so the Daily Challenge is the centre of the home screen and
+everything else comes second. The look has one idea, taken from the game itself: moments on a line.
+The mark is two dots nearly touching on a line (the moment in question in signal orange, the nearer
+one beside it), and the reveal is the same picture at full size: the three moments drop onto the
+line, then the two gaps are measured out from the orange one.
 
-Three ideas carry the whole design:
+What was cut on purpose: decoration that belongs to no idea (double rules, roman numerals, rubber
+stamps, small-caps labels), explanations the screen does not need, and a score breakdown after each
+answer. If a line of text does not help someone play the next round, it is gone.
 
-1. **Paper and ink.** Warm rag-paper background, near-black ink text, hairline rules instead of boxes and cards.
-2. **The red-letter day.** Old calendars printed feast days in red ink (rubrication), which is where "red-letter day" comes from. In every question the anchor event, the date you measure *from*, is set in rubric red. Red means "this is the reference point". It is used for little else, so it stays meaningful.
-3. **The ruler.** Time is shown as distance on a rule with tick marks: the countdown, the reveal and the brand mark.
+## Colour (`public/styles.css`, `:root`)
 
-## Palette (`public/styles.css`, `:root`)
+| Token | Light | Dark | Use |
+|---|---|---|---|
+| `--bg` | `#f2efe8` bone | `#121110` | The page |
+| `--card` | `#ffffff` | `#1c1a17` | Choices, lists, panels |
+| `--ink` | `#16140f` | `#f4f1ea` | Text, the Daily panel, the primary button |
+| `--muted` | `#6b675e` (5.0:1) | `#9c968a` | Secondary text |
+| `--signal` | `#ff5b1f` | `#ff6a2e` | The moment in question, the Play button, the brand |
+| `--signal-ink` | `#c2410c` (5.2:1) | `#ff8a57` | Signal as small text |
+| `--good` | `#12805a` (4.9:1) | `#3fc48c` | Right answers and the nearer gap |
 
-| Token | Light | Why |
-|---|---|---|
-| `--paper` | `#F2ECDF` | Rag paper. Warm, not white: easier on the eyes in a dark room at a party. |
-| `--paper-hi` | `#FAF7F0` | A label card pinned to the page (inputs, the podium steps, dialogs). |
-| `--ink` | `#1C1812` | Iron-gall ink. Brown-black, not pure black. |
-| `--ink-2` / `--muted` | `#463D30` / `#6B6050` | Secondary text and captions. |
-| `--rule` / `--rule-strong` | `#D3C6AD` / `#A3927A` | Hairlines; borders that must be seen. |
-| `--rubric` | `#A8341C` | Rubrication red: the anchor event, the brand, the clock running out. |
-| `--verdigris` | `#1F6A58` | Weathered copper green: correct answers. |
-
-Wrong answers are **not** red. They stay in neutral ink with a cross. Red is already taken by the anchor, and a game night shouldn't flash alarm colours at people for guessing.
-
-Dark mode is a "reading room": walnut-brown paper (`#17140F`) with cream ink. It follows the phone's setting.
-
-**Contrast** (WCAG, measured against `--paper`):
-
-| Token | Light | Dark |
-|---|---|---|
-| ink | 15.0 : 1 | 14.9 : 1 |
-| ink-2 | 9.1 : 1 | 11.2 : 1 |
-| muted | 5.2 : 1 | 6.6 : 1 |
-| rubric | 5.6 : 1 | 6.0 : 1 |
-| verdigris | 5.5 : 1 | 8.7 : 1 |
-| text on ink buttons | 15.7 : 1 | 14.9 : 1 |
-| text on rubric buttons | 5.9 : 1 | 6.0 : 1 |
-
-Every text colour passes AA (4.5 : 1) in both themes. Correct and wrong are never shown by colour alone: they always carry a check or a cross, plus a word.
+Wrong answers are not red: they are plain ink, so missing one in front of friends is not a
+punishment. Text on the orange button is ink, not white, for contrast.
 
 ## Type
 
-- **Libre Caslon Display** for the big moments: the wordmark, scores, the podium. Caslon is *the* typeface of 18th-century printing, including the first printed Declaration of Independence. It says "history" without being a costume.
-- **Libre Caslon Text** for the event names and reading text. Same family, sturdier for small sizes, with a true italic used for asides ("Closer by about 10 years.").
-- **Archivo** (variable width and weight) for labels, buttons, numbers in tables and the stamps. It is a grotesque with its roots in late-19th-century newspaper type, so it fits the period. Its wide setting, in tracked capitals, gives the small labels the feel of an almanac running head.
+One family, Bricolage Grotesque (self-hosted, OFL), used two ways:
 
-All three are self-hosted from `public/fonts` under the SIL Open Font License. No requests go to a font CDN.
+- **Words** at normal width. Event names are bold for the subject and regular for what happened
+  ("**Harvard University** was founded"), so the eye lands on the thing to recognise.
+- **Figures** (years, scores, the countdown, the wordmark) heavy and condensed, so a year reads at a
+  glance from across a table.
 
-The type scale (`--fs-xs` … `--fs-4xl`) is a modular scale. Event names are deliberately large (`--fs-xl`), because they are the content.
+## Time to read
 
-## Tokens
-
-All colours, the type scale, spacing (`--s-1` … `--s-7`), the reading width (`--measure`), the minimum tap size (`--tap: 48px`), the corner radius, rule weights and motion timings live in one `:root` block at the top of `public/styles.css`. Components below that block use only tokens. To change the look, edit that one block.
-
-## Layout
-
-- Mobile first: a single column at most 540px wide, with generous side margins, like a book page.
-- From 700px wide the column widens to 640px and the two answer options sit side by side.
-- No grid of identical rounded cards. Sections are separated by hairline rules and small-caps running heads with Roman numerals (i · The Daily Challenge, ii With friends, iii Endless), like the sections of an almanac.
-- Corners are almost square (3px): printed matter, not app tiles.
-- Every button and option is at least 48px tall.
-- Keyboard focus is a thick blue outline, a colour no button or text uses, so it is always visible.
-
-## The core interaction
-
-The game asks: *which of these two happened closer in time to the anchor?* There is no free year guess; that is how the game is scored, and it was not changed. The design therefore puts the *distances* on show.
-
-- **The question.** The anchor sits at the top in rubric red with a red rule beside it. The two options are labelled A and B in the margin, like entries in an index. Picking one fills it with ink, like a box you've marked with a pen.
-- **The timer is a ruler.** The countdown is a measuring rule with one tick per second. It is used up from the right and turns red in the last seconds. You read time passing as length shrinking.
-- **The reveal is a measured drawing.** All three events are placed on a ruled timeline at their real dates: the anchor as a red diamond, the right answer as a green dot, the other as an open ring. Below the line, draughtsman's dimension lines (|←— 13 years —→|) draw out from the anchor to each answer. The shorter one is green. You *see* how close it was, and the gap between the two lines is the margin of the win. A line of italic says it in words ("Closer by about 10 years.").
-- **The verdict is a rubber stamp.** "Correct +830", "Not this time" or "Out of time" lands once at a slight angle, like an archivist's stamp. It is the one piece of theatre per round.
+A question has three events and two short descriptions, so the clocks are set for reading as well
+as thinking: 25 seconds for the Daily, 25 for Normal and Hard party games, 20 for Insane, and
+30 to 16 seconds at the start of a solo run depending on its level (it shortens as the run goes on).
+Speed still earns points, so quick players are rewarded without slower readers being rushed out.
 
 ## Motion
 
-There are only a few animations, and each one marks a moment:
+Each screen builds in reading order and then stays still. Text only fades and rises a few pixels;
+only dots and numbers spring.
 
-- the stamp landing on the verdict;
-- the dimension lines drawing out from the anchor, then their labels fading in;
-- the timer ruler running down.
-
-There is no bouncing, no parallax and no hover zoom. With "reduce motion" switched on in the phone's settings, all of these become instant.
+- **Question**: the moment in question appears first, its orange dot pops in, then the two choices
+  arrive one after the other.
+- **Reveal**: the verdict lands ("Right" with points counting up, or "Not quite" with a small
+  shake), the three dots drop onto the line, the right gap draws itself out in green, then the other,
+  then the details and standings slide in.
+- **Home**: the panels rise in order; today's three result squares pop in one by one.
+- Everything turns off with the system's reduced-motion setting.
 
 ## Sound
 
@@ -97,13 +71,14 @@ Wrong answers are silent, so nobody gets buzzed in front of their friends. The s
 
 ## Other screens
 
-- **Home**: an almanac masthead with the dateline, the ruler mark and the tagline. Below it, the three modes as numbered sections; the Daily Challenge sits in a double-ruled plate, like a feature box.
-- **Lobby**: the room code is set as four letterpress tiles.
-- **Final standings**: a podium of printed steps (the winner's in solid ink) and a one-line headline ("Ada takes the game."). Below it, a ledger strip of statistics and a round-by-round review.
-- **Endless final**: the score set large in Caslon. A new best gets a red "New personal best" stamp.
-- **Daily done**: three result squares that are easy to share, how everyone else did today as a simple bar chart, and a countdown to the next challenge.
-- **Dialogs**: a paper sheet with a flat offset shadow, like a card laid on the page, not a glowing pop-up.
-- **App icon**: the ruler with the red anchor diamond and the answer dot above it.
+- **Home**: the wordmark and one line ("Which happened nearer in time?"), then the Daily on a dark
+  panel: today's three squares, your streak, and one orange Play button. When it is done, the same
+  panel shows your score, a Share button and the countdown to the next one. Party and Endless sit
+  below on plain cards.
+- **Final standings**: a podium (the winner's step in orange), a one-line headline ("Ada takes the
+  game."), a strip of statistics and a round-by-round review.
+- **Daily done**: the three squares large, how everyone else did, your streak, and Share.
+- **App icon and link preview**: the two dots on a line. The icon still reads at 16 pixels.
 
 ## Content changes made alongside the redesign
 

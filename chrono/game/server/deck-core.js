@@ -9,7 +9,7 @@ export const TIERS = ["classic", "buff"];
 // ---------------------------------------------------------------- the Daily Challenge
 
 export const DAILY_ROUNDS = 3;
-export const DAILY_LIMIT_MS = 15000;
+export const DAILY_LIMIT_MS = 25000;
 const DAY_MS = 86400000;
 
 /** "2026-12-09" for a Date, in the player's own time zone: a new challenge at local midnight. */

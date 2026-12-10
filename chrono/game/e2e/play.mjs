@@ -114,7 +114,7 @@ try {
     }
     await p2.click(".option[data-choice='B']");
     if (n !== 3) await p3.click(".option[data-choice='C']"); // round 3: p3 lets the clock run out
-    await Promise.all([host, p2, p3].map((p) => p.waitForSelector(".reveal .timeline", { timeout: 20000 })));
+    await Promise.all([host, p2, p3].map((p) => p.waitForSelector(".reveal .timeline", { timeout: 40000 })));
     if (n === 1) {
       await host.waitForTimeout(700);
       for (const p of [host, p2, p3]) {
@@ -131,7 +131,7 @@ try {
     }
     step(`round ${n} revealed`);
   }
-  await Promise.all([host, p2, p3].map((p) => p.waitForSelector(".final .podium", { timeout: 20000 })));
+  await Promise.all([host, p2, p3].map((p) => p.waitForSelector(".final .podium", { timeout: 40000 })));
   const items = await host.locator(".review-item").count();
   if (items !== rounds) throw new Error(`review shows ${items} rounds, expected ${rounds}`);
   await host.waitForTimeout(600);
@@ -213,7 +213,7 @@ try {
       await p.waitForSelector(".daily-question .option:not(:disabled)");
       if (p === d1 && n === 1) await shot(p, "17-daily-question");
       if (picks[n - 1]) await p.click(`.option[data-choice='${picks[n - 1]}']`);
-      await p.waitForSelector(".daily-reveal .timeline", { timeout: 25000 });
+      await p.waitForSelector(".daily-reveal .timeline", { timeout: 40000 });
       if (p === d2 && n === 1) await shot(p, "18-daily-reveal-dark");
       if (p === d1 && n === 1) {
         await p.click(".report-link");
@@ -239,7 +239,7 @@ try {
   await d1.click(".mode-daily .btn:has-text('See how everyone did')");
   await d1.waitForSelector(".daily-done .dist");
   await d1.goto(BASE);
-  await d1.waitForSelector(".mode-daily .streak:has-text('1-day streak')");
+  await d1.waitForSelector(".mode-daily .streak-row:has-text('day streak') .streak-num:text-is('1')");
   step("one go a day; streak shown on home");
 
   // ---------------------------------------------------------- numbers page

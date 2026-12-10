@@ -16,9 +16,9 @@ const ms = (n) => Math.round(n * SCALE);
 
 export const TIMING = {
   countdown: ms(3500),
-  question: ms(20000), // party answer window
+  question: ms(25000), // party answer window
   allAnswered: ms(900), // beat between the last answer and the reveal
-  reveal: ms(10000), // party: the answer, who got it, and the standings, on one screen
+  reveal: ms(12000), // party: the answer, who got it, and the standings, on one screen
   allReady: ms(800), // party: once every phone has tapped Ready, move on after this beat
   // Solo has no reveal timer: the answer stays until the player taps Next, so a run can be
   // left there and picked up later.
@@ -39,10 +39,10 @@ export const COLORS = 12;
  *   clock              answer window: first round, shortest, ms lost every five rounds
  */
 export const SOLO_LEVELS = {
-  easy: { start: 0.02, step: 0.015, cap: 0.55, buff: () => 0, clock: [25000, 18000, 1500] },
-  normal: { start: 0.06, step: 0.035, cap: 0.92, buff: (n) => (n > 20 ? 0.35 : 0), clock: [20000, 12000, 2000] },
-  hard: { start: 0.4, step: 0.03, cap: 0.97, buff: (n) => Math.min(0.6, 0.25 + 0.015 * n), clock: [16000, 10000, 2000] },
-  expert: { start: 0.55, step: 0.025, cap: 0.98, buff: () => 1, clock: [14000, 8000, 2000] },
+  easy: { start: 0.02, step: 0.015, cap: 0.55, buff: () => 0, clock: [30000, 20000, 1500] },
+  normal: { start: 0.06, step: 0.035, cap: 0.92, buff: (n) => (n > 20 ? 0.35 : 0), clock: [25000, 15000, 2000] },
+  hard: { start: 0.4, step: 0.03, cap: 0.97, buff: (n) => Math.min(0.6, 0.25 + 0.015 * n), clock: [20000, 12000, 2000] },
+  expert: { start: 0.55, step: 0.025, cap: 0.98, buff: () => 1, clock: [16000, 10000, 2000] },
 };
 export const DEFAULT_LEVEL = "normal";
 const levelOf = (name) => SOLO_LEVELS[name] ?? SOLO_LEVELS[DEFAULT_LEVEL];
@@ -66,9 +66,9 @@ export function soloLevel(n, rng, level = DEFAULT_LEVEL) {
  * tier); buff(t) is the share of Buff (deeper-cut) questions at point t (0..1) of the game.
  */
 export const PARTY_LEVELS = {
-  normal: { from: 0.05, to: 0.6, buff: () => 0, limitMs: 20000 },
-  hard: { from: 0.35, to: 0.95, buff: (t) => 0.5 * t, limitMs: 20000 },
-  insane: { from: 0.45, to: 1, buff: () => 1, limitMs: 15000 },
+  normal: { from: 0.05, to: 0.6, buff: () => 0, limitMs: 25000 },
+  hard: { from: 0.35, to: 0.95, buff: (t) => 0.5 * t, limitMs: 25000 },
+  insane: { from: 0.45, to: 1, buff: () => 1, limitMs: 20000 },
 };
 export const DEFAULT_DIFFICULTY = "normal";
 

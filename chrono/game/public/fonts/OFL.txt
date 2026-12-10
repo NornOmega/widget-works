@@ -1,10 +1,4 @@
-Libre Caslon Text and Libre Caslon Display
-Copyright 2012 The Libre Caslon Text Project Authors (https://github.com/impallari/Libre-Caslon-Text)
-Copyright 2012 The Libre Caslon Display Authors (https://github.com/impallari/Libre-Caslon-Display)
-
-Archivo
-Copyright 2020 The Archivo Project Authors (https://github.com/Omnibus-Type/Archivo)
-
+Copyright 2022 The Bricolage Grotesque Project Authors (https://github.com/ateliertriay/bricolage)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

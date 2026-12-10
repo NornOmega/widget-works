@@ -258,7 +258,7 @@ test("solo: a run ends after three missed rounds; the window shrinks as it goes"
   assert.equal(room.lives, 0);
   assert.equal(room.players.get("s").correct, 7);
   assert.ok(soloLimit(30) < soloLimit(1));
-  assert.equal(soloLimit(100), Math.round(12000 * (Number(process.env.TIMING_SCALE ?? 1) || 1)));
+  assert.equal(soloLimit(100), Math.round(15000 * (Number(process.env.TIMING_SCALE ?? 1) || 1)));
 });
 
 // ------------------------------------------------------------ names and formatting
@@ -284,13 +284,13 @@ test("format: gaps read as different when they are", () => {
   assert.equal(fmt.ordinal(23), "23rd");
 });
 
-test("party: the answer stays up for ten seconds, then the next round starts", () => {
+test("party: the answer stays up for twelve seconds, then the next round starts", () => {
   const { clock, room } = party(5);
   room.start("a");
   clock.advance(TIMING.countdown);
   clock.advance(TIMING.question + TIMING.grace);
   assert.equal(room.phase, "reveal");
-  assert.equal(TIMING.reveal, Math.round(10000 * (Number(process.env.TIMING_SCALE ?? 1) || 1)));
+  assert.equal(TIMING.reveal, Math.round(12000 * (Number(process.env.TIMING_SCALE ?? 1) || 1)));
   clock.advance(TIMING.reveal - 1);
   assert.equal(room.phase, "reveal");
   clock.advance(1);
