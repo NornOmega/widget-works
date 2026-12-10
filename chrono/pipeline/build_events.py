@@ -183,6 +183,38 @@ BLOCKLIST = ROOT / "data" / "editorial" / "blocklist.tsv"
 DISCOVERIES = ROOT / "data" / "editorial" / "discoveries.tsv"
 
 
+AVIATION = ROOT / "data" / "editorial" / "aviation.tsv"
+# An air disaster: a numbered flight, an "air disaster", or a description that calls it a crash.
+AVIATION_NAME = re.compile(r"\bFlight \d+\w*\b|\bair (?:disaster|crash)\b|\bairport disaster\b|\bplane crash\b", re.I)
+AVIATION_DESC = re.compile(r"\b(?:aviation|air|aircraft|airliner|airship|plane|airplane)\s+(?:accident|crash|disaster|incident|bombing)"
+                           r"|\bplane crash|\bairliner\b|\bshoot-?down\b|\bmid-air collision|\bhijacking", re.I)
+AVIATION_DOMAINS = {"disaster", "occurrence", "violence"}
+
+
+def same_subject(bold: str | None, title: str) -> bool:
+    """Whether a Wikipedia lead is about the card's subject: "RMS Titanic" is about "Titanic";
+    a lead that opens on "Super Luigi Bros." (a section of a page) is not about "Super Mario Bros."."""
+    words = lambda text: re.findall(r"[a-z0-9]+", re.sub(r"\s*\([^()]*\)$", "", text or "").lower())
+    a, b = set(words(bold)) - {"the"}, set(words(title)) - {"the"}
+    return not a or a <= b or b <= a
+
+
+def is_air_disaster(name: str, description: str | None, domain: str | None) -> bool:
+    if domain not in AVIATION_DOMAINS:
+        return False
+    return bool(AVIATION_NAME.search(name) or AVIATION_DESC.search(description or ""))
+
+
+def load_aviation() -> dict[str, dict]:
+    """data/editorial/aviation.tsv: the air disasters most players know, and how to show them."""
+    out = {}
+    for line in AVIATION.read_text(encoding="utf-8").splitlines():
+        if line.strip() and not line.startswith("#"):
+            title, shown_as, verb, context = line.split("\t")
+            out[title] = {"shown_as": shown_as, "verb": verb, "context": context}
+    return out
+
+
 def load_discoveries() -> dict[str, str]:
     out = {}
     for line in DISCOVERIES.read_text(encoding="utf-8").splitlines():
@@ -284,6 +316,7 @@ def date_label(ev: DatedEvent, iv: tuple[int, int], merged: bool = False) -> str
 # non-events. A build that breaks either list fails instead of quietly changing the game.
 MUST_KEEP = [
     # world events
+    "US Airways Flight 1549", "Malaysia Airlines Flight 370",
     "Battle of Hastings", "French Revolution", "Boston Tea Party", "Black Death", "Fall of the Berlin Wall",
     "Battle of Waterloo", "Gunpowder Plot", "Cuban Missile Crisis", "Apollo 11",
     "Assassination of Abraham Lincoln", "Assassination of Archduke Franz Ferdinand",
@@ -302,7 +335,8 @@ MUST_DROP = ["Heavy metal music", "Aztecs", "Pope", "American Airlines Flight 11
              "Abu Ghraib torture and prisoner abuse", "Unit 731",
              "Israeli–Palestinian conflict", "Hamas", "First Intifada",
              "Ted Bundy", "Jeffrey Dahmer", "Pornhub", "2 Girls 1 Cup", "Ariel Castro kidnappings",
-             "Murder of Sylvia Likens", "Jimmy Savile", "Trollface"]
+             "Murder of Sylvia Likens", "Jimmy Savile", "Trollface",
+             "Colgan Air Flight 3407", "Japan Air Lines Flight 351", "Turkish Airlines Flight 981"]
 MUST_NOT_MATCH = EXCLUDED_TOPICS
 
 
@@ -334,6 +368,7 @@ def main() -> None:
                 qid, reason = line.split("\t", 1)
                 blocked[qid] = reason
     discoveries = load_discoveries()
+    aviation = load_aviation()
     leads_path = RAW / "leads.json"  # pipeline/fetch_leads.py: how Wikipedia names each subject
     leads = json.loads(leads_path.read_text()) if leads_path.exists() else {}
     credits_path = RAW / "credits.json"  # pipeline/fetch_credits.py
@@ -424,8 +459,14 @@ def main() -> None:
                 reason = f"birth after {BIRTHS_BEFORE} (celebrity birthday, not history)"
             elif width > max(MAX_WIDTH_FLOOR_YEARS, MAX_WIDTH_FRACTION * age):
                 reason = "interval too wide (vague or conflicting sources)"
+            air = None
+            if not reason and is_air_disaster(e.get("enwiki") or label, e.get("description"), domain):
+                air = aviation.get(e.get("enwiki") or label)
+                if air is None:
+                    reason = "air disaster not on the editor's list (most are known only to enthusiasts)"
             lead = leads.get(e.get("enwiki") or "") or {}
-            shown = display(e.get("enwiki") or label, e.get("description"), mid_year, lead.get("sentence"))
+            sentence = lead.get("sentence") if same_subject(lead.get("bold"), e.get("enwiki") or label) else None
+            shown = display(e.get("enwiki") or label, e.get("description"), mid_year, sentence)
             if not reason and shown is None:
                 reason = "title gives away the date"
             if not reason:
@@ -443,6 +484,13 @@ def main() -> None:
                     who = {"cast": lead.get("starring") or wd.get("cast", []),
                            "developer": lead.get("developer") or wd.get("developer", [])}
                     shown["subtitle"] = with_credits(shown["subtitle"], kind, who, lambda text: _leaks(text, mid_year))
+                    if air:  # the editor's wording: the name people know it by, and what happened
+                        pred = air["verb"]
+                        if air["shown_as"]:
+                            the = air["shown_as"].startswith("the ")
+                            name = air["shown_as"].removeprefix("the ")
+                            shown["title"] = name
+                        shown["subtitle"], shown["tag"] = air["context"], None
                     shown = {**shown, "the": the, "subject": name, "predicate": pred, "kind": kind}
             if reason:
                 rejects[reason] += 1

@@ -11,12 +11,17 @@ import re
 ERA = r"(?:\s*(?:BCE?|AD|CE))?"
 YEAR = rf"(?:c\.\s*|ca\.\s*|circa\s+)?\d{{1,4}}s?{ERA}"
 SPAN = rf"{YEAR}(?:\s*(?:–|-|—|to|until|and)\s*(?:{YEAR}|present|today))?"
-CENTURY = r"(?:(?:early|mid|late|the early|the mid|the late)[- ])?\d{1,2}(?:st|nd|rd|th)(?:[- ]|\s+and\s+\d{1,2}(?:st|nd|rd|th)[- ])century" + ERA
+CENTURY = r"(?:(?:early|mid|late|the early|the mid|the late)[- ])?\d{1,2}(?:st|nd|rd|th)(?:[- ]|\s+(?:and|to)\s+(?:the\s+)?\d{1,2}(?:st|nd|rd|th)[- ])century" + ERA
 MILLENNIUM = r"\d(?:st|nd|rd|th)[- ]millennium" + ERA
 
 MONTHS = r"(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\.?"
 # Full dates become bare years first, so the cuts below see "1886", not "Tuesday, May 4, 1886".
 NORMALIZE = [
+    # Ranges become their last day first: "27 May and 4 June 1940", "14–15 April 1912", "May-June 1921".
+    (rf"\b\d{{1,2}}(?:st|nd|rd|th)?\s+{MONTHS}\s+(?:and|to|until|–|-)\s+(\d{{1,2}}(?:st|nd|rd|th)?\s+{MONTHS}\s+\d{{3,4}})", r"\1"),
+    (rf"\b\d{{1,2}}\s*(?:–|-|to|and)\s*(\d{{1,2}}\s+{MONTHS}\s+\d{{3,4}})", r"\1"),
+    (rf"\b{MONTHS}\s*(?:–|-|to|and)\s*({MONTHS}\s+\d{{3,4}})", r"\1"),
+    (r"\s+at\s+\d{1,2}[:.]\d{2}\s*(?:a\.m\.?|p\.m\.?|am|pm)?", ""),               # "at 5:29 a.m."
     (rf"(?:\b[A-Z][a-z]+day,?\s+)?(?:\d{{1,2}}(?:st|nd|rd|th)?(?:\s*(?:and|–|-)\s*\d{{1,2}})?\s+)?\b{MONTHS}"
      rf"(?:\s+\d{{1,2}}(?:st|nd|rd|th)?,?)?\s+(\d{{1,4}})\b", r"\1"),
     (r"(?i)\b(?:early|mid|late)[- ](\d{3,4}s?)\b", r"\1"),
@@ -24,6 +29,7 @@ NORMALIZE = [
 ]
 
 CUTS = [
+    rf",?\s*\bon the (?:night|morning|evening|afternoon|eve) of\s+(?:{SPAN})\b",
     rf"\s+(?:starting|beginning|culminating|ending|lasting)(?:\s+(?:in|on|from))?\s+(?:{SPAN})(?=\W|$)",
     r"\s*\([^()]*\d[^()]*\)",                                                   # "(1917–1963)"
     rf",?\s*\b(?:from|between)\s+(?:the\s+)?(?:{CENTURY}|{SPAN})(?:\s*(?:to|until|and)\s*(?:the\s+)?(?:{CENTURY}|{SPAN}))?",
@@ -55,7 +61,11 @@ def clean(description: str | None) -> str:
     text = re.sub(r"([,;])(?:\s*[,;])+", r"\1", text)
     text = re.sub(r",\s+(in|at|near|on)\b", r" \1", text)
     text = re.sub(r"\b(?:from|in|of|since|until|during|between|and|the|a|an|on|by)$", "", text.strip(" ,;:–-"), flags=re.I)
-    return text.strip(" ,;:–-")
+    text = text.strip(" ,;:–-")
+    # Wikidata drops the last full stop even from abbreviations: "Washington, D.C", "Coolio ft. L.V".
+    if re.search(r"(?:\b[A-Za-z]\.)+[A-Za-z]$", text):
+        text += "."
+    return text
 
 
 def shorten(text: str, limit: int = 90) -> str | None:

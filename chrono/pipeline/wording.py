@@ -76,7 +76,7 @@ KINDS = [  # first match wins; tested against the lower-cased description and ta
     ("legislature", r"\b(upper house|lower house|legislature|parliament|legislative chamber|senate|congress)\b"),
     ("party", r"\b(political party|party)\b"),
     ("ship", r"\b(cruise ship|ocean liner|passenger ship|battleship|aircraft carrier|warship|frigate|"
-             r"submarine|steamship|ship|vessel|liner)\b"),
+             r"submarine|steamship|freighter|tanker|ship|vessel|liner)\b"),
     ("institution", r"\b(university|college|school|institute|academy|research university|seminary)\b"),
     ("structure", r"\b(tower|bridge|temple|mosque|church|cathedral|basilica|chapel|castle|palace|fort|"
                   r"stadium|arena|square|monument|memorial|airport|museum|skyscraper|building|wall|canal|"
@@ -177,7 +177,8 @@ def predicate(prop: str, kicker: str, domain: str, kind: str) -> str | None:
     if prop in ("P580", "P582"):
         start = prop == "P580"
         if kind == "ship":
-            return "entered service" if start else None
+            # A ship filed under disasters left service by sinking: "SS Edmund Fitzgerald sank".
+            return "entered service" if start else ("sank" if domain == "disaster" else None)
         if kind == "tournament":
             return "was first held" if start else None
         if kind == "event" or domain in ("violence", "disaster"):

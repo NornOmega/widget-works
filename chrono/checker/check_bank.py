@@ -28,7 +28,7 @@ BAR = {"Birth of": 6.0, "Death of": 3.0, "Founding of": 3.0, "Dissolution of": 3
 PLACE_BAR = {"Founding of": 10.0, "Dissolution of": 10.0}
 TIER_FLOOR = {"classic": 1500, "buff": 600}
 # A predicate is a short past-tense verb phrase ("was built", "died", "first appeared").
-PREDICATE = re.compile(r"(was|were) [a-z]+( [a-z]+)?|[a-z]+ed( [a-z]+)*|died|began|came to an end|broke up|"
+PREDICATE = re.compile(r"(was|were) [a-z]+( [a-z]+)?|[a-z]+ed( [a-z]+)*|died|began|sank|came to an end|broke up|"
                        r"opened|formed|first appeared|(was|were) first (held|shown|synthesized|released|published)")
 EXCLUDED_TOPIC = "gaza"  # editorial: no card may mention it, in title, label or description
 MONTHS = {m: i + 1 for i, m in enumerate(["January", "February", "March", "April", "May", "June", "July",
