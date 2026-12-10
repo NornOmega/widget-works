@@ -16,7 +16,7 @@ TIERS = ["classic", "buff"]
 # The Daily Challenge: three Classic questions a day, the same for everyone, set in advance so
 # the server and the offline page agree. Easy, medium, hard by the bank's own rating; no card
 # comes back within 90 days, and the three questions of a day share no card.
-DAILY_START = "2026-12-10"   # Daily Challenge #1
+DAILY_START = "2026-12-09"   # Daily Challenge #1
 DAILY_DAYS = 730
 DAILY_BANDS = [(0.08, 0.30), (0.42, 0.62), (0.75, 0.93)]
 DAILY_GAP_DAYS = 90

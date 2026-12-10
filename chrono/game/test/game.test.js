@@ -418,10 +418,10 @@ test("party: when everyone taps Ready the next round comes early", () => {
 
 test("daily: same questions for everyone, timed by the server, one go each, stats after", () => {
   const dir = mkdtempSync(join(tmpdir(), "cc-daily-"));
-  let now = Date.UTC(2026, 11, 10, 12);
+  let now = Date.UTC(2026, 11, 9, 12);
   const clock = { now: () => now };
   const book = new DailyBook({ deck, dir, clock });
-  const date = "2026-12-10";
+  const date = "2026-12-09";
   assert.equal(book.info(date, "tokentokentoken1").number, 1);
   assert.throws(() => book.info("2027-03-01", "tokentokentoken1"), /not open/);
   assert.throws(() => book.question(date, "tokentokentoken1", 2), /before/);
@@ -464,7 +464,7 @@ test("daily: rounds get harder through the day, with no card repeated within 90 
   let up = 0;
   const seen = new Map();
   plan.forEach((ids, day) => {
-    const qs = deck.daily(new Date(Date.UTC(2026, 11, 10) + day * 86400000).toISOString().slice(0, 10)).questions;
+    const qs = deck.daily(new Date(Date.UTC(2026, 11, 9) + day * 86400000).toISOString().slice(0, 10)).questions;
     if (qs[0].rating < qs[1].rating && qs[1].rating < qs[2].rating) up++;
     for (const q of qs) for (const c of [q.a, q.b, q.c]) {
       if (seen.has(c) && day - seen.get(c) < 30) assert.fail(`card ${c} back after ${day - seen.get(c)} days`);
