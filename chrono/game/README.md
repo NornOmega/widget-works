@@ -91,7 +91,7 @@ Node app works (Fly.io, Render, Railway, a small VM); use the `Dockerfile`. Put 
 HTTPS, and the client connects over `wss:` automatically. `/healthz` reports rooms, players and
 deck size.
 
-Fonts: Inter and Source Serif 4, SIL Open Font License (`public/fonts/OFL.txt`).
+Fonts: Libre Caslon Display, Libre Caslon Text and Archivo, self-hosted under the SIL Open Font License (`public/fonts/OFL.txt`). The visual design is explained in [DESIGN.md](DESIGN.md).
 
 ## Offline solo page
 

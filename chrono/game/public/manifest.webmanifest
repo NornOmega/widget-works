@@ -1,11 +1,11 @@
 {
   "name": "Closer Call",
   "short_name": "Closer Call",
-  "description": "Which famous event happened closer in time? A live party trivia game.",
+  "description": "Which famous event happened closer in time? A history trivia game: a Daily Challenge, party games and an endless solo run.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#F4EFE4",
-  "theme_color": "#F4EFE4",
+  "background_color": "#F2ECDF",
+  "theme_color": "#F2ECDF",
   "icons": [
     { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" },
     { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }

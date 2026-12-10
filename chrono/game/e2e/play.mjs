@@ -193,7 +193,7 @@ try {
   await solo.click("text=Home");
   // A best score is kept only if the run scored (this run answers B every time, so it may not).
   await solo.waitForSelector(".home .mode-endless");
-  if (scored && !(await solo.locator(".mode-endless .chip:has-text('Best')").count())) throw new Error("best score not shown");
+  if (scored && !(await solo.locator(".mode-endless .best-chip").count())) throw new Error("best score not shown");
   if (await solo.locator(".continue").count()) throw new Error("a finished run is still offered to continue");
   await shot(solo, "15-home-with-best");
   step("best score saved");
@@ -231,7 +231,7 @@ try {
   await d1.click(".mode-daily .btn:has-text('See how everyone did')");
   await d1.waitForSelector(".daily-done .dist");
   await d1.goto(BASE);
-  await d1.waitForSelector(".mode-daily .chip:has-text('1-day streak')");
+  await d1.waitForSelector(".mode-daily .streak:has-text('1-day streak')");
   step("one go a day; streak shown on home");
 
   if (SHOTS) {

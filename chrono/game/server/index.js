@@ -16,6 +16,7 @@ import { gzipSync } from "node:zlib";
 import { loadDeck, sampleDeck } from "./deck.js";
 import { GameError, Room } from "./room.js";
 import { DailyBook, DailyError } from "./daily.js";
+import { nameProblem } from "./names.js";
 
 const PORT = Number(process.env.PORT ?? 8080);
 const DAILY_DIR = process.env.DAILY_DIR ?? fileURLToPath(new URL("../data/daily/", import.meta.url));
@@ -120,7 +121,7 @@ export function startServer({ port = PORT, deck = loadDeck(), log = console.log,
     // Room links (/ABCD) and unknown paths load the app, which reads the code from the URL.
     if (path === "/" || /^\/[A-Za-z]{4}$/.test(path)) path = "/index.html";
     // The browser runs solo with the same rules code as the server.
-    const SHARED = { "/room.js": 1, "/scoring.js": 1, "/deck-core.js": 1 };
+    const SHARED = { "/room.js": 1, "/scoring.js": 1, "/deck-core.js": 1, "/names.js": 1 };
     const file = SHARED[path] ? join(SERVER_DIR, path) : normalize(join(PUBLIC, path));
     if (!SHARED[path] && !file.startsWith(PUBLIC)) {
       res.writeHead(400).end();
@@ -380,6 +381,8 @@ export function cleanName(name) {
     .trim();
   const short = [...s].slice(0, 16).join("").trim();
   if (!short) throw new GameError("Enter a name first.");
+  const problem = nameProblem(short);
+  if (problem) throw new GameError(problem);
   return short;
 }
 

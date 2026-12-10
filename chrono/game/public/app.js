@@ -3,11 +3,15 @@ import { Solo } from "./solo.js";
 import { Daily, history as dailyHistory, shareText, streaks, localDay, DAILY_ROUNDS } from "./daily.js";
 import { h, icon } from "./dom.js";
 import * as fmt from "./format.js";
+import * as sound from "./sound.js";
+import { nameProblem } from "./names.js";
 
 // ------------------------------------------------------------------ state
 
-const COLORS = ["#C2410C", "#0F766E", "#1D4ED8", "#7C3AED", "#BE185D", "#15803D",
-  "#B45309", "#0369A1", "#4D7C0F", "#9F1239", "#6D28D9", "#475569"];
+// Player seals in historical pigments: vermilion, verdigris, ultramarine, ochre, madder, Prussian
+// blue, olive, sepia, indigo, carmine, umber, slate. All carry white initials at 4.5:1 or better.
+const COLORS = ["#B23E1C", "#25695A", "#2D4799", "#8A5D0A", "#8B2A4C", "#1E3D59",
+  "#56611F", "#6A4A2E", "#3B3A75", "#9E2836", "#734C30", "#4A5260"];
 const LEVELS = [
   { value: "easy", label: "Easy", meta: "Famous" },
   { value: "normal", label: "Normal", meta: "Builds up" },
@@ -237,8 +241,25 @@ function brandMark(cls = "mark") {
   return h("span", {
     class: cls,
     "aria-hidden": "true",
-    html: '<svg viewBox="0 0 40 24"><path d="M2 16h36" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="acc-stroke" d="M14 16c0-6 5-10 11-10" fill="none" stroke-width="2" stroke-linecap="round"/><circle cx="6" cy="16" r="3" fill="currentColor"/><rect class="acc-fill" x="11" y="13" width="6" height="6" transform="rotate(45 14 16)"/><circle cx="34" cy="16" r="3" fill="currentColor"/></svg>',
+    // A ruler with the event in question (red diamond) and the closer of the two (ink dot).
+    html: '<svg viewBox="0 0 44 22"><path d="M1 17h42M1 17V9M11.5 17v-4M22 17V9M32.5 17v-4M43 17V9" fill="none" stroke="currentColor" stroke-width="1.6"/><rect class="acc-fill" x="13.2" y="12.2" width="6.6" height="6.6" transform="rotate(45 16.5 15.5)"/><circle cx="28" cy="15.5" r="3.2" fill="currentColor"/></svg>',
   });
+}
+
+function soundToggle() {
+  const btn = h("button", { class: "sound-toggle", type: "button" });
+  const paint = () => {
+    const on = sound.soundOn();
+    btn.setAttribute("aria-pressed", String(on));
+    btn.setAttribute("aria-label", on ? "Sound is on. Turn it off" : "Sound is off. Turn it on");
+    fill(btn, icon(on ? "soundOn" : "soundOff"), on ? "Sound on" : "Sound off");
+  };
+  btn.addEventListener("click", () => {
+    sound.setSound(!sound.soundOn());
+    paint();
+  });
+  paint();
+  return btn;
 }
 
 function wordmark() {
@@ -254,6 +275,12 @@ function topbar(s, { left, right } = {}) {
     h("button", { class: "iconbtn", type: "button", "aria-label": "Leave game", onclick: confirmLeave }, icon("cross")),
     h("div", { class: "topbar-mid" }, left ?? ""),
     h("div", { class: "topbar-right" }, right ?? ""));
+}
+
+/** The clock as a ruler: a tick a second, the inked part is the time left. */
+function timerRuler(fillEl, limitMs) {
+  return h("div", { class: "timer-track", style: { "--ticks": String(Math.max(1, Math.round(limitMs / 1000))) } },
+    h("div", { class: "timer-ticks" }), fillEl);
 }
 
 function roundLabel(s) {
@@ -392,6 +419,13 @@ function requireName(input) {
     input?.focus();
     return null;
   }
+  const problem = nameProblem(name);
+  if (problem) {
+    toast(problem);
+    input?.setAttribute("aria-invalid", "true");
+    input?.focus();
+    return null;
+  }
   store.name = name;
   ls.set("cc.name", name);
   return name;
@@ -403,7 +437,7 @@ function homeScreen() {
   const nameInput = h("input", {
     id: "name", class: "field", maxLength: 16, value: store.name, placeholder: "Your name",
     autocomplete: "nickname", autocapitalize: "words", spellcheck: false, enterkeyhint: "done",
-    oninput: (e) => ls.set("cc.name", (store.name = e.target.value)),
+    oninput: (e) => { ls.set("cc.name", (store.name = e.target.value)); e.target.removeAttribute("aria-invalid"); },
   });
   const create = (mode, settings) => {
     const name = mode === "solo" ? (nameInput.value.trim() || "You") : requireName(nameInput);
@@ -412,24 +446,41 @@ function homeScreen() {
     send({ t: "create", mode, name, settings });
   };
 
-  // ---- Daily Challenge
+  // ---- i. The Daily Challenge: the page's red-letter entry
   const today = localDay();
   const played = dailyHistory()[today];
   const doneToday = (played?.results ?? []).filter(Boolean).length === DAILY_ROUNDS;
   const streak = streaks(today);
-  const dailyCard = h("section", { class: "mode mode-daily" },
-    h("div", { class: "mode-head" },
-      h("span", { class: "eyebrow" }, "Daily Challenge"),
-      streak.current ? h("span", { class: "chip accent" }, `${streak.current}-day streak`) : null),
-    h("h2", { class: "mode-title" }, doneToday ? "Done for today" : "Today’s three"),
+  const dailyCard = h("section", { class: "mode mode-daily", "aria-labelledby": "daily-title" },
+    h("div", { class: "plate-head" },
+      h("span", { class: "caps" }, "i · The Daily Challenge"),
+      streak.current ? h("span", { class: "streak" }, `${streak.current}-day streak`) : null),
+    h("h2", { class: "mode-title", id: "daily-title" }, doneToday ? "Done for today" : "Today’s three"),
     doneToday
-      ? h("div", { class: "mode-body" },
+      ? h("p", { class: "mode-body" },
         h("span", { class: "daily-marks" }, played.results.map((r) => h("span", { class: ["mark-sq", r.correct ? "good" : "bad"] }))),
-        h("span", { class: "muted" }, ` ${played.results.filter((r) => r.correct).length}/${DAILY_ROUNDS} · ${fmt.points(played.results.reduce((a, r) => a + r.points, 0))} pts`))
-      : h("p", { class: "mode-body muted" }, "The same three questions for everyone, easy to hard, 15 seconds each. One go."),
-    button(doneToday ? "See how everyone did" : played ? "Carry on" : "Play today’s challenge", () => openDaily(), doneToday ? "secondary" : "primary"));
+        h("span", null, `${played.results.filter((r) => r.correct).length} of ${DAILY_ROUNDS} right · ${fmt.points(played.results.reduce((a, r) => a + r.points, 0))} points`))
+      : [
+        h("ol", { class: "daily-steps-mini", "aria-label": "Easy, then medium, then hard" }, DAILY_STEPS.map((x) => h("li", null, x))),
+        h("p", { class: "mode-body" }, "The same three questions for everyone, fifteen seconds each, one go. See how you compare."),
+      ],
+    button(doneToday ? "See how everyone did" : played ? "Carry on" : "Play today’s challenge", () => openDaily(), doneToday ? "secondary" : "rubric"));
 
-  // ---- Endless (solo)
+  // ---- ii. With friends
+  const friendsCard = h("section", { class: "mode mode-friends", "aria-labelledby": "friends-title" },
+    h("h2", { class: "rubric-head", id: "friends-title" }, h("span", { class: "numeral" }, "ii"), "With friends"),
+    h("p", { class: "mode-title" }, "Play together"),
+    net.offline
+      ? h("p", { class: "mode-body" }, "Up to 16 players, each on their own phone, through the game server. Not available in this preview.")
+      : [
+        h("p", { class: "mode-body" }, "Up to 16 players on their own phones, at Normal, Hard or Insane. Standings after every round."),
+        h("div", { class: "name-row" }, h("label", { class: "label", for: "name" }, "Your name"), nameInput),
+        h("div", { class: "btn-row" },
+          button("Host a game", () => create("party", store.settings)),
+          button("Join a game", () => { store.screen = "join"; render(); }, "secondary")),
+      ]);
+
+  // ---- iii. Endless (solo)
   const best = Number(ls.get(bestKey(store.level)) ?? 0);
   const run = solo.saved();
   const resumeRun = () => {
@@ -448,11 +499,11 @@ function homeScreen() {
     }
     create("solo", { level: store.level });
   };
-  const endlessCard = h("section", { class: "mode mode-endless" },
-    h("div", { class: "mode-head" }, h("span", { class: "eyebrow" }, "Endless"),
-      best ? h("span", { class: "chip" }, `Best ${fmt.points(best)}`) : null),
-    h("h2", { class: "mode-title" }, "Play on your own"),
-    h("p", { class: "mode-body muted" }, "Three lives. It gets harder and faster the longer you last, and you can stop and pick it up later."),
+  const endlessCard = h("section", { class: "mode mode-endless", "aria-labelledby": "endless-title" },
+    h("h2", { class: "rubric-head", id: "endless-title" }, h("span", { class: "numeral" }, "iii"), "Endless",
+      best ? h("span", { class: "best-chip" }, `Best ${fmt.points(best)}`) : null),
+    h("p", { class: "mode-title" }, "On your own"),
+    h("p", { class: "mode-body" }, "Three lives. It gets harder and faster the longer you last, and you can stop and pick it up later."),
     run ? h("button", { class: "btn primary split continue", type: "button", onclick: resumeRun },
       h("span", null, "Continue your run"),
       h("span", { class: "btn-meta" }, `${levelName(run.level)} · Round ${run.round} · ${run.lives} ${run.lives === 1 ? "life" : "lives"} · ${fmt.points(run.score)} pts`)) : null,
@@ -463,30 +514,20 @@ function homeScreen() {
     }),
     button(run ? "New run" : "Start a run", newRun, run ? "secondary" : "primary"));
 
-  // ---- With friends
-  const friendsCard = h("section", { class: "mode mode-friends" },
-    h("div", { class: "mode-head" }, h("span", { class: "eyebrow" }, "With friends")),
-    h("h2", { class: "mode-title" }, "Play together"),
-    net.offline
-      ? h("p", { class: "mode-body muted" }, "Up to 16 players, each on their own phone, on the game server. Not available in this preview.")
-      : [
-        h("p", { class: "mode-body muted" }, "Up to 16 players on their own phones. Normal, Hard or Insane; 5, 10 or 15 rounds."),
-        h("div", { class: "btn-row" },
-          button("Host a game", () => create("party", store.settings)),
-          button("Join a game", () => { store.screen = "join"; render(); }, "secondary")),
-      ]);
-
+  const dateline = new Date().toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short", year: "numeric" });
   const el = h("main", { class: "screen home" },
-    wordmark(),
-    h("section", { class: "hero" },
-      h("h1", { class: "display" }, "Which happened ", h("em", null, "closer"), " in time?"),
-      h("p", { class: "lede" }, "Each round names one famous moment and two others. Pick the one nearer to it in time. Right answers score; fast right answers score more.")),
+    h("header", { class: "masthead" },
+      h("div", { class: "dateline" }, h("span", { class: "caps" }, dateline), soundToggle()),
+      h("h1", { class: "brand" }, brandMark(), h("span", { class: "brand-name" }, "Closer Call")),
+      h("hr", { class: "masthead-rule" }),
+      h("p", { class: "tagline" }, "Which happened ", h("b", null, "closer"), " in time?"),
+      h("p", { class: "lede" }, "Each round names one moment in history and two others. Pick the one nearer to it in time. Right answers score; quick right answers score more.")),
     dailyCard,
-    h("div", { class: "name-row" }, h("label", { class: "label", for: "name" }, "Your name"), nameInput),
     friendsCard,
     endlessCard,
-    h("section", { class: "how" }, h("h2", { class: "label" }, "How a round works"), example()),
-    h("footer", { class: "foot" },
+    h("section", { class: "how", "aria-labelledby": "how-title" },
+      h("h2", { class: "rubric-head", id: "how-title" }, "How a round works"), example()),
+    h("footer", { class: "colophon" },
       store.questions ? `${fmt.points(store.questions)} questions. ` : "",
       "Every date is traced to Wikidata and checked by an independent program."));
   return { el };
@@ -501,7 +542,7 @@ function example() {
     gapB: 2530, gapC: 1998,
   };
   return h("figure", { class: "example" },
-    h("p", { class: "example-q" }, "Closer in time to when ", h("b", null, "Cleopatra died"), ": when the Great Pyramid was built, or when Apollo 11 landed on the Moon?"),
+    h("p", { class: "example-q" }, "Closer in time to when ", h("b", null, "Cleopatra died"), ": when the Great Pyramid of Giza was built, or when Apollo 11 landed on the Moon?"),
     timeline(sol),
     h("figcaption", { class: "example-a" }, "The Moon landing, by about 530 years."));
 }
@@ -536,7 +577,7 @@ function joinScreen() {
   const el = h("main", { class: "screen join" },
     h("header", { class: "topbar plain" },
       h("button", { class: "iconbtn", type: "button", "aria-label": "Back", onclick: () => { store.screen = "home"; setPath("/"); render(); } }, icon("back")),
-      h("div", { class: "topbar-mid" }), h("div")),
+      h("div", { class: "topbar-mid" }, "Closer Call"), h("div")),
     h("h1", { class: "title" }, "Join a game"),
     h("p", { class: "lede" }, "Ask the host for the four-letter code on their screen."),
     h("form", { class: "stack", onsubmit: join },
@@ -547,7 +588,7 @@ function joinScreen() {
 }
 
 function loadingScreen() {
-  return { el: h("main", { class: "screen center" }, h("span", { class: "spinner big" }), h("p", { class: "muted" }, "Connecting")) };
+  return { el: h("main", { class: "screen center" }, h("span", { class: "spinner big" }), h("p", { class: "count-note" }, "One moment")) };
 }
 
 // ------------------------------------------------------------------ lobby
@@ -563,10 +604,10 @@ function lobbyScreen() {
   const el = h("main", { class: "screen lobby" },
     topbar(s0, { left: h("span", { class: "muted" }, "Lobby") }),
     h("section", { class: "room-code" },
-      h("span", { class: "label" }, "Room code"),
+      h("span", { class: "caps" }, "Room code"),
       h("div", { class: "code-letters", "aria-label": `Room code ${s0.code.split("").join(" ")}` },
         s0.code.split("").map((ch) => h("span", null, ch))),
-      h("p", { class: "muted small" }, "Friends join at ", h("b", null, location.host), " with this code, or from your link."),
+      h("p", { class: "lede small" }, "Friends join at ", h("b", null, location.host), " with this code, or from your link."),
       h("div", { class: "invite" },
         button([icon("copy"), "Copy link"], async () => {
           try {
@@ -641,7 +682,7 @@ function countdownScreen() {
     h("div", { class: "count-wrap" },
       h("p", { class: "eyebrow" }, s.mode === "solo" ? `Solo run · ${levelName(s.settings.level)}` : `${s.settings.rounds} rounds · ${difficultyName(s.settings.difficulty)}`),
       num,
-      h("p", { class: "muted" }, s.mode === "solo" ? "Three wrong answers and the run ends." : "Get ready")));
+      h("p", { class: "count-note" }, s.mode === "solo" ? "Three wrong answers and the run ends." : "Which happened closer in time?")));
   let last = null;
   return {
     el,
@@ -668,10 +709,11 @@ function questionScreen() {
   const bar = h("div", { class: "timer-fill" });
   const secs = h("span", { class: "timer-secs" });
   const status = h("div", { class: "answered" });
+  const ruler = timerRuler(bar, r.limitMs);
   const right = h("div", { class: "topbar-right" });
 
   const option = (key) => h("button", {
-    class: "option", type: "button", "data-choice": key,
+    class: "option", type: "button", "data-choice": key, "data-key": key === "B" ? "A" : "B",
     "aria-label": `${fmt.cardText(r.prompt[key.toLowerCase()])}`,
     onclick: () => pick(key),
   }, card(r.prompt[key.toLowerCase()]), h("span", { class: "lock" }, icon("check"), "Locked in"));
@@ -682,6 +724,7 @@ function questionScreen() {
     if (chosen || now() > r.deadline + 250) return;
     chosen = key;
     navigator.vibrate?.(12);
+    sound.tap();
     send({ t: "answer", n: r.n, choice: key });
     paint(store.state);
   }
@@ -691,7 +734,7 @@ function questionScreen() {
       h("button", { class: "iconbtn", type: "button", "aria-label": "Leave game", onclick: confirmLeave }, icon("cross")),
       h("div", { class: "topbar-mid" }, roundLabel(s)),
       right),
-    h("div", { class: "timer", role: "timer" }, h("div", { class: "timer-track" }, bar), secs),
+    h("div", { class: "timer", role: "timer" }, ruler, secs),
     r.finalRound ? h("p", { class: "final-flag" }, "Final round · double points") : null,
     h("section", { class: "prompt" },
       h("p", { class: "prompt-lead" }, r.prompt.a.predicate ? "Which happened closer in time to when" : "Which happened closer in time to"),
@@ -726,7 +769,7 @@ function questionScreen() {
     tick(st) {
       const rr = st.round;
       const left = Math.max(0, rr.deadline - now());
-      bar.style.transform = `scaleX(${left / rr.limitMs})`;
+      bar.style.clipPath = `inset(-4px ${100 - (100 * left) / rr.limitMs}% 0 0)`;
       secs.textContent = String(Math.ceil(left / 1000));
       const u = left < 5000;
       if (u !== urgent) {
@@ -757,17 +800,16 @@ function revealScreen() {
   }, "Ready");
 
   const result = !mine
-    ? h("div", { class: "result neutral" }, h("span", { class: "result-word" }, "Watching this round"))
+    ? h("div", { class: "result neutral" }, h("span", { class: "stamp" }, "Watching this round"))
     : mine.correct
       ? h("div", { class: "result good", role: "status" },
-        icon("check", "result-icon"),
-        h("span", { class: "result-word" }, "Correct"),
+        h("span", { class: "stamp" }, icon("check"), "Correct"),
         h("span", { class: "result-points" }, `+${fmt.points(mine.points)}`),
         h("span", { class: "result-detail" }, breakdown(mine)))
       : h("div", { class: "result bad", role: "status" },
-        icon("cross", "result-icon"),
-        h("span", { class: "result-word" }, mine.choice ? "Not this time" : "Out of time"),
-        solo ? h("span", { class: "result-detail" }, s.lives > 0 ? `${s.lives} ${s.lives === 1 ? "life" : "lives"} left` : "Run over") : null);
+        h("span", { class: "stamp" }, icon("cross"), mine.choice ? "Not this time" : "Out of time"),
+        solo ? h("span", { class: "result-detail" }, s.lives > 0 ? `${s.lives} ${s.lives === 1 ? "life" : "lives"} left` : "That was the last life") : null);
+  if (mine?.correct) sound.correct(mine.streak);
 
   const el = h("main", { class: "screen reveal" },
     h("header", { class: "topbar" },
@@ -840,8 +882,9 @@ function timeline(sol) {
     const x1 = x(sol.a.year), x2 = x(sol[key].year);
     const left = Math.min(x1, x2), width = Math.abs(x2 - x1);
     const good = sol.answer === key.toUpperCase();
+    // The line is drawn out from the event in question towards the other one.
     return h("div", {
-      class: ["bracket", good ? "good" : "other", `depth-${depth}`],
+      class: ["bracket", good ? "good" : "other", `depth-${depth}`, x2 >= x1 ? "from-left" : "from-right"],
       style: { left: `${left}%`, width: `max(${width}%, 2px)` },
     }, h("span", { class: "bracket-label", style: labelPlacement(left, width) }, text));
   };
@@ -849,15 +892,37 @@ function timeline(sol) {
   const otherKey = goodKey === "b" ? "c" : "b";
   return h("div", { class: "timeline", "aria-hidden": "true" },
     h("div", { class: "tl-dates" }, marks.map((m) =>
-      h("span", { class: ["tl-date", `row-${m.row}`, m.key === "a" && "anchor"], style: { left: `${m.x}%` } }, m.label))),
-    h("div", { class: "tl-axis" }, marks.map((m) =>
-      h("span", { class: ["tl-mark", m.key === "a" ? "anchor" : m.key === goodKey ? "good" : "other"], style: { left: `${m.x}%` } }))),
+      h("span", { class: ["tl-date", `row-${m.row}`, m.key === "a" ? "anchor" : m.key === goodKey && "good"], style: { left: `${m.x}%` } }, m.label))),
+    h("div", { class: "tl-axis" },
+      h("div", { class: "tl-ticks" }, rulerTicks(lo, hi).map((t) =>
+        h("span", { class: ["tl-tick", t.major && "major"], style: { left: `${x(t.y)}%` } }))),
+      marks.map((m) =>
+        h("span", { class: ["tl-mark", m.key === "a" ? "anchor" : m.key === goodKey ? "good" : "other"], style: { left: `${m.x}%` } }))),
     bracket(goodKey, goodKey === "b" ? gB : gC, 1),
     bracket(otherKey, otherKey === "b" ? gB : gC, 2));
 }
 
+/** Graduations for the ruler: about a dozen ticks at a round interval (1, 2 or 5 times a power of ten), longer every fifth. */
+function rulerTicks(lo, hi) {
+  const raw = (hi - lo) / 12;
+  const mag = 10 ** Math.floor(Math.log10(raw));
+  const step = [1, 2, 5, 10].map((k) => k * mag).find((v) => v >= raw);
+  const out = [];
+  for (let y = Math.ceil(lo / step) * step; y <= hi; y += step) {
+    out.push({ y, major: Math.abs(Math.round(y / step)) % 5 === 0 });
+  }
+  return out;
+}
+
 function labelPlacement(left, width) {
-  // Keep a bracket's label on screen: centred when there is room, else pinned to an edge.
+  // A short dimension line has no room for its label inside it: write the label just beside it,
+  // on whichever side has more space.
+  if (width < 24) {
+    return left + width < 62
+      ? { left: "calc(100% + 4px)", transform: "translateY(-50%)", padding: "0 2px" }
+      : { left: "auto", right: "calc(100% + 4px)", transform: "translateY(-50%)", padding: "0 2px" };
+  }
+  // Otherwise keep the label on screen: centred when there is room, else pinned to an edge.
   const centre = left + width / 2;
   if (centre < 18) return { left: `${-left}%`, transform: "none", textAlign: "left" };
   if (centre > 82) return { right: `${-(100 - left - width)}%`, left: "auto", transform: "none", textAlign: "right" };
@@ -880,7 +945,8 @@ function solutionRows(sol, picks, s) {
       h("span", { class: ["sol-key", key === "a" ? "anchor" : good ? "good" : "other"] }),
       h("div", { class: "sol-main" },
         h("span", { class: "sol-title" }, fmt.cardText(c)),
-        h("span", { class: "sol-date" }, c.date, gap ? h("span", { class: "sol-gap" }, ` · ${gap} apart`) : null)),
+        h("span", { class: "sol-date" }, c.date, gap ? h("span", { class: "sol-gap" }, ` · ${gap} apart`) : null),
+        mine ? h("span", { class: "sol-mine" }, "Your pick") : null),
       h("div", { class: "sol-side" }, good ? h("span", { class: "sol-check" }, icon("check")) : null, who(key.toUpperCase())));
   };
   return h("div", { class: "sol-rows" },
@@ -946,8 +1012,20 @@ function partyFinalScreen() {
   store.reviewFilter = "all";
 
   const podium = order.slice(0, 3);
+  const top = order[0];
+  const tiedTop = order.filter((p) => p.score === top?.score);
+  const winnerLine = !top ? null
+    : tiedTop.length > 1 ? h("p", { class: "winner-line" }, "A dead heat at the top.")
+    : top.id === s.you ? h("p", { class: "winner-line" }, h("b", null, "You"), " take the game.")
+    : h("p", { class: "winner-line" }, h("b", null, top.name), " takes the game.");
+  if (mine && !s.final.chimed) {
+    s.final.chimed = true;
+    if (myRank === 1) sound.triumph();
+    else if (myRank <= 3) sound.cheer();
+  }
   const el = h("main", { class: "screen final" },
     topbar(s, { left: h("span", { class: "muted" }, "Final standings") }),
+    winnerLine,
     h("section", { class: "podium" },
       podium.map((p, i) => h("div", { class: ["podium-spot", `place-${i + 1}`, p.id === s.you && "me"] },
         avatar(p, "lg"),
@@ -1045,14 +1123,15 @@ function soloFinalScreen() {
   const tabs = h("div", { class: "tabs", role: "tablist" });
   store.reviewFilter = "missed";
 
+  if (newBest && !s.final.chimed) { s.final.chimed = true; sound.triumph(); }
   const el = h("main", { class: "screen final solo-final" },
     topbar(s, { left: h("span", { class: "muted" }, `Run over · ${levelName(s.settings?.level)}`) }),
     h("section", { class: "solo-score" },
-      newBest ? h("span", { class: "chip accent" }, "New personal best") : h("span", { class: "eyebrow" }, "Final score"),
+      newBest ? h("span", { class: "best-seal" }, "New personal best") : h("span", { class: "eyebrow" }, "Final score"),
       h("span", { class: "big-score" }, fmt.points(mine?.score ?? 0)),
       newBest
         ? (prevBest ? h("span", { class: "muted" }, `Previous best ${fmt.points(prevBest)}`) : null)
-        : h("span", { class: "muted" }, `Best ${fmt.points(prevBest)}`)),
+        : (prevBest ? h("span", { class: "score-note" }, `Your best is ${fmt.points(prevBest)}.`) : null)),
     h("section", { class: "stats" },
       stat("Rounds", String(history.length)),
       stat("Right", String(mine?.correct ?? 0)),
@@ -1214,7 +1293,7 @@ function dailyQuestionScreen() {
   const bar = h("div", { class: "timer-fill" });
   const secs = h("span", { class: "timer-secs" });
   const option = (key) => h("button", {
-    class: "option", type: "button", "data-choice": key,
+    class: "option", type: "button", "data-choice": key, "data-key": key === "B" ? "A" : "B",
     "aria-label": fmt.cardText(q.prompt[key.toLowerCase()]),
     onclick: () => pick(key),
   }, card(q.prompt[key.toLowerCase()]), h("span", { class: "lock" }, icon("check"), "Locked in"));
@@ -1223,6 +1302,7 @@ function dailyQuestionScreen() {
   function pick(key) {
     if (d.chosen || Date.now() > d.q.deadline + 250) return;
     navigator.vibrate?.(12);
+    sound.tap();
     for (const [btn, k] of [[optB, "B"], [optC, "C"]]) {
       btn.classList.toggle("chosen", k === key);
       btn.classList.toggle("dim", k !== key);
@@ -1240,7 +1320,7 @@ function dailyQuestionScreen() {
   };
   const el = h("main", { class: "screen question daily-question" },
     dailyTopbar(`Question ${d.n} of ${DAILY_ROUNDS} · ${DAILY_STEPS[d.n - 1]}`, leave),
-    h("div", { class: "timer", role: "timer" }, h("div", { class: "timer-track" }, bar), secs),
+    h("div", { class: "timer", role: "timer" }, timerRuler(bar, q.limitMs), secs),
     h("section", { class: "prompt" },
       h("p", { class: "prompt-lead" }, q.prompt.a.predicate ? "Which happened closer in time to when" : "Which happened closer in time to"),
       card(q.prompt.a, { anchor: true })),
@@ -1251,7 +1331,7 @@ function dailyQuestionScreen() {
     el,
     tick() {
       const left = Math.max(0, d.q.deadline - Date.now());
-      bar.style.transform = `scaleX(${left / d.q.limitMs})`;
+      bar.style.clipPath = `inset(-4px ${100 - (100 * left) / d.q.limitMs}% 0 0)`;
       secs.textContent = String(Math.ceil(left / 1000));
       if ((left < 5000) !== urgent) el.classList.toggle("urgent", (urgent = left < 5000));
       if (left <= 0 && !d.chosen && !d.answering) {
@@ -1278,11 +1358,19 @@ function dailyRevealScreen() {
   const r = d.result;
   const last = d.n >= DAILY_ROUNDS;
   const result = r.correct
-    ? h("div", { class: "result good", role: "status" }, icon("check", "result-icon"),
-      h("span", { class: "result-word" }, "Correct"), h("span", { class: "result-points" }, `+${fmt.points(r.points)}`),
-      h("span", { class: "result-detail" }, `${fmt.seconds(r.ms)}`))
-    : h("div", { class: "result bad", role: "status" }, icon("cross", "result-icon"),
-      h("span", { class: "result-word" }, r.choice ? "Not this time" : "Out of time"));
+    ? h("div", { class: "result good", role: "status" },
+      h("span", { class: "stamp" }, icon("check"), "Correct"),
+      h("span", { class: "result-points" }, `+${fmt.points(r.points)}`),
+      h("span", { class: "result-detail" }, `Answered in ${fmt.seconds(r.ms)}`))
+    : h("div", { class: "result bad", role: "status" },
+      h("span", { class: "stamp" }, icon("cross"), r.choice ? "Not this time" : "Out of time"));
+  if (r.correct && !d.chimed?.[d.n]) {
+    (d.chimed ??= {})[d.n] = true;
+    let run = 0; // right answers in a row, ending with this one
+    for (let i = d.n - 1; i >= 0 && d.results[i]?.correct; i--) run++;
+    sound.correct(run);
+  }
+
   const el = h("main", { class: "screen reveal daily-reveal" },
     dailyTopbar(`Question ${d.n} of ${DAILY_ROUNDS} · ${DAILY_STEPS[d.n - 1]}`),
     result,
@@ -1373,6 +1461,7 @@ function dailyDoneScreen() {
     h("p", { class: "review-q" }, r.solution.a.predicate ? "Closer in time to when " : "Closer in time to ", h("b", null, fmt.cardText(r.solution.a, false)), "?"),
     solutionRows(r.solution, { me: { choice: r.choice } }, { you: "me" })) : null);
 
+  if (right === DAILY_ROUNDS && !d.cheered) { d.cheered = true; sound.triumph(); }
   const el = h("main", { class: "screen final daily-done" },
     dailyTopbar(`Daily Challenge #${d.info.number}`),
     h("section", { class: "daily-score" },
