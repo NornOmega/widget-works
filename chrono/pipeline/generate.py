@@ -45,7 +45,6 @@ MAX_PEOPLE_PER_QUESTION = 1
 # topic's events also anchor questions drawn from their own topic. Per-tier attempts and use caps.
 THEMED_ATTEMPTS = {"classic": 260, "buff": 140}
 THEMED_USES = {"classic": 120, "buff": 60}
-THEMED_SAME_BOTH = 0.6  # share of themed draws with both answers from the topic, not just one
 
 
 def years_ago(ev: dict) -> float:
@@ -177,7 +176,6 @@ def generate_themed(rnd, tier, pool, seen, reasons) -> list[dict]:
     for e in pool:
         if e["topic"]:
             by_topic[e["topic"]].append(e)
-    years_any = [e["year"] for e in pool]
     uses: Counter = Counter()
     out = []
 
@@ -202,9 +200,7 @@ def generate_themed(rnd, tier, pool, seen, reasons) -> list[dict]:
                     break
                 t1, t2 = gaps(rnd, a)
                 b = pick(evs, ys, t1)
-                c = pick(evs, ys, t2) if rnd.random() < THEMED_SAME_BOTH else pick(pool, years_any, t2, k=8, slack=0.4)
-                if rnd.random() < 0.5:
-                    b, c = c, b
+                c = pick(evs, ys, t2)  # all three cards from the topic
                 if b is not None and c is not None and (uses[b["id"]] >= THEMED_USES[tier] * era_weight(b)
                                                         or uses[c["id"]] >= THEMED_USES[tier] * era_weight(c)):
                     reasons["event used enough"] += 1

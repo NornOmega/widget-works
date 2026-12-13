@@ -16,7 +16,6 @@ import re
 import sys
 from collections import Counter
 from pathlib import Path
-from pipeline.topics import topic_of
 
 ROOT = Path(__file__).resolve().parent.parent
 JULIAN_MODEL = "http://www.wikidata.org/entity/Q1985786"
@@ -27,14 +26,11 @@ HEDGE_ITEMS = {"Q5727902", "Q18122778", "Q56644435", "Q30230067", "Q18912752"}
 BAR = {"Birth of": 6.0, "Death of": 3.0, "Founding of": 3.0, "Dissolution of": 3.0, "Discovery of": 2.0,
        "Creation of": 1.5, "Publication of": 1.5, "Release of": 1.5, "Premiere of": 1.5}
 PLACE_BAR = {"Founding of": 10.0, "Dissolution of": 10.0}
-TIER_FLOOR = {"classic": 1500, "buff": 600}
-# Policy (docs/FAMILIARITY.md): the thinnest topics have a lower buff floor. Which topic a card
-# belongs to is a label, not a fact about dates, so the checker uses the pipeline's classifier.
-TOPIC_BUFF_FLOOR = {"sport": 400, "places": 400, "music": 400}
+TIER_FLOOR = {"classic": 1500, "buff": 800}
 # A predicate is a short past-tense verb phrase ("was built", "died", "first appeared").
 PREDICATE = re.compile(r"(was|were) [a-z]+( [a-z]+)?|[a-z]+ed( [a-z]+)*|died|began|sank|came to an end|broke up|"
                        r"opened|formed|first appeared|(was|were) first (held|shown|synthesized|released|published)")
-EXCLUDED_TOPIC = "gaza"  # editorial: no card may mention it, in title, label or description
+EXCLUDED_TOPIC = ("gaza", "hind rajab")  # editorial: no card may mention it, in title, label or description
 MONTHS = {m: i + 1 for i, m in enumerate(["January", "February", "March", "April", "May", "June", "July",
                                            "August", "September", "October", "November", "December"])}
 
@@ -261,7 +257,7 @@ def main() -> int:
             ent = raw[ev["qid"]]
             text = " ".join(x for x in (ent.get("enwiki"), ent.get("label"), ent.get("description"),
                                         ev["name"]) if x).lower()
-            if EXCLUDED_TOPIC in text:
+            if any(w in text for w in EXCLUDED_TOPIC):
                 problems.append(f"{q['qid']}: card mentions an excluded topic ({ev['name']})")
             if q.get("tier") not in TIER_FLOOR:
                 problems.append(f"{q['qid']}: tier {q.get('tier')!r} is not a game tier")
@@ -271,10 +267,7 @@ def main() -> int:
             mult = PLACE_BAR[ev["kicker"]] if (ev["domain"] in ("polity", "settlement") and ev["kicker"] in PLACE_BAR) \
                 else BAR.get(ev["kicker"], 1.0)
             fam = readers.get(title, 0) / mult
-            floor = TIER_FLOOR.get(q.get("tier"), 0)
-            if q.get("tier") == "buff":
-                floor = min(floor, TOPIC_BUFF_FLOOR.get(topic_of(ev), floor))
-            if "tier" in q and fam < floor:
+            if "tier" in q and fam < TIER_FLOOR.get(q["tier"], 0):
                 problems.append(f"{q['qid']}: {ev['kicker']} {title} has {fam:.0f} adjusted readers/day, "
                                 f"below the {q['tier']} floor")
         if people > 1:

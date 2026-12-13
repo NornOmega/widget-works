@@ -8,7 +8,7 @@ export const TIERS = ["classic", "buff"];
 
 /**
  * Topics for party games and Endless (never the Daily). A question belongs to a topic when its
- * prompt and at least one of the two answers do. "all" plays every question.
+ * prompt and both answers do. "all" plays every question.
  * The pipeline sorts events into these (chrono/pipeline/topics.py).
  */
 export const TOPICS = [
@@ -60,12 +60,12 @@ export class Deck {
       this.byTier[tier].push({ a, b, c, answer, tier, rating, gapB, gapC, surprise: !!surprise });
     }
     for (const list of this.byTier) list.sort((x, y) => x.rating - y.rating);
-    // The same, per topic: the prompt and at least one answer in the topic.
+    // The same, per topic: the prompt and both answers all in the topic.
     this.byTopic = new Map();
     for (const list of this.byTier) {
       list.forEach((q) => {
         const t = this.cards[q.a].topic;
-        if (!t || (this.cards[q.b].topic !== t && this.cards[q.c].topic !== t)) return;
+        if (!t || this.cards[q.b].topic !== t || this.cards[q.c].topic !== t) return;
         if (!this.byTopic.has(t)) this.byTopic.set(t, TIERS.map(() => []));
         this.byTopic.get(t)[q.tier].push(q);
       });
@@ -203,7 +203,7 @@ export function sampleDeck(raw, keep = [14000, 5000], dailyFrom = null, dailyDay
     // Every topic keeps enough of its own questions, across the difficulty range, to play from.
     const topicOfRow = (q) => {
       const t = raw.cards[q[0]].topic;
-      return t && (raw.cards[q[1]].topic === t || raw.cards[q[2]].topic === t) ? t : null;
+      return t && raw.cards[q[1]].topic === t && raw.cards[q[2]].topic === t ? t : null;
     };
     const per = new Map();
     for (const q of list) {

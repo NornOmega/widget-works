@@ -85,6 +85,20 @@ def bar(kicker: str, domain: str) -> float:
     return FAMILIARITY_BAR.get(kicker, 1.0)
 
 
+# Recent releases are read far more than their lasting fame warrants (people look up a film they
+# just streamed), so a work or product from the last few years needs more readers to count.
+RELEASE_KICKERS = {"Release of", "Premiere of", "Publication of", "Launch of", "Creation of", "Opening of",
+                   "Founding of"}
+NOW_YEAR = 2026
+
+
+def recency(kicker: str, year: float) -> float:
+    if kicker not in RELEASE_KICKERS:
+        return 1.0
+    age = NOW_YEAR - year
+    return 4.0 if age < 2 else 3.0 if age < 3 else 2.0 if age < 4 else 1.5 if age < 6 else 1.0
+
+
 YEARISH = re.compile(r"\b(\d{3,4})s?\b")
 ERA_WORDS = re.compile(r"\b(?:BCE?|AD|CE)\b|\b(?i:century|centuries|millenni\w*|decades?|era|years? ago)\b")
 
@@ -143,12 +157,16 @@ def category(kicker: str, domain: str, prop: str) -> str:
     return "world_events"
 
 
-TIERS = [("classic", 1500), ("buff", 600)]  # anything less familiar is not in the game
-# The thinnest topics (sport, places, music) need more cards for topic play. Their events just
-# under the buff floor are still recognisable (Fenway Park, Jagged Little Pill, The Smiths), so
-# they get a lower buff floor. Airport openings are left out: dull, and known only to travellers.
-TOPIC_BUFF_FLOOR = {"sport": 400, "places": 400, "music": 400}
-DULL_BELOW_FLOOR = re.compile(r"\bairport\b", re.I)
+TIERS = [("classic", 1500), ("buff", 800)]  # anything less familiar is not in the game
+# English Wikipedia's large South Asian readership reads its films, TV and film stars far more than
+# the game's players know them (My Name Is Khan, Jawan): they need this many times the readers.
+REGIONAL_BAR = 2.5
+# The same for anything described as South Asian (parties, companies, stars), unless it is on the
+# core Vital Articles lists (levels 1-4: Gandhi, the Taj Mahal, the Salt March).
+REGIONAL_TEXT = re.compile(r"\b(?:India|Indian|Pakistan|Pakistani|Bangladesh|Bangladeshi)\b")
+# Opening an airport is a date only a frequent flyer could guess, and an airport is known to its
+# travellers, not to a party: none are cards.
+AIRPORT = re.compile(r"\bairport\b", re.I)
 # Slurs in a title keep a card out of a party game whatever its fame.
 SLUR_TITLE = re.compile(r"\bnigg|\bfagg?ot|\bretard", re.I)
 SENSITIVE_AFTER = 1975  # no recent mass-casualty violence in a party game
@@ -161,7 +179,7 @@ RECENT_DISASTER_AFTER = 2016
 DISASTER_WORDS = re.compile(r"Flight \d|crash|explosion|disaster|sinking|collapse|earthquake|"
                             r"tsunami|hurricane|wildfire|fire\b|flood", re.I)
 # Editorial decision: nothing in the game mentions Gaza (card title, label or description).
-EXCLUDED_TOPICS = re.compile(r"gaza", re.I)
+EXCLUDED_TOPICS = re.compile(r"gaza|hind rajab", re.I)  # her killing in Gaza is the subject of a film
 RECENT_CONFLICT_AFTER = 2001  # wars begun since then are ongoing or contested
 # Not party-game material at any date: true crime about private people (serial killers, murder
 # and kidnapping cases), sex offenders, pornography, shock videos, memes. Assassinations of public
@@ -170,7 +188,7 @@ TRUE_CRIME = re.compile(r"serial killer|spree killer|mass murderer|\bmurderer\b|
                         r"pedophil|paedophil|pornograph|adult film|scat|fetish|murder (?:victim|suspect|case)|"
                         r"kidnap(?:ping)? victim|homicides|series of (?:murders|kidnappings|killings)|"
                         r"shock (?:site|video)|internet meme|creepypasta|mass suicide|attempted murder|"
-                        r"child murder", re.I)
+                        r"child murder|sex tape", re.I)
 TRUE_CRIME_TITLE = re.compile(r"^(?:Murder|Murders|Killing|Kidnapping|Abduction|Disappearance) of\b|"
                               r"\b(?:murders|killings|kidnappings?|stabbing|abduction)$", re.I)
 HISTORY_NOT_TRUE_CRIME = {"Murder of the Romanov family"}
@@ -340,7 +358,7 @@ MUST_KEEP = [
 MUST_DROP = ["Heavy metal music", "Aztecs", "Pope", "American Airlines Flight 11", "Taiwan",
              "Murder of George Floyd", "Gaza war", "Dark web",
              "Abu Ghraib torture and prisoner abuse", "Unit 731",
-             "Israeli–Palestinian conflict", "Hamas", "First Intifada",
+             "Israeli–Palestinian conflict", "Hamas", "First Intifada", "1 Night in Paris", "The Voice of Hind Rajab", "Collapse of the World Trade Center",
              "Ted Bundy", "Jeffrey Dahmer", "Pornhub", "2 Girls 1 Cup", "Ariel Castro kidnappings",
              "Murder of Sylvia Likens", "Jimmy Savile", "Trollface",
              "Colgan Air Flight 3407", "Japan Air Lines Flight 351", "Turkish Airlines Flight 981"]
@@ -522,9 +540,11 @@ def main() -> None:
                 "conflicting": len({s.value.time for s in ev.usable()}) > 1,
                 "needs_review": needs_review,
                 "readers_per_day": pageviews.get(e.get("enwiki") or "", 0),
-                "familiarity": round(pageviews.get(e.get("enwiki") or "", 0) / bar(kicker, domain)),
+                "familiarity": round(pageviews.get(e.get("enwiki") or "", 0) / bar(kicker, domain)
+                                     / recency(kicker, mid_year)),
                 "tier": next((name for name, floor in TIERS
-                              if pageviews.get(e.get("enwiki") or "", 0) / bar(kicker, domain) >= floor),
+                              if pageviews.get(e.get("enwiki") or "", 0) / bar(kicker, domain)
+                              / recency(kicker, mid_year) >= floor),
                              None),
                 "person": prop in ("P569", "P570"),
                 "category": category(kicker, domain, prop),
@@ -535,18 +555,17 @@ def main() -> None:
                 "source": f"https://www.wikidata.org/wiki/{e['id']}#{prop}",
                 "lastrevid": e.get("lastrevid"),
             })
-    from .topics import topic_of
-    lifted = Counter()
+    regional = set(json.loads((RAW / "regional.json").read_text())) if (RAW / "regional.json").exists() else set()
     for ev in events:
+        if ev["qid"] in regional or (REGIONAL_TEXT.search(ev.get("description") or "")
+                                     and (ev.get("level") is None or ev["level"] >= 5)):
+            ev["familiarity"] = round(ev["familiarity"] / REGIONAL_BAR)
+            ev["regional"] = True
+        ev["tier"] = next((name for name, floor in TIERS if ev["familiarity"] >= floor), None)
+        if AIRPORT.search(f"{ev['name']} {ev.get('description') or ''}"):
+            ev["tier"] = None
         if SLUR_TITLE.search(ev.get("title") or ev["name"]):
             ev["tier"] = None
-            continue
-        floor = TOPIC_BUFF_FLOOR.get(topic_of(ev))
-        if (ev["tier"] is None and floor and ev["familiarity"] >= floor
-                and not DULL_BELOW_FLOOR.search(f"{ev['name']} {ev.get('description') or ''}")):
-            ev["tier"] = "buff"
-            lifted[topic_of(ev)] += 1
-    print(f"  lifted to buff by topic floor: {dict(lifted)}")
     names = {ev["name"] for ev in events if not ev["needs_review"]}
     missing = [n for n in MUST_KEEP if n not in names]
     leaked = [n for n in MUST_DROP if n in names]

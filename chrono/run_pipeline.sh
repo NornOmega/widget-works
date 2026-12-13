@@ -8,6 +8,7 @@ python3 -m pipeline.fetch_entities
 python3 -m pipeline.fetch_pageviews
 python3 -m pipeline.fetch_leads
 python3 -m pipeline.fetch_credits   # after build_events has run once: it reads the card kinds
+python3 -m pipeline.fetch_regional  # South Asian films and TV, for their familiarity bar
 python3 -m pipeline.build_events
 python3 -m pipeline.generate
 python3 -m checker.check_bank

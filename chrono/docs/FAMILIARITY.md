@@ -11,6 +11,23 @@ which fails the build if any card is below its question's tier.
 pageview dump (all access types, human traffic only). The median ignores one-off spikes such
 as a death in the news or an anniversary.
 
+Two months a year apart (November 2025 and November 2026), combined by their **geometric
+mean**, after scaling the later month up by Wikipedia's overall fall in readers (about a fifth).
+One month alone let that month's new films pass as household names: a film people read about
+only while it is new loses most of its score, while lasting fame keeps its level. (The lower of
+the two months was tried too: it also pushed steady names such as NATO's founding below a floor.)
+
+Three corrections on top:
+
+* **Recent releases** (a release, premiere, publication, launch, opening or founding in the last
+  five years) need up to 4× the readers: people look up what they just streamed. Only the hits
+  stay Classic (Oppenheimer, Wicked, the Eras Tour).
+* **South Asian films, TV and anything described as Indian, Pakistani or Bangladeshi** need
+  2.5× the readers, unless on the core Vital Articles lists (levels 1–4). English Wikipedia's
+  large Indian readership made My Name Is Khan and Indian political parties look famous.
+  The films come from Wikidata's country of origin (`pipeline/fetch_regional.py`).
+* **No airports.** When an airport opened is not something players can know.
+
 Rejected signals:
 
 * *Number of language editions* (sitelinks), used in the first build. It measures whether a
@@ -71,20 +88,19 @@ After the bar, a card's familiarity is `readers per day ÷ multiplier`.
 | Tier | Floor (adjusted readers/day) | Meant for |
 |---|---|---|
 | Classic | 1,500 | everyone at a party; the default deck |
-| Buff | 600 | opt-in harder deck |
+| Buff | 800 | Hard and Insane; deeper cuts a history or film buff knows |
 
-Anything below the Buff floor is not in the game at all, with one exception: the three thinnest
-topics (Music, Places, Sports) have a Buff floor of **400**, so topic play has enough cards.
-Just under 600 they are still household names (Fenway Park, Jagged Little Pill, the Monaco
-Grand Prix, The Smiths). Airport openings are left out of that lower band. A title containing a
-slur is never a card, however well read.
+Anything below the Buff floor is not in the game at all. The Buff floor was 600; between 600
+and 800 sat too much that even buffs do not know (the Battle of Shanghai, the Finalissima, the
+SEA Games). A title containing a slur is never a card, however well read. Single items are
+excluded by hand in `data/editorial/blocklist.tsv`.
 
 ## Topics
 
 Each card has a topic (`pipeline/topics.py`): Film & TV, Music, Books & art, War & conflict,
-Politics & power, Science & tech, Places, Sports, or none. A question belongs to a topic when its
-prompt card and at least one answer card share it. Beyond the mixed bank, `generate.py` builds
-themed questions for every topic (the third card comes from the same topic 60% of the time).
+Politics & power, Science & tech, Places, Sports, or none. A question belongs to a topic when
+**all three cards** are in it: the prompt and both answers. Beyond the mixed bank, `generate.py`
+builds themed questions for every topic from that topic's cards alone.
 No question shows two cards with the same name (two different "Super League"s).
 
 A question's tier is the tier of its *least* familiar card. Classic questions are built only

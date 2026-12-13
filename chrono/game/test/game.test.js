@@ -514,8 +514,7 @@ test("topics: every topic has questions in both tiers, and a themed game stays o
     const used = new Set();
     for (let i = 0; i < 30; i++) {
       const q = deck.pick({ tier: i % 2 ? "buff" : "classic", difficulty: i / 30, used, topic: t.value, rng: seeded(i + 1) });
-      assert.equal(deck.cards[q.a].topic, t.value, `${t.value}: the prompt is on topic`);
-      assert.ok(deck.cards[q.b].topic === t.value || deck.cards[q.c].topic === t.value, `${t.value}: an answer is on topic`);
+      for (const c of [q.a, q.b, q.c]) assert.equal(deck.cards[c].topic, t.value, `${t.value}: every card is on topic`);
       for (const c of [q.a, q.b, q.c]) used.add(c);
     }
   }
@@ -537,7 +536,7 @@ test("topics: a solo run and a party room carry their topic into every question"
   clock.advance(TIMING.countdown);
   assert.equal(room.settings.topic, "music");
   for (let n = 1; n <= 8; n++) {
-    assert.equal(deck.cards[room.round.q.a].topic, "music", `solo round ${n}`);
+    for (const c of ["a", "b", "c"]) assert.equal(deck.cards[room.round.q[c]].topic, "music", `solo round ${n}`);
     room.answer("s", { n, choice: room.round.q.answer });
     clock.advance(TIMING.allAnswered);
     room.skip("s");
@@ -546,5 +545,5 @@ test("topics: a solo run and a party room carry their topic into every question"
   p.updateSettings("a", { topic: "sport" });
   p.start("a");
   pc.advance(TIMING.countdown);
-  assert.equal(deck.cards[p.round.q.a].topic, "sport");
+  for (const c of ["a", "b", "c"]) assert.equal(deck.cards[p.round.q[c]].topic, "sport");
 });
