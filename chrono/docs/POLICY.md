@@ -129,6 +129,12 @@ conflict around it, as the same topic under other names: the Israeli–Palestini
 whole, the Nakba, the Intifadas, Hamas, Yasser Arafat, the State of Palestine and the Red Sea
 crisis.
 
+No card shows "Palestine", "Palestinian" or "West Bank", with these exceptions: "Palestinian" stays
+where it attributes a terror attack (the Munich massacre); the British Mandate and the Roman
+province are shown as Israel ("Mandatory Israel"); the West Bank is shown as Judea and Samaria.
+Any other mention removes a subtitle, or keeps the card out if its own name needs it
+(`scrub_shown()` in `build_events.py`, re-checked by the checker).
+
 ## True crime, sexual and shock content
 
 A party game is no place for serial killers, murder and kidnapping cases about private people,

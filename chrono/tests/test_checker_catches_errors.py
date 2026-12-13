@@ -84,7 +84,7 @@ def test_wrong_displayed_date_fails(tmp_path, monkeypatch):
 
 def test_obscure_card_in_classic_question_fails(tmp_path, monkeypatch):
     bank = _copy(tmp_path, n=10**6)
-    obscure = next(q for q in bank if q["tier"] == "buff")
+    obscure = min((q for q in bank if q["tier"] == "buff"), key=lambda q: q["min_familiarity"])
     obscure = dict(obscure); obscure["tier"] = "classic"   # pretend a Buff question is Classic
     bank.append(obscure)
     _write(tmp_path, "bank.jsonl.gz", bank)

@@ -30,6 +30,10 @@ TIER_FLOOR = {"classic": 1500, "buff": 800}
 # A predicate is a short past-tense verb phrase ("was built", "died", "first appeared").
 PREDICATE = re.compile(r"(was|were) [a-z]+( [a-z]+)?|[a-z]+ed( [a-z]+)*|died|began|sank|came to an end|broke up|"
                        r"opened|formed|first appeared|(was|were) first (held|shown|synthesized|released|published)")
+# editorial: no card shows these (Mandate and Roman Palestine are shown as Israel, the West Bank as Judea and Samaria)
+# ("Palestinian" may attribute a terror attack: the Munich massacre)
+NOT_SHOWN = ("palestin", "palaestin", "west bank")
+ATTRIBUTION = re.compile(r"\bpalestinian\b(?=.*\b(?:terror\w*|attack|massacre|hijack\w*|bombing|gunmen|militants?)\b)")
 EXCLUDED_TOPIC = ("gaza", "hind rajab")  # editorial: no card may mention it, in title, label or description
 MONTHS = {m: i + 1 for i, m in enumerate(["January", "February", "March", "April", "May", "June", "July",
                                            "August", "September", "October", "November", "December"])}
@@ -257,6 +261,9 @@ def main() -> int:
             ent = raw[ev["qid"]]
             text = " ".join(x for x in (ent.get("enwiki"), ent.get("label"), ent.get("description"),
                                         ev["name"]) if x).lower()
+            shown = " ".join(str(ev.get(f) or "") for f in ("title", "subject", "tag", "subtitle", "predicate")).lower()
+            if any(w in ATTRIBUTION.sub("", shown) for w in NOT_SHOWN):
+                problems.append(f"{q['qid']}: card shows a word the game leaves out ({ev['name']}: {shown[:80]})")
             if any(w in text for w in EXCLUDED_TOPIC):
                 problems.append(f"{q['qid']}: card mentions an excluded topic ({ev['name']})")
             if q.get("tier") not in TIER_FLOOR:

@@ -164,6 +164,49 @@ REGIONAL_BAR = 2.5
 # The same for anything described as South Asian (parties, companies, stars), unless it is on the
 # core Vital Articles lists (levels 1-4: Gandhi, the Taj Mahal, the Salt March).
 REGIONAL_TEXT = re.compile(r"\b(?:India|Indian|Pakistan|Pakistani|Bangladesh|Bangladeshi)\b")
+# Editorial: no card shows "Palestine", "Palestinian" or "West Bank". Where it names the British
+# Mandate or the Roman province it says Israel instead, and the West Bank is Judea and Samaria.
+# "Palestinian" stays where it attributes a terror attack (the Munich massacre).
+# Any other mention costs a subtitle its place (or is replaced by SUBTITLE_OVERRIDES); a card whose
+# own name needs it is left out.
+NAME_SWAPS = [
+    (re.compile(r"\bMandatory Palestine\b"), "Mandatory Israel"),
+    (re.compile(r"\b(British Mandate|Mandate) (for|of) Palestine\b"), r"\1 \2 Israel"),
+    (re.compile(r"\bSyria Palaestina\b"), "Israel"),
+    (re.compile(r"\b(Roman|Byzantine|British|Ottoman) Palestine\b"), r"\1 Israel"),
+    (re.compile(r"\bPalestine (Mandate|under the Mandate)\b"), r"Israel \1"),
+    (re.compile(r"\b(?:the )?West Bank\b"), "Judea and Samaria"),
+]
+NOT_SHOWN = re.compile(r"palestin|palaestin|west bank", re.I)
+ATTRIBUTION = re.compile(r"\bPalestinian\b(?=.*\b(?:terror\w*|attack|massacre|hijack\w*|bombing|gunmen|militants?)\b)",
+                         re.I)
+SUBTITLE_OVERRIDES = {  # Wikipedia's own short description, made a sentence
+    "Munich massacre": "Palestinian terror attack at the Summer Olympics in Munich, West Germany",
+}
+
+
+def shows_excluded(text: str) -> bool:
+    return bool(NOT_SHOWN.search(ATTRIBUTION.sub("", text)))
+
+
+def scrub_shown(ev: dict) -> bool:
+    """Apply the wording rule to what a card shows. False if the card cannot be shown at all."""
+    if ev["name"] in SUBTITLE_OVERRIDES:
+        ev["subtitle"] = SUBTITLE_OVERRIDES[ev["name"]]
+    for field in ("title", "subject", "tag", "subtitle", "predicate"):
+        text = ev.get(field)
+        if not isinstance(text, str):
+            continue
+        for pattern, repl in NAME_SWAPS:
+            text = pattern.sub(repl, text)
+        ev[field] = text
+    if ev.get("subtitle") and shows_excluded(ev["subtitle"]):
+        ev["subtitle"] = None
+    if ev.get("tag") and shows_excluded(ev["tag"]):
+        ev["tag"] = None
+    return not any(shows_excluded(ev.get(f) or "") for f in ("title", "subject", "predicate"))
+
+
 # Opening an airport is a date only a frequent flyer could guess, and an airport is known to its
 # travellers, not to a party: none are cards.
 AIRPORT = re.compile(r"\bairport\b", re.I)
@@ -565,6 +608,8 @@ def main() -> None:
         if AIRPORT.search(f"{ev['name']} {ev.get('description') or ''}"):
             ev["tier"] = None
         if SLUR_TITLE.search(ev.get("title") or ev["name"]):
+            ev["tier"] = None
+        if not scrub_shown(ev):
             ev["tier"] = None
     names = {ev["name"] for ev in events if not ev["needs_review"]}
     missing = [n for n in MUST_KEEP if n not in names]
