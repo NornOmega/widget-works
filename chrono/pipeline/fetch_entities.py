@@ -62,6 +62,7 @@ def trim(entity: dict) -> dict:
 
 SPARQL = "https://query.wikidata.org/sparql"
 TRIMMED_CACHE = Path(__file__).resolve().parent.parent / ".cache" / "entities"
+PREFILTER_CACHE = Path(__file__).resolve().parent.parent / ".cache" / "prefilter.json"
 ENTITY_DATA = "https://www.wikidata.org/wiki/Special:EntityData/{}.json"
 
 
@@ -70,9 +71,13 @@ def dated_subset(qids: list[str]) -> set[str]:
     # A property-path alternation, not VALUES ?p: the query service silently matches
     # nothing when the predicate is bound through VALUES.
     path = "|".join("wdt:" + p for p in DATE_PROPS)
-    out: set[str] = set()
-    for i in range(0, len(qids), 200):
-        chunk = qids[i:i + 200]
+    # Answers are remembered (qid -> has a date), so a rerun with more seeds only asks about new ones.
+    known: dict[str, bool] = json.loads(PREFILTER_CACHE.read_text()) if PREFILTER_CACHE.exists() else {}
+    out: set[str] = {q for q in qids if known.get(q)}
+    todo = [q for q in qids if q not in known]
+    print(f"  prefilter: {len(qids) - len(todo)} known, {len(todo)} to ask", file=sys.stderr)
+    for i in range(0, len(todo), 200):
+        chunk = todo[i:i + 200]
         q = ("SELECT DISTINCT ?item WHERE { VALUES ?item { %s } ?item %s ?t }"
              % (" ".join("wd:" + x for x in chunk), path))
         d = get_json(SPARQL, {"query": q, "format": "json"})
@@ -80,8 +85,10 @@ def dated_subset(qids: list[str]) -> set[str]:
         if not found:
             raise RuntimeError(f"no dated items among {chunk[:3]}...: the pre-filter query is broken")
         out |= found
+        known.update({q: q in found for q in chunk})
+        PREFILTER_CACHE.write_text(json.dumps(known))
         if i % 5000 == 0:
-            print(f"  prefilter {i}/{len(qids)}: {len(out)} dated", file=sys.stderr)
+            print(f"  prefilter {i}/{len(todo)}: {len(out)} dated", file=sys.stderr)
     return out
 
 

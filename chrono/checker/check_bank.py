@@ -16,6 +16,7 @@ import re
 import sys
 from collections import Counter
 from pathlib import Path
+from pipeline.topics import topic_of
 
 ROOT = Path(__file__).resolve().parent.parent
 JULIAN_MODEL = "http://www.wikidata.org/entity/Q1985786"
@@ -27,6 +28,9 @@ BAR = {"Birth of": 6.0, "Death of": 3.0, "Founding of": 3.0, "Dissolution of": 3
        "Creation of": 1.5, "Publication of": 1.5, "Release of": 1.5, "Premiere of": 1.5}
 PLACE_BAR = {"Founding of": 10.0, "Dissolution of": 10.0}
 TIER_FLOOR = {"classic": 1500, "buff": 600}
+# Policy (docs/FAMILIARITY.md): the thinnest topics have a lower buff floor. Which topic a card
+# belongs to is a label, not a fact about dates, so the checker uses the pipeline's classifier.
+TOPIC_BUFF_FLOOR = {"sport": 400, "places": 400, "music": 400}
 # A predicate is a short past-tense verb phrase ("was built", "died", "first appeared").
 PREDICATE = re.compile(r"(was|were) [a-z]+( [a-z]+)?|[a-z]+ed( [a-z]+)*|died|began|sank|came to an end|broke up|"
                        r"opened|formed|first appeared|(was|were) first (held|shown|synthesized|released|published)")
@@ -267,13 +271,19 @@ def main() -> int:
             mult = PLACE_BAR[ev["kicker"]] if (ev["domain"] in ("polity", "settlement") and ev["kicker"] in PLACE_BAR) \
                 else BAR.get(ev["kicker"], 1.0)
             fam = readers.get(title, 0) / mult
-            if "tier" in q and fam < TIER_FLOOR[q["tier"]]:
+            floor = TIER_FLOOR.get(q.get("tier"), 0)
+            if q.get("tier") == "buff":
+                floor = min(floor, TOPIC_BUFF_FLOOR.get(topic_of(ev), floor))
+            if "tier" in q and fam < floor:
                 problems.append(f"{q['qid']}: {ev['kicker']} {title} has {fam:.0f} adjusted readers/day, "
                                 f"below the {q['tier']} floor")
         if people > 1:
             problems.append(f"{q['qid']}: {people} person cards (limit 1)")
         if len({events[q[k]]["qid"] for k in "abc"}) < 3:
             problems.append(f"{q['qid']}: repeats a Wikidata item")
+        shown = [(events[q[k]].get("subject") or events[q[k]].get("title") or events[q[k]]["name"]).casefold() for k in "abc"]
+        if len(set(shown)) < 3:
+            problems.append(f"{q['qid']}: two cards show the same name ({shown})")
         verdict = prove(a, b, c)
         if verdict is None:
             problems.append(f"{q['qid']}: answer not provable under date uncertainty")

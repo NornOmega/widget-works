@@ -56,6 +56,41 @@ CLASSES = [
     ("FIFA World Cup", "P3450:Q19317", 10), ("Super Bowl", "P3450:Q32096", 5),
     ("Summer Olympics", "label:Summer Olympic Games edition", 10),
     ("Winter Olympics", "label:Winter Olympic Games edition", 10),
+    # December 2026: wider sources for the game's thinner topics (sports, music, places,
+    # science and tech, politics). Floors are coverage only; readership still decides.
+    ("sports team", "direct:Q12973014", 15), ("association football club", "direct:Q476028", 25),
+    ("basketball team", "direct:Q13393265", 12), ("American football team", "direct:Q17156793", 12),
+    ("baseball team", "direct:Q13027888", 12), ("ice hockey team", "direct:Q4498974", 12),
+    ("sports league", "P31/P279:Q623109", 15), ("sports competition", "direct:Q13406554", 25),
+    ("recurring sporting event", "direct:Q18608583", 15), ("sporting event", "direct:Q16510064", 25),
+    ("UEFA European Championship", "P3450:Q260858", 10), ("Cricket World Cup", "P3450:Q187202", 8),
+    ("Rugby World Cup", "P3450:Q19590955", 8), ("Tour de France edition", "P3450:Q33881", 25),
+    ("athlete death: footballer", "died:Q937857", 35), ("athlete death: basketball", "died:Q3665646", 20),
+    ("athlete death: boxer", "died:Q11338576", 20), ("athlete death: baseball", "died:Q10871364", 15),
+    ("athlete death: American football", "died:Q19204627", 12), ("athlete death: racing driver", "died:Q378622", 25),
+    ("athlete death: tennis", "died:Q10833314", 20), ("athlete death: golfer", "died:Q13156709", 15),
+    ("athlete death: ice hockey", "died:Q11774891", 15), ("athlete death: cricketer", "died:Q12299841", 20),
+    ("athlete death: wrestler", "died:Q13474373", 15), ("athlete death: athletics", "died:Q11513337", 30),
+    ("musical group", "P31/P279:Q215380", 20), ("rock band", "direct:Q5741069", 12),
+    ("album (wider)", "direct:Q482994", 12), ("single (wider)", "direct:Q134556", 12),
+    ("song (wider)", "direct:Q7366", 15), ("music festival", "P31/P279:Q868557", 15), ("concert", "P31/P279:Q182832", 10),
+    ("concert tour", "direct:Q1573906", 15), ("singer death", "died:Q177220", 40), ("rapper death", "died:Q2252262", 20),
+    ("musician death", "died:Q639669", 40), ("composer death", "died:Q36834", 40),
+    ("tourist attraction", "direct:Q570116", 25), ("World Heritage Site", "P1435:Q9259", 30),
+    ("building (wider)", "direct:Q41176", 25), ("skyscraper (wider)", "direct:Q11303", 15),
+    ("stadium (wider)", "P31/P279:Q483110", 20), ("bridge (wider)", "direct:Q12280", 15),
+    ("museum (wider)", "direct:Q33506", 25), ("theme park", "direct:Q2416723", 12), ("railway line", "direct:Q728937", 25),
+    ("tunnel", "P31/P279:Q44377", 20), ("lighthouse", "direct:Q39715", 25), ("palace (wider)", "direct:Q16560", 20),
+    ("video game console", "P31/P279:Q8076", 15), ("smartphone model", "direct:Q19723451", 20),
+    ("automobile model", "direct:Q3231690", 30), ("aircraft model", "direct:Q15056995", 25),
+    ("rocket", "P31/P279:Q41291", 20), ("chemical element", "direct:Q11344", 40), ("vaccine", "P31/P279:Q134808", 10),
+    ("website", "direct:Q35127", 35), ("software", "direct:Q7397", 40), ("operating system", "P31/P279:Q9135", 20),
+    ("social networking service", "P31/P279:Q3220391", 20), ("technology company", "direct:Q18388277", 25),
+    ("business", "direct:Q4830453", 60), ("public company", "direct:Q891723", 50),
+    ("political party", "direct:Q7278", 25), ("international organization", "direct:Q484652", 30),
+    ("intergovernmental organization", "direct:Q245065", 30), ("law", "direct:Q820655", 15),
+    ("referendum", "direct:Q43109", 20), ("coronation", "P31/P279:Q209715", 8), ("royal wedding", "direct:Q1574655", 10),
+    ("declaration of independence", "P31/P279:Q2775236", 10), ("peace treaty", "direct:Q625298", 12),
 ]
 
 
@@ -67,6 +102,13 @@ def query(label: str, cls: str | None, min_sl: int) -> dict[str, str]:
       FILTER NOT EXISTS { ?item wdt:P31 ?c . VALUES ?c { wd:Q3863 wd:Q523 wd:Q318 wd:Q16521 wd:Q1931185
         wd:Q83373 wd:Q2154519 wd:Q1457376 wd:Q11344 wd:Q2247863 wd:Q4167836 wd:Q13442814 wd:Q1153690
         wd:Q204107 wd:Q71963409 wd:Q3168 wd:Q1332364 wd:Q115518 wd:Q2088753 wd:Q17444909 wd:Q6999 } }"""
+    elif cls.startswith("direct:"):
+        where = f"?item wdt:P31 wd:{cls[7:]} ."
+    elif cls.startswith("died:"):
+        # Deaths only: births after 1900 are never cards, and readership decides the rest.
+        where = f"?item wdt:P106 wd:{cls[5:]} ; wdt:P570 ?d ."
+    elif cls.startswith("P31/P279:"):
+        where = f"?item wdt:P31/wdt:P279? wd:{cls[9:]} ."
     elif cls.startswith("P"):
         prop, target = cls.split(":")
         where = f"?item wdt:{prop} wd:{target} ."
@@ -88,7 +130,7 @@ def main() -> None:
     for label, cls, min_sl in CLASSES:
         try:
             found = query(label, cls, min_sl)
-        except RuntimeError as exc:
+        except Exception as exc:  # a timed-out or cut-off query: skip the class, keep the rest
             print(f"  {label}: FAILED ({str(exc)[-80:]})", file=sys.stderr)
             continue
         print(f"  {label}: {len(found)}", file=sys.stderr)

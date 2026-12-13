@@ -20,7 +20,7 @@ export const TOPICS = [
   { value: "politics", label: "Politics & power", meta: "Rulers, nations" },
   { value: "science", label: "Science & tech", meta: "Inventions, games" },
   { value: "places", label: "Places", meta: "Landmarks, cities" },
-  { value: "sport", label: "Sport", meta: "Teams, contests" },
+  { value: "sport", label: "Sports", meta: "Teams, contests" },
 ];
 export const topicOf = (value) => TOPICS.find((t) => t.value === value) ?? TOPICS[0];
 

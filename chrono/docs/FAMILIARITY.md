@@ -73,7 +73,19 @@ After the bar, a card's familiarity is `readers per day ÷ multiplier`.
 | Classic | 1,500 | everyone at a party; the default deck |
 | Buff | 600 | opt-in harder deck |
 
-Anything below the Buff floor is not in the game at all.
+Anything below the Buff floor is not in the game at all, with one exception: the three thinnest
+topics (Music, Places, Sports) have a Buff floor of **400**, so topic play has enough cards.
+Just under 600 they are still household names (Fenway Park, Jagged Little Pill, the Monaco
+Grand Prix, The Smiths). Airport openings are left out of that lower band. A title containing a
+slur is never a card, however well read.
+
+## Topics
+
+Each card has a topic (`pipeline/topics.py`): Film & TV, Music, Books & art, War & conflict,
+Politics & power, Science & tech, Places, Sports, or none. A question belongs to a topic when its
+prompt card and at least one answer card share it. Beyond the mixed bank, `generate.py` builds
+themed questions for every topic (the third card comes from the same topic 60% of the time).
+No question shows two cards with the same name (two different "Super League"s).
 
 A question's tier is the tier of its *least* familiar card. Classic questions are built only
 from Classic cards.

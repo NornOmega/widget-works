@@ -41,6 +41,14 @@ def wanted_titles() -> set[str]:
             e = json.loads(line)
             if e.get("enwiki"):
                 titles.add(e["enwiki"].replace(" ", "_"))
+    # Seed titles too, so readership can be fetched while the entities are still downloading.
+    for name in ("seeds.jsonl.gz", "event_seeds.jsonl.gz"):
+        if (RAW / name).exists():
+            with gzip.open(RAW / name, "rt", encoding="utf-8") as f:
+                for line in f:
+                    t = json.loads(line).get("title")
+                    if t:
+                        titles.add(t.replace(" ", "_"))
     return titles
 
 

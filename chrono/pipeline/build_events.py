@@ -144,6 +144,13 @@ def category(kicker: str, domain: str, prop: str) -> str:
 
 
 TIERS = [("classic", 1500), ("buff", 600)]  # anything less familiar is not in the game
+# The thinnest topics (sport, places, music) need more cards for topic play. Their events just
+# under the buff floor are still recognisable (Fenway Park, Jagged Little Pill, The Smiths), so
+# they get a lower buff floor. Airport openings are left out: dull, and known only to travellers.
+TOPIC_BUFF_FLOOR = {"sport": 400, "places": 400, "music": 400}
+DULL_BELOW_FLOOR = re.compile(r"\bairport\b", re.I)
+# Slurs in a title keep a card out of a party game whatever its fame.
+SLUR_TITLE = re.compile(r"\bnigg|\bfagg?ot|\bretard", re.I)
 SENSITIVE_AFTER = 1975  # no recent mass-casualty violence in a party game
 SENSITIVE_WORDS = re.compile(r"genocide|massacre|shooting|bombing|attack|persecution|terror|killing|"
                              r"ethnic cleansing|mass murder|hostage|hijack|murder|"
@@ -528,6 +535,18 @@ def main() -> None:
                 "source": f"https://www.wikidata.org/wiki/{e['id']}#{prop}",
                 "lastrevid": e.get("lastrevid"),
             })
+    from .topics import topic_of
+    lifted = Counter()
+    for ev in events:
+        if SLUR_TITLE.search(ev.get("title") or ev["name"]):
+            ev["tier"] = None
+            continue
+        floor = TOPIC_BUFF_FLOOR.get(topic_of(ev))
+        if (ev["tier"] is None and floor and ev["familiarity"] >= floor
+                and not DULL_BELOW_FLOOR.search(f"{ev['name']} {ev.get('description') or ''}")):
+            ev["tier"] = "buff"
+            lifted[topic_of(ev)] += 1
+    print(f"  lifted to buff by topic floor: {dict(lifted)}")
     names = {ev["name"] for ev in events if not ev["needs_review"]}
     missing = [n for n in MUST_KEEP if n not in names]
     leaked = [n for n in MUST_DROP if n in names]
