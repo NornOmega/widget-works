@@ -9,6 +9,8 @@ import random
 from datetime import date
 from pathlib import Path
 
+from pipeline.topics import topic_of
+
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "game" / "data" / "deck.json.gz"
 TIERS = ["classic", "buff"]
@@ -87,6 +89,7 @@ def main() -> None:
                     "date": ev["date_label"],
                     "year": ev["year"],
                     "category": ev["category"],
+                    "topic": topic_of(ev),
                     "wiki": ev["enwiki"],
                     "source": ev["source"],
                 })

@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { loadDeck } from "../server/deck.js";
 import { Room, TIMING, soloLimit, soloLevel, partyPlan, SOLO_LEVELS, PARTY_LEVELS } from "../server/room.js";
 import { DailyBook } from "../server/daily.js";
-import { DAILY_LIMIT_MS, roundsOn } from "../server/deck-core.js";
+import { DAILY_LIMIT_MS, roundsOn, TOPICS, sampleDeck } from "../server/deck-core.js";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -224,7 +224,11 @@ test("party: settings change only for the host, only in the lobby", () => {
   const { room } = party(5);
   assert.throws(() => room.updateSettings("b", { rounds: 15 }), /host/);
   room.updateSettings("a", { rounds: 15, difficulty: "insane" });
-  assert.deepEqual(room.settings, { rounds: 15, difficulty: "insane" });
+  assert.deepEqual(room.settings, { rounds: 15, difficulty: "insane", topic: "all" });
+  room.updateSettings("a", { topic: "war" });
+  assert.equal(room.settings.topic, "war");
+  room.updateSettings("a", { topic: "astrology" });
+  assert.equal(room.settings.topic, "war", "unknown topic ignored");
   room.updateSettings("a", { rounds: 99 });
   assert.equal(room.settings.rounds, 15, "invalid length ignored");
   room.start("a");
@@ -500,4 +504,47 @@ test("daily: five questions from Daily #2", () => {
   assert.equal(s.dist.length, 6);
   assert.equal(s.dist[5], 1);
   assert.equal(s.rounds.length, 5);
+});
+
+test("topics: every topic has questions in both tiers, and a themed game stays on topic", () => {
+  for (const t of TOPICS.filter((t) => t.value !== "all")) {
+    const tiers = deck.byTopic.get(t.value);
+    assert.ok(tiers, `${t.value} has questions`);
+    assert.ok(tiers[0].length >= 150 && tiers[1].length >= 150, `${t.value}: ${tiers[0].length} classic, ${tiers[1].length} buff`);
+    const used = new Set();
+    for (let i = 0; i < 30; i++) {
+      const q = deck.pick({ tier: i % 2 ? "buff" : "classic", difficulty: i / 30, used, topic: t.value, rng: seeded(i + 1) });
+      assert.equal(deck.cards[q.a].topic, t.value, `${t.value}: the prompt is on topic`);
+      assert.ok(deck.cards[q.b].topic === t.value || deck.cards[q.c].topic === t.value, `${t.value}: an answer is on topic`);
+      for (const c of [q.a, q.b, q.c]) used.add(c);
+    }
+  }
+});
+
+test("topics: the offline deck keeps enough of every topic", () => {
+  const small = new (deck.constructor)(sampleDeck(deck.raw));
+  for (const t of TOPICS.filter((t) => t.value !== "all")) {
+    const tiers = small.byTopic.get(t.value);
+    assert.ok(tiers[0].length >= 100, `${t.value}: ${tiers[0].length} classic offline`);
+  }
+});
+
+test("topics: a solo run and a party room carry their topic into every question", () => {
+  const clock = fakeClock();
+  const room = new Room({ code: "S2", mode: "solo", deck, clock, rng: seeded(9), settings: { level: "hard", topic: "music" } });
+  room.addPlayer({ id: "s", name: "Sol", token: "ts" });
+  room.start("s");
+  clock.advance(TIMING.countdown);
+  assert.equal(room.settings.topic, "music");
+  for (let n = 1; n <= 8; n++) {
+    assert.equal(deck.cards[room.round.q.a].topic, "music", `solo round ${n}`);
+    room.answer("s", { n, choice: room.round.q.answer });
+    clock.advance(TIMING.allAnswered);
+    room.skip("s");
+  }
+  const { room: p, clock: pc } = party(5);
+  p.updateSettings("a", { topic: "sport" });
+  p.start("a");
+  pc.advance(TIMING.countdown);
+  assert.equal(deck.cards[p.round.q.a].topic, "sport");
 });

@@ -390,7 +390,7 @@ export function startServer({
     room.touch();
     switch (msg.t) {
       case "settings":
-        return room.updateSettings(id, { rounds: Number(msg.rounds), difficulty: msg.difficulty });
+        return room.updateSettings(id, { rounds: Number(msg.rounds), difficulty: msg.difficulty, topic: msg.topic });
       case "start":
         room.start(id);
         if (room.mode === "party") metrics.serverEvent("party_start", room.players.size);

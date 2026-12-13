@@ -89,11 +89,14 @@ try {
   await host.click(".seg-opt:has-text('5 rounds')");
   await host.click(".seg-opt:has-text('Hard')");
   await p2.waitForSelector(".seg-opt.on:has-text('5 rounds')");
+  await host.click(".topic-opt[data-topic='war']");
+  await p2.waitForSelector(".topic-opt.on[data-topic='war']");
   if (await host.locator(".netbanner.show").count()) throw new Error("reconnecting banner shown on a healthy connection");
   await shot(host, "02-lobby-host");
   await shot(p2, "03-lobby-guest");
   await host.click("text=Start game");
   await Promise.all([host, p2, p3].map((p) => p.waitForSelector(".countdown")));
+  if (!/War & conflict/.test(await p3.locator(".countdown .eyebrow").innerText())) throw new Error("party topic not shown");
   await shot(host, "04-countdown");
 
   const rounds = 5;
@@ -154,8 +157,10 @@ try {
   const solo = await phone("solo");
   await solo.goto(BASE);
   await solo.fill("#name", "Sol");
+  await solo.click(".mode-endless .topic-opt[data-topic='screen']");
   await solo.click("text=Start a run");
   await solo.waitForSelector(".countdown");
+  if (!/Film & TV/.test(await solo.locator(".countdown .eyebrow").innerText())) throw new Error("solo topic not shown");
   let n = 0;
   for (;;) {
     await solo.waitForSelector(".question .option:not(:disabled), .solo-final", { timeout: 30000 });

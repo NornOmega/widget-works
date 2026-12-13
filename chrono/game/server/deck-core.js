@@ -6,6 +6,24 @@
 
 export const TIERS = ["classic", "buff"];
 
+/**
+ * Topics for party games and Endless (never the Daily). A question belongs to a topic when its
+ * prompt and at least one of the two answers do. "all" plays every question.
+ * The pipeline sorts events into these (chrono/pipeline/topics.py).
+ */
+export const TOPICS = [
+  { value: "all", label: "Everything", meta: "All topics" },
+  { value: "screen", label: "Film & TV", meta: "Movies, shows" },
+  { value: "music", label: "Music", meta: "Songs, bands" },
+  { value: "books_art", label: "Books & art", meta: "Novels, paintings" },
+  { value: "war", label: "War & conflict", meta: "Battles, wars" },
+  { value: "politics", label: "Politics & power", meta: "Rulers, nations" },
+  { value: "science", label: "Science & tech", meta: "Inventions, games" },
+  { value: "places", label: "Places", meta: "Landmarks, cities" },
+  { value: "sport", label: "Sport", meta: "Teams, contests" },
+];
+export const topicOf = (value) => TOPICS.find((t) => t.value === value) ?? TOPICS[0];
+
 // ---------------------------------------------------------------- the Daily Challenge
 
 // Five questions a day, very easy to insane, from Daily #2 on. Daily #1 had three.
@@ -42,6 +60,16 @@ export class Deck {
       this.byTier[tier].push({ a, b, c, answer, tier, rating, gapB, gapC, surprise: !!surprise });
     }
     for (const list of this.byTier) list.sort((x, y) => x.rating - y.rating);
+    // The same, per topic: the prompt and at least one answer in the topic.
+    this.byTopic = new Map();
+    for (const list of this.byTier) {
+      list.forEach((q) => {
+        const t = this.cards[q.a].topic;
+        if (!t || (this.cards[q.b].topic !== t && this.cards[q.c].topic !== t)) return;
+        if (!this.byTopic.has(t)) this.byTopic.set(t, TIERS.map(() => []));
+        this.byTopic.get(t)[q.tier].push(q);
+      });
+    }
     this.rows = raw.questions;
     this.dailyPlan = raw.daily ?? null;
   }
@@ -71,9 +99,13 @@ export class Deck {
    * used        Set of card indexes already seen in this room: never shown twice
    * mix         Map category -> times seen this game, to keep the categories varied
    * rng         () => [0, 1)
+   * topic       a TOPICS value; "all" (or none) for every question
    */
-  pick({ tier = "classic", difficulty = 0.5, used = new Set(), mix = new Map(), rng = Math.random }) {
-    const list = this.byTier[TIERS.indexOf(tier)];
+  pick({ tier = "classic", difficulty = 0.5, used = new Set(), mix = new Map(), rng = Math.random, topic = "all" }) {
+    const ti = TIERS.indexOf(tier);
+    const themed = topic && topic !== "all" ? this.byTopic.get(topic) : null;
+    // A topic too small for this tier (only in a thin offline deck) falls back to the other tier, then to all.
+    const list = themed ? (themed[ti].length >= 30 ? themed[ti] : themed[1 - ti].length >= 30 ? themed[1 - ti] : this.byTier[ti]) : this.byTier[ti];
     if (!list || list.length === 0) throw new Error(`no questions in tier ${tier}`);
     const centre = Math.round(Math.min(Math.max(difficulty, 0), 1) * (list.length - 1));
     const fresh = (q) => !used.has(q.a) && !used.has(q.b) && !used.has(q.c);
@@ -138,6 +170,7 @@ export class Deck {
  * A smaller deck for playing solo in the browser: evenly spaced through each tier's
  * difficulty order, so every level is still there. Only the cards it uses are kept.
  */
+const TOPIC_MIN = 250;
 export function sampleDeck(raw, keep = [14000, 5000], dailyFrom = null, dailyDays = 400) {
   const byTier = TIERS.map(() => []);
   for (const q of raw.questions) byTier[q[4]].push(q);
@@ -159,10 +192,33 @@ export function sampleDeck(raw, keep = [14000, 5000], dailyFrom = null, dailyDay
       .toISOString().slice(0, 10);
     daily = { start, firstNumber: first + 1, days: ids };
   }
+  const taken = new Set(picked);
   byTier.forEach((list, tier) => {
     list.sort((a, b) => a[5] - b[5]);
     const step = list.length / Math.min(keep[tier] ?? list.length, list.length || 1);
-    for (let i = 0; i < list.length; i += step) picked.push(list[Math.floor(i)]);
+    for (let i = 0; i < list.length; i += step) {
+      const q = list[Math.floor(i)];
+      if (!taken.has(q)) { taken.add(q); picked.push(q); }
+    }
+    // Every topic keeps enough of its own questions, across the difficulty range, to play from.
+    const topicOfRow = (q) => {
+      const t = raw.cards[q[0]].topic;
+      return t && (raw.cards[q[1]].topic === t || raw.cards[q[2]].topic === t) ? t : null;
+    };
+    const per = new Map();
+    for (const q of list) {
+      const t = topicOfRow(q);
+      if (t) (per.get(t) ?? per.set(t, []).get(t)).push(q);
+    }
+    for (const qs of per.values()) {
+      const have = qs.filter((q) => taken.has(q)).length;
+      if (have >= TOPIC_MIN) continue;
+      const step2 = qs.length / Math.min(TOPIC_MIN, qs.length);
+      for (let i = 0; i < qs.length; i += step2) {
+        const q = qs[Math.floor(i)];
+        if (!taken.has(q)) { taken.add(q); picked.push(q); }
+      }
+    }
   });
   const remap = new Map();
   const cards = [];

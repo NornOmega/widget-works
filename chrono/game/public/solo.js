@@ -43,7 +43,7 @@ export class Solo {
       if (!data || data.v !== 1 || data.phase === "final") return null;
       const p = data.players[0];
       return { round: data.round?.n ?? 1, lives: data.lives, score: p?.score ?? 0, streak: p?.streak ?? 0,
-        level: data.settings?.level ?? "normal", savedAt: data.savedAt };
+        level: data.settings?.level ?? "normal", topic: data.settings?.topic ?? "all", savedAt: data.savedAt };
     } catch {
       return null;
     }
@@ -69,7 +69,7 @@ export class Solo {
   #handle(msg) {
     switch (msg.t) {
       case "create": {
-        const room = this.#newRoom({ level: msg.settings?.level });
+        const room = this.#newRoom({ level: msg.settings?.level, topic: msg.settings?.topic });
         room.addPlayer({ id: ME, name: String(msg.name ?? "").trim().slice(0, 16) || "You", token: "local" });
         this.onMessage({ t: "joined", code: "SOLO", mode: "solo", you: ME });
         room.start(ME);

@@ -6,6 +6,7 @@ import * as fmt from "./format.js";
 import * as sound from "./sound.js";
 import { nameProblem } from "./names.js";
 import * as metrics from "./metrics.js";
+import { TOPICS, topicOf } from "./deck-core.js";
 
 // ------------------------------------------------------------------ state
 
@@ -21,7 +22,10 @@ const LEVELS = [
 ];
 const levelName = (v) => (LEVELS.find((l) => l.value === v) ?? LEVELS[1]).label;
 // Normal keeps the key the best score always had.
-const bestKey = (level) => (level && level !== "normal" ? `cc.best.${level}` : "cc.best");
+// Each topic keeps its own best, beside the mixed one.
+const bestKey = (level, topic) => (level && level !== "normal" ? `cc.best.${level}` : "cc.best") + (topic && topic !== "all" ? `.${topic}` : "");
+/** " · Film & TV" after a mode name, or nothing for every topic. */
+const topicSuffix = (topic) => (topic && topic !== "all" ? ` · ${topicOf(topic).label}` : "");
 const PARTY_DIFFICULTIES = [
   { value: "normal", label: "Normal", meta: "Famous moments" },
   { value: "hard", label: "Hard", meta: "Closer calls" },
@@ -46,9 +50,10 @@ const store = {
   name: ls.get("cc.name") ?? "",
   session: readJSON("cc.session"),
   mode: null, // "party" | "solo" while in a game
-  settings: { rounds: 10, difficulty: "normal", ...(readJSON("cc.settings") ?? {}) },
+  settings: { rounds: 10, difficulty: "normal", topic: "all", ...(readJSON("cc.settings") ?? {}) },
   daily: null, // the Daily Challenge in progress: see openDaily()
   level: ls.get("cc.level") ?? "normal",
+  topic: TOPICS.some((t) => t.value === ls.get("cc.topic")) ? ls.get("cc.topic") : "all",
   state: null,
   screen: "home", // home | join | room
   joinCode: "",
@@ -514,12 +519,12 @@ function homeScreen() {
       if (!ok) return;
     }
     metrics.track("solo_start");
-    create("solo", { level: store.level });
+    create("solo", { level: store.level, topic: store.topic });
   };
   // The best score is per level: shown for the level picked, updated in place when it changes.
   const bestChip = h("span", { class: "best-chip" });
   const showBest = (level) => {
-    const b = Number(ls.get(bestKey(level)) ?? 0);
+    const b = Number(ls.get(bestKey(level, store.topic)) ?? 0);
     bestChip.textContent = b ? `Best ${fmt.points(b)}` : "";
     bestChip.hidden = !b;
   };
@@ -529,11 +534,16 @@ function homeScreen() {
     h("p", { class: "mode-body" }, "Three lives. It gets harder the longer you last."),
     run ? h("button", { class: "btn primary split continue", type: "button", onclick: resumeRun },
       h("span", null, "Continue your run"),
-      h("span", { class: "btn-meta" }, `${levelName(run.level)} · Round ${run.round} · ${run.lives} ${run.lives === 1 ? "life" : "lives"} · ${fmt.points(run.score)} pts`)) : null,
+      h("span", { class: "btn-meta" }, `${levelName(run.level)}${topicSuffix(run.topic)} · Round ${run.round} · ${run.lives} ${run.lives === 1 ? "life" : "lives"} · ${fmt.points(run.score)} pts`)) : null,
     segmented("Level", LEVELS, store.level, true, (v) => {
       store.level = v;
       ls.set("cc.level", v);
       showBest(v);
+    }),
+    topicPicker(store.topic, true, (v) => {
+      store.topic = v;
+      ls.set("cc.topic", v);
+      showBest(store.level);
     }),
     button(run ? "New run" : "Start a run", newRun, run ? "secondary" : "primary"));
 
@@ -652,6 +662,7 @@ function lobbyScreen() {
       segmented("Length", [5, 10, 15].map((n) => ({ value: n, label: `${n} rounds`, meta: LENGTH_INFO[n] })), s.settings.rounds, host,
         (v) => changeSettings({ rounds: v })),
       segmented("Difficulty", PARTY_DIFFICULTIES, s.settings.difficulty, host, (v) => changeSettings({ difficulty: v })),
+      topicPicker(s.settings.topic ?? "all", host, (v) => changeSettings({ topic: v })),
       host ? null : h("p", { class: "muted small" }, "The host chooses these."));
     const hostName = s.players.find((p) => p.id === s.hostId)?.name ?? "the host";
     fill(action, host
@@ -668,6 +679,28 @@ function changeSettings(partial) {
   store.settings = next;
   ls.set("cc.settings", JSON.stringify(next));
   send({ t: "settings", ...next });
+}
+
+/** Topic: a three-by-three grid of tiles, "Everything" first. Changes in place, like segmented(). */
+function topicPicker(value, enabled, onpick) {
+  let current = value;
+  const opts = TOPICS.map((t) => h("button", {
+    class: ["topic-opt", t.value === "all" && "all", t.value === value && "on"], type: "button", role: "radio",
+    "aria-checked": String(t.value === value), disabled: !enabled, "data-topic": t.value,
+    onclick: () => {
+      if (t.value === current) return;
+      current = t.value;
+      opts.forEach((b, i) => {
+        const on = TOPICS[i].value === current;
+        b.classList.toggle("on", on);
+        b.setAttribute("aria-checked", String(on));
+      });
+      onpick(t.value);
+    },
+  }, h("span", { class: "topic-label" }, t.label)));
+  return h("div", { class: "field-group" },
+    h("span", { class: "label" }, "Topic"),
+    h("div", { class: "topics", role: "radiogroup", "aria-label": "Topic" }, opts));
 }
 
 function segmented(label, options, value, enabled, onpick) {
@@ -700,7 +733,7 @@ function countdownScreen() {
   const el = h("main", { class: "screen countdown" },
     topbar(s, { right: s.mode === "solo" ? lives(s) : null }),
     h("div", { class: "count-wrap" },
-      h("p", { class: "eyebrow" }, s.mode === "solo" ? `Solo run · ${levelName(s.settings.level)}` : `${s.settings.rounds} rounds · ${difficultyName(s.settings.difficulty)}`),
+      h("p", { class: "eyebrow" }, s.mode === "solo" ? `Solo run · ${levelName(s.settings.level)}${topicSuffix(s.settings.topic)}` : `${s.settings.rounds} rounds · ${difficultyName(s.settings.difficulty)}${topicSuffix(s.settings.topic)}`),
       num,
       h("p", { class: "count-note" }, s.mode === "solo" ? "Three wrong answers and the run ends." : "Which happened nearer in time?")));
   let last = null;
@@ -1232,7 +1265,7 @@ function sources(sol) {
 
 function maybeSaveBest(s, quiet = false) {
   const score = me(s)?.score ?? 0;
-  const key = bestKey(s.settings?.level);
+  const key = bestKey(s.settings?.level, s.settings?.topic);
   const best = Number(ls.get(key) ?? 0);
   if (score > best) {
     ls.set(key, String(score));
@@ -1244,7 +1277,7 @@ function maybeSaveBest(s, quiet = false) {
 function soloFinalScreen() {
   const s = store.state;
   const history = s.final.history;
-  const prevBest = Number(ls.get(bestKey(s.settings?.level)) ?? 0);
+  const prevBest = Number(ls.get(bestKey(s.settings?.level, s.settings?.topic)) ?? 0);
   const newBest = maybeSaveBest(s);
   const mine = me(s);
   const missed = history.filter((r) => !r.picks[s.you]?.correct);
@@ -1254,7 +1287,7 @@ function soloFinalScreen() {
 
   if (newBest && !s.final.chimed) { s.final.chimed = true; sound.triumph(); confettiSoon(null, 900, 80); }
   const el = h("main", { class: "screen final solo-final" },
-    topbar(s, { left: h("span", { class: "muted" }, `Run over · ${levelName(s.settings?.level)}`) }),
+    topbar(s, { left: h("span", { class: "muted" }, `Run over · ${levelName(s.settings?.level)}${topicSuffix(s.settings?.topic)}`) }),
     h("section", { class: "solo-score" },
       newBest ? h("span", { class: "best-seal" }, "New personal best") : h("span", { class: "eyebrow" }, "Final score"),
       countUp(h("span", { class: "big-score" }, "0"), mine?.score ?? 0, "", 1000),

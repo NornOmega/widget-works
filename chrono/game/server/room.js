@@ -10,6 +10,9 @@
 //   solo:  countdown -> question -> reveal -> ... until three misses -> final -> countdown
 
 import { score } from "./scoring.js";
+import { TOPICS } from "./deck-core.js";
+
+const TOPIC_VALUES = new Set(TOPICS.map((t) => t.value));
 
 const SCALE = Number(globalThis.process?.env?.TIMING_SCALE ?? 1) || 1;
 const ms = (n) => Math.round(n * SCALE);
@@ -97,6 +100,7 @@ export class Room {
     this.settings = {
       rounds: LENGTHS.includes(settings.rounds) ? settings.rounds : DEFAULT_LENGTH,
       difficulty: PARTY_LEVELS[settings.difficulty] ? settings.difficulty : DEFAULT_DIFFICULTY,
+      topic: TOPIC_VALUES.has(settings.topic) ? settings.topic : "all",
       ...(mode === "solo" ? { level: SOLO_LEVELS[settings.level] ? settings.level : DEFAULT_LEVEL } : {}),
     };
     this.players = new Map(); // id -> player
@@ -191,6 +195,7 @@ export class Room {
     if (this.phase !== "lobby") throw new GameError("Settings can change only in the lobby.");
     if (LENGTHS.includes(settings.rounds)) this.settings.rounds = settings.rounds;
     if (PARTY_LEVELS[settings.difficulty]) this.settings.difficulty = settings.difficulty;
+    if (TOPIC_VALUES.has(settings.topic)) this.settings.topic = settings.topic;
     this.touch();
     this.changed();
   }
@@ -256,7 +261,7 @@ export class Room {
       ({ tier, difficulty } = this.plan[n - 1] ?? this.plan[this.plan.length - 1]);
       limitMs = ms(this.#level().limitMs);
     }
-    const q = this.deck.pick({ tier, difficulty, used: this.used, mix: this.mix, rng: this.rng });
+    const q = this.deck.pick({ tier, difficulty, used: this.used, mix: this.mix, rng: this.rng, topic: this.settings.topic ?? "all" });
     for (const i of [q.a, q.b, q.c]) {
       this.used.add(i);
       const cat = this.deck.cards[i].category;
