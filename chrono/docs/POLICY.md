@@ -121,9 +121,13 @@ Synthesis, Identification, Rediscovery or Creation (shown as "was devised").
 
 ## Israel and Palestine
 
-At the user's direction nothing mentioning Gaza is in the game. The editorial blocklist also
-removes the wider Israeli–Palestinian and Arab–Israeli conflict (its wars, uprisings,
-organisations and leaders), as the same topic under other names.
+At the user's direction nothing mentioning Gaza is in the game. Israel and its history are in
+(its founding, the Six-Day and Yom Kippur Wars, Rabin, the Six-Day War), subject to the
+same rules as everything else (no recent mass-casualty violence, no wars begun after 2001).
+The editorial blocklist still removes what centres on Gaza or the Palestinian side of the
+conflict around it, as the same topic under other names: the Israeli–Palestinian conflict as a
+whole, the Nakba, the Intifadas, Hamas, Yasser Arafat, the State of Palestine and the Red Sea
+crisis.
 
 ## True crime, sexual and shock content
 

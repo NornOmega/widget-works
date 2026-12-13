@@ -2,9 +2,9 @@
 
 Result: **PASS**
 
-* Questions checked: 194,980
-* Events re-derived from raw Wikidata JSON: 3,781
+* Questions checked: 196,710
+* Events re-derived from raw Wikidata JSON: 3,788
 * Calendar offset between implementations (JDN - rata die): 1721425 days (expected 1721425, one constant for every event)
-* Questions by tier: {'classic': 89227, 'buff': 105753}
+* Questions by tier: {'classic': 90425, 'buff': 106285}
 * Problems: 0
 
